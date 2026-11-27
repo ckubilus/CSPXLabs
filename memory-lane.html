@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Lane: PC Memory Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+
+.stick-svg, .slot-svg, .board-svg { display: block; width: 100%; height: auto; }
+.hero-art { display: grid; gap: 6px; max-width: 320px; }
+.anat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; max-width: 720px; }
+.anat-labels { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #cdd3dc; margin-top: 8px; }
+.figs2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.figs2 .fig { padding: 10px; } .figs2 .fig figcaption { padding: 8px 2px 0; }
+.sub { font-size: 21px; margin: 30px 0 8px; color: var(--gold2); }
+.timeline { display: grid; gap: 12px; }
+.gen { display: grid; grid-template-columns: 260px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; align-items: start; }
+.gen-year { font: 600 13px var(--mono); color: var(--gold); } .gen h4 { font-size: 20px; margin: 2px 0 6px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .gen-meta span { font: 12.5px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+.gen ul { margin: 0; padding-left: 18px; color: #d3d9e1; font-size: 15px; } .gen li { margin: 3px 0; }
+.order-done { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin-bottom: 12px; }
+.order-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pool-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; color: var(--text); cursor: pointer; font: 600 14px var(--sans); display: grid; gap: 4px; text-align: center; }
+.pool-card:hover { border-color: var(--gold); }
+.fb { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fb:empty { display: none; } .fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+.notch-chart h4 { margin-bottom: 6px; } .nc-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; } .nc-row:last-child { border-bottom: 0; }
+.id-art { max-width: 560px; margin: 6px auto 14px; }
+.opts.four { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.kits { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.kit { display: grid; gap: 2px; text-align: center; min-width: 170px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; font: 15px var(--sans); }
+.kit:hover:not(:disabled) { border-color: var(--gold); } .kit b { font: 700 22px var(--display); } .kit-gen { font: 12px var(--mono); color: var(--muted); }
+.vs { font: 700 18px var(--display); color: var(--muted); }
+.row-c { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.calc-row { display: flex; gap: 12px; flex-wrap: wrap; } .calc-row label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.calc-row input { width: 140px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: 18px var(--mono); }
+.calc-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.calc-res > div { display: grid; gap: 4px; font-size: 14px; color: #cdd3dc; } .calc-res .big { font: 700 28px var(--display); color: var(--gold2); }
+.bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--gold); } .bar.g i { background: var(--ok); }
+.lane-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } #lanes { display: block; width: 100%; border-radius: 10px; }
+.lane-cap { margin-top: 8px; font-size: 15px; }
+.board-wrap { max-width: 420px; margin: 0 auto 12px; } .bslot:hover rect + rect { filter: brightness(1.3); }
+.stage { display: grid; gap: 12px; } .stage-slot { max-width: 620px; margin: 0 auto; width: 100%; }
+.pile { display: grid; gap: 8px; max-width: 620px; margin: 0 auto; width: 100%; }
+.pile .pile-stick { padding: 6px 0; text-align: left; }
+.pile-stick > span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+.ps-art { padding: 0 4.35%; }
+.pile-stick { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; color: var(--text); font: 600 14px var(--sans); display: grid; gap: 4px; }
+.pile-stick:hover { border-color: var(--gold); }
+.find-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.find-slot { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; color: var(--text); font: 600 14px var(--mono); display: grid; gap: 4px; }
+.find-slot:hover { border-color: var(--gold); }
+.screen { max-width: 520px; margin: 0 auto; border-radius: 12px; border: 10px solid #2a2f36; background: #000; aspect-ratio: 16 / 7; display: grid; place-items: center; position: relative; }
+.scr-cap { position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.screen.bios { background: #0b2a6b; color: #e8eefc; font: 15px/1.7 var(--mono); place-items: start; padding: 14px 18px; display: block; }
+.opt-btn { text-align: left; }
+@media (max-width: 600px) { .find-grid { grid-template-columns: 1fr; } }
+.figs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; } .figs3 .fig { padding: 8px; }
+.none-card { place-items: center; } .none-txt { font: 600 17px var(--display); padding: 18px 0; color: var(--gold2); text-align: center; }
+.choice-pile { grid-template-columns: 1fr; } .cp { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; } .cp span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) { .figs3 { grid-template-columns: 1fr; } }
+.fb > div { flex: 1 1 260px; line-height: 1.5; }
+@media (max-width: 600px) { .kits { flex-direction: column; gap: 6px; } .kit { width: 100%; max-width: 340px; } .vs { padding: 2px 0; } }
+.lock { max-width: 460px; } .passline { background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); overflow-x: auto; }
+.coach-msg { margin-top: 6px; color: #ffd9a8; font-size: 15px; }
+.story { display: grid; gap: 10px; }
+.st { display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.st-n { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.st h4 { font-size: 18px; } .st p, .st ul { margin: 0 0 6px; color: #d3d9e1; font-size: 15.5px; } .st ul { padding-left: 18px; } .moral { padding: 8px 12px; border-radius: 10px; background: #f5c53114; border: 1px solid #f5c53155; }
+.myth-s { font: 600 21px var(--display); text-align: center; margin: 8px 0 14px; }
+@media (max-width: 700px) { .gen { grid-template-columns: 1fr; } .gen-art { max-width: 300px; } .nc-row { grid-template-columns: 140px 1fr; } }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">Memory <span>Lane</span></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// ============================================================
+//  MEMORY LANE — drawings (SVG strings). Simplified teaching diagrams:
+//  notch positions are exaggerated so the generations are easy to tell apart.
+// ============================================================
+const MODS = {
+  simm:  { name: "72-pin SIMM", gen: "EDO / FPM", w: 324, keys: [0.5], corner: true, chips: 8, color: "#2a7d4f" },
+  sdram: { name: "SDRAM", gen: "SDRAM (SDR)", w: 400, keys: [0.14, 0.47], chips: 8, color: "#1f6b45" },
+  rdram: { name: "RDRAM (RIMM)", gen: "RDRAM", w: 400, keys: [0.46, 0.52], chips: 8, spreader: true, color: "#1f6b45" },
+  ddr:   { name: "DDR", gen: "DDR", w: 400, keys: [0.62], chips: 8, color: "#215f8f" },
+  ddr2:  { name: "DDR2", gen: "DDR2", w: 400, keys: [0.565], chips: 8, color: "#1f6b45" },
+  ddr3:  { name: "DDR3", gen: "DDR3", w: 400, keys: [0.36], chips: 8, color: "#1f6b45" },
+  ddr4:  { name: "DDR4", gen: "DDR4", w: 400, keys: [0.53], chips: 8, curve: true, color: "#1f6b45" },
+  ddr5:  { name: "DDR5", gen: "DDR5", w: 400, keys: [0.455], chips: 8, pmic: true, color: "#1f6b45" },
+};
+const H = 100;
+// chip packages, roughly to scale (units ≈ 3 per mm). tsop/soj = tall chips with leads on the sides; bga = smaller, no visible leads
+const CHIPS = {
+  simm:  { n: 8, w: 24, h: 50, y: 12, lead: true },
+  sdram: { n: 8, w: 28, h: 58, y: 8, lead: true },
+  rdram: { n: 8, w: 30, h: 34, y: 18, lead: false },
+  ddr:   { n: 8, w: 28, h: 60, y: 7, lead: true },
+  ddr2:  { n: 8, w: 32, h: 36, y: 18, lead: false },
+  ddr3:  { n: 8, w: 28, h: 30, y: 22, lead: false },
+  ddr4:  { n: 8, w: 25, h: 29, y: 22, lead: false },
+  ddr5:  { n: 8, w: 24, h: 27, y: 20, lead: false, gap: 46 },
+};
+
+function stickKeys(type, flip) {
+  const k = MODS[type].keys;
+  return (flip ? k.map((x) => 1 - x) : k.slice()).sort((a, b) => a - b);
+}
+function fits(stickType, flip, slotType) {
+  const a = stickKeys(stickType, flip), b = stickKeys(slotType, false);
+  return MODS[stickType].w === MODS[slotType].w && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 0.006);
+}
+
+// outline path with notch cut-outs along the bottom and latch cut-outs on the sides
+function stickPath(m) {
+  const W = m.w, nw = 11, nd = 15, dip = m.curve ? 6 : 0;
+  const ys = (x) => H + (m.curve ? dip * (1 - Math.pow((2 * x / W) - 1, 2)) : 0); // DDR4 curved bottom edge
+  let d = `M0,0 H${W} V48 a6,6 0 0 0 0,12 V${ys(W)}`;
+  const keys = m.keys.slice().sort((a, b) => b - a);
+  if (m.corner) d += ` L${W},${H} `;
+  for (const k of keys) {
+    const x = k * W;
+    d += ` L${x + nw / 2},${ys(x + nw / 2)} V${H - nd} a${nw / 2},${nw / 2} 0 0 0 ${-nw},0 V${ys(x - nw / 2)}`;
+  }
+  if (m.corner) d += ` L14,${H} L0,${H - 12}`;
+  else d += ` L0,${ys(0)}`;
+  d += ` V60 a6,6 0 0 0 0,-12 Z`;
+  return { d, ys };
+}
+
+// o.flip: turned around (notch mirrored) · o.label: show sticker · o.bad: red outline
+function drawStick(type, o) {
+  o = o || {};
+  const m = MODS[type], W = m.w, { d, ys } = stickPath(m);
+  const id = "s" + Math.random().toString(36).slice(2, 8);
+  let g = `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`;
+  g += `<path d="${d}" fill="${m.color}" stroke="#0d3622" stroke-width="1.2"/>`;
+  g += `<g clip-path="url(#${id})">`;
+  // gold contacts
+  const pitch = 5;
+  for (let x = 6; x < W - 6; x += pitch) g += `<rect x="${x}" y="${H - 12}" width="3" height="16" fill="#e2b33c"/>`;
+  g += `</g>`;
+  // chips
+  const C = CHIPS[type], n = C.n, gap = C.gap || 0;
+  const usable = W - 40 - gap, step = usable / n;
+  for (let i = 0; i < n; i++) {
+    let x = 20 + i * step + (step - C.w) / 2;
+    if (gap && i >= n / 2) x += gap;
+    if (C.lead) for (let k = 0; k < C.h - 6; k += 4.5) {
+      g += `<rect x="${x - 2.5}" y="${C.y + 3 + k}" width="3" height="2" fill="#b9bec4"/><rect x="${x + C.w - 0.5}" y="${C.y + 3 + k}" width="3" height="2" fill="#b9bec4"/>`;
+    }
+    g += `<rect x="${x}" y="${C.y}" width="${C.w}" height="${C.h}" rx="${C.lead ? 1 : 2}" fill="#16181b"/><circle cx="${x + 4}" cy="${C.y + 4}" r="1.6" fill="#3b3f45"/>`;
+  }
+  if (m.spreader) g += `<rect x="14" y="10" width="${W - 28}" height="58" rx="5" fill="#c6ccd3" stroke="#8b939c"/><rect x="${W / 2 - 50}" y="28" width="100" height="18" rx="3" fill="#aeb5bd"/><text x="${W / 2}" y="41" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#5c646d" letter-spacing="2">HEAT SPREADER</text>`;
+  if (m.pmic) g += `<rect x="${W / 2 - 10}" y="40" width="20" height="16" rx="1.5" fill="#16181b"/><rect x="${W / 2 - 6}" y="62" width="12" height="8" fill="#2d3136"/>`;
+  else if (!m.spreader) g += `<rect x="${W - 46}" y="65" width="10" height="8" fill="#2d3136"/>`;
+  if (o.label && !o.flip) g += `<rect x="24" y="70" width="110" height="15" rx="2" fill="#f2f2ee"/><text x="79" y="81.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#222">${m.name}</text>`;
+  if (o.center) g += `<line x1="${W / 2}" y1="-6" x2="${W / 2}" y2="${H + 8}" stroke="#ffd23f" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  if (o.bad) g += `<path d="${d}" fill="none" stroke="#ff5a4d" stroke-width="3" stroke-dasharray="7 4"/>`;
+  void ys;
+  return o.flip ? `<g transform="translate(${W},0) scale(-1,1)">${g}</g>` : g;
+}
+function stickSVG(type, o) {
+  o = o || {};
+  const W = MODS[type].w;
+  return `<svg viewBox="-10 -12 ${W + 20} ${H + 26}" class="stick-svg" role="img" aria-label="memory module">${drawStick(type, o)}</svg>`;
+}
+
+// Front view: a slot with the stick above / resting / seated
+// o.open, o.stick (type), o.flip, o.pos ("above" | "rest" | "in"), o.latchL, o.latchR (closed), o.hlKey, o.bad
+function slotSVG(slotType, o) {
+  o = o || {};
+  const W = MODS[slotType].w, X = 30, top = 160;
+  let g = `<rect x="0" y="0" width="${W + 60}" height="215" fill="#14261d"/>`;
+  g += `<rect x="0" y="${top + 26}" width="${W + 60}" height="30" fill="#1a3226"/>`;
+  // stick
+  if (o.stick) {
+    const pos = o.pos || "above";
+    const y = pos === "in" ? top + 12 - H : pos === "half" ? top + 4 - H : pos === "rest" ? top - 8 - H : top - 52 - H;
+    const tilt = pos === "rest" ? ` rotate(-2.5 ${W / 2} ${H})` : pos === "half" ? ` rotate(-1.6 ${W} ${H})` : "";
+    g += `<g transform="translate(${X},${y})${tilt}">${drawStick(o.stick, { flip: o.flip, bad: o.bad })}</g>`;
+  }
+  // slot body (drawn over the stick's bottom so contacts look inserted)
+  g += `<rect x="${X - 6}" y="${top}" width="${W + 12}" height="26" rx="3" fill="#1d1f22" stroke="#3c4047"/>`;
+  g += `<rect x="${X}" y="${top + 2}" width="${W}" height="6" fill="#0b0c0d"/>`;
+  for (const k of MODS[slotType].keys) {
+    const kx = X + k * W;
+    g += `<rect x="${kx - 3}" y="${top - 6}" width="6" height="12" rx="1.5" fill="${o.bad ? "#ff5a4d" : "#4a4f57"}"/>`;
+    if (o.hlKey) g += `<circle class="pulse" cx="${kx}" cy="${top - 1}" r="11" fill="none" stroke="#ffe36b" stroke-width="2.4" stroke-dasharray="4 3"/>`;
+  }
+  // latches
+  const latch = (x, side, closed) => {
+    const rot = closed ? 0 : side * 32;
+    return `<g transform="rotate(${rot} ${x} ${top + 24})"><rect x="${x - 6}" y="${closed ? top - 40 : top - 34}" width="12" height="${closed ? 64 : 58}" rx="3" fill="#e8e8e2" stroke="#9a9a92"/>${closed ? `<rect x="${x - 6 + (side < 0 ? 8 : -2)}" y="${top - 26}" width="4" height="10" fill="#9a9a92"/>` : ""}</g>`;
+  };
+  g += latch(X - 12, -1, !!o.latchL) + latch(X + W + 12, 1, !!o.latchR);
+  return `<svg viewBox="${o.crop ? `0 118 ${W + 60} 80` : `0 0 ${W + 60} 215`}" class="slot-svg" role="img" aria-label="memory slot">${g}</svg>`;
+}
+
+// Top view of a motherboard with 4 slots. o.sel: set of slot ids chosen, o.filled: slots with sticks, o.wrong
+const SLOTS = ["A1", "A2", "B1", "B2"];
+function boardSVG(o) {
+  o = o || {};
+  let g = `<rect width="320" height="250" rx="8" fill="#16332a"/>`;
+  g += `<rect x="24" y="70" width="96" height="96" rx="5" fill="#2a2f36" stroke="#5f6873"/><rect x="40" y="86" width="64" height="64" fill="#8a929c"/><text x="72" y="122" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#2a2f36">CPU</text>`;
+  SLOTS.forEach((s, i) => {
+    const x = 160 + i * 34, gray = i % 2 === 1;
+    const sel = o.sel && o.sel.has(s), fill = o.filled && o.filled.has(s);
+    g += `<g data-slot="${s}" class="bslot" style="cursor:pointer"><rect x="${x - 8}" y="20" width="32" height="216" fill="transparent"/>`;
+    g += `<rect x="${x}" y="34" width="16" height="196" rx="3" fill="${gray ? "#7d858f" : "#25282c"}" stroke="${sel ? "#ffd23f" : "#4d535b"}" stroke-width="${sel ? 3 : 1}"/>`;
+    if (fill || sel) g += `<rect x="${x + 3}" y="40" width="10" height="184" rx="2" fill="${o.wrong && sel ? "#c0473d" : "#2f9e6b"}"/>`;
+    g += `<text x="${x + 8}" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#d8dee5">${s}</text></g>`;
+  });
+  g += `<text x="160" y="248" font-family="Arial" font-size="10" fill="#9fb3a8">← closest to the CPU</text>`;
+  return `<svg viewBox="0 0 320 252" class="board-svg" role="img" aria-label="motherboard with four memory slots">${g}</svg>`;
+}
+
+// SO-DIMM (laptop) modules: about 67.6 x 30 mm, half-moon cut-outs on both sides for the clips
+const SODIMMS = {
+  ddr3: { name: "DDR3 SO-DIMM", pins: 204, key: 0.38, chip: { w: 28, h: 30 } },
+  ddr4: { name: "DDR4 SO-DIMM", pins: 260, key: 0.44, chip: { w: 25, h: 29 } },
+  ddr5: { name: "DDR5 SO-DIMM", pins: 262, key: 0.57, chip: { w: 24, h: 27 }, pmic: true },
+};
+const SO_W = 203;
+function drawSO(gen, o) {
+  o = o || {};
+  const m = SODIMMS[gen], W = SO_W, nw = 9, nd = 13, x = m.key * W;
+  const d = `M0,0 H${W} V58 a8,8 0 0 0 0,16 V${H} H${x + nw / 2} V${H - nd} a${nw / 2},${nw / 2} 0 0 0 ${-nw},0 V${H} H0 V74 a8,8 0 0 0 0,-16 Z`;
+  const id = "so" + Math.random().toString(36).slice(2, 8);
+  let g = `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="#1f6b45" stroke="#0d3622" stroke-width="1.2"/><g clip-path="url(#${id})">`;
+  for (let cx = 6; cx < W - 6; cx += 4) g += `<rect x="${cx}" y="${H - 12}" width="2.4" height="16" fill="#e2b33c"/>`;
+  g += `</g>`;
+  const C = m.chip, n = m.pmic ? 2 : 4, step = (W - 40 - (m.pmic ? 40 : 0)) / n;
+  for (let i = 0; i < n; i++) {
+    let cx = 20 + i * step + (step - C.w) / 2; if (m.pmic && i >= 1) cx += 40;
+    g += `<rect x="${cx}" y="18" width="${C.w}" height="${C.h}" rx="2" fill="#16181b"/><circle cx="${cx + 4}" cy="22" r="1.5" fill="#3b3f45"/>`;
+  }
+  if (m.pmic) g += `<rect x="${W / 2 - 9}" y="24" width="18" height="14" rx="1.5" fill="#16181b"/>`;
+  if (o.label) g += `<rect x="14" y="56" width="130" height="15" rx="2" fill="#f2f2ee"/><text x="79" y="67.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#222">${m.name} · ${m.pins}-pin</text>`;
+  return g;
+}
+// scale:true draws it in a DIMM-sized frame so it shows at true relative size
+function soSVG(gen, o) {
+  o = o || {};
+  const vw = o.scale ? 420 : SO_W + 20;
+  return `<svg viewBox="-10 -12 ${vw} ${H + 26}" class="stick-svg" role="img" aria-label="${SODIMMS[gen].name}">${drawSO(gen, o)}</svg>`;
+}
+
+// Laptop: top view of an open SO-DIMM slot with metal side clips
+function laptopSVG(gen) {
+  let g = `<rect width="420" height="230" fill="#1b2b24"/><rect x="16" y="14" width="388" height="202" rx="12" fill="#22382f" stroke="#3a5248"/>`;
+  g += `<rect x="52" y="22" width="14" height="178" rx="2" fill="#2b2f35"/>`;
+  g += `<g transform="translate(146,28) scale(0.8) rotate(90)">${drawSO(gen || "ddr4", {})}</g>`;
+  g += `<rect x="86" y="18" width="16" height="14" rx="3" fill="#c3c9cf"/><rect x="86" y="186" width="16" height="14" rx="3" fill="#c3c9cf"/>`;
+  g += `<text x="270" y="96" text-anchor="middle" font-family="Arial" font-size="12" fill="#9fb3a8">Slot on the left edge.</text><text x="270" y="114" text-anchor="middle" font-family="Arial" font-size="12" fill="#9fb3a8">Metal clips grab the</text><text x="270" y="130" text-anchor="middle" font-family="Arial" font-size="12" fill="#9fb3a8">half-moon cut-outs.</text>`;
+  return `<svg viewBox="0 0 420 230" class="slot-svg" role="img" aria-label="laptop memory slot">${g}</svg>`;
+}
+
+// ============================================================
+//  TEACHER GUIDE PASSCODE
+//  Default passcode: socket-ram
+//  To change it: open the Teacher Guide, use "Change passcode", and paste
+//  the line it gives you over the TEACHER_PASS_HASH line below.
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+
+const GENS = [
+  { type: "simm", year: "1990 – 1998", start: "1990", title: "FPM & EDO DRAM", pins: "72-pin SIMM", volts: "5 V", speed: "60–70 ns access time", order: 1,
+    facts: [
+      "<b>SIMM</b> = Single Inline Memory Module: the contacts on both sides carry the same signals. <b>Asynchronous</b>: it doesn't follow the computer's clock. The CPU asks, then waits a fixed time for the answer.",
+      "EDO (Extended Data Out) could start the next read before the last one finished, which made it about 5 to 10% faster than the older FPM memory.",
+      "Pentium PCs needed SIMMs <b>in matched pairs</b>: each SIMM was 32 bits wide, and the CPU wanted 64 bits at once. Installing in pairs is older than dual channel!",
+      "SIMMs went in at an angle and were tilted upright until the clips caught.",
+    ] },
+  { type: "sdram", year: "1997 – 2003", start: "1997", title: "SDRAM (SDR)", pins: "168-pin DIMM", volts: "3.3 V", speed: "PC66, PC100, PC133 (MHz)", order: 2,
+    facts: [
+      "<b>Synchronous</b>: it runs in step with the system clock, so the CPU knows exactly when data will arrive.", "The first common <b>DIMM</b> (Dual Inline Memory Module): front and back contacts are separate connections.",
+      "64 bits wide, so one stick was enough.",
+      "Two notches on the bottom edge. The names (PC100, PC133) were just the clock speed in MHz.",
+    ] },
+  { type: "rdram", year: "1999 – 2003", start: "1999", title: "RDRAM (Rambus)", pins: "184-pin RIMM", volts: "2.5 V", speed: "PC600–PC1066", order: 3,
+    facts: [
+      "Rambus sticks are called <b>RIMMs</b> (Rambus Inline Memory Modules). Very high bandwidth for its time, using a narrow, very fast bus. Intel backed it for the first Pentium 4 PCs.",
+      "It ran hot, so sticks came with metal <b>heat spreaders</b>.",
+      "Every empty slot needed a blank <b>continuity module (C-RIMM)</b>, because the signal had to pass through every slot in a chain.",
+      "Used in the <b>Nintendo 64</b> (1996) and the <b>PlayStation 2</b> (2000). The rest of the story is in the Fun Facts module.",
+    ] },
+  { type: "ddr", year: "2000 – 2006", start: "2000", title: "DDR", pins: "184-pin DIMM", volts: "2.5 V", speed: "DDR-200 to DDR-400", order: 4,
+    facts: [
+      "<b>Double Data Rate</b>: it sends data on both the rising and the falling edge of each clock tick, so twice the data per tick.",
+      "That's why DDR-400 runs a 200 MHz clock but does 400 million transfers per second (400 MT/s).",
+      "Cheaper than RDRAM with similar real-world speed, so it took over.",
+    ] },
+  { type: "ddr2", year: "2004 – 2010", start: "2004", title: "DDR2", pins: "240-pin DIMM", volts: "1.8 V", speed: "DDR2-400 to DDR2-1066", order: 5,
+    facts: ["Faster internal bus and lower voltage than DDR.", "Same width as DDR but a different number of pins and a different notch, so it can't go in a DDR slot."] },
+  { type: "ddr3", year: "2007 – 2016", start: "2007", title: "DDR3", pins: "240-pin DIMM", volts: "1.5 V (DDR3L: 1.35 V)", speed: "DDR3-800 to DDR3-2133", order: 6,
+    facts: ["Same 240 pins as DDR2, but the notch moved so they can't be mixed up.", "<b>DDR3L</b> is a low-voltage version (1.35 V) used a lot in laptops.", "The era when 8 GB and 16 GB became normal."] },
+  { type: "ddr4", year: "2014 – 2025", start: "2014", title: "DDR4", pins: "288-pin DIMM", volts: "1.2 V", speed: "DDR4-1600 to DDR4-3200 (more with XMP)", order: 7,
+    facts: ["The bottom edge is slightly <b>curved</b>, so the stick slides in more easily.", "Higher density: 32 GB sticks became common.", "Gaming kits use <b>XMP</b> profiles to run faster than the official speeds.", "The big memory makers started winding down DDR4 production in late 2025 to focus on DDR5. It's still around for older PCs and industrial use."] },
+  { type: "ddr5", year: "2021 – today", start: "2021", title: "DDR5", pins: "288-pin DIMM", volts: "1.1 V", speed: "DDR5-4800 to DDR5-8000+", order: 8,
+    facts: ["Same 288 pins as DDR4, but the notch is in a different spot.", "Each stick has its own <b>power chip (PMIC)</b> on board, and is split into two smaller 32-bit channels.", "<b>Built-in error correction</b> inside the chips (on-die ECC) helps it run at high speeds.", "The first boot with new DDR5 can take a minute or more while the system <b>trains</b> the memory. A black screen at first is normal: don't turn it off!"] },
+];
+
+const QUIZZES = {
+  basics: [
+    { q: "What does RAM do?", opts: ["Stores files when the PC is off", "Holds what the CPU is working on now", "Keeps the processor cool", "Connects the PC to the network"], a: 1,
+      why: "RAM is fast, temporary working memory. When the power goes off, it's empty." },
+    { q: "What is the notch in the bottom edge of a stick for?", opts: ["It helps air flow under the stick", "It lines up with a key in the slot", "It shows how fast the stick is", "It marks where the label goes"], a: 1,
+      why: "The notch matches a bump in the slot. Wrong generation or wrong way around, and it won't line up." },
+    { q: "A stick won't go down into the slot. What do you check first?", opts: ["Whether the notch lines up with the key", "Whether the PC is plugged in", "Whether the label faces the CPU", "Whether the stick is cold enough"], a: 0,
+      why: "If it won't go in, it's almost always the notch: wrong type or turned around. Forcing it won't help." },
+    { q: "How do you know a stick is fully seated?", opts: ["The PC fans get louder", "The stick is warm to the touch", "Both latches clicked and it sits level", "The label is facing up"], a: 2,
+      why: "Both latches closed on their own and the gold contacts are hidden evenly along the whole length." },
+    { q: "You set a stick in the slot and snapped the latches shut by hand. What's the risk?", opts: ["None, that's the right way", "It may not be all the way down", "The latches can melt", "It runs in quad channel"], a: 1,
+      why: "Latches can close on a stick that's only partly in. It looks installed, but the PC may not boot or may not see that stick. Press the stick down and let it close the latches." },
+    { q: "Laptop memory sticks are called…", opts: ["DIMMs", "SO-DIMMs", "SIMMs", "RIMMs"], a: 1,
+      why: "SO-DIMM means small outline DIMM: about half the length. Many thin laptops and all phones have memory soldered on (LPDDR) instead." },
+  ],
+  history: [
+    { q: "What does the “DD” in DDR stand for?", opts: ["Dual Die", "Double Data", "Direct Drive", "Data Delay"], a: 1,
+      why: "Double Data Rate: data moves on both edges of each clock tick." },
+    { q: "What made SDRAM different from EDO memory?", opts: ["It ran in step with the system clock", "It kept data with the power off", "It used no gold contacts", "It plugged into the CPU directly"], a: 0,
+      why: "SDRAM is synchronous: it follows the system clock, so the CPU knows exactly when data will arrive." },
+    { q: "Why did Pentium PCs need SIMMs installed in pairs?", opts: ["Windows needed two to start", "Each SIMM was only 32 bits wide", "Pairs ran cooler than one", "Pairs were cheaper to make"], a: 1,
+      why: "Two 32-bit SIMMs side by side made one 64-bit bank for the CPU." },
+    { q: "DDR4 and DDR5 both have 288 pins. Can a DDR5 stick go in a DDR4 slot?", opts: ["Yes, the pins are the same", "Only with an adapter card", "No, the notch is in a different spot", "Only if XMP is turned on"], a: 2,
+      why: "Same pin count, different key. They're electrically different, so the notch keeps them apart." },
+    { q: "What did each new generation mostly do to the voltage?", opts: ["Raised it", "Lowered it", "Kept it at 5 V", "Doubled it"], a: 1,
+      why: "5 V (EDO) → 3.3 → 2.5 → 1.8 → 1.5 → 1.2 → 1.1 V (DDR5). Less voltage means less power and heat." },
+    { q: "A new DDR5 PC shows a black screen for a minute on its first boot. What's happening?", opts: ["The RAM is dead", "Memory training: wait", "A stick is backwards", "It needs DDR4"], a: 1,
+      why: "DDR5 systems test and tune the memory on first boot or after changes. Give it a couple of minutes." },
+  ],
+  speed: [
+    { q: "What does “DDR4-3200” tell you?", opts: ["It holds 3200 MB", "It does 3200 million transfers per second", "It has 3200 pins", "It costs 3200 cents"], a: 1,
+      why: "The number is the data rate in MT/s. The actual clock is half that, because DDR moves data twice per tick." },
+    { q: "What is CL (CAS latency)?", opts: ["Clock ticks before it answers", "How many GB it holds", "The stick's color code", "The voltage it needs"], a: 0,
+      why: "Lower CL means fewer ticks of waiting, but you have to consider the speed too. That's what the calculator does." },
+    { q: "A DDR5-6000 kit is running at 4800. What's the most likely fix?", opts: ["Buy a new kit", "Move it to other slots", "Turn on XMP/EXPO in the BIOS", "Run Windows Update"], a: 2,
+      why: "Sticks start at the standard (JEDEC) speed. The faster rated speed is a profile you switch on in the BIOS." },
+    { q: "DDR3L and LPDDR are made for…", opts: ["Overclocking", "Servers only", "Graphics cards", "Low power use"], a: 3,
+      why: "L and LP mean low voltage/low power, to save battery in laptops and phones." },
+    { q: "What decides how much data moves per second?", opts: ["Speed and number of channels", "The heat spreader color", "The brand on the label", "CL by itself"], a: 0,
+      why: "Bandwidth comes from speed × width (channels). CL affects how quickly the first piece arrives." },
+  ],
+  channels: [
+    { q: "What does dual channel do?", opts: ["Doubles the capacity", "Uses two memory paths at once", "Makes the fans quieter", "Lets you mix DDR4 and DDR5"], a: 1,
+      why: "Two channels = two lanes to memory at the same time, for about twice the bandwidth." },
+    { q: "On most 4-slot boards, where do 2 sticks go for dual channel?", opts: ["A1 and A2", "B1 and B2", "A2 and B2", "Any two slots"], a: 2,
+      why: "One stick per channel. Most manuals say A2 + B2, often color-matched. Always check the manual." },
+    { q: "You have 2 sticks in A1 and A2. How does it run?", opts: ["Dual channel", "Single channel", "It won't boot", "Quad channel"], a: 1,
+      why: "Both sticks are on channel A, so they share one lane." },
+    { q: "Best way to buy RAM for dual channel?", opts: ["One big stick", "Two random spare sticks", "A matched kit of two", "Three different sticks"], a: 2,
+      why: "Matched kits are tested together, so they run at their rated speed in dual channel." },
+  ],
+  facts: [
+    { q: "Which game console used RDRAM?", opts: ["Xbox 360", "Nintendo 64", "Nintendo Switch", "Sega Genesis"], a: 1,
+      why: "The N64 had 4 MB of RDRAM, upgradeable to 8 MB with the Expansion Pak. The PlayStation 2 used it too." },
+    { q: "Why did the N64 need a “Jumper Pak” in its memory slot?", opts: ["To store game saves", "To cool the console", "The memory chain had to be complete", "It added extra RAM"], a: 2,
+      why: "Rambus memory is a chain: the signal had to pass through the slot even when it was empty. Same reason PCs needed C-RIMM blanks." },
+    { q: "Which was NOT a reason RDRAM lost to DDR?", opts: ["High price and fees", "Too little bandwidth", "Heat and latency", "Blanks in empty slots"], a: 1,
+      why: "Bandwidth was its strength. Cost, heat, latency and hassle killed it once DDR was nearly as fast for much less." },
+    { q: "Why do RAM sticks have a notch at all?", opts: ["To save gold", "For airflow", "So the wrong type can't go in", "Tradition"], a: 2,
+      why: "Different generations use different voltages and signals. The key prevents a costly mix-up." },
+  ],
+};
+
+// Spot-the-generation rounds: stick shown (no label); flip = turned around
+const ID_ROUNDS = [
+  { type: "ddr4", flip: false }, { type: "sdram", flip: false }, { type: "ddr3", flip: false }, { type: "ddr5", flip: false },
+  { type: "rdram", flip: false }, { type: "ddr2", flip: false }, { type: "simm", flip: false }, { type: "ddr", flip: false },
+  { type: "ddr3", flip: true }, { type: "ddr5", flip: true },
+];
+const ID_CHOICES = ["simm", "sdram", "rdram", "ddr", "ddr2", "ddr3", "ddr4", "ddr5"];
+const ID_TIPS = {
+  simm: "Shorter than the rest, a notch in the middle and a cut corner: a 72-pin SIMM.",
+  sdram: "Two notches and tall chips with legs on the sides: SDRAM.",
+  rdram: "Metal heat spreader and two notches close together near the middle: RDRAM (RIMM).",
+  ddr: "Tall chips like SDRAM, but only one notch, well right of center: DDR.",
+  ddr2: "Smaller, squarer chips (no legs) and one notch just right of center: DDR2.",
+  ddr3: "Small square chips and one notch far from center, about a third of the way along: DDR3.",
+  ddr4: "Curved bottom edge, notch just right of center: DDR4.",
+  ddr5: "Notch just left of center, plus the small power chip (PMIC) in the middle: DDR5.",
+};
+
+// Latency challenge: which kit answers first?
+const LAT_ROUNDS = [
+  { a: ["DDR4", 3200, 16], b: ["DDR4", 3600, 18] },
+  { a: ["DDR4", 3200, 22], b: ["DDR4", 2666, 16] },
+  { a: ["DDR5", 6000, 30], b: ["DDR5", 4800, 40] },
+  { a: ["DDR3", 1600, 9], b: ["DDR4", 3200, 22] },
+  { a: ["DDR5", 6400, 32], b: ["DDR5", 5600, 36] },
+];
+
+// Install simulator: every level is a list of steps of different kinds
+const LEVELS = [
+  { name: "Gaming PC · DDR4", hl: true, fact: "Two sticks in A2 and B2 gives dual channel. The board's manual has a table showing this.",
+    steps: [{ t: "pick", board: "ddr4", pile: ["ddr3", "ddr4", "ddr5"] }, { t: "slots", n: 2 }, { t: "latch" }, { t: "align", board: "ddr4", flip: true }, { t: "press", board: "ddr4" }] },
+  { name: "New build · DDR5", hl: true, fact: "DDR4 and DDR5 look almost alike. The notch is the fastest way to tell them apart.",
+    steps: [{ t: "pick", board: "ddr5", pile: ["ddr4", "ddr5", "ddr2"] }, { t: "slots", n: 2 }, { t: "latch" }, { t: "align", board: "ddr5", flip: false }, { t: "press", board: "ddr5" },
+      { t: "choice", art: "boot", q: "You power it on. The fans spin, but the screen stays black for over a minute. What do you do?",
+        opts: [{ text: "Wait a few minutes: DDR5 trains its memory on the first boot", ok: true },
+          { text: "Hold the power button, then reseat both sticks", why: "Turning it off restarts the memory training from scratch. Give it a few minutes first." },
+          { text: "Return the RAM, it's clearly dead", why: "A long first boot is normal for DDR5. Wait before deciding anything is broken." }] }] },
+  { name: "Office repair · parts bin", fact: "When nothing fits, the fix is to get the right type, not to push harder.",
+    steps: [{ t: "pick", board: "ddr3", pile: ["ddr4", "ddr2", "ddr5"], none: true },
+      { t: "choice", art: "slot:ddr3", q: "None of those fit this DDR3 board. What do you order?",
+        opts: [{ text: "DDR3, the type the board takes", ok: true },
+          { text: "DDR4, since newer is faster", why: "A DDR3 board only takes DDR3. The notch won't line up with anything else." },
+          { text: "Any stick with the same number of GB", why: "Capacity doesn't matter if the type is wrong. It has to be DDR3." }] }] },
+  { name: "Upgrade · 16 GB to 32 GB", fact: "Filling all four slots with matching sticks keeps both channels balanced.",
+    steps: [{ t: "choice", art: "board:A2,B2", q: "This PC has two 8 GB DDR4-3200 sticks in A2 and B2. The owner wants 32 GB. What do you buy?",
+        opts: [{ text: "Another matching pair: two 8 GB DDR4-3200 sticks", ok: true },
+          { text: "One 16 GB DDR4 stick for slot A1", why: "It works, but channel A would have 24 GB and channel B 8 GB, so part of the memory runs in single channel. A matching pair keeps it balanced." },
+          { text: "Two 8 GB DDR5 sticks, they're faster", why: "This is a DDR4 board. DDR5 won't fit." }] },
+      { t: "slots", n: 2, filled: ["A2", "B2"] }, { t: "latch" }, { t: "align", board: "ddr4", flip: true }, { t: "press", board: "ddr4" }] },
+  { name: "Laptop upgrade", fact: "Laptop sticks go in at an angle and fold down flat. The metal side clips snap over the edges.",
+    steps: [{ t: "choice", art: "sticks", q: "This laptop takes DDR4. Which stick do you grab?",
+        opts: [{ text: "Stick B: DDR4 SO-DIMM", ok: true },
+          { text: "Stick A: DDR4 DIMM", why: "Stick A is a desktop DIMM, about twice as long. Laptops use SO-DIMMs." },
+          { text: "Stick C: DDR5 SO-DIMM", why: "Right size, wrong generation. DDR5 SO-DIMMs have a different notch and pin count." }] },
+      { t: "choice", art: "laptop", q: "How does a laptop SO-DIMM go in?",
+        opts: [{ text: "Slide it in at about 30°, then press it down flat until the clips snap", ok: true },
+          { text: "Push it straight down like a desktop stick", why: "Laptop slots don't work that way. It goes in at an angle first." },
+          { text: "Lay it flat and slide it forward into the slot", why: "It has to go in at an angle so the contacts slide into the slot, then fold down." }] }] },
+  { name: "Troubleshoot · won't boot", fact: "A stick that's not fully seated is one of the most common reasons a new build won't start.",
+    steps: [{ t: "find", board: "ddr4" }, { t: "press", board: "ddr4", from: "half" }] },
+  { name: "Streaming PC · DDR5", fact: "XMP (Intel) and EXPO (AMD) are saved speed profiles. Without them, the RAM runs at the standard speed.",
+    steps: [{ t: "pick", board: "ddr5", pile: ["ddr5", "ddr4", "ddr3"] }, { t: "slots", n: 2 }, { t: "latch" }, { t: "align", board: "ddr5", flip: true }, { t: "press", board: "ddr5" },
+      { t: "choice", art: "bios", q: "The kit says DDR5-6000, but the BIOS shows 4800 MT/s. What now?",
+        opts: [{ text: "Turn on XMP/EXPO in the BIOS", ok: true },
+          { text: "Move the sticks to A1 and B1", why: "The slots are right. The kit just starts at the standard speed until you turn on its profile." },
+          { text: "Send the kit back as faulty", why: "Nothing is wrong. Every kit starts at the standard speed." }] }] },
+  { name: "Retro PC · DDR2", fact: "Older boards often color-coded the slots that pair up for dual channel.",
+    steps: [{ t: "pick", board: "ddr2", pile: ["ddr", "ddr3", "ddr2"] }, { t: "slots", n: 1 }, { t: "latch" }, { t: "align", board: "ddr2", flip: false }, { t: "press", board: "ddr2" }] },
+];
+const CERT_COUNT = 6;
+function correctSlots(n, filled) { if (filled && filled.length) return ["A1", "B1"]; return n === 1 ? ["A2"] : n === 2 ? ["A2", "B2"] : ["A1", "A2", "B1", "B2"]; }
+
+// ============================================================
+//  MEMORY LANE — app engine
+// ============================================================
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function seeded(key) { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h + 0x6d2b79f5) >>> 0; return (h % 100000) / 100000; }; }
+function seededOrder(n, key) { const r = seeded(key), a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- state ----------
+const LS_KEY = "memorylane.v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, order: false, ids: {}, lat: {}, slots: {}, myth: {}, levels: {}, cracked: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, order: 50, id: 10, lat: 10, slot: 15, myth: 10, perfect: 100, ok: 50, cert: 300 };
+const RANKS = [[0, "Rookie"], [250, "Builder"], [600, "PC Tech"], [1000, "Senior Tech"], [1500, "Memory Master"]];
+function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const n = RANKS[i + 1]; return { i, name: RANKS[i][1], floor: RANKS[i][0], next: n ? n[0] : null }; }
+
+const SLOT_ROUNDS = [{ n: 1, q: "Install <b>1 stick</b>. Which slot?" }, { n: 2, q: "Install <b>2 sticks</b> for <b>dual channel</b>. Which slots?" }, { n: 4, q: "Install <b>4 sticks</b>. Which slots?" }];
+const MYTHS = [
+  { s: "More RAM always makes a PC faster.", fact: false, why: "Only until you have enough for what you're running. After that, extra RAM just sits empty." },
+  { s: "RAM forgets everything when the power goes off.", fact: true, why: "RAM is volatile. That's why you save files to a drive." },
+  { s: "A DDR4 stick goes in a DDR5 slot if you push hard enough.", fact: false, why: "The notch is in a different place, so it can't go down into the slot no matter how hard you push." },
+  { s: "Two 8 GB sticks are usually faster than one 16 GB stick.", fact: true, why: "Two sticks in the right slots run in dual channel: two lanes instead of one." },
+  { s: "XMP / EXPO is turned on automatically.", fact: false, why: "New RAM starts at the standard speed. You switch the faster profile on in the BIOS." },
+  { s: "Graphics cards use the same RAM sticks as the motherboard.", fact: false, why: "Graphics cards use GDDR chips soldered right onto the card." },
+  { s: "The Nintendo 64 used Rambus memory.", fact: true, why: "4 MB of RDRAM, or 8 MB with the Expansion Pak." },
+  { s: "Every DDR5 stick has its own power chip.", fact: true, why: "The PMIC on each stick manages its voltage. On DDR4 and older, the motherboard did that." },
+];
+const quizDone = (k) => QUIZZES[k].filter((q, i) => S.quiz[k + i]).length;
+const cnt = (o, n) => Array.from({ length: n }, (_, i) => i).filter((i) => o[i]).length;
+const MODULES = [
+  { id: "basics", n: "1", title: "Anatomy & the Notch", icon: "🔍", items: () => [quizDone("basics"), QUIZZES.basics.length] },
+  { id: "history", n: "2", title: "The History", icon: "📜", items: () => [quizDone("history") + (S.order ? 1 : 0), QUIZZES.history.length + 1] },
+  { id: "identify", n: "3", title: "Spot the Generation", icon: "🎯", items: () => [cnt(S.ids, ID_ROUNDS.length), ID_ROUNDS.length] },
+  { id: "speed", n: "4", title: "Speed, Timings & Latency", icon: "⏱️", items: () => [quizDone("speed") + cnt(S.lat, LAT_ROUNDS.length), QUIZZES.speed.length + LAT_ROUNDS.length] },
+  { id: "channels", n: "5", title: "Dual Channel", icon: "🛣️", items: () => [quizDone("channels") + cnt(S.slots, SLOT_ROUNDS.length), QUIZZES.channels.length + SLOT_ROUNDS.length] },
+  { id: "install", n: "6", title: "Install Simulator", icon: "🛠️", items: () => [cnt(S.levels, LEVELS.length), LEVELS.length] },
+  { id: "facts", n: "7", title: "Fun Facts: the RDRAM Story", icon: "🎮", items: () => [quizDone("facts") + cnt(S.myth, MYTHS.length), QUIZZES.facts.length + MYTHS.length] },
+];
+const modDone = (m) => { const [a, b] = m.items(); return a === b; };
+const certReady = () => quizDone("basics") === QUIZZES.basics.length && cnt(S.ids, ID_ROUNDS.length) === ID_ROUNDS.length && cnt(S.levels, LEVELS.length) === LEVELS.length;
+
+const BADGES = [
+  { id: "notch", icon: "🔑", name: "Key Master", desc: "Identified every generation by its notch", test: () => cnt(S.ids, ID_ROUNDS.length) === ID_ROUNDS.length },
+  { id: "time", icon: "⏳", name: "Time Traveler", desc: "Put the history in order", test: () => S.order },
+  { id: "lat", icon: "⏱️", name: "Latency Lawyer", desc: "Won every latency matchup", test: () => cnt(S.lat, LAT_ROUNDS.length) === LAT_ROUNDS.length },
+  { id: "dual", icon: "🛣️", name: "Two Lanes", desc: "Mastered dual-channel slots", test: () => cnt(S.slots, SLOT_ROUNDS.length) === SLOT_ROUNDS.length },
+  { id: "click", icon: "✅", name: "Double Click", desc: "Completed every simulator job", test: () => cnt(S.levels, LEVELS.length) === LEVELS.length },
+  { id: "n64", icon: "🎮", name: "Retro Gamer", desc: "Finished the RDRAM story", test: () => modDone(MODULES[6]) },
+  { id: "cert", icon: "🏅", name: "Certified", desc: "Passed the memory certification", test: () => !!S.cert },
+];
+function checkBadges() {
+  BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } });
+  save();
+}
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n; toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp); if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || ""); el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|memory-lane";
+  let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6);
+}
+const today = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+// ---------- shared ----------
+function quizHTML(key) {
+  return QUIZZES[key].map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}"><div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${seededOrder(q.opts.length, id + "|ml44").map((j) => `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(q.opts[j])}</button>`).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = QUIZZES[key][qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id]; S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done"); save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else {
+    b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save();
+    why.innerHTML = "<b>Not that one.</b> Try again."; why.className = "why wrong"; why.hidden = false;
+  }
+}
+const pager = (prev, next) => `<div class="pager">${prev ? `<a class="btn ghost" href="${prev[0]}">← ${prev[1]}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="${next[0]}">${next[1]} →</a>` : ""}</div>`;
+const modHead = (n, title, intro) => `<section class="page-head"><div class="eyebrow">Module ${n}</div><h2>${title}</h2><p>${intro}</p></section>`;
+
+// ---------- 1. basics ----------
+function viewBasics() {
+  return modHead(1, "Anatomy & the Notch", "RAM is the computer's <b>working memory</b>. Think of a desk: the drive is the filing cabinet where everything is stored, and RAM is the desk top where you spread out what you're working on right now. A bigger desk means more open at once. A faster desk means you grab things quicker. Clear the desk (power off) and it's empty.") + `
+  <div class="callout tip"><div class="callout-label">Names you'll see</div>
+  <b>DIMM</b> = <b>D</b>ual <b>I</b>nline <b>M</b>emory <b>M</b>odule: the standard desktop stick. “Dual inline” means the gold contacts on the front and back are <i>separate</i> connections, so one stick can talk to the CPU 64 bits at a time.
+  Older <b>SIMMs</b> (<b>S</b>ingle <b>I</b>nline) had the same signal on both sides. Laptops use <b>SO-DIMMs</b> (<b>S</b>mall <b>O</b>utline DIMMs), a shorter design with its own pin count.</div>
+  <figure class="fig anat">${stickSVG("ddr4", { label: true })}
+    <div class="anat-labels"><span><b>Chips</b> hold the data</span><span><b>Gold contacts</b> (pins) touch the slot</span><span><b>Notch</b> = the key</span><span><b>Side cut-outs</b> are where the latches grab</span><span><b>Label</b>: type, size, speed</span></div></figure>
+  <div class="callout tip"><div class="callout-label">The notch is a key</div>
+  Every generation puts its notch in a different spot, and every slot has a bump in the matching spot. The right stick, facing the right way, slides straight in. The wrong generation, or the right one turned backwards, simply doesn't line up. <b>Nothing should ever need forcing.</b></div>
+  <div class="figs2">
+    <figure class="fig">${slotSVG("ddr4", { stick: "ddr4", pos: "above", open: true, hlKey: true })}<figcaption><b>Lined up:</b> the notch is right above the slot's bump.</figcaption></figure>
+    <figure class="fig">${slotSVG("ddr4", { stick: "ddr4", flip: true, pos: "rest", bad: true })}<figcaption><b>Turned around:</b> the notch misses the bump, so the stick rests on it, tilted, and won't go down. Lift it out and turn it around.</figcaption></figure>
+  </div>
+  <h3 class="sub">Reading the slots</h3>
+  <p>Most desktop boards have 4 memory slots. Each one has a label printed on the board next to it, usually <b>A1, A2, B1, B2</b> (some boards say <b>DIMM_A1</b> and so on). The <b>letter is the channel</b> (A or B: two separate paths to the CPU) and the <b>number is the position</b> in that channel. You'll use these labels in rule 3 and in Module 5.</p>
+  <div class="board-wrap">${boardSVG({})}</div>
+  <h3 class="sub">The 6 install rules</h3>
+  <ol class="rules">
+    <li><b>Power off, unplug, touch the metal case.</b><span>Static electricity can kill RAM without you ever feeling it.</span></li>
+    <li><b>Right generation.</b><span>The board takes one type: DDR4 boards take DDR4 only, DDR5 boards take DDR5 only. Check the manual or the slot's key.</span></li>
+    <li><b>Right slots.</b><span>For 2 sticks, most boards want slots A2 and B2: the 2nd and 4th slots counting from the CPU. The manual has a table.</span></li>
+    <li><b>Open the latches, then line the notch up with the bump.</b><span>Hold the stick by its edges. Don't touch the gold contacts.</span></li>
+    <li><b>Press both ends down at the same time, firmly, until both latches click.</b><span>Thumbs on the top edge, one near each end. It takes a solid push. Let the stick close the latches; don't snap them shut by hand.</span></li>
+    <li><b>Won't go in? Stop and check.</b><span>Wrong type, wrong way around, or a latch still closed. More force won't fix any of those.</span></li>
+  </ol>
+  <div class="callout warn"><div class="callout-label">The real problem: half-seated sticks</div>RAM needs a solid push, more than most people expect. The most common mistake isn't breaking anything. It's a stick that's <b>not all the way in</b>: one end a little high, or latches snapped shut by hand on a stick that never went down. The PC then won't start, beeps, or shows less memory than it should. Push both ends at the same time until both latches close by themselves, then look along the stick: it should be level, with no gold showing.</div>
+  <h3 class="sub">Desktop vs laptop</h3>
+  <div class="figs2"><figure class="fig">${stickSVG("ddr4", { label: true })}<figcaption><b>DIMM</b> (desktop): about 133 mm long. DDR4 has 288 pins.</figcaption></figure>
+  <figure class="fig">${soSVG("ddr4", { label: true, scale: true })}<figcaption><b>SO-DIMM</b> (laptop), drawn to the same scale: about 68 mm long, with half-moon cut-outs on the sides where the laptop's metal clips grab. DDR4 SO-DIMMs have 260 pins.</figcaption></figure></div>
+  <p><b>Laptop RAM follows the same generations.</b> There are DDR3, DDR4 and DDR5 SO-DIMMs, and the same rule applies: a DDR4 laptop takes DDR4 SO-DIMMs only. Each generation's SO-DIMM has its own notch position and pin count, different from the desktop version:</p>
+  <div class="tbl-wrap"><table><thead><tr><th>Generation</th><th>Desktop DIMM</th><th>Laptop SO-DIMM</th></tr></thead><tbody>
+    <tr><td>DDR3</td><td>240 pins</td><td>204 pins</td></tr><tr><td>DDR4</td><td>288 pins</td><td>260 pins</td></tr><tr><td>DDR5</td><td>288 pins</td><td>262 pins</td></tr></tbody></table></div>
+  <div class="figs3">${["ddr3", "ddr4", "ddr5"].map((g) => `<figure class="fig">${soSVG(g, { label: true })}</figure>`).join("")}</div>
+  <p>Many thin laptops, tablets and all phones use <b>LPDDR</b> (Low Power DDR, like LPDDR4X or LPDDR5) instead. It's the same family, but the chips are soldered to the board, so it can't be upgraded.</p>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("basics")}` + pager(["#home", "Home"], ["#history", "2. The History"]);
+}
+
+// ---------- 2. history ----------
+let ORDER = null;
+function viewHistory() {
+  const cards = GENS.map((g) => `<div class="gen"><div class="gen-art">${stickSVG(g.type, { label: true })}</div><div class="gen-body"><div class="gen-year">${g.year}</div><h4>${g.title}</h4>
+    <div class="gen-meta"><span>${g.pins}</span><span>${g.volts}</span><span>${g.speed}</span></div><ul>${g.facts.map((f) => `<li>${f}</li>`).join("")}</ul></div></div>`).join("");
+  return modHead(2, "The History", "From the 72-pin SIMMs in 1990s PCs to DDR5. Each generation got faster and used less power, and each one moved the notch so it couldn't go in the wrong board.") + `
+  <p class="muted">The years show when each type was <b>common in new PCs</b> from the big computer makers, not when it was invented or when the last stick was made. They're approximate: old types hang on for years in repairs, industrial gear and budget machines.</p>
+  <div class="timeline">${cards}</div>
+  <h2 class="sec-title">⏳ Put them in order</h2><p class="muted">Tap the generations from <b>oldest to newest</b>.</p>
+  <div class="card" id="order-game"></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("history")}` + pager(["#basics", "1. Anatomy"], ["#identify", "3. Spot the Generation"]);
+}
+function renderOrder() {
+  const box = $("#order-game"); if (!box) return;
+  if (!ORDER) ORDER = { pool: shuffle(GENS.map((g) => g.type)), done: [] };
+  const name = (t) => GENS.find((g) => g.type === t).title;
+  box.innerHTML = `<div class="order-done">${ORDER.done.map((t, i) => `<span class="chip done">${i + 1}. ${esc(name(t))}</span>`).join("") || `<span class="muted">Your timeline will build here.</span>`}</div>
+    <div class="order-pool">${ORDER.pool.filter((t) => !ORDER.done.includes(t)).map((t) => `<button class="pool-card" data-act="order" data-t="${t}"><div>${stickSVG(t, {})}</div><b>${esc(name(t))}</b></button>`).join("")}</div>
+    <div class="fb" id="order-fb" aria-live="polite"></div>
+    ${ORDER.done.length === GENS.length ? `<button class="btn ghost sm" data-act="order-again">Shuffle and play again</button>` : ""}`;
+}
+function orderPick(t) {
+  const next = GENS[ORDER.done.length].type, fb = () => $("#order-fb");
+  if (t === next) {
+    ORDER.done.push(t); renderOrder();
+    if (ORDER.done.length === GENS.length) { fb().className = "fb right"; fb().innerHTML = "✓ Perfect timeline!"; if (!S.order) { S.order = true; save(); addXP(XP.order, "timeline"); } }
+  } else {
+    const g = GENS.find((x) => x.type === t);
+    fb().className = "fb wrong"; fb().innerHTML = `✗ Not yet. ${esc(g.title)} showed up in PCs around ${g.start}. What came before it?`;
+  }
+}
+
+// ---------- 3. identify ----------
+let IDI = 0;
+function viewIdentify() {
+  if (IDI >= ID_ROUNDS.length) IDI = 0;
+  const f = ID_ROUNDS.findIndex((r, i) => !S.ids[i]); if (S.ids[IDI] && f >= 0) IDI = f;
+  return modHead(3, "Spot the Generation", "No labels. Look at the notch (where it sits compared to the dashed center line), the number of notches, and any giveaways like a heat spreader, a curved edge or a power chip.") + `
+  <div class="card notch-chart"><h4>Notch finder</h4>
+  ${ID_CHOICES.map((t) => `<div class="nc-row"><div class="nc-art">${stickSVG(t, { center: true })}</div><div><b>${MODS[t].name}</b><br><span class="muted">${ID_TIPS[t]}</span></div></div>`).join("")}</div>
+  <div class="dots">${ID_ROUNDS.map((r, i) => `<button class="dot${i === IDI ? " cur" : ""}${S.ids[i] ? " done" : ""}" data-act="id-go" data-i="${i}">${S.ids[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card id-stage">
+    <div class="pg-q">Round ${IDI + 1} of ${ID_ROUNDS.length}: what generation is this?${ID_ROUNDS[IDI].flip ? ` <span class="muted">(Careful: this one is turned around.)</span>` : ""}</div>
+    <div class="id-art">${stickSVG(ID_ROUNDS[IDI].type, { flip: ID_ROUNDS[IDI].flip, center: true })}</div>
+    <div class="opts four">${ID_CHOICES.map((t) => `<button class="opt" data-act="id-pick" data-t="${t}">${MODS[t].name}</button>`).join("")}</div>
+    <div class="fb" id="id-fb" aria-live="polite"></div>
+  </div>` + pager(["#history", "2. The History"], ["#speed", "4. Speed & Latency"]);
+}
+let ID_MISS = false;
+function idPick(b) {
+  const r = ID_ROUNDS[IDI], t = b.dataset.t, fb = $("#id-fb");
+  if (t === r.type) {
+    $$(".id-stage .opt").forEach((o) => { o.disabled = true; }); b.classList.add("right");
+    fb.className = "fb right";
+    const last = ID_ROUNDS.every((x, i) => i === IDI || S.ids[i]);
+    fb.innerHTML = `✓ ${ID_TIPS[t]}${r.flip ? " Turned around, the notch is mirrored to the other side of center." : ""} ` + (last ? `<a class="btn primary sm" href="#speed">Next module →</a>` : `<button class="btn primary sm" data-act="id-next">Next →</button>`);
+    if (!S.ids[IDI]) { S.ids[IDI] = true; save(); if (!ID_MISS) addXP(XP.id, "identified"); else { checkBadges(); renderNav(); } }
+    ID_MISS = false;
+  } else {
+    ID_MISS = true; b.classList.add("wrong"); b.disabled = true;
+    fb.className = "fb wrong"; fb.innerHTML = `✗ Not ${MODS[t].name}. ${ID_TIPS[t].split(":")[0]}. Compare with the notch finder above.`;
+  }
+}
+
+// ---------- 4. speed ----------
+let LATI = 0;
+const latNs = (mt, cl) => cl * 2000 / mt;
+const bw = (mt) => mt * 8 / 1000;
+const f1 = (n) => (Math.round(n * 10) / 10).toFixed(1);
+function viewSpeed() {
+  if (LATI >= LAT_ROUNDS.length) LATI = 0;
+  const f = LAT_ROUNDS.findIndex((r, i) => !S.lat[i]); if (S.lat[LATI] && f >= 0) LATI = f;
+  return modHead(4, "Speed, Timings & Latency", "Two numbers on every RAM label tell you how it performs: the <b>speed</b> (how much data per second) and the <b>timings</b> (how long it waits before answering). The calculator does all the math for you.") + `
+  <div class="tbl-wrap"><table><thead><tr><th>On the label</th><th>What it means</th></tr></thead><tbody>
+    <tr><td><code>DDR5-6000</code></td><td><b>Speed</b>: 6000 million transfers per second (MT/s). People often say “6000 MHz,” but the real clock is half that, because DDR moves data twice per tick.</td></tr>
+    <tr><td><code>CL30</code> or <code>30-38-38-96</code></td><td><b>Timings</b>, in clock ticks. The first number, CL (CAS latency), is how many ticks the RAM waits before the first piece of data comes out. Lower is better, at the same speed.</td></tr>
+    <tr><td><code>1.35 V</code></td><td><b>Voltage</b>. Faster profiles often use a little more.</td></tr>
+    <tr><td><code>XMP</code> / <code>EXPO</code></td><td>A saved fast profile. RAM starts at the slower standard (JEDEC) speed until you <b>turn the profile on in the BIOS</b>.</td></tr>
+  </tbody></table></div>
+  <h3 class="sub">The four timing numbers</h3>
+  <p>Inside each chip, data sits in a grid of <b>rows</b> and <b>columns</b>, like a giant spreadsheet. To read something, the RAM has to open the right row, then pick the column. A label like <code>30-38-38-96</code> lists how many clock ticks each part of that takes. Lower is quicker.</p>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Name</th><th>In plain words</th></tr></thead><tbody>
+    <tr><td><b>30</b></td><td>CL · CAS latency</td><td>The row is already open: how long until the data from the chosen column comes out. The most-quoted number.</td></tr>
+    <tr><td><b>38</b></td><td>tRCD · row to column delay</td><td>How long it takes to open a new row before you can pick a column in it.</td></tr>
+    <tr><td><b>38</b></td><td>tRP · row precharge</td><td>How long it takes to close the open row so a different one can be opened.</td></tr>
+    <tr><td><b>96</b></td><td>tRAS · row active time</td><td>The minimum time a row has to stay open before it can be closed.</td></tr>
+  </tbody></table></div>
+  <p class="muted">There are dozens more timings in the BIOS, but these four are the ones printed on the box. XMP/EXPO sets all of them for you.</p>
+  <div class="callout tip"><div class="callout-label">Why CL alone can fool you</div>A faster stick has shorter clock ticks. So DDR4-3600 at CL18 waits 18 short ticks, and DDR4-3200 at CL16 waits 16 longer ticks. They end up waiting the <b>same</b> amount of real time. To compare, you need the real time in nanoseconds, which the calculator shows.</div>
+  <div class="card calc"><h4>🧮 Latency calculator</h4>
+    <div class="calc-row"><label>Speed (MT/s)<input id="c-mt" type="number" min="100" max="12000" step="100" value="3200"></label><label>CL<input id="c-cl" type="number" min="2" max="80" value="16"></label></div>
+    <div id="c-out"></div></div>
+  <h2 class="sec-title">⚡ Which kit answers first?</h2><p class="muted">Use the calculator if you want. Pick the kit with the <b>lower real latency</b>.</p>
+  <div class="dots">${LAT_ROUNDS.map((r, i) => `<button class="dot${i === LATI ? " cur" : ""}${S.lat[i] ? " done" : ""}" data-act="lat-go" data-i="${i}">${S.lat[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card" id="lat-stage">${latRoundHTML()}</div>
+  <h3 class="sub">Low power memory</h3>
+  <p>Each generation lowered the voltage: <b>5 V</b> (EDO) → <b>3.3 V</b> (SDRAM) → <b>2.5 V</b> (DDR) → <b>1.8 V</b> (DDR2) → <b>1.5 V</b> (DDR3) → <b>1.2 V</b> (DDR4) → <b>1.1 V</b> (DDR5). Less voltage means less power and heat. Laptops went further with <b>DDR3L</b> (1.35 V) and phones use <b>LPDDR</b> (Low Power DDR), soldered right next to the processor.</p>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("speed")}` + pager(["#identify", "3. Spot the Generation"], ["#channels", "5. Dual Channel"]);
+}
+function latRoundHTML() {
+  const r = LAT_ROUNDS[LATI];
+  const kit = (k, side) => `<button class="kit" data-act="lat-pick" data-side="${side}"><span class="kit-gen">Kit ${side.toUpperCase()}</span><b>${k[0]}-${k[1]}</b><span>CL${k[2]}</span></button>`;
+  return `<div class="pg-q">Matchup ${LATI + 1} of ${LAT_ROUNDS.length}</div><div class="kits">${kit(r.a, "a")}<span class="vs">vs</span>${kit(r.b, "b")}</div>
+    <div class="row-c"><button class="btn ghost" data-act="lat-pick" data-side="same">They're the same</button><button class="btn ghost sm" data-act="lat-fill">Load A into calculator</button><button class="btn ghost sm" data-act="lat-fill" data-b="1">Load B into calculator</button></div>
+    <div class="fb" id="lat-fb" aria-live="polite"></div>`;
+}
+function renderCalc() {
+  const mt = +($("#c-mt") || {}).value, cl = +($("#c-cl") || {}).value, out = $("#c-out");
+  if (!out) return;
+  if (!(mt > 0 && cl > 0)) { out.innerHTML = `<span class="muted">Enter a speed and a CL.</span>`; return; }
+  const ns = latNs(mt, cl), b = bw(mt);
+  out.innerHTML = `<div class="calc-res"><div><span class="big">${f1(ns)} ns</span><span>real latency: time before the first data arrives (lower is better)</span><div class="bar"><i style="width:${Math.min(100, ns / 20 * 100)}%"></i></div></div>
+    <div><span class="big">${f1(b)} GB/s</span><span>bandwidth per stick (one channel). Dual channel: <b>${f1(b * 2)} GB/s</b></span><div class="bar g"><i style="width:${Math.min(100, b / 64 * 100)}%"></i></div></div></div>`;
+}
+let LAT_MISS = false;
+function latPick(side) {
+  const r = LAT_ROUNDS[LATI], A = latNs(r.a[1], r.a[2]), B = latNs(r.b[1], r.b[2]);
+  const ans = Math.abs(A - B) < 0.05 ? "same" : A < B ? "a" : "b";
+  const fb = $("#lat-fb");
+  const nm = (k) => `${k[0]}-${k[1]} CL${k[2]}`;
+  if (side === ans) {
+    let msg;
+    if (ans === "same") {
+      msg = `<b>Right: they tie.</b> Kit A waits ${f1(A)} ns and Kit B waits ${f1(B)} ns. The faster kit has shorter clock ticks, but it waits more of them, so it comes out even.`;
+    } else {
+      const W = ans === "a" ? r.a : r.b, Lk = ans === "a" ? r.b : r.a, wNs = Math.min(A, B), lNs = Math.max(A, B);
+      msg = `<b>Right: Kit ${ans.toUpperCase()} (${nm(W)}) answers first</b>, in ${f1(wNs)} ns. Kit ${ans === "a" ? "B" : "A"} (${nm(Lk)}) takes ${f1(lNs)} ns.`;
+      if (W[1] < Lk[1]) msg += ` The winner is the <i>slower</i> kit: its CL is low enough to make up for its longer clock ticks. But the ${Lk[0]}-${Lk[1]} kit still moves more data per second (${f1(bw(Lk[1]))} vs ${f1(bw(W[1]))} GB/s). Latency and bandwidth are two different things.`;
+      else msg += ` It wins on both: shorter ticks <i>and</i> a quick answer, plus more data per second (${f1(bw(W[1]))} vs ${f1(bw(Lk[1]))} GB/s).`;
+    }
+    fb.className = "fb right";
+    fb.innerHTML = `<div>✓ ${msg}</div>` + (LAT_ROUNDS.every((x, i) => i === LATI || S.lat[i]) ? "" : `<button class="btn primary sm" data-act="lat-next">Next →</button>`);
+    $$("#lat-stage [data-act=lat-pick]").forEach((x) => { x.disabled = true; });
+    if (!S.lat[LATI]) { S.lat[LATI] = true; save(); if (!LAT_MISS) addXP(XP.lat, "latency"); else { checkBadges(); renderNav(); } }
+    LAT_MISS = false;
+  } else { LAT_MISS = true; fb.className = "fb wrong"; fb.innerHTML = "<div>✗ Not quite. Load each kit into the calculator and compare the nanoseconds: lower means it answers first.</div>"; }
+}
+
+// ---------- 5. channels ----------
+let SLI = 0, SLSEL = new Set(), LANES = null;
+function viewChannels() {
+  if (SLI >= SLOT_ROUNDS.length) SLI = 0;
+  const f = SLOT_ROUNDS.findIndex((r, i) => !S.slots[i]); if (S.slots[SLI] && f >= 0) SLI = f;
+  SLSEL = new Set();
+  return modHead(5, "Dual Channel", "The CPU talks to memory through <b>channels</b>: think of them as highway lanes. Most desktop boards have two (A and B). One stick per channel lets the CPU use both lanes at once, for about twice the data per second.") + `
+  <div class="card lanes-card"><div class="lane-btns">
+    <button class="btn" data-act="lane" data-m="one">1 stick</button>
+    <button class="btn" data-act="lane" data-m="single">2 sticks in A1 + A2</button>
+    <button class="btn" data-act="lane" data-m="dual">2 sticks in A2 + B2</button></div>
+    <canvas id="lanes" aria-label="Animation of data moving through memory channels"></canvas>
+    <div class="lane-cap" id="lane-cap"></div></div>
+  <div class="callout tip"><div class="callout-label">How to find the right slots</div>Look in the motherboard manual for a table like “Recommended memory configuration.” For two sticks on most 4-slot boards, it's <b>A2 and B2</b>: the 2nd and 4th slots counting from the CPU. Matching slot colors often show the pairs.</div>
+  <h2 class="sec-title">🧩 Slot game</h2>
+  <div class="dots">${SLOT_ROUNDS.map((r, i) => `<button class="dot${i === SLI ? " cur" : ""}${S.slots[i] ? " done" : ""}" data-act="sl-go" data-i="${i}">${S.slots[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card slot-game"><div class="pg-q">${SLOT_ROUNDS[SLI].q} <span class="muted">Tap slots, then confirm.</span></div>
+    <div class="board-wrap" id="sl-board">${boardSVG({ sel: SLSEL })}</div>
+    <div class="row-c"><button class="btn primary" data-act="sl-confirm">Confirm</button><button class="btn ghost" data-act="sl-clear">Clear</button></div>
+    <div class="fb" id="sl-fb" aria-live="polite"></div></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("channels")}` + pager(["#speed", "4. Speed & Latency"], ["#install", "6. Install Simulator"]);
+}
+function slotToggle(s) {
+  if (SLSEL.has(s)) SLSEL.delete(s); else SLSEL.add(s);
+  $("#sl-board").innerHTML = boardSVG({ sel: SLSEL });
+}
+let SL_MISS = false;
+function slotConfirm() {
+  const want = correctSlots(SLOT_ROUNDS[SLI].n), fb = $("#sl-fb");
+  const ok = SLSEL.size === want.length && want.every((w) => SLSEL.has(w));
+  if (ok) {
+    fb.className = "fb right";
+    fb.innerHTML = `✓ ${want.join(" + ")}. ${SLOT_ROUNDS[SLI].n === 2 ? "One stick on each channel: dual channel." : SLOT_ROUNDS[SLI].n === 1 ? "Most manuals put a single stick in A2." : "All four: two sticks per channel, still dual channel."} ` + (SLOT_ROUNDS.every((x, i) => i === SLI || S.slots[i]) ? "" : `<button class="btn primary sm" data-act="sl-next">Next →</button>`);
+    if (!S.slots[SLI]) { S.slots[SLI] = true; save(); if (!SL_MISS) addXP(XP.slot, "slots"); else { checkBadges(); renderNav(); } }
+    SL_MISS = false;
+  } else {
+    SL_MISS = true; fb.className = "fb wrong";
+    const sel = [...SLSEL];
+    let why = `This one needs ${want.length} slot${want.length > 1 ? "s" : ""}.`;
+    if (SLSEL.size === want.length && want.length === 2 && sel.every((s) => s[0] === sel[0][0])) why = "Both of those are on the same channel, so it would run in single channel. Use one slot from A and one from B.";
+    else if (SLSEL.size === want.length && want.length === 2) why = "Right idea, one per channel, but most manuals want the 2nd and 4th slots (A2 + B2).";
+    else if (want.length === 1 && SLSEL.size === 1) why = "That slot works on some boards, but most manuals say a single stick goes in A2.";
+    fb.innerHTML = `✗ ${why}`;
+  }
+}
+// lane animation
+function startLanes(mode) {
+  const cv = $("#lanes"); if (!cv) return;
+  if (LANES) cancelAnimationFrame(LANES.raf);
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, Hh = Math.round(W * 0.36);
+  cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
+  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  LANES = { mode, packets: [], t0: performance.now(), last: 0, moved: 0, raf: 0 };
+  $$("[data-act=lane]").forEach((b) => b.classList.toggle("primary", b.dataset.m === mode));
+  const caps = { one: "One stick: one lane. 25.6 GB/s (DDR4-3200).", single: "Two sticks on the same channel: still one lane, they take turns. 25.6 GB/s.", dual: "One stick per channel: two lanes at once. 51.2 GB/s." };
+  $("#lane-cap").innerHTML = caps[mode];
+  const laneY = mode === "dual" ? [Hh * 0.35, Hh * 0.68] : [Hh * 0.5];
+  const sticks = mode === "one" ? [{ y: Hh * 0.5, lane: 0, label: "A2" }] : mode === "single" ? [{ y: Hh * 0.32, lane: 0, label: "A1" }, { y: Hh * 0.68, lane: 0, label: "A2" }] : [{ y: Hh * 0.35, lane: 0, label: "A2" }, { y: Hh * 0.68, lane: 1, label: "B2" }];
+  const cpuX = W * 0.12, memX = W * 0.8, speed = W * 0.28;
+  let turn = 0;
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - (LANES.lastT || now)) / 1000); LANES.lastT = now;
+    LANES.acc = (LANES.acc || 0) + dt;
+    if (LANES.acc > 0.28) {
+      LANES.acc = 0;
+      if (mode === "dual") { sticks.forEach((s) => LANES.packets.push({ x: memX, y: laneY[s.lane], c: s.lane ? "#5fb3ff" : "#ffd23f" })); }
+      else { const s = sticks[turn++ % sticks.length]; LANES.packets.push({ x: memX, y: laneY[0], c: s.label === "A2" ? "#ffd23f" : "#ff9f43" }); }
+    }
+    ctx.clearRect(0, 0, W, Hh);
+    ctx.fillStyle = "#132219"; ctx.fillRect(0, 0, W, Hh);
+    laneY.forEach((y, i) => { ctx.fillStyle = "#24302a"; ctx.fillRect(cpuX, y - 12, memX - cpuX, 24); ctx.setLineDash([10, 10]); ctx.strokeStyle = "#4b5a52"; ctx.beginPath(); ctx.moveTo(cpuX, y); ctx.lineTo(memX, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "#9fb3a8"; ctx.font = "12px IBM Plex Mono, monospace"; ctx.fillText(`Channel ${i ? "B" : "A"}`, cpuX + 10, y - 16); });
+    ctx.fillStyle = "#3a4048"; ctx.fillRect(cpuX - 70, Hh * 0.2, 70, Hh * 0.6); ctx.fillStyle = "#e8ecf1"; ctx.font = "700 14px Arial"; ctx.textAlign = "center"; ctx.fillText("CPU", cpuX - 35, Hh * 0.52); ctx.textAlign = "left";
+    sticks.forEach((s) => { ctx.fillStyle = "#1f6b45"; ctx.fillRect(memX, s.y - 14, W * 0.14, 28); ctx.fillStyle = "#e2b33c"; ctx.fillRect(memX, s.y + 8, W * 0.14, 6); ctx.fillStyle = "#fff"; ctx.font = "12px IBM Plex Mono, monospace"; ctx.fillText(s.label, memX + 6, s.y + 4); });
+    LANES.packets.forEach((p) => { p.x -= speed * dt; ctx.fillStyle = p.c; ctx.fillRect(p.x - 9, p.y - 7, 18, 14); });
+    const before = LANES.packets.length; LANES.packets = LANES.packets.filter((p) => p.x > cpuX); LANES.moved += before - LANES.packets.length;
+    ctx.fillStyle = "#e8ecf1"; ctx.font = "13px IBM Plex Mono, monospace"; ctx.fillText(`data delivered: ${LANES.moved}`, cpuX - 70, Hh - 10);
+    LANES.raf = requestAnimationFrame(tick);
+  };
+  LANES.raf = requestAnimationFrame(tick);
+}
+
+// ---------- 6. install simulator ----------
+let PLAY = null;
+function makeLevel(idx, cert) {
+  const src = LEVELS[idx];
+  const steps = src.steps.map((st) => Object.assign({}, st, st.pile ? { pile: cert ? shuffle(st.pile) : st.pile.slice() } : {}, st.t === "align" && cert ? { flip: Math.random() < 0.5 } : {}));
+  return { idx, name: src.name, fact: src.fact, hl: cert ? false : !!src.hl, steps, seed: cert ? String(Math.random()) : "p" + idx };
+}
+function startLevel(idx) { PLAY = { mode: "practice", L: makeLevel(idx, false) }; resetPlay(); renderPlay(); }
+function startCert() { const order = shuffle(LEVELS.map((l, i) => i)).slice(0, CERT_COUNT); PLAY = { mode: "cert", order, pos: 0, L: makeLevel(order[0], true) }; resetPlay(); renderPlay(); }
+function resetPlay() { Object.assign(PLAY, { si: 0, mistakes: 0, msg: "", done: false }); enterStep(); }
+function step() { return PLAY.L.steps[PLAY.si]; }
+function enterStep() {
+  const st = step(); if (!st) return;
+  PLAY.sub = "main"; PLAY.sel = new Set(); PLAY.flip = !!st.flip; PLAY.latch = false;
+  if (st.t === "find") PLAY.badSide = seeded(PLAY.L.seed + "f")() < 0.5 ? "A2" : "B2";
+}
+function nextStep() {
+  PLAY.si++;
+  if (PLAY.si >= PLAY.L.steps.length) { finishLevel(); return; }
+  enterStep(); renderPlay();
+}
+function finishLevel() {
+  const P = PLAY, L = P.L;
+  P.done = true;
+  if (P.mode === "practice") {
+    const perfect = P.mistakes === 0, prev = S.levels[L.idx];
+    if (!prev) { S.levels[L.idx] = perfect ? "perfect" : "ok"; save(); addXP(perfect ? XP.perfect : XP.ok, perfect ? "perfect job" : "job complete"); }
+    else if (prev === "ok" && perfect) { S.levels[L.idx] = "perfect"; save(); addXP(XP.perfect - XP.ok, "upgraded to perfect"); }
+  } else if (P.pos + 1 >= P.order.length) { passCert(); return; }
+  renderPlay();
+}
+const STEP_NAMES = { pick: "Pick", slots: "Slots", latch: "Latches", align: "Align", press: "Press", choice: "Decide", find: "Inspect" };
+function choiceArt(art) {
+  if (!art) return "";
+  if (art === "laptop") return `<div class="stage-slot">${laptopSVG("ddr4")}</div>`;
+  if (art === "sticks") return `<div class="pile choice-pile"><div class="cp"><span>Stick A</span>${stickSVG("ddr4", {})}</div><div class="cp"><span>Stick B</span>${soSVG("ddr4", { scale: true })}</div><div class="cp"><span>Stick C</span>${soSVG("ddr5", { scale: true })}</div></div>`;
+  if (art.startsWith("slot:")) return `<div class="stage-slot">${slotSVG(art.slice(5), { open: true, crop: true })}</div>`;
+  if (art.startsWith("board:")) return `<div class="board-wrap">${boardSVG({ filled: new Set(art.slice(6).split(",")) })}</div>`;
+  if (art === "boot") return `<div class="screen"><div class="scr-black"></div><div class="scr-cap">Fans spinning · power light on · no picture yet</div></div>`;
+  if (art === "bios") return `<div class="screen bios"><div>MEMORY</div><div>Installed: <b>32 GB</b> (2 × 16 GB)</div><div>Speed: <b>4800 MT/s</b></div><div>Profile: <b>Disabled</b></div></div>`;
+  return "";
+}
+function playHTML() {
+  const P = PLAY, L = P.L, cert = P.mode === "cert", st = step();
+  const chips = L.steps.map((s, i) => `<span class="chip${P.done || i < P.si ? " done" : i === P.si ? " cur" : ""}">${i + 1}. ${STEP_NAMES[s.t]}</span>`).join("");
+  let stage = "", coach = "", actions = "", cls = "";
+  const hl = L.hl && !cert;
+  if (P.done) {
+    cls = "good";
+    const perfect = P.mistakes === 0;
+    coach = cert ? `<b>Done. ${P.pos + 1} of ${P.order.length} jobs complete.</b>` : `<b>${perfect ? "★ Perfect job." : "✓ Job complete."}</b> <span class="fact">${L.fact}</span>`;
+    const lastSeat = L.steps.slice().reverse().find((s) => s.t === "press");
+    stage = lastSeat ? `<div class="stage-slot">${slotSVG(lastSeat.board, { stick: lastSeat.board, pos: "in", latchL: true, latchR: true })}</div>` : "";
+    actions = cert ? `<button class="btn primary big" data-act="cert-next">Next job →</button>` : (perfect ? "" : `<button class="btn big" data-act="level" data-i="${L.idx}">↺ Replay</button>`) + (L.idx + 1 < LEVELS.length ? `<button class="btn primary big" data-act="level" data-i="${L.idx + 1}">Next level →</button>` : `<a class="btn primary big" href="#cert" data-act="exit-play">Go to certification →</a>`);
+  } else if (st.t === "pick") {
+    coach = `<b>Pick the right stick.</b> Here's the slot on this board. Which stick's notch lines up with the bump? If none of them do, say so.${hl ? " (Look at the highlighted bump.)" : ""}`;
+    stage = `<div class="stage-slot"><div class="muted">The slot on this board:</div>${slotSVG(st.board, { open: true, crop: true, hlKey: hl })}</div><div class="pile">${st.pile.map((t, i) => `<button class="pile-stick" data-act="pick" data-t="${t}"><span>Stick ${String.fromCharCode(65 + i)}</span><div class="ps-art">${stickSVG(t, {})}</div></button>`).join("")}<button class="pile-stick none-card" data-act="pick" data-t="none"><span>Option ${String.fromCharCode(65 + st.pile.length)}</span><div class="none-txt">None of these fit this slot</div></button></div>`;
+  } else if (st.t === "slots") {
+    coach = st.filled ? `<b>Choose the slots.</b> A2 and B2 already have sticks. Where do the 2 new ones go?` : `<b>Choose the slot${st.n > 1 ? "s" : ""}.</b> You're installing <b>${st.n} stick${st.n > 1 ? "s" : ""}</b>${st.n === 2 ? " and want dual channel" : ""}. Tap, then confirm.`;
+    stage = `<div class="board-wrap" id="pl-board">${boardSVG({ sel: P.sel, filled: new Set(st.filled || []) })}</div>`;
+    actions = `<button class="btn primary big" data-act="pl-slots">Confirm slots</button>`;
+  } else if (st.t === "latch") {
+    coach = "<b>Get the slot ready.</b> What do you do before putting the stick in?";
+    stage = `<div class="stage-slot">${slotSVG(L.steps.find((s) => s.board)?.board || "ddr4", { latchL: true, latchR: true })}</div>`;
+    actions = seededOrder(3, L.seed + P.si).map((k) => [
+      `<button class="btn big" data-act="latch" data-ok="1">Push the latches open</button>`,
+      `<button class="btn big" data-act="latch" data-ok="0" data-why="With the latches closed, the stick can't go in. Open them first.">Leave the latches closed</button>`,
+      `<button class="btn big" data-act="latch" data-ok="0" data-why="Thermal paste is for the CPU and cooler, never on RAM contacts.">Put thermal paste on the contacts</button>`][k]).join("");
+  } else if (st.t === "align") {
+    const resting = P.sub === "rest";
+    coach = resting ? "<b>⚠️ It won't go down.</b> The stick is resting on the slot's bump, tilted. Lift it out and turn it around." : (cert ? "<b>Line it up, then lower it.</b>" : "<b>Line up the notch with the bump.</b> If the notch isn't over the bump, turn the stick around. Then lower it into the slot.");
+    if (resting) cls = "danger";
+    stage = `<div class="stage-slot">${slotSVG(st.board, { open: true, stick: st.board, flip: P.flip, pos: resting ? "rest" : "above", hlKey: hl && !resting, bad: resting })}</div>`;
+    actions = resting ? `<button class="btn primary big" data-act="lift">Lift it out</button>` : `<button class="btn big" data-act="turn">↻ Turn it around</button><button class="btn primary big" data-act="lower">⬇ Lower it into the slot</button>`;
+  } else if (st.t === "press") {
+    const half = P.sub === "half" || st.from === "half";
+    coach = half ? "<b>Seat it properly.</b> How do you get this stick all the way in?" : "<b>Seat it.</b> The stick is sitting in the slot, lined up. How do you push it in?";
+    stage = `<div class="stage-slot">${slotSVG(st.board, { open: !half, stick: st.board, flip: false, pos: half ? "half" : "above", latchR: half })}</div>`;
+    actions = seededOrder(3, L.seed + "p" + P.si).map((k) => [
+      `<button class="btn big" data-act="press" data-ok="1">Press both ends down at the same time until the latches click</button>`,
+      `<button class="btn big" data-act="press" data-ok="0" data-why="Latches can close on a stick that isn't all the way down. It looks installed, but the PC won't boot or won't see it. Push the stick in and let it close the latches.">Rest it in the slot and snap the latches shut by hand</button>`,
+      `<button class="btn big" data-act="press" data-ok="0" data-why="RAM needs a firm push. Stopping early leaves it half-seated, and the PC may not start.">Press gently and stop when it feels snug</button>`][k]).join("");
+  } else if (st.t === "find") {
+    coach = "<b>A classmate built this PC and it won't start.</b> Look closely at both sticks. Tap the one that's the problem.";
+    const one = (s) => `<button class="find-slot" data-act="find" data-s="${s}"><span>${s}</span>${slotSVG(st.board, { stick: st.board, pos: s === P.badSide ? "half" : "in", latchL: s !== P.badSide, latchR: true })}</button>`;
+    stage = `<div class="find-grid">${one("A2")}${one("B2")}</div>`;
+    actions = `<button class="btn big" data-act="find" data-s="neither">They both look fine</button>`;
+  } else if (st.t === "choice") {
+    coach = `<b>${st.q}</b>`;
+    stage = choiceArt(st.art);
+    actions = seededOrder(st.opts.length, L.seed + "c" + P.si).map((k) => `<button class="btn big opt-btn" data-act="choice" data-k="${k}">${esc(st.opts[k].text)}</button>`).join("");
+  }
+  const title = cert ? `Certification · job ${P.pos + 1} of ${P.order.length}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
+  return `<div class="play"><div class="play-head"><div><div class="eyebrow">${title}</div><h2>${esc(L.name)}</h2></div><button class="btn ghost sm" data-act="exit-play">✕ ${cert ? "Quit run" : "All levels"}</button></div>
+    <div class="chips">${chips}</div><div class="coach ${cls}" id="coach" aria-live="polite">${coach}${P.msg ? `<div class="coach-msg">${P.msg}</div>` : ""}</div>
+    <div class="stage">${stage}</div><div class="actions">${actions}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = playHTML(); PLAY.msg = ""; }
+function mistake(text) {
+  PLAY.mistakes++; if (PLAY.mode === "practice") S.cracked++; save();
+  if (PLAY.mode === "cert") {
+    S.certFails++; save();
+    $("#coach").innerHTML = `<b>This run is over.</b> ${text} Certification needs every job right the first time.`;
+    $("#coach").className = "coach danger";
+    $(".actions").innerHTML = `<button class="btn primary big" data-act="cert-start">Start certification over</button>`;
+    return true;
+  }
+  PLAY.msg = `✗ ${text}`; renderPlay();
+  return false;
+}
+function playAct(act, b) {
+  if (!PLAY || PLAY.done && act !== "cert-next") return false;
+  const P = PLAY, st = step();
+  if (act === "pick" && st.t === "pick") {
+    const t = b.dataset.t;
+    const right = st.none ? t === "none" : t === st.board;
+    if (right) nextStep();
+    else if (t === "none") mistake("Look again: one of these sticks does line up with the slot's bump.");
+    else mistake(`That's ${MODS[t].name}. Its notch doesn't line up with this slot's bump${st.none ? ", and neither does any other stick here" : ""}.`);
+  } else if (act === "bslot" && st.t === "slots") {
+    const s = b.dataset.slot; if (st.filled && st.filled.includes(s)) return true;
+    if (P.sel.has(s)) P.sel.delete(s); else P.sel.add(s);
+    $("#pl-board").innerHTML = boardSVG({ sel: P.sel, filled: new Set(st.filled || []) });
+  } else if (act === "pl-slots" && st.t === "slots") {
+    const want = correctSlots(st.n, st.filled), ok = P.sel.size === want.length && want.every((w) => P.sel.has(w));
+    if (ok) nextStep(); else { P.sel = new Set(); mistake(st.filled ? "The empty slots are A1 and B1: one more stick on each channel." : `For ${st.n} stick${st.n > 1 ? "s" : ""} the manual says ${want.join(" + ")}.`); }
+  } else if (act === "latch" && st.t === "latch") { if (b.dataset.ok === "1") nextStep(); else mistake(b.dataset.why); }
+  else if (act === "turn" && st.t === "align" && P.sub === "main") { P.flip = !P.flip; renderPlay(); }
+  else if (act === "lower" && st.t === "align" && P.sub === "main") {
+    if (fits(st.board, P.flip, st.board)) nextStep();
+    else { P.sub = "rest"; if (!mistake("The notch wasn't over the bump. Check it before you lower the stick.")) {} }
+  } else if (act === "lift" && st.t === "align") { P.sub = "main"; P.flip = !P.flip; P.msg = "Turned around. Now the notch is over the bump."; renderPlay(); }
+  else if (act === "press" && st.t === "press") { if (b.dataset.ok === "1") nextStep(); else mistake(b.dataset.why); }
+  else if (act === "find" && st.t === "find") {
+    if (b.dataset.s === P.badSide) { P.msg = `✓ Found it: ${P.badSide} is sitting high at one end and its latch is still open.`; nextStep(); }
+    else mistake(b.dataset.s === "neither" ? "One of them isn't all the way in. Look at the ends of each stick and the latches." : "That one is fully seated: level, with both latches closed. Check the other.");
+  } else if (act === "choice" && st.t === "choice") {
+    const o = st.opts[+b.dataset.k];
+    if (o.ok) nextStep(); else mistake(o.why);
+  } else if (act === "cert-next" && P.mode === "cert" && P.done) { P.pos++; P.L = makeLevel(P.order[P.pos], true); resetPlay(); renderPlay(); }
+  else return false;
+  return true;
+}
+function viewInstall() {
+  if (PLAY && PLAY.mode === "practice") return playHTML();
+  return modHead(6, "Install Simulator", "Eight different jobs: new builds, an upgrade, a laptop, a parts-bin repair, and a PC that won't start. Each one tests something different. A perfect job is worth 100 XP.") + `
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="level" data-i="${i}"><span class="lvl-num">Level ${i + 1}</span><b>${esc(l.name)}</b><small>${l.steps.map((s) => STEP_NAMES[s.t]).filter((v, k, a) => a.indexOf(v) === k).join(" · ")}</small><span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done (retry for ★)" : "Start →"}</span></button>`).join("")}</div>` +
+  pager(["#channels", "5. Dual Channel"], ["#facts", "7. Fun Facts"]);
+}
+function passCert() {
+  const first = !S.cert, date = today();
+  S.cert = { name: S.name, date, code: certCode(S.name, date) }; save(); PLAY = null;
+  if (first) addXP(XP.cert, "certified"); else checkBadges();
+  route();
+}
+function viewCert() {
+  if (PLAY && PLAY.mode === "cert") return playHTML();
+  const ready = certReady();
+  let body = "";
+  if (S.cert) body += `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">Certificate of completion</div><h3>${esc(S.cert.name)}</h3>
+    <p>is <b>Memory Lane certified</b>: ${CERT_COUNT} memory jobs in a row done right the first time.</p>
+    <div class="cert-meta"><span>Date: <b>${S.cert.date}</b></span><span>Code: <b>${S.cert.code}</b></span></div></div>`;
+  if (!ready) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${quizDone("basics") === QUIZZES.basics.length ? "ok" : ""}">Module 1 quick check (${quizDone("basics")}/${QUIZZES.basics.length})</li>
+    <li class="${cnt(S.ids, ID_ROUNDS.length) === ID_ROUNDS.length ? "ok" : ""}">Spot the Generation (${cnt(S.ids, ID_ROUNDS.length)}/${ID_ROUNDS.length})</li>
+    <li class="${cnt(S.levels, LEVELS.length) === LEVELS.length ? "ok" : ""}">All practice installs (${cnt(S.levels, LEVELS.length)}/${LEVELS.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>The certification run</h3><ul class="need plain"><li>${CERT_COUNT} random jobs from the simulator, sticks shuffled, some turned around.</li><li>Just like in practice, some jobs might have no matching stick. “None of these fit” is always an option.</li><li>No highlights.</li><li>One mistake ends the run.</li></ul>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name (goes on the certificate)" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">${S.cert ? "Run it again" : "Begin certification"}</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">Final</div><h2>Certification</h2><p>Prove it: ${CERT_COUNT} memory jobs in a row, each one right the first time.</p></section>${body}`;
+}
+
+// ---------- 7. facts ----------
+let MYI = 0;
+function viewFacts() {
+  if (MYI >= MYTHS.length) MYI = 0;
+  const f = MYTHS.findIndex((m, i) => !S.myth[i]); if (S.myth[MYI] && f >= 0) MYI = f;
+  return modHead(7, "Fun Facts: the RDRAM Story", "The fastest memory on paper lost the war. Here's why, and what a Nintendo 64 has to do with it.") + `
+  <div class="story">
+    <div class="st"><span class="st-n">1</span><div><h4>The big promise</h4><p>In the 1990s, a company called <b>Rambus</b> designed a new kind of memory, RDRAM. Instead of a wide, slower bus, it used a narrow bus running very fast. On paper it moved data quicker than anything else.</p></div></div>
+    <div class="st"><span class="st-n">2</span><div><h4>The Nintendo 64 (1996)</h4><p>Nintendo used RDRAM in the N64: <b>4 MB</b>, upgradeable to <b>8 MB</b> with the <b>Expansion Pak</b>. <i>Donkey Kong 64</i> came bundled with one and <i>Majora's Mask</i> required it. Without the Expansion Pak, the slot had to hold a <b>Jumper Pak</b>: Rambus memory is wired as a chain, so the signal had to pass through that slot even when it was empty. Take it out and the console won't start. Sony later used RDRAM in the <b>PlayStation 2</b> too.</p></div></div>
+    <div class="st"><span class="st-n">3</span><div><h4>Intel bets on it (1999–2000)</h4><p>Intel made RDRAM the memory for its new chipsets, and the first <b>Pentium 4</b> PCs required it, installed in pairs of RIMMs. Empty RIMM slots needed blank <b>C-RIMM</b> continuity modules, the PC version of the Jumper Pak.</p></div></div>
+    <div class="st"><span class="st-n">4</span><div><h4>The problems pile up</h4><ul>
+      <li><b>Price</b>: RDRAM cost far more than SDRAM or DDR, partly because memory makers paid Rambus a licensing fee on every chip.</li>
+      <li><b>Heat</b>: it ran hot enough to need metal heat spreaders.</li>
+      <li><b>Latency</b>: great bandwidth, but slower to deliver the first piece of data.</li>
+      <li><b>Hassle</b>: pairs, C-RIMMs in empty slots, and early Intel boards with a memory-translator chip that had a bug, leading to a recall of affected motherboards.</li>
+      <li><b>Lawsuits</b>: Rambus sued memory makers over patents, which made it very unpopular in the industry.</li></ul></div></div>
+    <div class="st"><span class="st-n">5</span><div><h4>DDR wins</h4><p><b>DDR</b> arrived in 2000. It was nearly as fast in real use, much cheaper, and anyone could make it. Intel added DDR support for the Pentium 4, and RDRAM faded out of PCs within a few years.</p><p class="moral"><b>The lesson:</b> the best spec sheet doesn't always win. Cost, heat and how easy something is to use matter just as much.</p></div></div>
+  </div>
+  <h2 class="sec-title">🧐 Myth or fact?</h2>
+  <div class="dots">${MYTHS.map((m, i) => `<button class="dot${i === MYI ? " cur" : ""}${S.myth[i] ? " done" : ""}" data-act="my-go" data-i="${i}">${S.myth[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card myth"><div class="myth-s">“${esc(MYTHS[MYI].s)}”</div>
+    <div class="row-c"><button class="btn big" data-act="myth" data-v="1">✅ Fact</button><button class="btn big" data-act="myth" data-v="0">❌ Myth</button></div>
+    <div class="fb" id="my-fb" aria-live="polite"></div></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("facts")}` + pager(["#install", "6. Install Simulator"], ["#cert", "Certification"]);
+}
+let MY_MISS = false;
+function mythPick(v) {
+  const m = MYTHS[MYI], ok = (v === "1") === m.fact, fb = $("#my-fb");
+  if (ok) {
+    fb.className = "fb right"; fb.innerHTML = `✓ <b>${m.fact ? "Fact" : "Myth"}.</b> ${m.why} ` + (MYTHS.every((x, i) => i === MYI || S.myth[i]) ? "" : `<button class="btn primary sm" data-act="my-next">Next →</button>`);
+    if (!S.myth[MYI]) { S.myth[MYI] = true; save(); if (!MY_MISS) addXP(XP.myth, "myth or fact"); else { checkBadges(); renderNav(); } }
+    MY_MISS = false;
+  } else { MY_MISS = true; fb.className = "fb wrong"; fb.innerHTML = "✗ Think again."; }
+}
+
+// ---------- home / cheat / teacher ----------
+function viewHome() {
+  const next = MODULES.find((m) => !modDone(m));
+  return `<section class="hero"><div class="hero-text"><div class="eyebrow">PC memory training · from EDO to DDR5</div><h1>Memory <span>Lane</span></h1>
+    <p>By the end of this training you'll be able to <b>identify any memory stick by its notch</b>, <b>pick the right one for a motherboard</b>, <b>put it in the right slots for dual channel</b>, and <b>seat it fully</b> so the PC actually sees it. Along the way: 30 years of RAM history, what the speed and timing numbers really mean, and some surprising stories.</p>
+    <div class="hero-cta"><a class="btn primary big" href="#${next ? next.id : "cert"}">${S.xp ? "Continue" : "Start"} →</a><a class="btn ghost big" href="#cheatsheet">📋 Quick reference</a></div></div>
+    <div class="hero-art">${stickSVG("ddr5", { label: true })}${stickSVG("ddr4", {})}${stickSVG("sdram", {})}</div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${MODULES.map((m) => { const [a, b] = m.items(); return `<a class="step-card${a === b ? " complete" : ""}" href="#${m.id}"><span class="sc-num">${a === b ? "✓" : m.n}</span><div><h3>${m.icon} ${m.title}</h3><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * a / b)}%"></div></div><span>${a}/${b}</span></div></div></a>`; }).join("")}
+    <a class="step-card${S.cert ? " complete" : ""}" href="#cert"><span class="sc-num">${S.cert ? "✓" : "🏅"}</span><div><h3>Certification</h3><p class="muted">${CERT_COUNT} perfect jobs in a row.</p></div></a></div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="12"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button><span id="reset-confirm" hidden>This erases everything in this browser. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewCheat() {
+  const rows = [
+    ["EDO / FPM", "1990 – 1998", "72 (SIMM)", "—", "5 V", "60–70 ns"],
+    ["SDRAM", "1997 – 2003", "168", "144", "3.3 V", "66–133 MHz"],
+    ["RDRAM", "1999 – 2003", "184 (RIMM)", "—", "2.5 V", "600–1066 MT/s"],
+    ["DDR", "2000 – 2006", "184", "200", "2.5 V", "200–400 MT/s"],
+    ["DDR2", "2004 – 2010", "240", "200", "1.8 V", "400–1066 MT/s"],
+    ["DDR3", "2007 – 2016", "240", "204", "1.5 V (L: 1.35 V)", "800–2133 MT/s"],
+    ["DDR4", "2014 – 2025", "288", "260", "1.2 V", "1600–3200 MT/s (XMP: more)"],
+    ["DDR5", "2021 – today", "288", "262", "1.1 V", "4800–8000+ MT/s"],
+  ];
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 Quick reference</h2><p>Eras are roughly when each type was common in new PCs from the big computer makers. Speeds are the standard (JEDEC) range; gaming kits go beyond with XMP/EXPO.</p></section>
+  <div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Era</th><th>Desktop pins</th><th>Laptop pins (SO-DIMM)</th><th>Voltage</th><th>Speeds</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td>${i === 0 ? `<b>${c}</b>` : c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="card checklist"><h3>Install checklist</h3><ul>
+    <li>Power off, unplugged, touched the metal case.</li><li>Right generation for this board (check the manual or the slot's key).</li><li>Right slots (2 sticks: usually A2 + B2).</li>
+    <li>Latches open. Notch lined up over the bump.</li><li>Pressed both ends down at the same time until <b>both</b> latches clicked by themselves.</li><li>Stick is level, gold contacts hidden evenly.</li>
+    <li>First boot: wait for memory training (DDR5). Then check the BIOS sees all of it, and turn on XMP/EXPO if wanted.</li></ul>
+    <div class="stopbox">Won't go in? <b>STOP.</b> Check the type, the direction and the latches.<br>PC won't start after? Check for a half-seated stick first.</div></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem("ml.teacher") === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacherLock() {
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+  <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return viewTeacherLock();
+  return viewTeacherInner();
+}
+function viewTeacherInner() {
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>Memory Lane is a self-paced, game-based training on PC memory: identification, compatibility, dual-channel placement and safe installation, with the history from EDO to DDR5.</p></section>
+  <div class="card prose">
+    <h3>The point of it</h3><p>Students finish able to: tell RAM generations apart by the notch, match a stick to a board, choose dual-channel slots, seat a stick fully by pressing both ends at once, spot a half-seated stick, and handle upgrades, laptops and XMP. History, speeds and timings give them the vocabulary for spec sheets and buying decisions.</p>
+    <h3>Running it (about 45–60 minutes)</h3><ol>
+      <li>Modules 1–3 (identification) and 6 (install simulator) are the core. Certification requires them.</li>
+      <li>Modules 4, 5 and 7 (speed/latency, dual channel, RDRAM story) work well as a second session or homework.</li>
+      <li>Sign-off: certificate screen, or the progress report from the Home page. The report shows how many install mistakes they made in practice.</li>
+      <li>Follow up at the bench: have students show you the notch and the slot key before they install a real stick.</li></ol>
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>The stick drawings are simplified, and the notch positions are <b>exaggerated</b> so the generations are easy to tell apart on screen. On real sticks, DDR4 and DDR5 notches are only a few millimeters apart.</li>
+      <li>A2 + B2 is the most common two-stick recommendation, but some boards differ. The board manual always wins.</li>
+      <li>Some boards have a latch on one end only. The rule is the same: press both ends at once until it clicks.</li>
+      <li>Eras are approximate: roughly when each type was standard in new PCs from major manufacturers. Old types stay in use long after.</li></ul>
+    <h3>Hosting</h3><ul><li>One HTML file, no outside dependencies except optional web fonts. Works offline.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3>
+    <p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  const lines = [`MEMORY LANE progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
+  MODULES.forEach((m) => { const [a, b] = m.items(); lines.push(`${m.n}. ${m.title}: ${a}/${b}`); });
+  lines.push(`   Practice jobs perfect: ${LEVELS.filter((l, i) => S.levels[i] === "perfect").length}/${LEVELS.length}`, `   Install mistakes in practice: ${S.cracked}`);
+  lines.push(`Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`);
+  return lines.join("\n");
+}
+
+// ---------- header/nav/events/router ----------
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`; $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) { const cur = (location.hash || "#home") === href; return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    MODULES.map((m) => { const [a, b] = m.items(); return navItem("#" + m.id, m.n, m.title, `<span class="ni-prog${a === b ? " done" : ""}">${a === b ? "✓" : a + "/" + b}</span>`); }).join("") +
+    navItem("#cert", "🏅", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#cheatsheet", "📋", "Quick Reference") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher Guide");
+}
+document.addEventListener("click", (e) => {
+  const slotEl = e.target.closest("[data-slot]");
+  if (slotEl) { if (PLAY && !PLAY.done && step() && step().t === "slots") playAct("bslot", slotEl); else if ($("#sl-board")) slotToggle(slotEl.dataset.slot); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "answer") answerQuiz(b);
+  else if (act === "order") orderPick(b.dataset.t);
+  else if (act === "order-again") { ORDER = null; renderOrder(); }
+  else if (act === "id-pick") idPick(b);
+  else if (act === "id-go") { IDI = +b.dataset.i; ID_MISS = false; rerender(); }
+  else if (act === "id-next") { const n = ID_ROUNDS.findIndex((r, i) => !S.ids[i]); IDI = n >= 0 ? n : IDI + 1; ID_MISS = false; rerender(); }
+  else if (act === "lat-pick") latPick(b.dataset.side);
+  else if (act === "lat-go") { LATI = +b.dataset.i; LAT_MISS = false; rerender(); }
+  else if (act === "lat-next") { const n = LAT_ROUNDS.findIndex((r, i) => !S.lat[i]); LATI = n >= 0 ? n : LATI + 1; LAT_MISS = false; rerender(); }
+  else if (act === "lat-fill") { const k = LAT_ROUNDS[LATI][b.dataset.b ? "b" : "a"]; $("#c-mt").value = k[1]; $("#c-cl").value = k[2]; renderCalc(); $(".calc").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  else if (act === "lane") startLanes(b.dataset.m);
+  else if (act === "sl-confirm") slotConfirm();
+  else if (act === "sl-clear") { SLSEL = new Set(); $("#sl-board").innerHTML = boardSVG({ sel: SLSEL }); }
+  else if (act === "sl-go") { SLI = +b.dataset.i; SL_MISS = false; rerender(); }
+  else if (act === "sl-next") { const n = SLOT_ROUNDS.findIndex((r, i) => !S.slots[i]); SLI = n >= 0 ? n : SLI + 1; SL_MISS = false; rerender(); }
+  else if (act === "myth") mythPick(b.dataset.v);
+  else if (act === "my-go") { MYI = +b.dataset.i; MY_MISS = false; rerender(); }
+  else if (act === "my-next") { const n = MYTHS.findIndex((m, i) => !S.myth[i]); MYI = n >= 0 ? n : MYI + 1; MY_MISS = false; rerender(); }
+  else if (act === "level") startLevel(+b.dataset.i);
+  else if (act === "exit-play") { PLAY = null; if (b.tagName !== "A") route(); }
+  else if (act === "cert-start") {
+    const n = $("#cert-name"); if (n) { S.name = n.value.trim(); save(); }
+    if (!S.name) { const m = $("#cert-msg"); if (m) m.textContent = "Enter your name first."; else { PLAY = null; route(); } return; }
+    startCert();
+  }
+  else if (act === "copy-report") { const t = reportText(), box = $("#report-box"); box.value = t; box.hidden = false; try { navigator.clipboard.writeText(t).then(() => toast("Report copied.", ""), () => { box.select(); }); } catch (err) { box.select(); } }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); try { localStorage.removeItem(LS_KEY); } catch (err) {} PLAY = null; ORDER = null; renderHeader(); route(); toast("Progress reset.", ""); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>memory-lane.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code> near the top of the script, and replace it with:</p><pre class="passline">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line;
+  }
+  else if (act === "copy-pass") { const line = $("#pass-out").dataset.line; try { navigator.clipboard.writeText(line).then(() => toast("Copied.", "")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem("ml.teacher"); } catch (err) {} route(); }
+  else if (act === "verify") { const n = $("#v-name").value, d = $("#v-date").value.trim(), c = $("#v-code").value.trim().toUpperCase(), out = $("#v-out"); out.innerHTML = !n.trim() || !d || !c ? "Fill in all three boxes." : certCode(n, d) === c ? "✅ <b>Valid.</b>" : "❌ <b>No match.</b> Check spelling and date format."; }
+  else playAct(act, b);
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  const p = $("#lock-pass").value;
+  if (passHash(p) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem("ml.teacher", TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+document.addEventListener("input", (e) => { if (e.target.id === "c-mt" || e.target.id === "c-cl") renderCalc(); });
+function rerender() { const y = window.scrollY; route(true); window.scrollTo(0, y); }
+function route(keep) {
+  if (LANES) { cancelAnimationFrame(LANES.raf); LANES = null; }
+  const h = (location.hash || "#home").slice(1);
+  if (PLAY && !((PLAY.mode === "practice" && h === "install") || (PLAY.mode === "cert" && h === "cert"))) PLAY = null;
+  const views = { basics: viewBasics, history: viewHistory, identify: viewIdentify, speed: viewSpeed, channels: viewChannels, install: viewInstall, facts: viewFacts, cert: viewCert, cheatsheet: viewCheat, teacher: viewTeacher };
+  $("#main").innerHTML = (views[h] || viewHome)();
+  if (h === "history") renderOrder();
+  if (h === "speed") renderCalc();
+  if (h === "channels") startLanes(LANE_MODE);
+  renderNav(); document.body.classList.remove("nav-open");
+  if (keep !== true) window.scrollTo(0, 0);
+}
+let LANE_MODE = "dual";
+document.addEventListener("click", (e) => { const b = e.target.closest('[data-act="lane"]'); if (b) LANE_MODE = b.dataset.m; }, true);
+window.addEventListener("hashchange", () => route());
+renderHeader(); route(); checkBadges();
+})();
+
+</script>
+</body>
+</html>
