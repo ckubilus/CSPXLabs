@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mill Quest: CNC Milling with G-code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #15191e; --bg2: #1b2026; --panel: #20262d; --panel2: #29313a; --line: #37414c;
+  --text: #edf0f3; --muted: #a3adb8; --acc: #ffd23f; --acc2: #ffe58a; --ok: #4fd08f; --bad: #ff6b6b; --warn: #ffb347;
+  --r: 14px; --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Archivo", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+a { color: var(--acc2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.005em; }
+code { font-family: var(--mono); font-size: .9em; background: #ffffff12; padding: .1em .35em; border-radius: 5px; color: var(--acc2); }
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #15191ef2; border-bottom: 1px solid var(--line); }
+.logo { font: 800 21px var(--display); color: var(--text); text-decoration: none; white-space: nowrap; letter-spacing: .01em; }
+.logo span { color: var(--acc); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; text-align: right; line-height: 1.15; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { font: 12px var(--mono); color: var(--muted); }
+.xpbar { width: 130px; height: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+#xpfill { height: 100%; width: 0; background: var(--acc); transition: width .5s; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1400px; margin: 0 auto; }
+#nav { position: sticky; top: 57px; align-self: start; height: calc(100vh - 57px); overflow-y: auto; padding: 16px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); } .nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--acc); }
+.ni-icon { width: 22px; text-align: center; } .ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 28px clamp(14px, 3vw, 40px) 80px; min-width: 0; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--acc); font-weight: 600; }
+.muted { color: var(--muted); font-size: 14px; }
+.hero { border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 4vw, 44px); background: linear-gradient(120deg, #262d35 0%, var(--bg2) 55%), var(--bg2); position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 240px; height: 240px; border-radius: 50%; border: 26px dashed #ffd23f22; }
+.hero-text { position: relative; max-width: 700px; }
+.hero h1 { font-size: clamp(46px, 8vw, 78px); margin: 6px 0 10px; } .hero h1 span { color: var(--acc); }
+.hero p { color: #d3d9e0; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.stat { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.stat-big { font: 800 26px var(--display); color: var(--acc); min-width: 48px; } .stat b { display: block; font-size: 14px; } .stat small { color: var(--muted); font-size: 12px; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.unit-card { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.unit-card:hover { border-color: var(--acc); } .unit-card.complete { border-color: #4fd08f66; } .unit-card.cap { background: linear-gradient(135deg, #3a3320, var(--panel)); border-color: #ffd23f55; }
+.uc-top { display: flex; align-items: center; gap: 8px; } .uc-icon { font-size: 22px; } .uc-num { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; } .uc-badge { margin-left: auto; }
+.unit-card h3 { margin: 8px 0 4px; font-size: 19px; } .unit-card p { margin: 0 0 12px; color: var(--muted); font-size: 14px; flex: 1; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; } .prog-bar div { height: 100%; background: var(--acc); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #ffd23f66; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+.unit-hero { display: flex; gap: 18px; align-items: center; padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(120deg, #262d35, var(--bg2) 60%); }
+.uh-icon { font-size: 58px; line-height: 1; } .unit-hero h2 { font-size: clamp(28px, 4vw, 40px); margin: 4px 0 6px; } .unit-hero p { margin: 0 0 12px; color: #d3d9e0; }
+.subnav { position: sticky; top: 57px; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0; background: #15191ef0; }
+.subnav button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font: 500 14px var(--sans); cursor: pointer; }
+.subnav button:hover { border-color: var(--acc); }
+.lesson h3 { font-size: 22px; margin: 34px 0 8px; color: var(--acc2); }
+.lesson > p, .page-head p { color: #d6dce3; max-width: 78ch; }
+.page-head h2 { font-size: clamp(28px, 4vw, 40px); margin: 6px 0 8px; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 16px 0; border: 1px solid; max-width: 82ch; }
+.callout.tip { background: #5fb3ff14; border-color: #5fb3ff55; } .callout.warn { background: #ffb34714; border-color: #ffb34777; }
+.callout-label { font: 700 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); font-weight: 700; } tr:last-child td { border-bottom: 0; }
+.fig { margin: 16px 0; max-width: 620px; } .fig-svg { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.key { font-weight: 600; } .key.rapid { color: #ff5d5d; }
+
+/* simulator */
+.sim { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; margin: 16px 0 24px; align-items: start; }
+.viewer { position: sticky; top: 112px; order: 2; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.code-col { order: 1; min-width: 0; }
+.results { order: 3; grid-column: 1 / -1; background: #11151a; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.cv-wrap { position: relative; }
+canvas { display: block; width: 100%; border-radius: 10px; touch-action: manipulation; }
+.hover { position: absolute; left: 8px; top: 6px; font: 12px var(--mono); color: #fff; background: #000a; border-radius: 6px; padding: 1px 6px; pointer-events: none; }
+.hover:empty { display: none; }
+.dro { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 4px 4px; font: 13px var(--mono); color: var(--muted); }
+.dro b { color: #e8f4ff; font-weight: 600; } .dro b.on { color: var(--ok); } .dro b.cut { color: #ff9f43; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.toolbar2 { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); padding-top: 8px; }
+.lg { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 5px; border-top: 2px solid; }
+.lg.rapid { border-top: 2px dashed #ff5d5d; } .lg.feed { border-color: #5fb3ff; } .lg.cut { border-top: 6px solid #3b434c; outline: 1px solid #6c7682; } .lg.target { border-top: 2px dashed var(--acc); }
+.editor { position: relative; background: #0f1317; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font: 14px/21px var(--mono); }
+.editor:focus-within { border-color: var(--acc); }
+.editor pre, .editor textarea { margin: 0; padding: 12px 14px; font: inherit; white-space: pre; tab-size: 2; letter-spacing: 0; }
+.editor pre { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--text); }
+.editor textarea { position: relative; display: block; width: 100%; min-height: 80px; resize: none; border: 0; outline: none; background: transparent; color: transparent; caret-color: var(--acc); overflow-x: auto; overflow-y: hidden; }
+.editor textarea::selection { background: #5fb3ff55; color: transparent; }
+.tk-c { color: #7f8c99; font-style: italic; } .tk-d { color: #7f8c99; } .tk-g { color: #7cc4ff; font-weight: 600; } .tk-m { color: #f08bd6; font-weight: 600; }
+.tk-a { color: #ffe08a; } .tk-f { color: #ffb38a; } .tk-bad { text-decoration: underline wavy #ff6b6b; text-underline-offset: 3px; }
+.cur-line { background: #ffd23f33; display: inline-block; min-width: calc(100% + 28px); margin: 0 -14px; padding: 0 14px; }
+pre.static { background: #0f1317; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font: 13.5px/1.55 var(--mono); margin: 10px 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 8px 13px; border-radius: 10px; font: 600 14px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--acc); color: #1e1a05; border-color: var(--acc); }
+.btn.ok { background: #1f5a43; border-color: #2f8a66; color: #d9ffef; }
+.btn.ghost { background: transparent; } .btn.danger { background: #742a2a; border-color: #a53e3e; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 12px 20px; font-size: 16px; }
+.out-label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; }
+.msg { padding: 6px 10px; border-radius: 8px; margin: 4px 0; font-size: 14.5px; }
+.msg.error { background: #ff6b6b18; border: 1px solid #ff6b6b55; } .msg.warn { background: #ffb34714; border: 1px solid #ffb34755; } .msg.ok { color: var(--ok); }
+.tests-head { font: 700 17px var(--display); margin-bottom: 6px; } .tests-head.pass { color: var(--ok); } .tests-head.fail { color: var(--warn); }
+.test { display: flex; gap: 8px; padding: 3px 0; font-size: 14.5px; } .test > span { width: 18px; font-weight: 700; }
+.test.pass > span { color: var(--ok); } .test.fail > span { color: var(--bad); } .test .detail { color: var(--muted); font-size: 13.5px; }
+details.msgs { margin-top: 8px; } details.msgs summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.hints .hint { margin-top: 6px; padding: 9px 12px; border-radius: 10px; background: #5fb3ff14; border: 1px solid #5fb3ff44; font-size: 14.5px; }
+.confirm { margin-top: 6px; padding: 9px 12px; border-radius: 10px; background: #ffb34714; border: 1px solid #ffb34755; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14.5px; }
+.confirm[hidden] { display: none; }
+.sol-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-top: 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px clamp(12px, 2.4vw, 22px); margin: 16px 0; }
+.card .sim { margin-bottom: 4px; }
+.card .viewer { background: var(--bg2); }
+.card-head, .drill-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card-head h4, .drill-head h4 { margin: 0; font-size: 19px; }
+.status { font: 12px var(--mono); padding: 3px 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.status.done { color: var(--ok); border-color: #4fd08f66; }
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; } .q-num { font: 800 15px var(--display); color: var(--acc); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--acc); } .opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6b6b18; opacity: .75; text-decoration: line-through; }
+.why { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6b6b12; border: 1px solid #ff6b6b44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+.drill { max-width: 820px; } .pg-q { font-size: 17px; margin: 10px 0; }
+.pg-fb { margin-top: 10px; padding: 9px 12px; border-radius: 10px; min-height: 20px; font-size: 15px; } .pg-fb:empty { display: none; }
+.pg-fb.right { background: #4fd08f18; border: 1px solid #4fd08f55; } .pg-fb.wrong { background: #ff6b6b14; border: 1px solid #ff6b6b55; }
+#pg-cv { cursor: crosshair; }
+.panel-board { background: #c9ccd0; border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+.pgroup .plabel { font: 700 11px var(--display); text-transform: uppercase; letter-spacing: .12em; color: #3a4048; margin-bottom: 6px; }
+.pbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pbtn { min-width: 86px; padding: 10px 10px; border-radius: 8px; border: 2px solid #4a515a; background: #eef0f2; color: #22272d; font: 700 12.5px var(--sans); cursor: pointer; box-shadow: 0 3px 0 #4a515a; }
+.pbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #4a515a; }
+.pbtn.cstart { background: #2fae62; color: #fff; border-color: #1c6b3c; box-shadow: 0 3px 0 #1c6b3c; }
+.pbtn.fhold { background: #ffd23f; border-color: #8d7413; box-shadow: 0 3px 0 #8d7413; }
+.pbtn.estop { width: 84px; height: 84px; min-width: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff6b6b, #c41d1d 70%); color: #fff; border: 6px solid #ffd23f; box-shadow: 0 4px 0 #7a1010; font-size: 12px; }
+.report .row, .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row input { flex: 1; min-width: 160px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 10px; background: #0f1317; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+.prose h3 { color: var(--acc2); margin-top: 24px; } .prose h3:first-child { margin-top: 4px; } .prose li { margin: 6px 0; }
+.habits li { margin: 5px 0; }
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #ffd23f88; } .toast.badge { border-color: var(--ok); }
+@media (max-width: 1100px) {
+  .sim { grid-template-columns: 1fr; }
+  .viewer { position: static; order: 1; } .code-col { order: 2; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 57px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .stats { grid-template-columns: 1fr 1fr 1fr; }
+  .editor textarea, .editor pre { font-size: 16px; } .editor { line-height: 23px; }
+}
+@media (max-width: 520px) { .unit-hero { flex-direction: column; align-items: flex-start; } .stat { flex-direction: column; text-align: center; gap: 2px; } .pbtn { min-width: 74px; font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">Mill <span>Quest</span></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout"><nav id="nav" aria-label="Course navigation"></nav><main id="main"></main></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// ============================================================
+//  MILL QUEST — Fanuc-style G-code simulator (milling, inches)
+//  Pure functions: no DOM. simulate(code) -> result; runChecks(result, check) -> list.
+// ============================================================
+const STOCK = { x0: 0, y0: 0, x1: 6, y1: 4, thick: 1 };   // work zero = lower-left top corner
+const HOME = { x: 6.5, y: 4.5, z: 4 };
+const TOOL_DIA = 0.25;
+const AXIS_WORDS = "XYZIJRQ";
+
+function arcCenter(s, e, r, cw) {
+  const dx = e.x - s.x, dy = e.y - s.y, d = Math.hypot(dx, dy);
+  if (d < 1e-9) return null;
+  const ar = Math.abs(r);
+  if (d > 2 * ar + 1e-4) return { tooSmall: true };
+  const h = Math.sqrt(Math.max(0, ar * ar - (d / 2) * (d / 2)));
+  const mx = (s.x + e.x) / 2, my = (s.y + e.y) / 2;
+  const nx = -dy / d, ny = dx / d;            // left of travel
+  let side = cw ? -1 : 1;                     // minor arc: CCW center on left, CW on right
+  if (r < 0) side = -side;                    // negative R = major arc
+  return { x: mx + side * nx * h, y: my + side * ny * h };
+}
+function arcPoints(s, e, c, cw, full) {
+  let a0 = Math.atan2(s.y - c.y, s.x - c.x), a1 = Math.atan2(e.y - c.y, e.x - c.x);
+  if (full) a1 = a0 + (cw ? -2 * Math.PI : 2 * Math.PI);
+  else if (cw) { if (a1 >= a0 - 1e-9) a1 -= 2 * Math.PI; }
+  else { if (a1 <= a0 + 1e-9) a1 += 2 * Math.PI; }
+  const r = Math.hypot(s.x - c.x, s.y - c.y);
+  const n = Math.max(8, Math.ceil(Math.abs(a1 - a0) * r / 0.05));
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + (a1 - a0) * i / n, t = i / n;
+    pts.push({ x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a), z: s.z + (e.z - s.z) * t });
+  }
+  pts[pts.length - 1] = { x: e.x, y: e.y, z: e.z };
+  return pts;
+}
+
+function parseLine(raw) {
+  let s = raw.replace(/\([^)]*\)?/g, " ");
+  s = s.replace(/;/g, " ").trim().toUpperCase();
+  if (s.startsWith("/")) s = s.slice(1);
+  if (s === "" || s === "%") return { empty: true };
+  if (/^O\d+/.test(s)) return { empty: true, oline: true };
+  const words = [], bad = [];
+  const re = /([A-Z])\s*([+-]?(?:\d+\.?\d*|\.\d+))/g;
+  let m, last = 0;
+  while ((m = re.exec(s))) {
+    const between = s.slice(last, m.index).trim();
+    if (between) bad.push(between);
+    words.push({ L: m[1], v: parseFloat(m[2]), raw: m[2] });
+    last = re.lastIndex;
+  }
+  const tail = s.slice(last).trim();
+  if (tail) bad.push(tail);
+  return { words, bad };
+}
+
+function simulate(code) {
+  const lines = code.replace(/\r/g, "").split("\n");
+  const st = {
+    x: HOME.x, y: HOME.y, z: HOME.z,
+    motion: null, abs: true, tool: 0, tlo: null, spindle: 0, s: 0, f: 0, coolant: false,
+    retR: false, cyc: null, inch: true,
+  };
+  const R = { segs: [], holes: [], msgs: [], codes: new Set(), visits: [], ended: false, halted: false,
+    crash: null, toolChanges: 0, endState: null, lineCount: lines.length };
+  const msg = (level, line, text, kind) => R.msgs.push({ level, line, text, kind: kind || "" });
+  let halt = false;
+  R.blocks = [];
+  const snap = (line, extra) => R.blocks.push(Object.assign({ line, x: st.x, y: st.y, z: st.z, spindle: st.spindle, s: st.s, coolant: st.coolant, tool: st.tool, f: st.f }, extra || {}));
+  const stop = (line, text, at) => { msg("error", line, text, "crash"); R.halted = true; R.crash = { line, x: at ? at.x : st.x, y: at ? at.y : st.y, text }; halt = true; snap(line, { crash: true }); };
+
+  const zOk = (ln) => {
+    if (!st.tlo) { stop(ln, "CRASH: Z moved with no tool length offset. Add G43 H__ (matching the tool number) before moving Z."); return false; }
+    if (st.tlo !== st.tool) { stop(ln, `CRASH: Using H${st.tlo} but tool T${st.tool} is in the spindle. The Z heights are wrong. Use G43 H${st.tool}.`); return false; }
+    return true;
+  };
+  const addSeg = (type, from, to, ln, pts) => {
+    const seg = { type, from: { ...from }, to: { ...to }, line: ln, pts: pts || [{ ...from }, { ...to }], tool: st.tool };
+    R.segs.push(seg);
+    R.visits.push({ x: to.x, y: to.y, z: to.z });
+    return seg;
+  };
+  const rapid = (to, ln) => {
+    const from = { x: st.x, y: st.y, z: st.z };
+    const movesXY = Math.abs(to.x - from.x) > 1e-6 || Math.abs(to.y - from.y) > 1e-6;
+    if (Math.abs(to.z - from.z) > 1e-6 && !zOk(ln)) return false;
+    if (movesXY && from.z < -1e-4) { addSeg("rapid", from, to, ln); stop(ln, "CRASH: rapid (G00) sideways while the tool is down in the metal. Feed up out of the part first.", from); return false; }
+    if (to.z < -1e-4) { addSeg("rapid", from, to, ln); stop(ln, "CRASH: rapid (G00) down into the metal. Use G00 only in the air, then G01 with a feed rate to go into the part.", to); return false; }
+    if (movesXY && Math.min(from.z, to.z) < 0.05 && insideStock(to) ) msg("warn", ln, "Rapid move barely above the part. Stay at Z.1 or higher when moving sideways.");
+    addSeg("rapid", from, to, ln);
+    st.x = to.x; st.y = to.y; st.z = to.z;
+    return true;
+  };
+  const cutReady = (ln, minz) => {
+    if (minz >= -1e-4) return true;
+    if (st.spindle === 0) { stop(ln, "CRASH: the tool touched metal with the spindle stopped. Turn it on with S____ M03 first."); return false; }
+    if (st.spindle < 0) { stop(ln, "CRASH: spindle is running backwards (M04). Normal cutting uses M03."); return false; }
+    return true;
+  };
+  const feed = (to, ln, arc, drilling) => {
+    const from = { x: st.x, y: st.y, z: st.z };
+    if (st.f <= 0) { stop(ln, "ALARM: feed rate is zero. G01, G02 and G03 need an F word (like F10.)."); return false; }
+    if (Math.abs(to.z - from.z) > 1e-6 && !zOk(ln)) return false;
+    let pts = null;
+    if (arc) {
+      pts = arcPoints(from, to, arc.c, arc.cw, arc.full);
+    }
+    const minz = Math.min(from.z, to.z);
+    if (!cutReady(ln, minz)) return false;
+    if (minz < -0.26 && !drilling) msg("warn", ln, "That's a deep cut for one pass. In this course cuts are .1 deep.");
+    if (minz < -STOCK.thick + 1e-4) { stop(ln, "CRASH: the tool went all the way through the part and into the vise."); return false; }
+    addSeg("feed", from, to, ln, pts);
+    st.x = to.x; st.y = to.y; st.z = to.z;
+    return true;
+  };
+
+  for (let i = 0; i < lines.length && !halt && !R.ended; i++) {
+    const ln = i + 1;
+    const p = parseLine(lines[i]);
+    if (p.empty) continue;
+    if (p.bad.length) { stop(ln, `ALARM: can't read "${p.bad[0]}". Every word is a letter followed by a number, like X2.5`); break; }
+    const W = {};
+    const G = [], M = [];
+    for (const w of p.words) {
+      if (w.L === "G") { G.push(w.v); R.codes.add("G" + String(w.v).padStart(2, "0")); }
+      else if (w.L === "M") { M.push(w.v); R.codes.add("M" + String(w.v).padStart(2, "0")); }
+      else if (w.L === "N" || w.L === "O") { /* sequence number */ }
+      else {
+        if (W[w.L] !== undefined) { stop(ln, `ALARM: ${w.L} appears twice on this line.`); break; }
+        W[w.L] = w.v;
+        if (AXIS_WORDS.includes(w.L) && !w.raw.includes(".") && w.v !== 0) {
+          msg("error", ln, `${w.L}${w.raw} has no decimal point. On a real Fanuc control this can mean ${w.L}0.000${w.raw.replace(/^[+-]/, "")} (ten-thousandths of an inch)! Write ${w.L}${w.raw}. instead.`, "decimal");
+        }
+      }
+    }
+    if (halt) break;
+    for (const k of Object.keys(W)) if (!"XYZIJRQFSTHPD".includes(k)) { stop(ln, `ALARM: "${k}" is not used in this course.`); break; }
+    if (halt) break;
+
+    // ---- modal G codes
+    let g28 = false, newMotion = null;
+    for (const g of G) {
+      if (g === 0 || g === 1 || g === 2 || g === 3) newMotion = g;
+      else if (g === 80) { st.motion = null; st.cyc = null; }
+      else if (g === 81 || g === 83) newMotion = g;
+      else if (g === 90) st.abs = true;
+      else if (g === 91) st.abs = false;
+      else if (g === 17 || g === 40) {}
+      else if (g === 18 || g === 19) { stop(ln, "ALARM: G18/G19 planes aren't used in this course. Use G17 (top view)."); }
+      else if (g === 41 || g === 42) { stop(ln, "Cutter compensation (G41/G42) isn't covered in this simulator. This course programs the center of the tool."); }
+      else if (g === 20) st.inch = true;
+      else if (g === 21) { stop(ln, "This course uses inches (G20). G21 switches to millimeters."); }
+      else if (g === 43) {
+        if (W.H === undefined) { stop(ln, "ALARM: G43 needs an H number, like G43 H1."); }
+        else if (st.tool === 0) { stop(ln, "ALARM: no tool in the spindle. Load one first with T1 M06."); }
+        else if (W.H !== st.tool) { stop(ln, `CRASH RISK: G43 H${W.H} doesn't match tool T${st.tool}. The H number must be the same as the tool number.`); }
+        else st.tlo = W.H;
+      }
+      else if (g === 49) st.tlo = null;
+      else if (g >= 54 && g <= 59) {}
+      else if (g === 98) st.retR = false;
+      else if (g === 99) st.retR = true;
+      else if (g === 28) g28 = true;
+      else if (g === 4) {}
+      else { stop(ln, `ALARM: G${g} isn't used in this course.`); }
+      if (halt) break;
+    }
+    if (halt) break;
+
+    // ---- T / M06 / S / spindle + coolant on (before motion)
+    if (W.T !== undefined) st.nextTool = W.T;
+    if (M.includes(6)) {
+      if (!st.nextTool) { stop(ln, "ALARM: M06 with no tool number. Write T1 M06."); break; }
+      st.tool = st.nextTool; st.spindle = 0; st.z = HOME.z; R.toolChanges++;
+      R.visits.push({ x: st.x, y: st.y, z: st.z, toolChange: true });
+    }
+    if (W.S !== undefined) st.s = W.S;
+    if (M.includes(3) || M.includes(4)) {
+      if (st.s <= 0) { stop(ln, "ALARM: spindle speed is zero. Put an S number before M03, like S1500 M03."); break; }
+      if (st.tool === 0) msg("warn", ln, "Spindle started with no tool loaded.");
+      st.spindle = M.includes(3) ? 1 : -1;
+      if (M.includes(4)) msg("warn", ln, "M04 runs the spindle backwards. Normal milling uses M03.");
+    }
+    if (M.includes(8)) st.coolant = true;
+    if (W.F !== undefined) st.f = W.F;
+
+    // ---- motion
+    const hasXYZ = W.X !== undefined || W.Y !== undefined || W.Z !== undefined;
+    const tgt = (axis, cur) => W[axis] === undefined ? cur : (st.abs ? W[axis] : cur + W[axis]);
+
+    if (g28) {
+      if (st.abs) msg("warn", ln, "G28 is normally written G28 G91 Z0. (so it goes straight up from where it is).");
+      // straight up / home on the named axes
+      const to = { x: st.x, y: st.y, z: st.z };
+      if (W.Z !== undefined) to.z = HOME.z;
+      const first = { ...to };
+      if (!rapid(first, ln)) break;
+      const to2 = { x: W.X !== undefined ? HOME.x : st.x, y: W.Y !== undefined ? HOME.y : st.y, z: st.z };
+      if (!rapid(to2, ln)) break;
+    } else {
+      if (newMotion !== null) {
+        if ((newMotion === 81 || newMotion === 83)) {
+          if (!st.abs) { stop(ln, "Use G90 (absolute) with drilling cycles in this course."); break; }
+          st.cyc = { type: newMotion, init: st.z, z: W.Z, r: W.R, q: W.Q };
+        }
+        st.motion = newMotion;
+      } else if (st.cyc && (W.Z !== undefined || W.R !== undefined || W.Q !== undefined)) {
+        if (W.Z !== undefined) st.cyc.z = W.Z;
+        if (W.R !== undefined) st.cyc.r = W.R;
+        if (W.Q !== undefined) st.cyc.q = W.Q;
+      }
+      const m = st.motion;
+      if (m === 81 || m === 83) {
+        const c = st.cyc;
+        if (W.X !== undefined || W.Y !== undefined || newMotion !== null) {
+          if (c.z === undefined || c.r === undefined) { stop(ln, "ALARM: a drilling cycle needs both Z (hole bottom) and R (where drilling starts)."); break; }
+          if (m === 83 && !(c.q > 0)) { stop(ln, "ALARM: G83 needs a peck depth Q, like Q.25"); break; }
+          if (c.r < c.z) { stop(ln, "ALARM: R must be above Z."); break; }
+          if (c.r < -1e-4) { stop(ln, "CRASH: R is below the top of the part. Use R.1 so drilling starts just above the metal."); break; }
+          const hx = tgt("X", st.x), hy = tgt("Y", st.y);
+          if (!rapid({ x: hx, y: hy, z: st.z }, ln)) break;
+          if (!rapid({ x: hx, y: hy, z: c.r }, ln)) break;
+          if (!feed({ x: hx, y: hy, z: c.z }, ln, null, true)) break;
+          R.holes.push({ x: hx, y: hy, z: c.z, line: ln, tool: st.tool });
+          if (!rapid({ x: hx, y: hy, z: st.retR ? c.r : Math.max(c.init, c.r) }, ln)) break;
+        }
+      } else if (hasXYZ || ((m === 2 || m === 3) && (W.I !== undefined || W.J !== undefined))) {
+        if (m === null) { stop(ln, "ALARM: no motion code yet. Tell the machine how to move: G00 (rapid) or G01 (feed)."); break; }
+        const to = { x: tgt("X", st.x), y: tgt("Y", st.y), z: tgt("Z", st.z) };
+        if (m === 0) { if (!rapid(to, ln)) break; }
+        else if (m === 1) { if (!feed(to, ln)) break; }
+        else {
+          const cw = m === 2, from = { x: st.x, y: st.y, z: st.z };
+          let c, full = false;
+          if (W.R !== undefined) {
+            c = arcCenter(from, to, W.R, cw);
+            if (!c) { msg("warn", ln, "Arc starts and ends at the same point, so nothing moved."); continue; }
+            if (c.tooSmall) { stop(ln, "ALARM: R is too small to reach that end point. Check the X Y end point and the R value."); break; }
+          } else if (W.I !== undefined || W.J !== undefined) {
+            c = { x: from.x + (W.I || 0), y: from.y + (W.J || 0) };
+            full = Math.hypot(to.x - from.x, to.y - from.y) < 1e-6;
+          } else { stop(ln, "ALARM: G02/G03 needs an R (radius)."); break; }
+          if (!feed(to, ln, { c, cw, full })) break;
+        }
+      }
+    }
+    if (halt) break;
+
+    // ---- after motion
+    if (M.includes(5)) st.spindle = 0;
+    if (M.includes(9)) st.coolant = false;
+    if (M.includes(30) || M.includes(2)) {
+      R.ended = true;
+      R.endState = { spindle: st.spindle, coolant: st.coolant, z: st.z };
+    }
+    snap(ln);
+  }
+  if (!R.ended && !R.halted) msg("error", 0, "The program never ended. The last line should be M30.", "noend");
+  if (!R.endState) R.endState = { spindle: st.spindle, coolant: st.coolant, z: st.z };
+  R.final = { x: st.x, y: st.y, z: st.z, spindle: st.spindle, coolant: st.coolant, tool: st.tool };
+  return R;
+}
+function insideStock(p) { return p.x > STOCK.x0 - 0.2 && p.x < STOCK.x1 + 0.2 && p.y > STOCK.y0 - 0.2 && p.y < STOCK.y1 + 0.2; }
+
+// ---------- sampling for checks ----------
+function segSamples(seg, step) {
+  const out = [];
+  const pts = seg.pts;
+  for (let k = 0; k < pts.length - 1; k++) {
+    const a = pts[k], b = pts[k + 1];
+    const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    const n = Math.max(1, Math.ceil(len / step));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, tool: seg.tool });
+    }
+  }
+  return out;
+}
+function cutSamples(R) {
+  const out = [];
+  for (const s of R.segs) if (s.type === "feed") for (const p of segSamples(s, 0.02)) if (p.z < -1e-3) out.push(p);
+  return out;
+}
+// target shapes: {t:"line", a:[x,y], b:[x,y]} or {t:"arc", a, b, r, cw}
+function targetSamples(shapes) {
+  const out = [];
+  for (const sh of shapes) {
+    const a = { x: sh.a[0], y: sh.a[1], z: 0 }, b = { x: sh.b[0], y: sh.b[1], z: 0 };
+    let pts;
+    if (sh.t === "arc") pts = arcPoints(a, b, arcCenter(a, b, sh.r, sh.cw), sh.cw, false);
+    else pts = [a, b];
+    for (const p of segSamples({ pts }, 0.03)) out.push(p);
+  }
+  return out;
+}
+function shapePolylines(shapes) {
+  return shapes.map((sh) => {
+    const a = { x: sh.a[0], y: sh.a[1], z: 0 }, b = { x: sh.b[0], y: sh.b[1], z: 0 };
+    return sh.t === "arc" ? arcPoints(a, b, arcCenter(a, b, sh.r, sh.cw), sh.cw, false) : [a, b];
+  });
+}
+const near2 = (a, b, tol) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 <= tol * tol;
+function coverage(need, have, tol) {
+  let miss = null, missed = 0;
+  for (const p of need) {
+    let ok = false;
+    for (const q of have) if (near2(p, q, tol)) { ok = true; break; }
+    if (!ok) { missed++; if (!miss) miss = p; }
+  }
+  return { missed, miss, total: need.length };
+}
+const fmt = (n) => { let s = (Math.round(n * 100) / 100).toString(); if (!s.includes(".")) s += "."; return s.replace(/^(-?)0\.(?=\d)/, "$1."); };
+const fmt1 = (n) => fmt(Math.round(n * 10) / 10);
+const fpt = (p) => `X${fmt1(p.x)} Y${fmt1(p.y)}`;
+
+// ---------- checks ----------
+function runChecks(R, ck) {
+  ck = ck || {};
+  const out = [];
+  const add = (ok, label, detail) => out.push({ ok, label, detail: ok ? "" : (detail || "") });
+  const errs = R.msgs.filter((m) => m.level === "error" && m.kind !== "decimal" && m.kind !== "noend");
+  add(errs.length === 0, "Runs with no alarms or crashes", errs[0] ? `Line ${errs[0].line}: ${errs[0].text}` : "");
+  const dec = R.msgs.filter((m) => m.kind === "decimal");
+  add(dec.length === 0, "Every X, Y, Z, R and Q has a decimal point", dec[0] ? `Line ${dec[0].line}: ${dec[0].text}` : "");
+  add(R.ended, "Program ends with M30", R.halted ? "The program stopped early at the alarm above." : "Add M30 as the last line.");
+  if (ck.spindleOff) add(R.ended && R.endState.spindle === 0, "Spindle is stopped (M05) before the end", "Add M05 after the tool is up out of the part.");
+  if (ck.anyCut) add(cutSamples(R).length > 0, "Cuts something into the part", "Nothing was cut. The tool must feed below Z0. with G01.");
+  if (ck.noCut) add(cutSamples(R).length === 0 && R.holes.length === 0, "The tool never goes into the metal", "Keep Z at or above 0. for this one.");
+  if (ck.visits) for (const v of ck.visits) {
+    const ok = R.visits.some((p) => Math.abs(p.x - v[0]) < 0.01 && Math.abs(p.y - v[1]) < 0.01);
+    add(ok, `Tool goes to X${fmt(v[0])} Y${fmt(v[1])}`, "No move ends at that spot.");
+  }
+  if (ck.path) {
+    const cuts = cutSamples(R), need = targetSamples(ck.path);
+    const cov = coverage(need, cuts, 0.04);
+    add(cov.missed === 0, "Cuts the whole dashed shape", cov.miss ? `Nothing was cut near ${fpt(cov.miss)}` : "");
+    const extra = coverage(cuts.filter((p) => !R.holes.some((h) => near2(h, p, 0.01))), need, 0.05);
+    add(cuts.length > 0 && extra.missed === 0, "Doesn't cut anywhere it shouldn't", cuts.length === 0 ? "Nothing was cut. The tool must go below Z0. with G01." : extra.miss ? `Extra cut found at ${fpt(extra.miss)} Lift the tool (Z.1) before moving to a new spot.` : "");
+  }
+  if (ck.depth !== undefined) {
+    const bad = R.segs.find((s) => s.type === "feed" && (Math.abs(s.to.x - s.from.x) > 1e-6 || Math.abs(s.to.y - s.from.y) > 1e-6) && Math.min(s.from.z, s.to.z) < -1e-3 && (Math.abs(s.from.z - ck.depth) > 0.005 || Math.abs(s.to.z - ck.depth) > 0.005));
+    add(!bad, `Cuts are Z${fmt(ck.depth)} deep`, bad ? `Line ${bad.line} cuts at Z${fmt(bad.to.z)}.` : "");
+  }
+  if (ck.holes) {
+    for (const h of ck.holes) {
+      const got = R.holes.find((q) => Math.abs(q.x - h[0]) < 0.01 && Math.abs(q.y - h[1]) < 0.01);
+      add(!!got && (ck.holeDepth === undefined || Math.abs(got.z - ck.holeDepth) < 0.005),
+        `Hole at X${fmt(h[0])} Y${fmt(h[1])}${ck.holeDepth !== undefined ? ` drilled to Z${fmt(ck.holeDepth)}` : ""}`,
+        got ? `It was drilled to Z${fmt(got.z)}.` : "No hole there.");
+    }
+    const extra = R.holes.filter((q) => !ck.holes.some((h) => Math.abs(q.x - h[0]) < 0.01 && Math.abs(q.y - h[1]) < 0.01));
+    add(extra.length === 0, "No extra holes", extra[0] ? `Extra hole at ${fpt(extra[0])}` : "");
+  }
+  if (ck.mustUse) for (const c of ck.mustUse) add(R.codes.has(c), `Uses ${c}`, `This one needs ${c}.`);
+  if (ck.toolChanges) add(R.toolChanges >= ck.toolChanges, `Uses ${ck.toolChanges} tools (T_ M06)`, `Found ${R.toolChanges} tool change(s).`);
+  if (ck.cutTool) {
+    const bad = cutSamples(R).find((p) => p.tool !== ck.cutTool && !R.holes.some((h) => near2(h, p, 0.01)));
+    add(!bad, `Lines are cut with tool T${ck.cutTool} (end mill)`, bad ? `The cut at ${fpt(bad)} used T${bad.tool}.` : "");
+  }
+  if (ck.holeTool) {
+    const bad = R.holes.find((h) => h.tool !== ck.holeTool);
+    add(!bad && R.holes.length > 0, `Holes are drilled with tool T${ck.holeTool} (drill)`, bad ? `The hole at ${fpt(bad)} used T${bad.tool}.` : "No holes were drilled.");
+  }
+  return out;
+}
+
+if (typeof module !== "undefined") module.exports = { simulate, runChecks, arcCenter, arcPoints, shapePolylines, STOCK, HOME, TOOL_DIA, parseLine };
+
+// ============================================================
+//  MILL QUEST — course content (Fanuc-style milling, inches)
+//  Teachers: set SHOW_SOLUTIONS to false to hide every sample solution.
+// ============================================================
+const SHOW_SOLUTIONS = true;
+
+// L(code, comment) lines up the comments in a neat column
+const L = (code, comment) => comment ? (code.padEnd(26) + "(" + comment + ")") : code;
+const P = (...lines) => lines.flat().join("\n") + "\n";
+
+function HEAD(o, name, x, y, tool, toolName, rpm) {
+  tool = tool || 1; toolName = toolName || "1/4 end mill"; rpm = rpm || 1500;
+  return [
+    "%",
+    `O${o} (${name})`,
+    L("G17 G20 G40 G49 G80 G90", "safe start: top view, inches, absolute"),
+    L("G54", "use work zero: lower-left top corner"),
+    L(`T${tool} M06`, `load tool ${tool}: ${toolName}`),
+    L(`S${rpm} M03`, `spindle on: ${rpm} RPM, clockwise`),
+    L(`G00 X${x} Y${y}`, "rapid over the start spot"),
+    L(`G43 H${tool} Z1. M08`, `tool ${tool} length offset, Z1. above part, coolant on`),
+  ];
+}
+const FOOT = [
+  L("G00 Z1.", "rapid up to safe height"),
+  L("M09", "coolant off"),
+  L("M05", "spindle off"),
+  L("G28 G91 Z0.", "send Z straight up to home"),
+  L("G90", "back to absolute"),
+  L("M30", "end of program"),
+  "%",
+];
+const PLUNGE = [
+  L("G00 Z.1", "rapid down to just above the metal"),
+  L("G01 Z-.1 F5.", "feed down into the metal, slowly"),
+];
+const LIFT = L("G01 Z.1", "feed up out of the metal");
+
+const UNITS = [
+// ------------------------------------------------------------ UNIT 1
+{
+  id: "u1", num: 1, icon: "🏭", title: "Meet the Mill",
+  blurb: "What a CNC mill is, its main parts, the X Y Z axes, and how to read a spot on the grid.",
+  badge: { icon: "🏭", name: "Shop Rat" },
+  lesson: [
+    ["h", "What does a CNC mill do?"],
+    ["p", `A <b>mill</b> holds a block of metal still in a <b>vise</b> while a spinning <b>cutting tool</b> carves it. <b>CNC</b> means <i>Computer Numerical Control</i>: instead of a person turning handles, the machine follows a list of instructions called a <b>program</b>. The program is written in <b>G-code</b>, and the brain that reads it is the <b>control</b>. Ours is a <b>Fanuc</b> control, one of the most common in the world.`],
+    ["svg", "mill"],
+    ["table", { head: ["Part", "What it does"], rows: [
+      ["Spindle", "Spins the cutting tool, like a drill motor."],
+      ["Tool (end mill / drill)", "The cutter. An <b>end mill</b> cuts with its side and bottom; a <b>drill</b> makes holes."],
+      ["Tool holder", "Holds the tool in the spindle. Each tool has its own holder and number (T1, T2…)."],
+      ["Vise", "Clamps the part tightly so it can't move."],
+      ["Table", "The flat bed the vise is bolted to."],
+      ["Control", "The screen and buttons. It reads the program and moves the machine."],
+      ["Tool changer", "Swaps tools automatically when the program says to."],
+    ]}],
+    ["h", "The three axes: X, Y and Z"],
+    ["p", `The machine moves in three directions, called <b>axes</b>. Stand in front of the machine:`],
+    ["table", { head: ["Axis", "Direction", "Plus (+) means"], rows: [
+      ["X", "Left and right", "Right"],
+      ["Y", "Toward you and away", "Away from you"],
+      ["Z", "Up and down", "<b>Up</b> (away from the part)"],
+    ]}],
+    ["warn", `<b>Z minus means down, into the part.</b> Every crash in this course happens on the Z axis. Positive Z is safe air. Negative Z is metal.`],
+    ["h", "The top view and the grid"],
+    ["p", `In this course you'll look at the part <b>from above</b>, like a map. The grey rectangle is the block of aluminum: <b>6 inches wide</b> (X) and <b>4 inches deep</b> (Y). The lower-left corner of its top surface is the <b>work zero</b>: the spot called <code>X0. Y0. Z0.</code> Every position is measured from there.`],
+    ["p", `To name a spot, read <b>X first</b> (how far right), then <b>Y</b> (how far up the screen). Like a graph in math class, but you just read the numbers off the grid. No calculating, ever.`],
+    ["pointgame"],
+    ["h", "Shop safety, every single time"],
+    ["table", { head: ["Rule", "Why"], rows: [
+      ["Safety glasses on before you walk in.", "Chips fly. Tools break."],
+      ["No gloves, loose sleeves, jewelry or loose hair near the spindle.", "A spinning tool grabs fabric and pulls you in."],
+      ["Door closed while it runs.", "Keeps chips and coolant in."],
+      ["Know where E-STOP is before you press anything.", "You won't have time to look for it."],
+      ["Clear chips with a brush, never your hand, and only when the spindle is stopped.", "Chips are razor sharp and hot."],
+      ["First run of any program: one line at a time, with your hand on FEED HOLD.", "That's how you catch a mistake before it crashes. (Unit 2)"],
+    ]}],
+  ],
+  drill: "pointgame",
+  quiz: [
+    { q: "Which way does <b>Z minus</b> (Z-) move the tool?", opts: ["Up, away from the part", "Down, into the part", "Left", "Away from you"], a: 1,
+      why: "Z- is down toward the part. Positive Z is the safe direction." },
+    { q: "Looking from the front of the machine, which axis moves left and right?", opts: ["X", "Y", "Z", "S"], a: 0, why: "X is left/right, Y is toward/away from you, Z is up/down." },
+    { q: "In this course, where is the work zero (X0. Y0. Z0.)?", opts: ["The center of the table", "The tip of the tool", "The lower-left corner of the top of the part", "The machine's home position"], a: 2,
+      why: "Every position in our programs is measured from the lower-left top corner of the part." },
+    { q: "What holds the part still while it's cut?", opts: ["The spindle", "The vise", "The tool holder", "The control"], a: 1, why: "The vise clamps the part. The spindle spins the tool." },
+    { q: "The spindle just stopped and there's a pile of chips on the part. How do you clear them?", opts: ["Brush them off", "Sweep them with your hand", "Blow them toward your face with air", "Wipe them with a rag while it's still spinning"], a: 0,
+      why: "A brush, with the spindle stopped. Chips are sharp enough to cut skin." },
+  ],
+  challenges: [],
+},
+// ------------------------------------------------------------ UNIT 2
+{
+  id: "u2", num: 2, icon: "🎛️", title: "The Control Panel",
+  blurb: "Modes and buttons: how to run a program safely, one line at a time, and how to stop it.",
+  badge: { icon: "🎛️", name: "Button Boss" },
+  lesson: [
+    ["h", "Modes: what the machine is ready to do"],
+    ["p", `The control is always in one <b>mode</b>. You pick it with a knob or buttons. The names below are the usual Fanuc ones; your machine's builder may label them a little differently.`],
+    ["table", { head: ["Mode", "Use it to…"], rows: [
+      ["EDIT", "Type a new program or change one."],
+      ["MEM (also called AUTO)", "Run a program stored in memory."],
+      ["MDI", "Type one or two lines and run them once, without a program (like <code>S500 M03</code>)."],
+      ["JOG", "Move an axis by holding a direction button."],
+      ["HANDLE (MPG)", "Move an axis slowly with the handwheel, for careful setup."],
+      ["REF / ZRN (zero return)", "Send every axis to its home spot after turning the machine on."],
+    ]}],
+    ["h", "The buttons that keep you safe"],
+    ["table", { head: ["Button", "What it does"], rows: [
+      ["CYCLE START", "Starts the program, or continues it after a stop."],
+      ["FEED HOLD", "Freezes all motion right away. Press CYCLE START to continue. <b>Your first choice when something looks wrong.</b>"],
+      ["E-STOP", "Big red mushroom button. Cuts power to motion and spindle. For real emergencies: injury, a crash happening, smoke."],
+      ["RESET", "Stops the program, rewinds it and clears alarms after you fix the problem."],
+      ["SINGLE BLOCK", "Runs <b>one line</b> each time you press CYCLE START."],
+      ["RAPID OVERRIDE", "Slows down the fast G00 moves (100%, 50%, 25%…)."],
+      ["FEED OVERRIDE", "Speeds up or slows down cutting moves while they run."],
+      ["DRY RUN", "Runs the program fast without cutting, for testing (only with the part removed or the tool well above it)."],
+      ["OPTIONAL STOP", "Makes the program pause at every <code>M01</code> line."],
+    ]}],
+    ["tip", "The first-run habit", `The first time any program runs: <b>SINGLE BLOCK on</b>, <b>RAPID OVERRIDE at 25%</b>, door closed, one hand on <b>FEED HOLD</b>, and your eyes on the screen's <i>distance to go</i>. Before each line, ask: where will the tool go next? You'll practice this with the <b>Single block</b> button in the simulator.`],
+    ["panel"],
+  ],
+  drill: "panel",
+  quiz: [
+    { q: "The tool is moving toward the part faster than you expected, but nobody's in danger. What do you press first?", opts: ["FEED HOLD", "RESET", "EDIT", "CYCLE START"], a: 0,
+      why: "FEED HOLD freezes motion and lets you look. E-STOP is for real emergencies." },
+    { q: "Which mode lets you run one quick line like <code>S500 M03</code> without a program?", opts: ["EDIT", "MDI", "JOG", "MEM"], a: 1, why: "MDI: Manual Data Input." },
+    { q: "With SINGLE BLOCK on, what happens each time you press CYCLE START?", opts: ["The whole program runs", "One line runs, then it stops", "The program is deleted", "The spindle turns off"], a: 1, why: "One block (line) per press. Perfect for checking a new program." },
+    { q: "What should RAPID OVERRIDE be set to the first time you run a new program?", opts: ["100% so it finishes fast", "Low, like 25%", "It doesn't matter", "Off"], a: 1, why: "Slow rapids give you time to hit FEED HOLD." },
+    { q: "You fixed the problem that caused an alarm. Which button clears it?", opts: ["E-STOP", "FEED HOLD", "RESET", "DRY RUN"], a: 2, why: "RESET clears the alarm and rewinds the program." },
+  ],
+  challenges: [],
+},
+// ------------------------------------------------------------ UNIT 3
+{
+  id: "u3", num: 3, icon: "📄", title: "Your First Program",
+  blurb: "How a G-code program is built, line by line. Run one in the simulator.",
+  badge: { icon: "📄", name: "First Program" },
+  lesson: [
+    ["h", "A program is a list of lines"],
+    ["p", `The control reads a program <b>from the top down, one line at a time</b>. Each line is called a <b>block</b>. A block is made of <b>words</b>: a letter followed by a number, like <code>X2.</code> or <code>M03</code>. Anything inside <code>( )</code> is a <b>comment</b>: a note for people that the machine ignores.`],
+    ["table", { head: ["Letter", "Meaning", "Example"], rows: [
+      ["%", "Start and end of the file", "<code>%</code>"],
+      ["O", "Program number (and name in a comment)", "<code>O1001 (MY PART)</code>"],
+      ["G", "How to move, or a setting", "<code>G00</code> rapid, <code>G01</code> feed"],
+      ["M", "Machine action", "<code>M03</code> spindle on, <code>M30</code> end"],
+      ["X Y Z", "Where to go", "<code>X2. Y3.</code>"],
+      ["F", "Feed rate (cutting speed)", "<code>F10.</code>"],
+      ["S", "Spindle speed (RPM)", "<code>S1500</code>"],
+      ["T", "Tool number", "<code>T1</code>"],
+      ["H", "Tool length offset number (matches the tool)", "<code>H1</code>"],
+    ]}],
+    ["warn", `<b>The decimal point rule.</b> Always write a decimal point on X, Y, Z, R and Q: <code>X2.</code> not <code>X2</code>. On many Fanuc controls <code>X2</code> means 0.0002 inches, so the tool goes somewhere completely different. The simulator flags every missing decimal point.`],
+    ["h", "Every program has the same frame"],
+    ["p", `Almost every program in this course starts with the same 8 lines and ends with the same 7. Read the comments on the right. You don't need to memorize them yet. Press <b>▶ Run</b> to watch it, then press <b>Reset</b> and step through it with <b>Single block</b>, one line at a time, like you would on the real machine.`],
+    ["sim", P(HEAD(1000, "FIRST LOOK", "3.", "2."),
+      L("G00 X5. Y3.", "rapid to a new spot, in the air"),
+      L("G00 X1. Y1.", "and another"),
+      FOOT)],
+    ["p", `In the drawing, <span class="key rapid">red dashed lines</span> are rapid moves through the air. The circle is the tool. The bar on the right shows how high it is: above the line is air, below it is metal. Nothing here goes below <code>Z0.</code>, so nothing gets cut yet.`],
+  ],
+  quiz: [
+    { q: "In what order does the control read a program?", opts: ["Bottom to top", "Top to bottom, one line at a time", "All lines at once", "Random order"], a: 1, why: "Top to bottom, one block at a time." },
+    { q: "What does the machine do with <code>(rapid to the corner)</code>?", opts: ["Rapids to the corner", "Ignores it. It's a comment", "Shows an alarm", "Stops the program"], a: 1, why: "Text in parentheses is a comment for people." },
+    { q: "Which line ends the program?", opts: ["%", "M30", "G90", "M05"], a: 1, why: "M30 ends the program and rewinds it to the top." },
+    { q: "Which is the correct way to write five inches in X?", opts: ["X5", "X5.", "X 5 inches", "5X"], a: 1, why: "Always the decimal point. X5 could mean 0.0005 inches." },
+    { q: "Where is the program number?", opts: ["On the O line", "On the M30 line", "On the T line", "In the % sign"], a: 0, why: "O1001 is program number 1001." },
+  ],
+  challenges: [
+    { id: "u3-c1", title: "Tour the corners",
+      task: `Move the tool through the air to all four corners of the part: <code>X0. Y0.</code>, <code>X6. Y0.</code>, <code>X6. Y4.</code> and <code>X0. Y4.</code>. Stay up at <code>Z1.</code>. The first corner is done for you.`,
+      starter: P(HEAD(1001, "TOUR THE CORNERS", "0.", "0."),
+        "(The tool is now above X0. Y0., the first corner.)",
+        "(TODO: on the next line write  G00 X6. Y0.   to rapid to the lower-right corner)",
+        "",
+        "(TODO: write  G00 X6. Y4.   for the upper-right corner)",
+        "",
+        "(TODO: write  G00 X0. Y4.   for the upper-left corner)",
+        "",
+        FOOT),
+      check: { visits: [[0, 0], [6, 0], [6, 4], [0, 4]], noCut: true },
+      hints: ["Replace each empty line under a TODO with the code it tells you to write.", "Check that every number has its decimal point: X6. not X6."],
+      solution: P(HEAD(1001, "TOUR THE CORNERS", "0.", "0."),
+        L("G00 X6. Y0.", "lower-right corner"),
+        L("G00 X6. Y4.", "upper-right corner"),
+        L("G00 X0. Y4.", "upper-left corner"),
+        FOOT) },
+    { id: "u3-c2", title: "Find the missing decimals",
+      task: `This program should send the tool to <code>X3. Y2.</code>, but some numbers are missing their decimal points. Press <b>Run</b> to see the warnings, then fix every one.`,
+      starter: P(
+        "%",
+        "O1002 (FIX THE DECIMALS)",
+        L("G17 G20 G40 G49 G80 G90", "safe start"),
+        L("G54", "work zero"),
+        L("T1 M06", "load tool 1"),
+        L("S1500 M03", "spindle on"),
+        L("G00 X3 Y2", "rapid over X3. Y2."),
+        L("G43 H1 Z1 M08", "length offset, Z1. above part, coolant on"),
+        L("G00 Z2", "rapid up to Z2."),
+        FOOT),
+      check: { visits: [[3, 2]] },
+      hints: ["S, T, H and M numbers don't need a decimal point. X, Y and Z do.", "There are four missing decimal points on three lines."],
+      solution: P(
+        "%",
+        "O1002 (FIX THE DECIMALS)",
+        L("G17 G20 G40 G49 G80 G90", "safe start"),
+        L("G54", "work zero"),
+        L("T1 M06", "load tool 1"),
+        L("S1500 M03", "spindle on"),
+        L("G00 X3. Y2.", "rapid over X3. Y2."),
+        L("G43 H1 Z1. M08", "length offset, Z1. above part, coolant on"),
+        L("G00 Z2.", "rapid up to Z2."),
+        FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 4
+{
+  id: "u4", num: 4, icon: "✏️", title: "Cutting Lines: G00 and G01",
+  blurb: "Rapid through the air, feed through the metal. Cut your first lines and shapes.",
+  badge: { icon: "✏️", name: "Line Cutter" },
+  lesson: [
+    ["h", "Two ways to move in a straight line"],
+    ["table", { head: ["Code", "Name", "Speed", "Use it for"], rows: [
+      ["<code>G00</code>", "Rapid", "As fast as the machine can go", "Moving <b>through the air only</b>. Never into metal."],
+      ["<code>G01</code>", "Feed", "The F number you give it, like <code>F10.</code> (10 inches per minute)", "Anything that touches metal: going down into the part and cutting."],
+    ]}],
+    ["p", `Both stay on until you change them. After a <code>G01</code> line, the next line with just <code>X5.</code> is also a feed move. That's why programs repeat <code>G00</code> or <code>G01</code> whenever the type of move changes.`],
+    ["h", "Three heights to remember"],
+    ["table", { head: ["Height", "Meaning"], rows: [
+      ["<code>Z1.</code>", "Safe height: one inch above the part. Rapid sideways here."],
+      ["<code>Z.1</code>", "Just above the metal. Rapid down to here, then switch to feed."],
+      ["<code>Z-.1</code>", "Cutting depth in this course: one tenth of an inch into the metal."],
+    ]}],
+    ["h", "The cutting pattern"],
+    ["p", `Every cut is the same five steps: <b>rapid over the start</b> (in the air) → <b>rapid down to Z.1</b> → <b>feed down to Z-.1</b> → <b>feed along the line</b> → <b>come back up</b>. Run this example and watch the dark groove appear.`],
+    ["sim", P(HEAD(1003, "ONE LINE", "1.", "2."),
+      L("G00 Z.1", "1. rapid down to just above the metal"),
+      L("G01 Z-.1 F5.", "2. feed down into the metal, slowly"),
+      L("G01 X5. F10.", "3. feed along to X5., cutting the line"),
+      L("G01 Z.1", "4. feed back up out of the metal"),
+      FOOT)],
+    ["tip", "The program moves the CENTER of the tool", `The coordinates are where the middle of the cutter goes. The groove is as wide as the tool (1/4 inch here). Follow the dashed lines in the challenges with the center of the tool.`],
+  ],
+  quiz: [
+    { q: "Which code should take the tool down into the metal?", opts: ["G00", "G01 with an F", "M03", "G90"], a: 1, why: "Anything touching metal is a feed move: G01 with a feed rate." },
+    { q: "The tool is at Z-.1 in the metal. What happens with <code>G00 X5.</code>?", opts: ["It cuts nicely to X5.", "Crash: a rapid move through the metal", "Nothing", "It goes up first"], a: 1, why: "G00 never goes through metal. Come up first, or use G01." },
+    { q: "After <code>G01 X3. F10.</code>, the next line is just <code>Y2.</code>. What kind of move is it?", opts: ["Rapid", "Feed (G01 is still on)", "An alarm", "It's ignored"], a: 1, why: "G00 and G01 stay on until another motion code replaces them." },
+    { q: "What does <code>F10.</code> set?", opts: ["Spindle speed", "Feed rate: 10 inches per minute", "Tool number", "Depth"], a: 1, why: "F is feed rate. S is spindle speed." },
+    { q: "You need to cut two separate lines. What do you do between them?", opts: ["Feed straight over to the next line", "Lift to Z.1, move over, then go back down", "Turn off the spindle", "Nothing"], a: 1, why: "Moving while still down would cut a groove connecting them." },
+  ],
+  challenges: [
+    { id: "u4-c1", title: "Cut a line",
+      task: `Cut along the dashed line from <code>X1. Y1.</code> to <code>X5. Y1.</code>, <code>Z-.1</code> deep. The tool already starts above <code>X1. Y1.</code>.`,
+      starter: P(HEAD(1004, "CUT A LINE", "1.", "1."),
+        "(TODO: rapid down to just above the metal:   G00 Z.1)",
+        "",
+        "(TODO: feed down into the metal:   G01 Z-.1 F5.)",
+        "",
+        "(TODO: feed along to the end of the line:   G01 X5. F10.)",
+        "",
+        "(TODO: feed back up out of the metal:   G01 Z.1)",
+        "",
+        FOOT),
+      check: { path: [{ t: "line", a: [1, 1], b: [5, 1] }], depth: -0.1 },
+      hints: ["Write each line from the TODO comment above it, exactly as shown.", "Compare with the example in the lesson. Same pattern, different Y."],
+      solution: P(HEAD(1004, "CUT A LINE", "1.", "1."), PLUNGE, L("G01 X5. F10.", "cut to the end of the line"), LIFT, FOOT) },
+    { id: "u4-c2", title: "Cut a rectangle",
+      task: `Cut the dashed rectangle. Its corners are <code>X1. Y1.</code>, <code>X5. Y1.</code>, <code>X5. Y3.</code> and <code>X1. Y3.</code>. Stay down in the metal and go all the way around, back to where you started.`,
+      starter: P(HEAD(1005, "RECTANGLE", "1.", "1."), PLUNGE,
+        L("G01 X5. F10.", "bottom side: cut to the lower-right corner"),
+        "(TODO: right side: cut up to the upper-right corner:   Y3.)",
+        "",
+        "(TODO: top side: cut left to the upper-left corner:   X1.)",
+        "",
+        "(TODO: left side: cut down to where you started:   Y1.)",
+        "",
+        LIFT, FOOT),
+      check: { path: [{ t: "line", a: [1, 1], b: [5, 1] }, { t: "line", a: [5, 1], b: [5, 3] }, { t: "line", a: [5, 3], b: [1, 3] }, { t: "line", a: [1, 3], b: [1, 1] }], depth: -0.1 },
+      hints: ["G01 is still on from the line above, so you only need to write the axis that changes.", "Read each corner off the grid: right side goes up to Y3., top goes left to X1."],
+      solution: P(HEAD(1005, "RECTANGLE", "1.", "1."), PLUNGE,
+        L("G01 X5. F10.", "bottom side"), L("Y3.", "right side"), L("X1.", "top side"), L("Y1.", "left side"), LIFT, FOOT) },
+    { id: "u4-c3", title: "Equals sign",
+      task: `Cut two separate lines: <code>X2. Y1.5</code> to <code>X4. Y1.5</code>, and <code>X2. Y2.5</code> to <code>X4. Y2.5</code>. Don't cut anything between them: lift the tool, move, and go back down.`,
+      starter: P(HEAD(1006, "EQUALS SIGN", "2.", "1.5"),
+        "(--- first line ---)",
+        PLUNGE,
+        L("G01 X4. F10.", "cut the bottom line"),
+        LIFT,
+        "(--- move to the second line, in the air ---)",
+        "(TODO: rapid over to the start of the top line:   G00 X2. Y2.5)",
+        "",
+        "(--- second line ---)",
+        "(TODO: feed down into the metal:   G01 Z-.1 F5.)",
+        "",
+        "(TODO: cut the top line:   G01 X4. F10.)",
+        "",
+        "(TODO: feed back up out of the metal:   G01 Z.1)",
+        "",
+        FOOT),
+      check: { path: [{ t: "line", a: [2, 1.5], b: [4, 1.5] }, { t: "line", a: [2, 2.5], b: [4, 2.5] }], depth: -0.1 },
+      hints: ["If you get “Extra cut”, you moved sideways while the tool was still down.", "The tool is already at Z.1 after the first line, so the rapid move stays above the metal."],
+      solution: P(HEAD(1006, "EQUALS SIGN", "2.", "1.5"), PLUNGE, L("G01 X4. F10.", "bottom line"), LIFT,
+        L("G00 X2. Y2.5", "move to the top line in the air"), L("G01 Z-.1 F5.", "feed down"), L("G01 X4. F10.", "top line"), LIFT, FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 5
+{
+  id: "u5", num: 5, icon: "🌀", title: "Spindle, Coolant & Crashes",
+  blurb: "S, M03, M05, M08, M09. Then become a crash detective: find and fix the mistakes.",
+  badge: { icon: "🕵️", name: "Crash Detective" },
+  lesson: [
+    ["h", "Spindle and coolant codes"],
+    ["table", { head: ["Code", "What it does"], rows: [
+      ["<code>S1500</code>", "Sets the spindle speed: 1500 RPM (turns per minute)."],
+      ["<code>M03</code>", "Spindle on, clockwise (forward). Write it with the speed: <code>S1500 M03</code>."],
+      ["<code>M05</code>", "Spindle stop."],
+      ["<code>M04</code>", "Spindle on, backwards. Not used for normal cutting."],
+      ["<code>M08</code> / <code>M09</code>", "Coolant on / off."],
+    ]}],
+    ["p", `Where do S and F numbers come from? A <b>speeds and feeds chart</b> for the tool and the metal, or your teacher. In this course they're always given to you. You never have to calculate them.`],
+    ["h", "The order matters"],
+    ["p", `Spindle on <b>before</b> the tool touches metal. Tool up out of the metal <b>before</b> the spindle stops. That's why <code>S1500 M03</code> is near the top of every program and <code>M05</code> comes after <code>G00 Z1.</code> at the bottom.`],
+    ["h", "The crashes this simulator catches"],
+    ["table", { head: ["Mistake", "What happens on a real machine"], rows: [
+      ["<code>G00</code> into the metal or sideways through it", "The tool slams into the part at full speed. Broken tool, ruined part, maybe a damaged spindle."],
+      ["Cutting with the spindle stopped", "The tool is shoved into the metal without spinning and snaps."],
+      ["No <code>G43 H</code> before moving Z", "The control doesn't know how long the tool is. Z is off by inches."],
+      ["<code>H</code> number doesn't match the tool", "Z heights are wrong by the difference between the two tools."],
+      ["Missing decimal point", "The tool goes to the wrong spot entirely."],
+    ]}],
+    ["tip", "How to find a crash", `Read the program the way the machine does: one line at a time, and ask “where is the tool now, and is it in the air or in the metal?” The comments say what each line is <i>supposed</i> to do. Look for a line whose code doesn't match its comment.`],
+  ],
+  quiz: [
+    { q: "What does <code>S1200 M03</code> do?", opts: ["Spindle on at 1200 RPM, clockwise", "Feed at 1200", "Tool 1200", "Spindle stop"], a: 0, why: "S is speed, M03 is spindle on forward." },
+    { q: "When should the spindle stop with M05?", opts: ["Before the tool comes up", "After the tool is up out of the metal", "In the middle of the cut", "Never"], a: 1, why: "Tool up first, then stop the spindle." },
+    { q: "Which code turns coolant off?", opts: ["M08", "M09", "M05", "M30"], a: 1, why: "M08 on, M09 off." },
+    { q: "Where do the S and F numbers come from in this course?", opts: ["You calculate them", "A chart or your teacher gives them", "Any number works", "The bigger the better"], a: 1, why: "They're always provided. No calculating." },
+    { q: "A line says <code>G00 Z-.1</code> with the comment <i>(feed down into the metal)</i>. What's wrong?", opts: ["Nothing", "It should be G01 with a feed rate. G00 into metal is a crash", "It should be M03", "Z-.1 needs to be Z-.1.1"], a: 1, why: "The code doesn't match the comment. Going into metal is always G01." },
+  ],
+  challenges: [
+    { id: "u5-c1", title: "Crash detective #1",
+      task: `This program should cut a line from <code>X1. Y2.</code> to <code>X5. Y2.</code>, but it crashes. Run it, read the alarm, and fix the line that's wrong.`,
+      starter: P(HEAD(1007, "CRASH DETECTIVE 1", "1.", "2."),
+        L("G00 Z.1", "rapid down to just above the metal"),
+        L("G00 Z-.1", "feed down into the metal, slowly"),
+        L("G01 X5. F10.", "cut the line"),
+        LIFT, FOOT),
+      check: { path: [{ t: "line", a: [1, 2], b: [5, 2] }], depth: -0.1 },
+      hints: ["The alarm tells you which line crashed.", "Going into metal needs G01 and a feed rate like F5."],
+      solution: P(HEAD(1007, "CRASH DETECTIVE 1", "1.", "2."), PLUNGE, L("G01 X5. F10.", "cut the line"), LIFT, FOOT) },
+    { id: "u5-c2", title: "Crash detective #2",
+      task: `This one should cut a line up from <code>X2. Y1.</code> to <code>X2. Y3.</code>. Something is missing near the top, and the spindle never gets stopped at the end. Fix both.`,
+      starter: P(
+        "%",
+        "O1008 (CRASH DETECTIVE 2)",
+        L("G17 G20 G40 G49 G80 G90", "safe start: top view, inches, absolute"),
+        L("G54", "use work zero: lower-left top corner"),
+        L("T1 M06", "load tool 1: 1/4 end mill"),
+        L("G00 X2. Y1.", "rapid over the start spot"),
+        L("G43 H1 Z1. M08", "tool 1 length offset, Z1. above part, coolant on"),
+        PLUNGE,
+        L("G01 Y3. F10.", "cut the line"),
+        LIFT,
+        L("G00 Z1.", "rapid up to safe height"),
+        L("M09", "coolant off"),
+        L("G28 G91 Z0.", "send Z straight up to home"),
+        L("G90", "back to absolute"),
+        L("M30", "end of program"),
+        "%"),
+      check: { path: [{ t: "line", a: [2, 1], b: [2, 3] }], depth: -0.1, spindleOff: true },
+      hints: ["Compare the top of this program with the programs in Unit 4. Which line is gone?", "The spindle line is <code>S1500 M03</code>. Its stop is <code>M05</code>, after the coolant turns off."],
+      solution: P(HEAD(1008, "CRASH DETECTIVE 2", "2.", "1."), PLUNGE, L("G01 Y3. F10.", "cut the line"), LIFT, FOOT) },
+    { id: "u5-c3", title: "Triangle",
+      task: `Cut the dashed triangle: <code>X1. Y1.</code> → <code>X5. Y1.</code> → <code>X3. Y3.5</code> → back to <code>X1. Y1.</code>. Slanted lines are easy: just give both X and Y of the end point.`,
+      starter: P(HEAD(1009, "TRIANGLE", "1.", "1."), PLUNGE,
+        L("G01 X5. F10.", "bottom side"),
+        "(TODO: slanted side up to the top point:   X3. Y3.5)",
+        "",
+        "(TODO: slanted side back down to the start:   X1. Y1.)",
+        "",
+        LIFT, FOOT),
+      check: { path: [{ t: "line", a: [1, 1], b: [5, 1] }, { t: "line", a: [5, 1], b: [3, 3.5] }, { t: "line", a: [3, 3.5], b: [1, 1] }], depth: -0.1, spindleOff: true },
+      hints: ["When a move changes both X and Y, the machine moves both at once in a straight slanted line."],
+      solution: P(HEAD(1009, "TRIANGLE", "1.", "1."), PLUNGE, L("G01 X5. F10.", "bottom side"), L("X3. Y3.5", "up to the top point"), L("X1. Y1.", "back to the start"), LIFT, FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 6
+{
+  id: "u6", num: 6, icon: "🌙", title: "Arcs: G02 and G03",
+  blurb: "Curved cuts: clockwise and counterclockwise. Rounded corners, smiles and slots.",
+  badge: { icon: "🌙", name: "Arc Artist" },
+  lesson: [
+    ["h", "Cutting curves"],
+    ["p", `An arc move goes from where the tool <b>is now</b> to the <b>X Y end point</b> you give, curving with radius <b>R</b>. You only choose the direction, as seen from above:`],
+    ["svg", "arcs"],
+    ["table", { head: ["Code", "Direction (top view)", "Example"], rows: [
+      ["<code>G02</code>", "Clockwise ↻", "<code>G02 X4. Y2. R1. F10.</code>"],
+      ["<code>G03</code>", "Counterclockwise ↺", "<code>G03 X4. Y2. R1. F10.</code>"],
+    ]}],
+    ["p", `Like G01, arcs are feed moves: they need an F number and they stay on until changed. The R values in this course are always given to you.`],
+    ["tip", "Wrong way?", `If your arc bulges the opposite way from the dashed line, you picked the wrong direction. Swap <code>G02</code> and <code>G03</code>.`],
+    ["sim", P(HEAD(1010, "HALF CIRCLE", "2.", "2."), PLUNGE,
+      L("G02 X4. Y2. R1. F10.", "clockwise half circle over the top to X4. Y2."),
+      L("G03 X6. Y2. R1.", "counterclockwise half circle underneath to X6."),
+      LIFT, FOOT)],
+  ],
+  quiz: [
+    { q: "Which code cuts a clockwise arc?", opts: ["G01", "G02", "G03", "G04"], a: 1, why: "G02 clockwise, G03 counterclockwise." },
+    { q: "In <code>G03 X4. Y2. R1.</code>, what is <code>X4. Y2.</code>?", opts: ["The center of the arc", "The end point of the arc", "The start point", "The tool size"], a: 1, why: "The arc starts where the tool is and ends at X Y." },
+    { q: "What does R tell the machine?", opts: ["The radius of the arc", "The feed rate", "Rapid", "Repeat"], a: 0, why: "R is how big the curve is." },
+    { q: "Your arc curves the opposite way from the drawing. What's the fix?", opts: ["Change the R to a bigger number", "Swap G02 and G03", "Add a decimal point", "Use G00"], a: 1, why: "Same end point, opposite direction." },
+  ],
+  challenges: [
+    { id: "u6-c1", title: "Rounded corner",
+      task: `Cut the dashed shape: a line from <code>X1. Y1.</code> to <code>X4. Y1.</code>, a counterclockwise arc to <code>X5. Y2.</code> with <code>R1.</code>, then a line up to <code>X5. Y3.</code>.`,
+      starter: P(HEAD(1011, "ROUNDED CORNER", "1.", "1."), PLUNGE,
+        L("G01 X4. F10.", "straight line to where the curve starts"),
+        "(TODO: counterclockwise arc to X5. Y2. with radius 1:   G03 X5. Y2. R1.)",
+        "",
+        "(TODO: straight line up to the end. Arcs stay on, so write G01:   G01 Y3.)",
+        "",
+        LIFT, FOOT),
+      check: { path: [{ t: "line", a: [1, 1], b: [4, 1] }, { t: "arc", a: [4, 1], b: [5, 2], r: 1, cw: false }, { t: "line", a: [5, 2], b: [5, 3] }], depth: -0.1, mustUse: ["G03"] },
+      hints: ["After an arc, a line needs G01 again, or the control will try to make another arc."],
+      solution: P(HEAD(1011, "ROUNDED CORNER", "1.", "1."), PLUNGE, L("G01 X4. F10.", "straight line"), L("G03 X5. Y2. R1.", "rounded corner"), L("G01 Y3.", "straight up"), LIFT, FOOT) },
+    { id: "u6-c2", title: "Smile",
+      task: `Cut a smile: a half circle from <code>X2. Y2.5</code> to <code>X4. Y2.5</code> with <code>R1.</code>, curving <b>down</b> through <code>X3. Y1.5</code>. You choose G02 or G03.`,
+      starter: P(HEAD(1012, "SMILE", "2.", "2.5"), PLUNGE,
+        "(TODO: half circle to X4. Y2.5, radius 1, curving DOWN.)",
+        "(Pick G02 or G03, add the end point, R1. and F10.)",
+        "",
+        LIFT, FOOT),
+      check: { path: [{ t: "arc", a: [2, 2.5], b: [4, 2.5], r: 1, cw: false }], depth: -0.1 },
+      hints: ["Picture the tool going left-to-right along the bottom of a clock face. Which way is that turning?", "Try one. If the smile is upside-down (a frown), swap it."],
+      solution: P(HEAD(1012, "SMILE", "2.", "2.5"), PLUNGE, L("G03 X4. Y2.5 R1. F10.", "counterclockwise: curves down"), LIFT, FOOT) },
+    { id: "u6-c3", title: "Slot",
+      task: `Cut a rounded slot: line <code>X2. Y1.</code> → <code>X4. Y1.</code>, counterclockwise half circle to <code>X4. Y3.</code>, line back to <code>X2. Y3.</code>, counterclockwise half circle to <code>X2. Y1.</code>. All arcs are <code>R1.</code>.`,
+      starter: P(HEAD(1013, "SLOT", "2.", "1."), PLUNGE,
+        L("G01 X4. F10.", "bottom straight"),
+        "(TODO: right end: counterclockwise half circle up to X4. Y3., radius 1)",
+        "",
+        "(TODO: top straight, back left to X2. Remember G01!)",
+        "",
+        "(TODO: left end: counterclockwise half circle down to X2. Y1., radius 1)",
+        "",
+        LIFT, FOOT),
+      check: { path: [{ t: "line", a: [2, 1], b: [4, 1] }, { t: "arc", a: [4, 1], b: [4, 3], r: 1, cw: false }, { t: "line", a: [4, 3], b: [2, 3] }, { t: "arc", a: [2, 3], b: [2, 1], r: 1, cw: false }], depth: -0.1 },
+      hints: ["Both ends are G03. Write the whole arc: G03 X4. Y3. R1.", "Between the arcs you need G01 X2."],
+      solution: P(HEAD(1013, "SLOT", "2.", "1."), PLUNGE, L("G01 X4. F10.", "bottom straight"), L("G03 X4. Y3. R1.", "right end"), L("G01 X2.", "top straight"), L("G03 X2. Y1. R1.", "left end"), LIFT, FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 7
+{
+  id: "u7", num: 7, icon: "🕳️", title: "Drilling Cycles",
+  blurb: "One line per hole: G81 drilling, G83 peck drilling, and G80 to cancel.",
+  badge: { icon: "🕳️", name: "Hole Puncher" },
+  lesson: [
+    ["h", "Canned cycles"],
+    ["p", `Drilling a hole with G00 and G01 takes several lines: rapid over, rapid down, feed down, rapid up. A <b>canned cycle</b> does all of that in <b>one line</b>, and then drills again at every new X Y you give it.`],
+    ["table", { head: ["Word", "Meaning", "Example"], rows: [
+      ["<code>G81</code>", "Drilling cycle", ""],
+      ["<code>X Y</code>", "Where the hole is", "<code>X1. Y1.</code>"],
+      ["<code>Z</code>", "Bottom of the hole", "<code>Z-.5</code>"],
+      ["<code>R</code>", "Where it switches from rapid to feed, just above the part", "<code>R.1</code>"],
+      ["<code>F</code>", "Feed rate while drilling", "<code>F5.</code>"],
+      ["<code>G98</code>", "After each hole, return to the height you started at (safe: clears clamps)", ""],
+      ["<code>G80</code>", "Cancel the cycle. <b>Always</b> write it after the last hole.", ""],
+    ]}],
+    ["sim", P(HEAD(1014, "TWO HOLES", "2.", "2.", 1, "1/4 drill", 1200),
+      L("G98 G81 X2. Y2. Z-.5 R.1 F5.", "drill the first hole"),
+      L("X4. Y2.", "drill another hole here, same settings"),
+      L("G80", "cancel the drilling cycle"),
+      FOOT)],
+    ["h", "Peck drilling: G83"],
+    ["p", `Deep holes pack with chips. <code>G83</code> drills a little, pulls out to clear the chips, and goes back in. Add <code>Q</code>, how deep each peck is: <code>G98 G83 X2. Y2. Z-.75 R.1 Q.25 F5.</code>`],
+    ["warn", `Forgetting <code>G80</code> is a classic crash: the machine keeps drilling at every X Y you send, even the moves you meant to be in the air.`],
+  ],
+  quiz: [
+    { q: "What does <code>G81</code> do?", opts: ["Cuts an arc", "Runs a drilling cycle", "Changes tools", "Ends the program"], a: 1, why: "G81 is the basic drilling cycle." },
+    { q: "In a drilling cycle, what is R?", opts: ["The hole radius", "Where rapid switches to feed, just above the part", "Repeat count", "The bottom of the hole"], a: 1, why: "R.1 means start feeding at .1 above the part." },
+    { q: "What must you write after the last hole?", opts: ["G80", "M03", "G81", "Nothing"], a: 0, why: "G80 cancels the cycle so later moves don't drill." },
+    { q: "When would you use G83 instead of G81?", opts: ["For shallow holes", "For deep holes, to clear chips", "For arcs", "Never"], a: 1, why: "Peck drilling pulls out to break and clear chips." },
+    { q: "After <code>G98 G81 X1. Y1. Z-.5 R.1 F5.</code>, the next line is <code>X3.</code>. What happens?", opts: ["Rapid to X3.", "Another hole is drilled at X3. Y1.", "An alarm", "The cycle is cancelled"], a: 1, why: "The cycle stays on and drills at every new position until G80." },
+  ],
+  challenges: [
+    { id: "u7-c1", title: "Four corner holes",
+      task: `Drill four holes, <code>Z-.5</code> deep, at <code>X1. Y1.</code>, <code>X5. Y1.</code>, <code>X5. Y3.</code> and <code>X1. Y3.</code>. Use <code>G81</code>.`,
+      starter: P(HEAD(1015, "FOUR HOLES", "1.", "1.", 1, "1/4 drill", 1200),
+        L("G98 G81 X1. Y1. Z-.5 R.1 F5.", "first hole, lower left"),
+        "(TODO: next hole, lower right:   X5. Y1.)",
+        "",
+        "(TODO: upper right:   X5. Y3.)",
+        "",
+        "(TODO: upper left:   X1. Y3.)",
+        "",
+        "(TODO: cancel the cycle:   G80)",
+        "",
+        FOOT),
+      check: { holes: [[1, 1], [5, 1], [5, 3], [1, 3]], holeDepth: -0.5, mustUse: ["G81", "G80"] },
+      hints: ["After the first line, each hole only needs its X and Y."],
+      solution: P(HEAD(1015, "FOUR HOLES", "1.", "1.", 1, "1/4 drill", 1200),
+        L("G98 G81 X1. Y1. Z-.5 R.1 F5.", "first hole"), L("X5. Y1.", "lower right"), L("X5. Y3.", "upper right"), L("X1. Y3.", "upper left"), L("G80", "cancel cycle"), FOOT) },
+    { id: "u7-c2", title: "Deep holes",
+      task: `Peck drill three holes in a row at <code>X2. Y2.</code>, <code>X3. Y2.</code> and <code>X4. Y2.</code>, <code>Z-.75</code> deep, pecking <code>Q.25</code> at a time. Use <code>G83</code>.`,
+      starter: P(HEAD(1016, "DEEP HOLES", "2.", "2.", 1, "1/4 drill", 1200),
+        "(TODO: first hole with G83. Fill in the blanks:)",
+        "(      G98 G83 X2. Y2. Z-.75 R.1 Q.25 F5.)",
+        "",
+        "(TODO: second hole:   X3.)",
+        "",
+        "(TODO: third hole:   X4.)",
+        "",
+        "(TODO: cancel the cycle)",
+        "",
+        FOOT),
+      check: { holes: [[2, 2], [3, 2], [4, 2]], holeDepth: -0.75, mustUse: ["G83", "G80"] },
+      hints: ["Y stays 2. for all three, so the next lines only need X.", "Don't forget G80 at the end."],
+      solution: P(HEAD(1016, "DEEP HOLES", "2.", "2.", 1, "1/4 drill", 1200),
+        L("G98 G83 X2. Y2. Z-.75 R.1 Q.25 F5.", "first hole"), L("X3.", "second hole"), L("X4.", "third hole"), L("G80", "cancel cycle"), FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 8
+{
+  id: "u8", num: 8, icon: "🔧", title: "Tool Changes & a Full Program",
+  blurb: "Two tools in one program: an end mill for lines, a drill for holes.",
+  badge: { icon: "🔧", name: "Full Program" },
+  lesson: [
+    ["h", "Changing tools"],
+    ["p", `<code>T2 M06</code> puts tool 2 in the spindle. The new tool is a different length, so you must tell the control right away with <code>G43 H2</code>. <b>The H number always matches the tool number.</b> Using the old H is one of the most common real crashes.`],
+    ["h", "One section per tool"],
+    ["p", `A program with two tools is two mini-programs stacked together. Each tool section starts the same way and ends the same way:`],
+    ["table", { head: ["Start of a tool section", "End of a tool section"], rows: [
+      ["<code>T2 M06</code> load the tool", "<code>G00 Z1.</code> up out of the part"],
+      ["<code>S1200 M03</code> spindle on", "<code>M09</code> coolant off"],
+      ["<code>G00 X__ Y__</code> over the first spot", "<code>M05</code> spindle off"],
+      ["<code>G43 H2 Z1. M08</code> length offset, coolant", "<code>G28 G91 Z0.</code> Z home"],
+      ["", "<code>G90</code> back to absolute"],
+    ]}],
+    ["warn", `<code>G91</code> means <b>incremental</b>: every number is a distance from where the tool is, not a spot on the grid. <code>G28 G91 Z0.</code> leaves G91 on! If you forget the <code>G90</code> after it, the next tool's moves go to the wrong places.`],
+    ["tip", "Our two tools", `<b>T1</b> is a 1/4 inch end mill: it cuts lines and shapes at 1500 RPM. <b>T2</b> is a 1/4 inch drill: it makes holes at 1200 RPM. Use the right tool for each job.`],
+  ],
+  quiz: [
+    { q: "After <code>T2 M06</code>, which length offset do you use?", opts: ["H1", "H2", "No offset needed", "H0"], a: 1, why: "H matches T. Tool 2 uses H2." },
+    { q: "Why must you write G90 after <code>G28 G91 Z0.</code>?", opts: ["It turns on coolant", "G91 stays on and makes later numbers incremental", "It ends the program", "It changes tools"], a: 1, why: "Without G90, X2. means 2 inches from here, not the spot X2. on the grid." },
+    { q: "Which tool should drill holes in our programs?", opts: ["T1 end mill", "T2 drill", "Either", "Neither"], a: 1, why: "Use the drill for holes and the end mill for lines." },
+    { q: "What does <code>G43 H2</code> tell the control?", opts: ["Use the length of tool 2", "Go to tool 2's home", "Drill 2 holes", "Run at 2 RPM"], a: 0, why: "G43 applies the tool length offset stored under number 2." },
+  ],
+  challenges: [
+    { id: "u8-c1", title: "Name plate",
+      task: `Cut a border rectangle from <code>X.5 Y.5</code> to <code>X5.5 Y3.5</code> with tool 1 (<code>Z-.1</code> deep), then drill two holes at <code>X1.5 Y2.</code> and <code>X4.5 Y2.</code> with tool 2 (<code>Z-.5</code> deep). The tool 1 section is done. Finish the tool 2 section.`,
+      starter: P(HEAD(1017, "NAME PLATE", ".5", ".5"),
+        "(===== TOOL 1: cut the border =====)",
+        PLUNGE,
+        L("G01 X5.5 F10.", "bottom"), L("Y3.5", "right"), L("X.5", "top"), L("Y.5", "left"),
+        L("G00 Z1.", "up out of the part"),
+        L("M09", "coolant off"),
+        L("M05", "spindle off"),
+        L("G28 G91 Z0.", "Z home"),
+        L("G90", "back to absolute: don't forget!"),
+        "(===== TOOL 2: drill the holes =====)",
+        "(TODO: load tool 2:   T2 M06)",
+        "",
+        "(TODO: spindle on for the drill:   S1200 M03)",
+        "",
+        "(TODO: rapid over the first hole:   G00 X1.5 Y2.)",
+        "",
+        "(TODO: tool 2 length offset, coolant on:   G43 H2 Z1. M08)",
+        "",
+        "(TODO: drill the first hole:   G98 G81 X1.5 Y2. Z-.5 R.1 F5.)",
+        "",
+        "(TODO: second hole:   X4.5)",
+        "",
+        "(TODO: cancel the cycle:   G80)",
+        "",
+        FOOT),
+      check: { path: [{ t: "line", a: [.5, .5], b: [5.5, .5] }, { t: "line", a: [5.5, .5], b: [5.5, 3.5] }, { t: "line", a: [5.5, 3.5], b: [.5, 3.5] }, { t: "line", a: [.5, 3.5], b: [.5, .5] }],
+        depth: -0.1, holes: [[1.5, 2], [4.5, 2]], holeDepth: -0.5, toolChanges: 2, cutTool: 1, holeTool: 2, spindleOff: true },
+      hints: ["Write the tool 2 section from the TODO comments, top to bottom.", "If you get a CRASH about H1, check that the G43 line says H2."],
+      solution: P(HEAD(1017, "NAME PLATE", ".5", ".5"), PLUNGE,
+        L("G01 X5.5 F10.", "bottom"), L("Y3.5", "right"), L("X.5", "top"), L("Y.5", "left"),
+        L("G00 Z1.", "up"), L("M09", "coolant off"), L("M05", "spindle off"), L("G28 G91 Z0.", "Z home"), L("G90", "absolute"),
+        L("T2 M06", "load tool 2: 1/4 drill"), L("S1200 M03", "spindle on"), L("G00 X1.5 Y2.", "over first hole"), L("G43 H2 Z1. M08", "tool 2 length offset"),
+        L("G98 G81 X1.5 Y2. Z-.5 R.1 F5.", "first hole"), L("X4.5", "second hole"), L("G80", "cancel cycle"), FOOT) },
+  ],
+},
+];
+
+// ------------------------------------------------------------ CAPSTONES
+const CAPSTONES = [
+  { id: "cap-keytag", icon: "🔑", title: "Key Tag",
+    task: `Write a whole program from scratch. Cut the rounded key tag outline with tool 1, <code>Z-.1</code> deep: line <code>X1.5 Y1.</code> → <code>X4.5 Y1.</code>, counterclockwise half circle to <code>X4.5 Y3.</code> (<code>R1.</code>), line to <code>X1.5 Y3.</code>, counterclockwise half circle back to <code>X1.5 Y1.</code>. Then drill the key ring hole at <code>X1.5 Y2.</code> with tool 2, <code>Z-.5</code> deep.`,
+    starter: P("%", "O2001 (KEY TAG)",
+      "(Use the Name Plate program from Unit 8 as your guide.)",
+      "(1. Safe start line and G54)",
+      "(2. Tool 1 section: load, spindle, rapid over X1.5 Y1., G43 H1, cut the outline, end the section)",
+      "(3. Tool 2 section: load, spindle, rapid over X1.5 Y2., G43 H2, drill, G80)",
+      "(4. Program end: Z up, coolant off, spindle off, Z home, G90, M30)",
+      "", "%"),
+    check: { path: [{ t: "line", a: [1.5, 1], b: [4.5, 1] }, { t: "arc", a: [4.5, 1], b: [4.5, 3], r: 1, cw: false }, { t: "line", a: [4.5, 3], b: [1.5, 3] }, { t: "arc", a: [1.5, 3], b: [1.5, 1], r: 1, cw: false }],
+      depth: -0.1, holes: [[1.5, 2]], holeDepth: -0.5, toolChanges: 2, cutTool: 1, holeTool: 2, spindleOff: true },
+    hints: ["Copy the frame (start and end lines) from any earlier program, then change the middle.", "The outline is the same pattern as the Slot challenge in Unit 6, just wider."],
+    solution: P(HEAD(2001, "KEY TAG", "1.5", "1."), PLUNGE,
+      L("G01 X4.5 F10.", "bottom straight"), L("G03 X4.5 Y3. R1.", "right end"), L("G01 X1.5", "top straight"), L("G03 X1.5 Y1. R1.", "left end"),
+      L("G00 Z1.", "up"), L("M09", "coolant off"), L("M05", "spindle off"), L("G28 G91 Z0.", "Z home"), L("G90", "absolute"),
+      L("T2 M06", "load tool 2: 1/4 drill"), L("S1200 M03", "spindle on"), L("G00 X1.5 Y2.", "over the hole"), L("G43 H2 Z1. M08", "tool 2 length offset"),
+      L("G98 G81 X1.5 Y2. Z-.5 R.1 F5.", "key ring hole"), L("G80", "cancel cycle"), FOOT) },
+  { id: "cap-fixit", icon: "🧯", title: "Fix the Setup Sheet",
+    task: `A new operator wrote this program for a plate with a rectangle (<code>X1. Y1.</code> to <code>X5. Y3.</code>, tool 1) and two holes (<code>X2. Y2.</code> and <code>X4. Y2.</code>, tool 2, <code>Z-.5</code>). It has <b>four</b> mistakes, and one of them would crash the machine on the very first run. Find and fix them all.`,
+    starter: P(HEAD(2002, "FIX IT", "1.", "1."),
+      L("G00 Z.1", "rapid down to just above the metal"),
+      L("G00 Z-.1", "feed down into the metal"),
+      L("G01 X5 F10.", "bottom"), L("Y3.", "right"), L("X1.", "top"), L("Y1.", "left"),
+      L("G00 Z1.", "up out of the part"), L("M09", "coolant off"), L("M05", "spindle off"), L("G28 G91 Z0.", "Z home"),
+      L("T2 M06", "load tool 2: 1/4 drill"), L("S1200 M03", "spindle on"), L("G00 X2. Y2.", "over the first hole"), L("G43 H1 Z1. M08", "tool 2 length offset"),
+      L("G98 G81 X2. Y2. Z-.5 R.1 F5.", "first hole"), L("X4.", "second hole"), L("G80", "cancel cycle"), FOOT),
+    check: { path: [{ t: "line", a: [1, 1], b: [5, 1] }, { t: "line", a: [5, 1], b: [5, 3] }, { t: "line", a: [5, 3], b: [1, 3] }, { t: "line", a: [1, 3], b: [1, 1] }],
+      depth: -0.1, holes: [[2, 2], [4, 2]], holeDepth: -0.5, toolChanges: 2, cutTool: 1, holeTool: 2, spindleOff: true },
+    hints: ["Fix the first alarm, run again, and repeat. The simulator stops at the first crash it finds.", "One mistake is a missing line after <code>G28 G91 Z0.</code>.", "Read each comment and check that its code really does that."],
+    solution: P(HEAD(2002, "FIX IT", "1.", "1."), PLUNGE,
+      L("G01 X5. F10.", "bottom"), L("Y3.", "right"), L("X1.", "top"), L("Y1.", "left"),
+      L("G00 Z1.", "up"), L("M09", "coolant off"), L("M05", "spindle off"), L("G28 G91 Z0.", "Z home"), L("G90", "absolute"),
+      L("T2 M06", "load tool 2: 1/4 drill"), L("S1200 M03", "spindle on"), L("G00 X2. Y2.", "over first hole"), L("G43 H2 Z1. M08", "tool 2 length offset"),
+      L("G98 G81 X2. Y2. Z-.5 R.1 F5.", "first hole"), L("X4.", "second hole"), L("G80", "cancel cycle"), FOOT) },
+  { id: "cap-initials", icon: "🔤", title: "Your Initials",
+    task: `Design your own: engrave your initials (2 or 3 letters) into the part using only lines and arcs, <code>Z-.1</code> deep. Plan it on paper first by drawing the letters on a grid and writing down the corner points. The auto-check only confirms it's safe and complete; show your teacher the drawing.`,
+    starter: P(HEAD(2003, "MY INITIALS", "1.", "1."),
+      "(Plan each letter on graph paper first. Write its points here as comments.)",
+      "(For each stroke:  rapid over the start,  G01 Z-.1 F5.,  cut with G01/G02/G03,  G01 Z.1)",
+      "",
+      FOOT),
+    check: { anyCut: true, spindleOff: true, depth: -0.1 },
+    hints: ["A letter like L is one stroke. Letters like T or E need the tool lifted between strokes.", "Keep letters inside the part: X between 0. and 6., Y between 0. and 4."],
+    solution: null },
+];
+
+// ------------------------------------------------------------ DRILLS
+const POINT_ROUNDS = [[2, 3], [5, 1], [0, 0], [6, 4], [3.5, 2], [1, 2.5], [4.5, 3.5], [0, 4]];
+
+const PANEL_BUTTONS = [
+  { id: "EDIT", group: "mode", desc: "EDIT mode is for typing and changing programs." },
+  { id: "MEM", group: "mode", desc: "MEM (AUTO) runs a stored program." },
+  { id: "MDI", group: "mode", desc: "MDI runs one or two typed lines without a program." },
+  { id: "JOG", group: "mode", desc: "JOG moves an axis while you hold a direction button." },
+  { id: "HANDLE", group: "mode", desc: "HANDLE moves an axis with the handwheel, slowly and precisely." },
+  { id: "REF", group: "mode", desc: "REF / zero return sends the axes home after power-on." },
+  { id: "SINGLE BLOCK", group: "fn", desc: "SINGLE BLOCK runs one line per press of CYCLE START." },
+  { id: "DRY RUN", group: "fn", desc: "DRY RUN tests a program fast, without cutting." },
+  { id: "OPT STOP", group: "fn", desc: "OPTIONAL STOP pauses at M01 lines." },
+  { id: "RAPID OVERRIDE", group: "fn", desc: "RAPID OVERRIDE slows down the G00 moves." },
+  { id: "RESET", group: "run", desc: "RESET stops and rewinds the program and clears alarms." },
+  { id: "CYCLE START", group: "run", desc: "CYCLE START starts or continues the program." },
+  { id: "FEED HOLD", group: "run", desc: "FEED HOLD freezes motion. CYCLE START continues." },
+  { id: "E-STOP", group: "estop", desc: "E-STOP cuts power to motion and spindle. Emergencies only." },
+];
+const PANEL_ROUNDS = [
+  { q: "Something looks wrong: the tool is heading for the vise faster than you expected. Freeze motion so you can look.", a: "FEED HOLD" },
+  { q: "A classmate's sleeve is caught near the spinning tool!", a: "E-STOP" },
+  { q: "You want the program to run just one line each time you press start.", a: "SINGLE BLOCK" },
+  { q: "You need to type a new program into the control.", a: "EDIT" },
+  { q: "You want to turn the spindle on with one quick line, <code>S500 M03</code>, without a program.", a: "MDI" },
+  { q: "The machine was just turned on. Send all the axes to their home spots.", a: "REF" },
+  { q: "First run of a new program: make the fast G00 moves slower.", a: "RAPID OVERRIDE" },
+  { q: "You fixed the cause of an alarm. Clear it and rewind the program.", a: "RESET" },
+  { q: "Everything checks out after a feed hold. Continue the program.", a: "CYCLE START" },
+  { q: "You want to move the table very slowly and carefully with the handwheel.", a: "HANDLE" },
+];
+
+// ------------------------------------------------------------ PLAYGROUND + CHEAT SHEET
+const PLAYGROUND_START = P(HEAD(3000, "PLAYGROUND", "1.", "1."), PLUNGE, L("G01 X3. F10.", "try anything!"), LIFT, FOOT);
+
+const CHEAT = [
+  ["G00", "Rapid move (air only)", "G00 X2. Y3."],
+  ["G01", "Feed move, straight line (needs F)", "G01 X5. F10."],
+  ["G02", "Arc, clockwise", "G02 X4. Y2. R1."],
+  ["G03", "Arc, counterclockwise", "G03 X4. Y2. R1."],
+  ["G17 G20", "Top view (XY plane), inches", "G17 G20"],
+  ["G40 G49 G80", "Cancel old settings (in the safe start line)", "G17 G20 G40 G49 G80 G90"],
+  ["G43 H_", "Tool length offset (H = tool number)", "G43 H1 Z1."],
+  ["G54", "Use work zero #1", "G54"],
+  ["G81", "Drilling cycle", "G98 G81 X1. Y1. Z-.5 R.1 F5."],
+  ["G83", "Peck drilling cycle (Q = peck)", "G98 G83 X1. Y1. Z-.75 R.1 Q.25 F5."],
+  ["G80", "Cancel drilling cycle", "G80"],
+  ["G90 / G91", "Absolute / incremental", "G90"],
+  ["G28 G91 Z0.", "Send Z home (then write G90!)", "G28 G91 Z0."],
+  ["G98", "Return to starting height after each hole", "G98 G81 …"],
+  ["M03 / M05", "Spindle on (clockwise) / stop", "S1500 M03"],
+  ["M06", "Tool change", "T2 M06"],
+  ["M08 / M09", "Coolant on / off", "M08"],
+  ["M30", "End of program", "M30"],
+  ["F", "Feed rate, inches per minute", "F10."],
+  ["S", "Spindle speed, RPM", "S1500"],
+];
+
+// ============================================================
+//  MILL QUEST — app (UI, editor, renderer, progress)
+// ============================================================
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const fmtN = (n) => { let s = (Math.round(n * 1000) / 1000).toString(); if (!s.includes(".")) s += "."; return s.replace(/^(-?)0\.(?=\d)/, "$1."); };
+
+// ---------- state ----------
+const TEACHER_PASS_HASH = "0ki66v81xnitna"; // passcode lock for the Teacher Guide (change it from inside the guide)
+const LS_KEY = "millquest.v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, ch: {}, chSol: {}, drill: {}, badges: {}, code: {}, ran: false, crashed: false, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }, 150); }
+
+const XP = { quiz: 10, drill: 40, ch: 50, chSol: 25, cap: 150, first: 10 };
+const RANKS = [[0, "Trainee"], [200, "Setup Helper"], [500, "Operator"], [900, "Programmer"], [1400, "Machinist"]];
+function rankOf(xp) {
+  let i = 0;
+  RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; });
+  const next = RANKS[i + 1];
+  return { i, name: RANKS[i][1], floor: RANKS[i][0], next: next ? next[0] : null };
+}
+const qid = (u, i) => `${u.id}-q${i}`;
+function unitProgress(u) {
+  let done = 0, total = 0;
+  u.quiz.forEach((q, i) => { total++; if (S.quiz[qid(u, i)]) done++; });
+  u.challenges.forEach((c) => { total++; if (S.ch[c.id]) done++; });
+  if (u.drill) { total++; if (S.drill[u.drill]) done++; }
+  return { done, total, pct: total ? Math.round(100 * done / total) : 0, complete: done === total };
+}
+const SPECIAL = [
+  { id: "first-run", icon: "▶️", name: "Spindle Up", desc: "Ran your first program" },
+  { id: "crash", icon: "💥", name: "Crash Test Dummy", desc: "Crashed in the simulator (better here than on the machine)" },
+  { id: "clean", icon: "🧤", name: "Clean Hands", desc: "8 challenges passed without viewing the solution" },
+  { id: "capstone", icon: "🏆", name: "Capstone", desc: "Finished a capstone program" },
+  { id: "all", icon: "🎓", name: "Mill Graduate", desc: "Completed all 8 units" },
+];
+function allBadges() { return UNITS.map((u) => ({ id: "unit-" + u.id, icon: u.badge.icon, name: u.badge.name, desc: `Completed Unit ${u.num}: ${u.title}` })).concat(SPECIAL); }
+function checkBadges() {
+  const earn = (id) => {
+    if (S.badges[id]) return;
+    S.badges[id] = Date.now();
+    const b = allBadges().find((x) => x.id === id);
+    if (b) toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge");
+  };
+  if (S.ran) earn("first-run");
+  if (S.crashed) earn("crash");
+  UNITS.forEach((u) => { if (unitProgress(u).complete) earn("unit-" + u.id); });
+  if (Object.keys(S.ch).filter((k) => S.ch[k] && !S.chSol[k]).length >= 8) earn("clean");
+  if (CAPSTONES.some((c) => S.ch[c.id])) earn("capstone");
+  if (UNITS.every((u) => unitProgress(u).complete)) earn("all");
+  save();
+}
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n;
+  toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp);
+  if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); save(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// ---------- G-code highlighter ----------
+function hl(src, curLine) {
+  const lines = src.split("\n");
+  return lines.map((line, i) => {
+    let out = "", last = 0, m;
+    const re = /(\([^)\n]*\)?)|(%)|(\b[GM]\d+(?:\.\d+)?)|([XYZIJRQ][+-]?(?:\d+\.?\d*|\.\d+)?)|([FSTHPDNO][+-]?(?:\d+\.?\d*|\.\d+)?)/gi;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-c">${esc(t)}</span>`;
+      else if (m[2]) out += `<span class="tk-d">${t}</span>`;
+      else if (m[3]) out += `<span class="${/^g/i.test(t) ? "tk-g" : "tk-m"}">${esc(t)}</span>`;
+      else if (m[4]) {
+        const num = t.slice(1);
+        const nodec = num !== "" && !num.includes(".") && parseFloat(num) !== 0;
+        out += `<span class="tk-a${nodec ? " tk-bad" : ""}">${esc(t)}</span>`;
+      }
+      else out += `<span class="tk-f">${esc(t)}</span>`;
+      last = re.lastIndex;
+    }
+    out += esc(line.slice(last));
+    return i + 1 === curLine ? `<span class="cur-line">${out || " "}</span>` : out;
+  }).join("\n");
+}
+
+// ---------- canvas board ----------
+const VIEW = { x0: -1.05, x1: 6.75, y0: -0.8, y1: 4.75, zbar: 1.3 };
+function setupCanvas(cv) {
+  const wUnits = VIEW.x1 - VIEW.x0 + VIEW.zbar, hUnits = VIEW.y1 - VIEW.y0;
+  const cssW = cv.clientWidth || 600;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(cssW * dpr);
+  cv.height = Math.round(cssW * hUnits / wUnits * dpr);
+  cv.style.height = Math.round(cssW * hUnits / wUnits) + "px";
+  const sc = cv.width / wUnits;
+  return { ctx: cv.getContext("2d"), sc, dpr, px: (x) => (x - VIEW.x0) * sc, py: (y) => (VIEW.y1 - y) * sc };
+}
+function toWorld(cv, ev) {
+  const r = cv.getBoundingClientRect();
+  const wUnits = VIEW.x1 - VIEW.x0 + VIEW.zbar;
+  const sc = r.width / wUnits;
+  return { x: (ev.clientX - r.left) / sc + VIEW.x0, y: VIEW.y1 - (ev.clientY - r.top) / sc };
+}
+function drawBoard(G, opts) {
+  opts = opts || {};
+  const { ctx, sc, px, py } = G, W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#2b3138"; ctx.fillRect(0, 0, W, H);
+  // stock
+  ctx.fillStyle = "#a9b2bc";
+  ctx.fillRect(px(STOCK.x0), py(STOCK.y1), (STOCK.x1 - STOCK.x0) * sc, (STOCK.y1 - STOCK.y0) * sc);
+  // grid
+  for (let x = -0.5; x <= 6.5 + 1e-9; x += 0.5) {
+    const major = Math.abs(x - Math.round(x)) < 1e-9;
+    ctx.strokeStyle = major ? "rgba(20,30,40,.35)" : "rgba(20,30,40,.15)";
+    ctx.lineWidth = major ? 1.2 * G.dpr : 1 * G.dpr;
+    ctx.beginPath(); ctx.moveTo(px(x), py(-0.5)); ctx.lineTo(px(x), py(4.5)); ctx.stroke();
+  }
+  for (let y = -0.5; y <= 4.5 + 1e-9; y += 0.5) {
+    const major = Math.abs(y - Math.round(y)) < 1e-9;
+    ctx.strokeStyle = major ? "rgba(20,30,40,.35)" : "rgba(20,30,40,.15)";
+    ctx.lineWidth = major ? 1.2 * G.dpr : 1 * G.dpr;
+    ctx.beginPath(); ctx.moveTo(px(-0.5), py(y)); ctx.lineTo(px(6.5), py(y)); ctx.stroke();
+  }
+  ctx.strokeStyle = "#5d6773"; ctx.lineWidth = 2 * G.dpr;
+  ctx.strokeRect(px(STOCK.x0), py(STOCK.y1), (STOCK.x1 - STOCK.x0) * sc, (STOCK.y1 - STOCK.y0) * sc);
+  // labels
+  ctx.fillStyle = "#e8ecf1"; ctx.font = `${Math.round(11 * G.dpr)}px "IBM Plex Mono", monospace`;
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let x = 0; x <= 6; x++) ctx.fillText(`X${x}.`, px(x), py(-0.55));
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let y = 0; y <= 4; y++) ctx.fillText(`Y${y}.`, px(-0.55), py(y));
+  // work zero
+  ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(px(0), py(0), 4.5 * G.dpr, 0, 7); ctx.fill();
+  // target
+  if (opts.target) drawTarget(G, opts.target);
+  drawZBar(G, opts.z);
+}
+function drawTarget(G, ck) {
+  const { ctx, sc, px, py } = G;
+  ctx.save();
+  ctx.setLineDash([7 * G.dpr, 5 * G.dpr]); ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2.4 * G.dpr; ctx.lineCap = "round";
+  if (ck.path) for (const pl of shapePolylines(ck.path)) {
+    ctx.beginPath(); pl.forEach((p, i) => (i ? ctx.lineTo(px(p.x), py(p.y)) : ctx.moveTo(px(p.x), py(p.y)))); ctx.stroke();
+  }
+  if (ck.holes) for (const h of ck.holes) {
+    ctx.beginPath(); ctx.arc(px(h[0]), py(h[1]), TOOL_DIA / 2 * sc + 3 * G.dpr, 0, 7); ctx.stroke();
+  }
+  if (ck.visits) for (const v of ck.visits) {
+    ctx.beginPath(); ctx.arc(px(v[0]), py(v[1]), 9 * G.dpr, 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawZBar(G, z) {
+  const { ctx, sc } = G, W = ctx.canvas.width, H = ctx.canvas.height;
+  const left = W - VIEW.zbar * sc + 0.25 * sc, w = 0.6 * sc;
+  const top = 0.45 * sc, bot = H - 0.45 * sc;
+  const zmin = -0.8, zmax = 1.6;
+  const zy = (v) => bot - (Math.max(zmin, Math.min(zmax, v)) - zmin) / (zmax - zmin) * (bot - top);
+  ctx.fillStyle = "#1d2228"; ctx.fillRect(left, top, w, bot - top);
+  ctx.fillStyle = "#a9b2bc"; ctx.fillRect(left, zy(0), w, bot - zy(0));
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 1.5 * G.dpr;
+  ctx.beginPath(); ctx.moveTo(left - 4 * G.dpr, zy(0)); ctx.lineTo(left + w + 4 * G.dpr, zy(0)); ctx.stroke();
+  ctx.fillStyle = "#e8ecf1"; ctx.font = `${Math.round(10 * G.dpr)}px "IBM Plex Mono", monospace`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.fillText("Z", left + w / 2, top - 3 * G.dpr);
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  ctx.fillText("Z0.", left - 6 * G.dpr, zy(0));
+  ctx.fillText("Z1.", left - 6 * G.dpr, zy(1));
+  ctx.fillStyle = "#e8ecf1"; ctx.fillRect(left - 3 * G.dpr, zy(1), 3 * G.dpr, 1.5 * G.dpr);
+  if (z !== undefined && z !== null) {
+    const y = zy(z);
+    const cutting = z < -1e-4;
+    ctx.fillStyle = cutting ? "#ff9f43" : "#ffffff";
+    ctx.beginPath(); ctx.moveTo(left + w / 2 - 6 * G.dpr, y - 12 * G.dpr); ctx.lineTo(left + w / 2 + 6 * G.dpr, y - 12 * G.dpr); ctx.lineTo(left + w / 2, y); ctx.closePath(); ctx.fill();
+    if (z > zmax) { ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("↑", left + w / 2, y + 4 * G.dpr); }
+  }
+}
+function drawSegs(G, segs, progress) {
+  // progress: {seg index, fraction} or null = all
+  const { ctx, sc, px, py } = G;
+  const lastI = progress ? progress.i : segs.length - 1;
+  const groove = [], air = [];
+  for (let i = 0; i <= lastI && i < segs.length; i++) {
+    const s = segs[i];
+    let pts = s.pts;
+    if (progress && i === progress.i) pts = partial(pts, progress.f);
+    if (s.type === "rapid") air.push({ pts, rapid: true });
+    else {
+      // split feed polyline into in-metal and in-air pieces
+      let cur = [], inMetal = null;
+      for (let k = 0; k < pts.length; k++) {
+        const p = pts[k], m = p.z < -1e-3;
+        if (inMetal === null) inMetal = m;
+        if (m !== inMetal) { cur.push(p); (inMetal ? groove : air).push({ pts: cur }); cur = [p]; inMetal = m; }
+        else cur.push(p);
+      }
+      if (cur.length > 1) (inMetal ? groove : air).push({ pts: cur });
+      else if (cur.length === 1 && inMetal) groove.push({ pts: cur });
+    }
+  }
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = "#3b434c"; ctx.fillStyle = "#3b434c"; ctx.lineWidth = TOOL_DIA * sc;
+  for (const g of groove) {
+    if (g.pts.length === 1 || g.pts.every((p) => Math.abs(p.x - g.pts[0].x) < 1e-6 && Math.abs(p.y - g.pts[0].y) < 1e-6)) {
+      ctx.beginPath(); ctx.arc(px(g.pts[0].x), py(g.pts[0].y), TOOL_DIA / 2 * sc, 0, 7); ctx.fill();
+    } else { ctx.beginPath(); g.pts.forEach((p, i) => (i ? ctx.lineTo(px(p.x), py(p.y)) : ctx.moveTo(px(p.x), py(p.y)))); ctx.stroke(); }
+  }
+  ctx.lineWidth = 1.6 * G.dpr;
+  for (const a of air) {
+    if (a.pts.length < 2) continue;
+    ctx.strokeStyle = a.rapid ? "#ff5d5d" : "#5fb3ff";
+    ctx.setLineDash(a.rapid ? [5 * G.dpr, 4 * G.dpr] : []);
+    ctx.beginPath(); a.pts.forEach((p, i) => (i ? ctx.lineTo(px(p.x), py(p.y)) : ctx.moveTo(px(p.x), py(p.y)))); ctx.stroke();
+  }
+  ctx.restore();
+}
+function partial(pts, f) {
+  if (f >= 1) return pts;
+  let total = 0;
+  const lens = [];
+  for (let k = 1; k < pts.length; k++) { const l = Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y, pts[k].z - pts[k - 1].z); lens.push(l); total += l; }
+  let want = total * f;
+  const out = [pts[0]];
+  for (let k = 1; k < pts.length; k++) {
+    if (want <= lens[k - 1]) {
+      const t = lens[k - 1] ? want / lens[k - 1] : 1, a = pts[k - 1], b = pts[k];
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+      return out;
+    }
+    want -= lens[k - 1];
+    out.push(pts[k]);
+  }
+  return out;
+}
+function drawTool(G, p) {
+  const { ctx, sc, px, py } = G;
+  if (!p) return;
+  const cutting = p.z < -1e-4;
+  ctx.save();
+  ctx.lineWidth = 2 * G.dpr;
+  ctx.strokeStyle = cutting ? "#ff9f43" : "#ffffff";
+  ctx.fillStyle = cutting ? "rgba(255,159,67,.35)" : "rgba(255,255,255,.18)";
+  ctx.beginPath(); ctx.arc(px(p.x), py(p.y), TOOL_DIA / 2 * sc, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px(p.x) - 7 * G.dpr, py(p.y)); ctx.lineTo(px(p.x) + 7 * G.dpr, py(p.y));
+  ctx.moveTo(px(p.x), py(p.y) - 7 * G.dpr); ctx.lineTo(px(p.x), py(p.y) + 7 * G.dpr); ctx.stroke();
+  ctx.restore();
+}
+function drawCrash(G, c) {
+  const { ctx, px, py } = G, x = px(c.x), y = py(c.y), r = 13 * G.dpr;
+  ctx.save(); ctx.strokeStyle = "#ff3b3b"; ctx.lineWidth = 4 * G.dpr; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke();
+  ctx.fillStyle = "#ff3b3b"; ctx.font = `700 ${Math.round(13 * G.dpr)}px "Archivo", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.fillText("CRASH", x, y - r - 3 * G.dpr);
+  ctx.restore();
+}
+
+// ---------- simulator widget ----------
+const SIMS = {};
+function simHTML(id, o) {
+  SIMS[id] = Object.assign({ id }, o);
+  const code = o.saved && S.code[id] != null ? S.code[id] : o.starter;
+  let btns = `<button class="btn primary" data-act="run" data-id="${id}">▶ Run</button>
+    <button class="btn" data-act="step" data-id="${id}" title="Run one line at a time, like SINGLE BLOCK">⏭ Single block</button>
+    <button class="btn ghost" data-act="stop" data-id="${id}" title="Rewind to the start">⟲ Rewind</button>`;
+  if (o.check) btns += `<button class="btn ok" data-act="check" data-id="${id}">✓ Check</button>`;
+  let btns2 = "";
+  if (o.hints && o.hints.length) btns2 += `<button class="btn ghost sm" data-act="hint" data-id="${id}">💡 Hint</button>`;
+  if (o.solution && SHOW_SOLUTIONS) btns2 += `<button class="btn ghost sm" data-act="sol" data-id="${id}">🔑 Solution</button>`;
+  btns2 += `<button class="btn ghost sm" data-act="reset-code" data-id="${id}" title="Restore the starting code">↺ Reset code</button>`;
+  return `<div class="sim" data-sim="${id}">
+    <div class="viewer">
+      <div class="cv-wrap"><canvas data-cv="${id}" aria-label="Top view of the part and tool path"></canvas><div class="hover" data-hover="${id}"></div></div>
+      <div class="dro" data-dro="${id}"></div>
+      <div class="toolbar">${btns}</div>
+      <div class="legend"><span><i class="lg rapid"></i>rapid (air)</span><span><i class="lg feed"></i>feed (air)</span><span><i class="lg cut"></i>cut in metal</span>${o.check ? `<span><i class="lg target"></i>cut here</span>` : ""}</div>
+    </div>
+    <div class="code-col">
+      <div class="editor" data-ed="${id}"><pre class="hl" aria-hidden="true"></pre><textarea wrap="off" spellcheck="false" autocapitalize="characters" autocomplete="off" autocorrect="off" data-gramm="false" aria-label="G-code program">${esc(code)}</textarea></div>
+      <div class="toolbar2">${btns2}</div>
+      <div class="hints" data-hints="${id}"></div>
+      <div class="confirm" data-confirm="${id}" hidden></div>
+      <div class="solution" data-solution="${id}" hidden></div>
+    </div>
+    <div class="results" data-results="${id}" hidden></div>
+  </div>`;
+}
+function paintEditor(id) {
+  const ed = $(`.editor[data-ed="${id}"]`);
+  if (!ed) return;
+  const ta = $("textarea", ed), pre = $("pre", ed);
+  let v = ta.value;
+  if (v.endsWith("\n")) v += " ";
+  pre.innerHTML = hl(v, SIMS[id].curLine);
+  const cs = getComputedStyle(ta);
+  const LH = parseFloat(cs.lineHeight) || 21, PAD = parseFloat(cs.paddingTop) || 12;
+  const h = ta.value.split("\n").length * LH + PAD * 2 + 14;
+  ta.style.height = h + "px"; pre.style.height = h + "px";
+  pre.scrollLeft = ta.scrollLeft;
+}
+function getCode(id) { const ed = $(`.editor[data-ed="${id}"] textarea`); return ed ? ed.value : ""; }
+function setCode(id, code) { const ta = $(`.editor[data-ed="${id}"] textarea`); if (!ta) return; ta.value = code; ta.dispatchEvent(new Event("input")); }
+
+function initSims(root) {
+  $$(".sim", root).forEach((el) => {
+    const id = el.dataset.sim, cfg = SIMS[id];
+    const ta = $("textarea", el), pre = $("pre", el);
+    paintEditor(id);
+    ta.addEventListener("input", () => {
+      const a = ta.selectionStart, b = ta.selectionEnd;
+      const up = ta.value.replace(/[‘’“”]/g, "'");
+      if (up !== ta.value) { ta.value = up; ta.selectionStart = a; ta.selectionEnd = b; }
+      cfg.curLine = null;
+      stopAnim(id);
+      cfg.result = null;
+      paintEditor(id);
+      if (cfg.saved) { S.code[id] = ta.value; save(); }
+      drawSim(id);
+    });
+    ta.addEventListener("scroll", () => { pre.scrollLeft = ta.scrollLeft; });
+    ta.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runSim(id); }
+    });
+    const cv = $("canvas", el);
+    cfg.G = setupCanvas(cv);
+    cv.addEventListener("mousemove", (ev) => {
+      const w = toWorld(cv, ev), hv = $(`[data-hover="${id}"]`);
+      if (w.x < -0.6 || w.x > 6.6 || w.y < -0.6 || w.y > 4.6) { hv.textContent = ""; return; }
+      const sx = Math.round(w.x * 2) / 2, sy = Math.round(w.y * 2) / 2;
+      hv.textContent = `pointer ≈ X${fmtN(sx)} Y${fmtN(sy)}`;
+    });
+    cv.addEventListener("mouseleave", () => { $(`[data-hover="${id}"]`).textContent = ""; });
+    drawSim(id);
+  });
+}
+function drawSim(id, progress, toolPos) {
+  const cfg = SIMS[id];
+  if (!cfg || !cfg.G) return;
+  const R = cfg.result;
+  let pos = toolPos;
+  if (!pos && R && !progress) pos = R.final;
+  if (!pos) pos = { x: HOME.x, y: HOME.y, z: HOME.z };
+  drawBoard(cfg.G, { target: cfg.check, z: pos.z });
+  if (R) {
+    drawSegs(cfg.G, R.segs, progress);
+    const holesDone = progress ? R.holes.filter((h) => R.segs.findIndex((s) => s.line === h.line) <= progress.i) : R.holes;
+    void holesDone;
+    if (R.crash && (!progress || progress.done)) drawCrash(cfg.G, R.crash);
+  }
+  drawTool(cfg.G, pos);
+  renderDRO(id, pos);
+}
+function renderDRO(id, pos) {
+  const cfg = SIMS[id], R = cfg.result, dro = $(`[data-dro="${id}"]`);
+  if (!dro) return;
+  let blk = null;
+  if (R && R.blocks.length) {
+    const ln = cfg.curLine;
+    blk = ln ? R.blocks.filter((b) => b.line <= ln).pop() : R.blocks[R.blocks.length - 1];
+    if (!cfg.curLine && cfg.anim) blk = null;
+  }
+  const sp = blk && blk.spindle ? `<b class="on">ON ${blk.s} RPM</b>` : `<b>OFF</b>`;
+  const cl = blk && blk.coolant ? `<b class="on">ON</b>` : `<b>OFF</b>`;
+  dro.innerHTML = `<span>X <b>${fmtN(pos.x)}</b></span><span>Y <b>${fmtN(pos.y)}</b></span><span>Z <b class="${pos.z < -1e-4 ? "cut" : ""}">${fmtN(pos.z)}</b></span>
+    <span>Tool <b>T${blk ? blk.tool : 0}</b></span><span>Spindle ${sp}</span><span>Coolant ${cl}</span>`;
+}
+
+// animation
+function stopAnim(id) { const c = SIMS[id]; if (c && c.anim) { cancelAnimationFrame(c.anim.raf); c.anim = null; } }
+function simulateFor(id) {
+  const cfg = SIMS[id];
+  cfg.result = simulate(getCode(id));
+  if (!S.ran && cfg.result.segs.length) { S.ran = true; addXP(XP.first, "first program"); }
+  if (cfg.result.crash && !S.crashed) { S.crashed = true; checkBadges(); }
+  return cfg.result;
+}
+function segDur(s) {
+  let len = 0;
+  for (let k = 1; k < s.pts.length; k++) len += Math.hypot(s.pts[k].x - s.pts[k - 1].x, s.pts[k].y - s.pts[k - 1].y, s.pts[k].z - s.pts[k - 1].z);
+  return Math.max(50, len * (s.type === "rapid" ? 100 : 320));
+}
+function animate(id, fromI, toI, onDone) {
+  const cfg = SIMS[id], R = cfg.result;
+  stopAnim(id);
+  if (fromI > toI) { onDone && onDone(); return; }
+  let i = fromI, t0 = performance.now();
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tick = (now) => {
+    const s = R.segs[i];
+    const d = reduce ? 1 : segDur(s);
+    let f = (now - t0) / d;
+    if (f >= 1) {
+      i++; t0 = now; f = 0;
+      if (i > toI) {
+        cfg.anim = null;
+        cfg.drawnTo = toI;
+        drawSim(id, { i: toI, f: 1, done: toI === R.segs.length - 1 }, R.segs[toI].to);
+        onDone && onDone();
+        return;
+      }
+    }
+    const seg = R.segs[i];
+    cfg.curLine = seg.line;
+    paintEditor(id);
+    const pp = partial(seg.pts, f);
+    drawSim(id, { i, f }, pp[pp.length - 1]);
+    cfg.anim.raf = requestAnimationFrame(tick);
+  };
+  cfg.anim = { raf: requestAnimationFrame(tick) };
+}
+function runSim(id) {
+  const R = simulateFor(id), cfg = SIMS[id];
+  cfg.step = null;
+  hideResults(id);
+  if (window.innerWidth < 900) { const v = $(`.sim[data-sim="${id}"] .viewer`); if (v && v.getBoundingClientRect().top < 0) v.scrollIntoView({ behavior: "smooth" }); }
+  if (!R.segs.length) { cfg.curLine = null; paintEditor(id); drawSim(id); showMessages(id); return; }
+  animate(id, 0, R.segs.length - 1, () => { cfg.curLine = R.crash ? R.crash.line : null; paintEditor(id); drawSim(id); showMessages(id); });
+}
+function execLines(R, code) {
+  const lines = code.split("\n"), out = [];
+  const lastLine = R.crash ? R.crash.line : (R.blocks.length ? R.blocks[R.blocks.length - 1].line : lines.length);
+  for (let i = 0; i < lines.length && i + 1 <= lastLine; i++) if (!parseLine(lines[i]).empty) out.push(i + 1);
+  return out;
+}
+function stepSim(id) {
+  const cfg = SIMS[id];
+  if (cfg.anim) return;
+  if (!cfg.step || !cfg.result) {
+    simulateFor(id);
+    hideResults(id);
+    cfg.step = { lines: execLines(cfg.result, getCode(id)), k: -1, segI: -1 };
+  }
+  const R = cfg.result, st = cfg.step;
+  st.k++;
+  if (st.k >= st.lines.length) { cfg.step = null; cfg.curLine = null; paintEditor(id); drawSim(id); showMessages(id); return; }
+  const ln = st.lines[st.k];
+  cfg.curLine = ln; paintEditor(id);
+  const idxs = R.segs.map((s, i) => (s.line === ln ? i : -1)).filter((i) => i >= 0);
+  const finish = () => {
+    const prog = st.segI >= 0 ? { i: st.segI, f: 1, done: false } : { i: -1, f: 1 };
+    const isCrashLine = R.crash && R.crash.line === ln;
+    const pos = st.segI >= 0 ? R.segs[st.segI].to : { x: HOME.x, y: HOME.y, z: R.blocks.find((b) => b.line === ln)?.z ?? HOME.z };
+    const blk = R.blocks.find((b) => b.line === ln);
+    drawSim(id, isCrashLine ? { i: st.segI, f: 1, done: true } : prog, blk && st.segI < 0 ? blk : pos);
+    if (isCrashLine || st.k === st.lines.length - 1) { showMessages(id); cfg.step = null; }
+  };
+  if (idxs.length) { animate(id, idxs[0], idxs[idxs.length - 1], () => { st.segI = idxs[idxs.length - 1]; finish(); }); }
+  else finish();
+}
+function rewind(id) {
+  const cfg = SIMS[id];
+  stopAnim(id); cfg.step = null; cfg.result = null; cfg.curLine = null;
+  paintEditor(id); drawSim(id); hideResults(id);
+}
+function hideResults(id) { const r = $(`[data-results="${id}"]`); if (r) { r.hidden = true; r.innerHTML = ""; } }
+function msgsHTML(R) {
+  if (!R.msgs.length) return `<div class="msg ok">✓ No alarms or warnings.</div>`;
+  return R.msgs.map((m) => `<div class="msg ${m.level}">${m.level === "error" ? "⛔" : "⚠️"} ${m.line ? `<b>Line ${m.line}:</b> ` : ""}${esc(m.text)}</div>`).join("");
+}
+function showMessages(id) {
+  const R = SIMS[id].result, box = $(`[data-results="${id}"]`);
+  if (!R || !box) return;
+  box.innerHTML = `<div class="out-label">Control messages</div>${msgsHTML(R)}`;
+  box.hidden = false;
+}
+function checkSim(id) {
+  const cfg = SIMS[id];
+  stopAnim(id);
+  const R = simulateFor(id);
+  cfg.step = null; cfg.curLine = R.crash ? R.crash.line : null;
+  paintEditor(id); drawSim(id);
+  const res = runChecks(R, cfg.check);
+  const passed = res.filter((r) => r.ok).length, all = passed === res.length;
+  const box = $(`[data-results="${id}"]`);
+  box.innerHTML = `<div class="tests-head ${all ? "pass" : "fail"}">${all ? "🎉 All checks passed!" : `${passed} / ${res.length} checks passed`}</div>` +
+    res.map((r) => `<div class="test ${r.ok ? "pass" : "fail"}"><span>${r.ok ? "✓" : "✗"}</span><div>${esc(r.label)}${r.detail ? `<div class="detail">${esc(r.detail)}</div>` : ""}</div></div>`).join("") +
+    `<details class="msgs"><summary>Control messages (${R.msgs.length})</summary>${msgsHTML(R)}</details>`;
+  box.hidden = false;
+  if (all) onPassed(id);
+}
+function onPassed(id) {
+  const cfg = SIMS[id];
+  if (S.ch[id]) return;
+  S.ch[id] = true;
+  if (cfg.kind === "capstone") addXP(XP.cap, "capstone complete");
+  else addXP(S.chSol[id] ? XP.chSol : XP.ch, "challenge passed");
+  const b = $(`[data-chstatus="${id}"]`);
+  if (b) { b.textContent = "✓ Passed"; b.className = "status done"; }
+}
+
+// ---------- point game ----------
+let PG = { i: 0, G: null, miss: false, shown: null };
+function pointgameHTML() {
+  const done = S.drill.pointgame;
+  return `<div class="card drill" id="pointgame">
+    <div class="drill-head"><h4>🎯 Point finder</h4><span class="status${done ? " done" : ""}">${done ? "✓ Done" : XP.drill + " XP"}</span></div>
+    <p class="pg-q" id="pg-q"></p>
+    <div class="cv-wrap"><canvas id="pg-cv" aria-label="Grid: click a spot"></canvas><div class="hover" id="pg-hover"></div></div>
+    <div class="pg-fb" id="pg-fb" aria-live="polite"></div>
+  </div>`;
+}
+function initPointgame() {
+  const cv = $("#pg-cv");
+  if (!cv) return;
+  PG.G = setupCanvas(cv);
+  PG.i = 0; PG.shown = null;
+  pgRender();
+  cv.addEventListener("mousemove", (ev) => {
+    const w = toWorld(cv, ev);
+    const sx = Math.round(w.x * 2) / 2, sy = Math.round(w.y * 2) / 2;
+    $("#pg-hover").textContent = (sx < -0.5 || sx > 6.5 || sy < -0.5 || sy > 4.5) ? "" : `pointer ≈ X${fmtN(sx)} Y${fmtN(sy)}`;
+  });
+  cv.addEventListener("click", (ev) => {
+    if (PG.i >= POINT_ROUNDS.length) return;
+    const w = toWorld(cv, ev);
+    const sx = Math.round(w.x * 2) / 2, sy = Math.round(w.y * 2) / 2;
+    const [tx, ty] = POINT_ROUNDS[PG.i];
+    PG.shown = { x: sx, y: sy };
+    const fb = $("#pg-fb");
+    if (sx === tx && sy === ty) {
+      PG.i++;
+      fb.className = "pg-fb right";
+      fb.innerHTML = `✓ Yes, that's <b>X${fmtN(tx)} Y${fmtN(ty)}</b>`;
+      if (PG.i >= POINT_ROUNDS.length) {
+        fb.innerHTML += " All points found!";
+        if (!S.drill.pointgame) { S.drill.pointgame = true; save(); addXP(XP.drill, "point finder"); const st = $("#pointgame .status"); if (st) { st.textContent = "✓ Done"; st.className = "status done"; } }
+      }
+    } else {
+      fb.className = "pg-fb wrong";
+      const hint = sx !== tx && sy !== ty ? "Both numbers are off." : sx !== tx ? "Your Y is right. Check X (left and right)." : "Your X is right. Check Y (up and down the screen).";
+      fb.innerHTML = `✗ You clicked <b>X${fmtN(sx)} Y${fmtN(sy)}</b> ${hint}`;
+    }
+    pgRender();
+  });
+}
+function pgRender() {
+  const G = PG.G;
+  drawBoard(G, {});
+  const { ctx, px, py } = G;
+  if (PG.shown) { ctx.fillStyle = "#ff5d5d"; ctx.beginPath(); ctx.arc(px(PG.shown.x), py(PG.shown.y), 6 * G.dpr, 0, 7); ctx.fill(); }
+  POINT_ROUNDS.slice(0, PG.i).forEach(([x, y]) => { ctx.fillStyle = "#4fd08f"; ctx.beginPath(); ctx.arc(px(x), py(y), 6 * G.dpr, 0, 7); ctx.fill(); });
+  const q = $("#pg-q");
+  q.innerHTML = PG.i < POINT_ROUNDS.length ? `Round ${PG.i + 1} of ${POINT_ROUNDS.length}: click the spot <b>X${fmtN(POINT_ROUNDS[PG.i][0])} Y${fmtN(POINT_ROUNDS[PG.i][1])}</b>` : `Done! You can read the grid. <button class="btn ghost sm" data-act="pg-again">Play again</button>`;
+}
+
+// ---------- panel drill ----------
+let PANEL = { i: 0 };
+function panelHTML() {
+  const done = S.drill.panel;
+  const btn = (b) => `<button class="pbtn ${b.group} ${b.id === "E-STOP" ? "estop" : ""} ${b.id === "CYCLE START" ? "cstart" : ""} ${b.id === "FEED HOLD" ? "fhold" : ""}" data-act="panel" data-b="${esc(b.id)}">${esc(b.id)}</button>`;
+  return `<div class="card drill" id="panel">
+    <div class="drill-head"><h4>🎛️ Panel drill</h4><span class="status${done ? " done" : ""}">${done ? "✓ Done" : XP.drill + " XP"}</span></div>
+    <p class="pg-q" id="panel-q"></p>
+    <div class="panel-board">
+      <div class="pgroup"><div class="plabel">Mode</div><div class="pbtns">${PANEL_BUTTONS.filter((b) => b.group === "mode").map(btn).join("")}</div></div>
+      <div class="pgroup"><div class="plabel">Functions</div><div class="pbtns">${PANEL_BUTTONS.filter((b) => b.group === "fn").map(btn).join("")}</div></div>
+      <div class="pgroup run"><div class="plabel">Run</div><div class="pbtns">${PANEL_BUTTONS.filter((b) => b.group === "run" || b.group === "estop").map(btn).join("")}</div></div>
+    </div>
+    <div class="pg-fb" id="panel-fb" aria-live="polite"></div>
+  </div>`;
+}
+function panelRender() {
+  const q = $("#panel-q");
+  if (!q) return;
+  q.innerHTML = PANEL.i < PANEL_ROUNDS.length ? `Situation ${PANEL.i + 1} of ${PANEL_ROUNDS.length}: ${PANEL_ROUNDS[PANEL.i].q}` : `Done! <button class="btn ghost sm" data-act="panel-again">Run it again</button>`;
+}
+function panelClick(id) {
+  if (PANEL.i >= PANEL_ROUNDS.length) return;
+  const r = PANEL_ROUNDS[PANEL.i], fb = $("#panel-fb"), b = PANEL_BUTTONS.find((x) => x.id === id);
+  if (id === r.a) {
+    PANEL.i++;
+    fb.className = "pg-fb right";
+    fb.innerHTML = `✓ <b>${esc(id)}</b>. ${esc(b.desc)}`;
+    if (PANEL.i >= PANEL_ROUNDS.length && !S.drill.panel) { S.drill.panel = true; save(); addXP(XP.drill, "panel drill"); const st = $("#panel .status"); if (st) { st.textContent = "✓ Done"; st.className = "status done"; } }
+  } else {
+    fb.className = "pg-fb wrong";
+    fb.innerHTML = `✗ Not that one. ${esc(b.desc)}`;
+  }
+  panelRender();
+}
+
+// ---------- figures ----------
+const FIGS = {
+  mill: `<svg viewBox="0 0 520 300" class="fig-svg" role="img" aria-label="Front view of a CNC mill with X, Y and Z arrows">
+    <rect x="0" y="0" width="520" height="300" fill="#232930"/>
+    <rect x="40" y="250" width="440" height="22" rx="4" fill="#59636e"/>
+    <rect x="360" y="40" width="80" height="210" fill="#4a535d"/>
+    <rect x="200" y="40" width="200" height="50" rx="6" fill="#5c6670"/>
+    <rect x="235" y="90" width="50" height="60" fill="#78828d"/>
+    <rect x="245" y="150" width="30" height="16" fill="#a3acb6"/>
+    <rect x="254" y="166" width="12" height="36" fill="#d4dae0"/>
+    <path d="M254 176h12M254 186h12M254 196h12" stroke="#8a939d" stroke-width="2"/>
+    <rect x="100" y="225" width="320" height="25" fill="#6b7580"/>
+    <rect x="180" y="200" width="160" height="25" fill="#3d454e"/>
+    <rect x="215" y="208" width="90" height="17" fill="#c7ced6"/>
+    <g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#e8ecf1">
+      <text x="290" y="125">Spindle</text><text x="292" y="190">Tool</text>
+      <text x="200" y="196" text-anchor="end">Vise + part</text><text x="110" y="244">Table</text>
+      <text x="300" y="68" text-anchor="middle">Head</text>
+    </g>
+    <g stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M60 140h110" stroke="#ff6b6b"/><path d="M160 130l12 10-12 10" stroke="#ff6b6b"/>
+      <path d="M470 220V110" stroke="#5fb3ff"/><path d="M460 122l10-12 10 12" stroke="#5fb3ff"/>
+    </g>
+    <circle cx="95" cy="80" r="16" fill="none" stroke="#4fd08f" stroke-width="4"/><circle cx="95" cy="80" r="4" fill="#4fd08f"/>
+    <g font-family="Archivo, sans-serif" font-weight="800" font-size="20">
+      <text x="72" y="168" fill="#ff6b6b">X+ right</text>
+      <text x="420" y="100" fill="#5fb3ff">Z+ up</text>
+      <text x="120" y="86" fill="#4fd08f">Y+ away</text>
+    </g>
+  </svg>`,
+  arcs: `<svg viewBox="0 0 520 210" class="fig-svg" role="img" aria-label="G02 clockwise and G03 counterclockwise">
+    <rect width="520" height="210" fill="#232930"/>
+    <g fill="none" stroke-width="5" stroke-linecap="round">
+      <circle cx="130" cy="100" r="62" stroke="#3a424b"/><circle cx="390" cy="100" r="62" stroke="#3a424b"/>
+      <path d="M78 66 A62 62 0 0 1 182 66" stroke="#ff9f43"/><path d="M170 52l13 14-19 4" stroke="#ff9f43"/>
+      <path d="M442 66 A62 62 0 0 0 338 66" stroke="#5fb3ff"/><path d="M350 52l-13 14 19 4" stroke="#5fb3ff"/>
+    </g>
+    <g font-family="Archivo, sans-serif" font-weight="800" text-anchor="middle">
+      <text x="130" y="110" font-size="30" fill="#ff9f43">G02</text><text x="390" y="110" font-size="30" fill="#5fb3ff">G03</text>
+      <text x="130" y="190" font-size="16" fill="#e8ecf1">clockwise ↻</text><text x="390" y="190" font-size="16" fill="#e8ecf1">counterclockwise ↺</text>
+    </g>
+  </svg>`,
+};
+
+// ---------- views ----------
+const REG_LESSON = {};
+function tableHTML(t) {
+  return `<div class="tbl-wrap"><table><thead><tr>${t.head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function lessonHTML(u) {
+  return u.lesson.map((b, idx) => {
+    const [t, a] = b;
+    if (t === "h") return `<h3>${a}</h3>`;
+    if (t === "p") return `<p>${a}</p>`;
+    if (t === "table") return tableHTML(a);
+    if (t === "tip") return `<div class="callout tip"><div class="callout-label">💡 ${a}</div>${b[2]}</div>`;
+    if (t === "warn") return `<div class="callout warn"><div class="callout-label">⚠️ Watch out</div>${a}</div>`;
+    if (t === "svg") return `<figure class="fig">${FIGS[a]}</figure>`;
+    if (t === "sim") return simHTML(`${u.id}-ex${idx}`, { starter: a, kind: "example" });
+    if (t === "pointgame") return pointgameHTML();
+    if (t === "panel") return panelHTML();
+    return "";
+  }).join("");
+}
+function quizHTML(u) {
+  return u.quiz.map((q, i) => {
+    const id = qid(u, i), done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}">
+      <div class="q-head"><span class="q-num">Q${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${q.opts.map((o, j) => `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-qid="${id}" data-i="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div>
+    </div>`;
+  }).join("");
+}
+function challengeHTML(c, n, kind) {
+  const st = S.ch[c.id] ? `<span class="status done" data-chstatus="${c.id}">✓ Passed</span>` : `<span class="status" data-chstatus="${c.id}">${kind === "capstone" ? XP.cap : (S.chSol[c.id] ? XP.chSol : XP.ch)} XP</span>`;
+  return `<div class="card challenge">
+    <div class="card-head"><h4>${kind === "capstone" ? c.icon + " " : `Challenge ${n}: `}${c.title}</h4>${st}</div>
+    <p>${c.task}</p>
+    ${simHTML(c.id, { starter: c.starter, check: c.check, hints: c.hints, solution: c.solution, saved: true, kind: kind || "challenge" })}
+  </div>`;
+}
+function viewUnit(u) {
+  const p = unitProgress(u), prev = UNITS[u.num - 2], next = UNITS[u.num];
+  return `
+  <section class="unit-hero"><div class="uh-icon">${u.icon}</div>
+    <div><div class="eyebrow">Unit ${u.num} of ${UNITS.length}</div><h2>${u.title}</h2><p>${u.blurb}</p>
+    <div class="prog"><div class="prog-bar"><div style="width:${p.pct}%"></div></div><span>${p.done}/${p.total} done</span></div></div></section>
+  <nav class="subnav"><button data-act="jump" data-to="sec-learn">📖 Learn</button><button data-act="jump" data-to="sec-quiz">❓ Quiz</button>${u.challenges.length ? `<button data-act="jump" data-to="sec-ch">🛠️ Challenges</button>` : ""}</nav>
+  <section id="sec-learn" class="lesson">${lessonHTML(u)}</section>
+  <section id="sec-quiz"><h2 class="sec-title">❓ Quick check</h2><p class="muted">10 XP for each one right on the first try.</p>${quizHTML(u)}</section>
+  ${u.challenges.length ? `<section id="sec-ch"><h2 class="sec-title">🛠️ Challenges</h2><p class="muted">Write the program, press <b>▶ Run</b> to watch it, then <b>✓ Check</b>. Your code is saved in this browser.</p>${u.challenges.map((c, i) => challengeHTML(c, i + 1)).join("")}</section>` : ""}
+  <div class="pager">${prev ? `<a class="btn ghost" href="#unit-${prev.num}">← ${prev.num}. ${prev.title}</a>` : `<a class="btn ghost" href="#home">← Home</a>`}
+  ${next ? `<a class="btn primary" href="#unit-${next.num}">${next.num}. ${next.title} →</a>` : `<a class="btn primary" href="#capstone">Capstone 🏆</a>`}</div>`;
+}
+function viewHome() {
+  const nextU = UNITS.find((u) => !unitProgress(u).complete);
+  const r = rankOf(S.xp), badges = allBadges();
+  return `
+  <section class="hero"><div class="hero-text">
+    <div class="eyebrow">CNC milling with a Fanuc control · no programming experience needed</div>
+    <h1>Mill <span>Quest</span></h1>
+    <p>Learn to read and write the G-code that runs a CNC mill. Every unit has a short lesson, a quick check, and challenges you solve in a built-in simulator that draws your toolpath and catches crashes before they happen on a real machine.</p>
+    <p class="muted">No math required: every position is read off a grid.</p>
+    <div class="hero-cta"><a class="btn primary big" href="#unit-${nextU ? nextU.num : 1}">${S.xp ? "Continue" : "Start"}: Unit ${nextU ? nextU.num : 1} →</a><a class="btn ghost big" href="#cheatsheet">📋 Code cheat sheet</a></div>
+  </div></section>
+  <section class="stats">
+    <div class="stat"><div class="stat-big">${S.xp}</div><div><b>XP</b><small>${r.name}</small></div></div>
+    <div class="stat"><div class="stat-big">${UNITS.filter((u) => unitProgress(u).complete).length}/${UNITS.length}</div><div><b>Units</b><small>complete</small></div></div>
+    <div class="stat"><div class="stat-big">${Object.keys(S.badges).length}</div><div><b>Badges</b><small>of ${badges.length}</small></div></div>
+  </section>
+  <h2 class="sec-title">🗺️ The course</h2>
+  <div class="unit-grid">${UNITS.map((u) => { const p = unitProgress(u); return `
+    <a class="unit-card${p.complete ? " complete" : ""}" href="#unit-${u.num}"><div class="uc-top"><span class="uc-icon">${u.icon}</span><span class="uc-num">Unit ${u.num}</span>${p.complete ? `<span class="uc-badge">${u.badge.icon}</span>` : ""}</div>
+    <h3>${u.title}</h3><p>${u.blurb}</p><div class="prog"><div class="prog-bar"><div style="width:${p.pct}%"></div></div><span>${p.pct}%</span></div></a>`; }).join("")}
+    <a class="unit-card cap" href="#capstone"><div class="uc-top"><span class="uc-icon">🏆</span><span class="uc-num">Final</span></div><h3>Capstone</h3><p>Write a key tag program from scratch, fix a broken setup sheet, or engrave your initials.</p></a>
+  </div>
+  <h2 class="sec-title">🏅 Badges</h2>
+  <div class="badges">${badges.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">📤 Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="13"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button>
+    <span id="reset-confirm" hidden>This erases all XP, badges and saved programs in this browser. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewCapstone() {
+  return `<section class="page-head"><div class="eyebrow">Final project</div><h2>🏆 Capstone</h2><p>Pick one, or do all three. The Key Tag and Fix-It programs check themselves. For Your Initials, the check only confirms the program is safe: show your teacher your plan and the result.</p></section>
+  ${CAPSTONES.map((c) => challengeHTML(c, 0, "capstone")).join("")}`;
+}
+function viewPlayground() {
+  return `<section class="page-head"><div class="eyebrow">Sandbox</div><h2>🧪 Playground</h2><p>Try anything. Your program is saved in this browser.</p></section>
+  ${simHTML("playground", { starter: PLAYGROUND_START, saved: true, kind: "playground" })}`;
+}
+function viewCheat() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 Code cheat sheet</h2><p>The codes used in this course. Print it or keep it open in another tab.</p></section>
+  ${tableHTML({ head: ["Code", "What it does", "Example"], rows: CHEAT.map((r) => [`<code>${esc(r[0])}</code>`, r[1], `<code>${esc(r[2])}</code>`]) })}
+  <h2 class="sec-title">The program frame</h2>
+  <pre class="static">${hl(PLAYGROUND_START)}</pre>
+  <h2 class="sec-title">Ten habits</h2>
+  <ol class="habits">
+    <li>Decimal point on every X, Y, Z, R and Q.</li><li>G00 only in the air. G01 to touch metal.</li>
+    <li>Spindle on before cutting, off after the tool is up.</li><li>H number matches the T number.</li>
+    <li>Rapid down to Z.1, then feed into the metal.</li><li>Lift to Z.1 before moving to a new spot.</li>
+    <li>G80 after the last hole.</li><li>G90 after G28 G91 Z0.</li>
+    <li>First run: SINGLE BLOCK on, rapid override low, hand on FEED HOLD.</li><li>Not sure? Ask before CYCLE START.</li>
+  </ol>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem("mq.teacher") === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+  <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return viewTeacherInner();
+}
+function viewTeacherInner() {
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>Mill Quest is a self-paced introduction to CNC milling with a Fanuc-style control for students with no programming background. Students learn by writing short programs in a browser simulator that draws the toolpath and flags crashes.</p></section>
+  <div class="card prose">
+    <h3>Suggested pacing (about 8 class periods)</h3>
+    ${tableHTML({ head: ["Day", "Units", "Notes"], rows: [
+      ["1", "1 Meet the Mill · 2 Control Panel", "Do these next to the real machine if you can: point to each part and button."],
+      ["2", "3 Your First Program", "The decimal point rule is the big idea."],
+      ["3", "4 Cutting Lines", "The 5-step cutting pattern. Everything later reuses it."],
+      ["4", "5 Spindle & Crashes", "Crash Detective challenges make good warm-ups on later days too."],
+      ["5", "6 Arcs", "Expect a lot of G02/G03 mix-ups. That's the point of the Smile challenge."],
+      ["6", "7 Drilling Cycles", ""],
+      ["7", "8 Tool Changes", "Point out the G90-after-G28 trap and the H/T match."],
+      ["8", "Capstone", "Key Tag is a good assessment: a whole program from a blank page."],
+    ]})}
+    <h3>What the simulator does</h3>
+    <ul>
+      <li>Reads a Fanuc-style subset: G00 G01 G02 G03 (R or I/J), G17 G20 G40 G43 G49 G54–G59 G80 G81 G83 G90 G91 G98 G99 G28, M03 M04 M05 M06 M08 M09 M30, plus T S F H.</li>
+      <li>Draws a top view: rapids, feeds in the air, and grooves where the tool is below Z0.</li>
+      <li>Stops with a CRASH for: G00 into the metal or sideways through it, cutting with the spindle off or reversed, moving Z with no G43, an H number that doesn't match the tool, or going through the part.</li>
+      <li>Flags every axis value without a decimal point.</li>
+      <li>Challenge checks compare the cut path (tool center) to the dashed target, plus depth, holes, tools used and required codes.</li>
+    </ul>
+    <h3>What it does not do</h3>
+    <ul>
+      <li>No cutter compensation (G41/G42): all paths are the tool center.</li>
+      <li>No clamps or vise jaws, no real feeds and speeds checks, no spindle load or chip load.</li>
+      <li>Single work offset, single fixed part size (6 × 4 × 1 in), inches only.</li>
+      <li>Home position, G28 behavior and tool change position are simplified.</li>
+    </ul>
+    <h3>Matching it to your machine</h3>
+    <ul>
+      <li>Panel button names vary by machine builder. Go over your machine's actual panel in Unit 2.</li>
+      <li>Some controls are set up so <code>X2</code> means 2 inches (“calculator-style” decimal input). Keep teaching the decimal point anyway: it's always correct.</li>
+      <li>Program comments here are in normal case for easier reading. Older controls only accept uppercase comments, so convert before loading a program onto the machine.</li>
+      <li>Always prove out a student program on the real machine with SINGLE BLOCK and low rapid override, as taught in Unit 2.</li>
+    </ul>
+    <h3>Scoring and progress</h3>
+    <ul>
+      <li>Quiz: 10 XP on the first try. Drills: 40 XP. Challenge: 50 XP (25 if the solution was viewed first). Capstone: 150 XP.</li>
+      <li>Progress is saved in each student's browser and doesn't sync between devices. Students submit with <b>Home → Copy progress report</b>. It's self-reported, so also check the capstone on screen.</li>
+    </ul>
+    <h3>Hosting</h3>
+    <ul>
+      <li>One HTML file with no outside dependencies except optional web fonts. Works offline.</li>
+      <li><b>Hide solutions:</b> open the file in a text editor, find <code>const SHOW_SOLUTIONS = true;</code> and change it to <code>false</code>.</li>
+    </ul>
+    <h3>Change passcode</h3>
+    <p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p>
+  </div>`;
+}
+
+// ---------- report ----------
+function reportText() {
+  const el = $("#student-name");
+  if (el) { S.name = el.value.trim(); save(); }
+  const lines = [`MILL QUEST progress report: ${S.name || "(no name)"}`, `Date: ${new Date().toLocaleDateString()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
+  UNITS.forEach((u) => {
+    const qd = u.quiz.filter((q, i) => S.quiz[qid(u, i)]).length;
+    const cd = u.challenges.filter((c) => S.ch[c.id]).length;
+    const peek = u.challenges.filter((c) => S.chSol[c.id]).length;
+    lines.push(`Unit ${u.num} ${u.title}: quiz ${qd}/${u.quiz.length}` + (u.drill ? `, drill ${S.drill[u.drill] ? "done" : "not done"}` : "") +
+      (u.challenges.length ? `, challenges ${cd}/${u.challenges.length}${peek ? ` (${peek} solution viewed)` : ""}` : ""));
+  });
+  lines.push("");
+  CAPSTONES.forEach((c) => lines.push(`Capstone ${c.title}: ${S.ch[c.id] ? "done" : "not done"}${S.chSol[c.id] ? " (solution viewed)" : ""}`));
+  const b = allBadges().filter((x) => S.badges[x.id]).map((x) => x.name);
+  lines.push("", `Badges (${b.length}): ${b.join(", ") || "none yet"}`);
+  return lines.join("\n");
+}
+
+// ---------- events ----------
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem("mq.teacher", TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>mill-quest.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code> near the top of the script, and replace it with:</p><pre class="static">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line; return;
+  }
+  if (act === "copy-pass") { try { navigator.clipboard.writeText($("#pass-out").dataset.line).then(() => toast("Copied.", "")); } catch (err) {} return; }
+  if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem("mq.teacher"); } catch (err) {} route(); return; }
+  if (act === "run") runSim(id);
+  else if (act === "step") stepSim(id);
+  else if (act === "stop") rewind(id);
+  else if (act === "check") checkSim(id);
+  else if (act === "reset-code") { setCode(id, SIMS[id].starter); rewind(id); }
+  else if (act === "hint") {
+    const box = $(`[data-hints="${id}"]`), n = $$(".hint", box).length, h = SIMS[id].hints;
+    if (n >= h.length) { toast("No more hints. You've got this!", ""); return; }
+    const d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<b>Hint ${n + 1}/${h.length}:</b> ${h[n]}`; box.appendChild(d);
+  }
+  else if (act === "sol") {
+    const c = $(`[data-confirm="${id}"]`), pen = SIMS[id].kind === "challenge" && !S.ch[id] && !S.chSol[id];
+    c.innerHTML = `<span>${pen ? "Show the solution? This challenge will then be worth 25 XP instead of 50." : "Show the sample solution?"}</span><button class="btn primary sm" data-act="sol-yes" data-id="${id}">Show it</button><button class="btn ghost sm" data-act="sol-no" data-id="${id}">Keep trying</button>`;
+    c.hidden = false;
+  }
+  else if (act === "sol-no") $(`[data-confirm="${id}"]`).hidden = true;
+  else if (act === "sol-yes") {
+    $(`[data-confirm="${id}"]`).hidden = true;
+    if (!S.ch[id]) { S.chSol[id] = true; save(); }
+    const box = $(`[data-solution="${id}"]`);
+    box.innerHTML = `<div class="sol-head"><span>🔑 Sample solution</span><button class="btn ghost sm" data-act="sol-copy" data-id="${id}">Copy into editor</button></div><pre class="static">${hl(SIMS[id].solution)}</pre>`;
+    box.hidden = false;
+  }
+  else if (act === "sol-copy") setCode(id, SIMS[id].solution);
+  else if (act === "answer") {
+    const qId = b.dataset.qid, i = +b.dataset.i;
+    if (S.quiz[qId]) return;
+    const [uid, qn] = qId.split("-q"), u = UNITS.find((x) => x.id === uid), q = u.quiz[+qn];
+    const box = b.closest(".quiz"), why = $(".why", box);
+    if (i === q.a) {
+      b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+      const first = !S.quizMiss[qId];
+      S.quiz[qId] = first ? "first" : "later";
+      why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done");
+      save();
+      if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+    } else {
+      b.classList.add("wrong"); b.disabled = true; S.quizMiss[qId] = true; save();
+      why.innerHTML = "<b>Not quite.</b> Try another answer."; why.className = "why wrong"; why.hidden = false;
+    }
+  }
+  else if (act === "panel") panelClick(b.dataset.b);
+  else if (act === "panel-again") { PANEL.i = 0; $("#panel-fb").innerHTML = ""; panelRender(); }
+  else if (act === "pg-again") { PG.i = 0; PG.shown = null; $("#pg-fb").innerHTML = ""; pgRender(); }
+  else if (act === "jump") { const t = document.getElementById(b.dataset.to); if (t) t.scrollIntoView({ behavior: "smooth" }); }
+  else if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "copy-report") {
+    const txt = reportText(), box = $("#report-box"); box.value = txt; box.hidden = false;
+    try { navigator.clipboard.writeText(txt).then(() => toast("Report copied.", ""), () => { box.select(); toast("Select the text and copy it.", ""); }); }
+    catch (err) { box.select(); toast("Select the text and copy it.", ""); }
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); try { localStorage.removeItem(LS_KEY); } catch (err) {} renderHeader(); route(); toast("Progress reset.", ""); }
+});
+
+// ---------- header/nav/router ----------
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${r.name}</b><small>${S.xp} XP</small>`;
+  $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) {
+  const cur = (location.hash || "#home") === href;
+  return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`;
+}
+function renderNav() {
+  let h = navItem("#home", "🏠", "Home") + navItem("#cheatsheet", "📋", "Cheat Sheet") + `<div class="nav-sec">Units</div>`;
+  UNITS.forEach((u) => { const p = unitProgress(u); h += navItem(`#unit-${u.num}`, u.icon, `${u.num}. ${u.title}`, `<span class="ni-prog${p.complete ? " done" : ""}">${p.complete ? "✓" : p.pct + "%"}</span>`); });
+  h += `<div class="nav-sec">Build</div>` + navItem("#capstone", "🏆", "Capstone", CAPSTONES.some((c) => S.ch[c.id]) ? `<span class="ni-prog done">✓</span>` : "") + navItem("#playground", "🧪", "Playground");
+  h += `<div class="nav-sec">For teachers</div>` + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher Guide");
+  $("#nav").innerHTML = h;
+}
+function route() {
+  Object.keys(SIMS).forEach(stopAnim);
+  for (const k of Object.keys(SIMS)) delete SIMS[k];
+  const h = (location.hash || "#home").slice(1), m = h.match(/^unit-(\d+)$/);
+  let html;
+  if (m && UNITS[+m[1] - 1]) html = viewUnit(UNITS[+m[1] - 1]);
+  else if (h === "capstone") html = viewCapstone();
+  else if (h === "playground") html = viewPlayground();
+  else if (h === "cheatsheet") html = viewCheat();
+  else if (h === "teacher") html = viewTeacher();
+  else html = viewHome();
+  const main = $("#main");
+  main.innerHTML = html;
+  initSims(main);
+  if ($("#pg-cv")) initPointgame();
+  if ($("#panel-q")) { PANEL.i = 0; panelRender(); }
+  renderNav();
+  document.body.classList.remove("nav-open");
+  window.scrollTo(0, 0);
+}
+let resizeT = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    Object.keys(SIMS).forEach((id) => { const cv = $(`canvas[data-cv="${id}"]`); if (cv) { SIMS[id].G = setupCanvas(cv); drawSim(id); } });
+    const pc = $("#pg-cv"); if (pc) { PG.G = setupCanvas(pc); pgRender(); }
+  }, 150);
+});
+window.addEventListener("hashchange", route);
+renderHeader();
+route();
+checkBadges();
+})();
+
+</script>
+</body>
+</html>

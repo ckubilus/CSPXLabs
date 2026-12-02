@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn Quest: CNC Lathe Programming with G-code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #15191e; --bg2: #1b2026; --panel: #20262d; --panel2: #29313a; --line: #37414c;
+  --text: #edf0f3; --muted: #a3adb8; --acc: #ffd23f; --acc2: #ffe58a; --ok: #4fd08f; --bad: #ff6b6b; --warn: #ffb347;
+  --r: 14px; --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Archivo", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+a { color: var(--acc2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.005em; }
+code { font-family: var(--mono); font-size: .9em; background: #ffffff12; padding: .1em .35em; border-radius: 5px; color: var(--acc2); }
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #15191ef2; border-bottom: 1px solid var(--line); }
+.logo { font: 800 21px var(--display); color: var(--text); text-decoration: none; white-space: nowrap; letter-spacing: .01em; }
+.logo span { color: var(--acc); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; text-align: right; line-height: 1.15; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { font: 12px var(--mono); color: var(--muted); }
+.xpbar { width: 130px; height: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+#xpfill { height: 100%; width: 0; background: var(--acc); transition: width .5s; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1400px; margin: 0 auto; }
+#nav { position: sticky; top: 57px; align-self: start; height: calc(100vh - 57px); overflow-y: auto; padding: 16px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); } .nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--acc); }
+.ni-icon { width: 22px; text-align: center; } .ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 28px clamp(14px, 3vw, 40px) 80px; min-width: 0; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--acc); font-weight: 600; }
+.muted { color: var(--muted); font-size: 14px; }
+.hero { border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 4vw, 44px); background: linear-gradient(120deg, #262d35 0%, var(--bg2) 55%), var(--bg2); position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 240px; height: 240px; border-radius: 50%; border: 26px dashed #ffd23f22; }
+.hero-text { position: relative; max-width: 700px; }
+.hero h1 { font-size: clamp(46px, 8vw, 78px); margin: 6px 0 10px; } .hero h1 span { color: var(--acc); }
+.hero p { color: #d3d9e0; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.stat { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.stat-big { font: 800 26px var(--display); color: var(--acc); min-width: 48px; } .stat b { display: block; font-size: 14px; } .stat small { color: var(--muted); font-size: 12px; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.unit-card { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.unit-card:hover { border-color: var(--acc); } .unit-card.complete { border-color: #4fd08f66; } .unit-card.cap { background: linear-gradient(135deg, #3a3320, var(--panel)); border-color: #ffd23f55; }
+.uc-top { display: flex; align-items: center; gap: 8px; } .uc-icon { font-size: 22px; } .uc-num { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; } .uc-badge { margin-left: auto; }
+.unit-card h3 { margin: 8px 0 4px; font-size: 19px; } .unit-card p { margin: 0 0 12px; color: var(--muted); font-size: 14px; flex: 1; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; } .prog-bar div { height: 100%; background: var(--acc); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #ffd23f66; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+.unit-hero { display: flex; gap: 18px; align-items: center; padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(120deg, #262d35, var(--bg2) 60%); }
+.uh-icon { font-size: 58px; line-height: 1; } .unit-hero h2 { font-size: clamp(28px, 4vw, 40px); margin: 4px 0 6px; } .unit-hero p { margin: 0 0 12px; color: #d3d9e0; }
+.subnav { position: sticky; top: 57px; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0; background: #15191ef0; }
+.subnav button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font: 500 14px var(--sans); cursor: pointer; }
+.subnav button:hover { border-color: var(--acc); }
+.lesson h3 { font-size: 22px; margin: 34px 0 8px; color: var(--acc2); }
+.lesson > p, .page-head p { color: #d6dce3; max-width: 78ch; }
+.page-head h2 { font-size: clamp(28px, 4vw, 40px); margin: 6px 0 8px; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 16px 0; border: 1px solid; max-width: 82ch; }
+.callout.tip { background: #5fb3ff14; border-color: #5fb3ff55; } .callout.warn { background: #ffb34714; border-color: #ffb34777; }
+.callout-label { font: 700 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); font-weight: 700; } tr:last-child td { border-bottom: 0; }
+.fig { margin: 16px 0; max-width: 620px; } .fig-svg { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.key { font-weight: 600; } .key.rapid { color: #ff5d5d; }
+
+/* simulator */
+.sim { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; margin: 16px 0 24px; align-items: start; }
+.viewer { position: sticky; top: 112px; order: 2; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.code-col { order: 1; min-width: 0; }
+.results { order: 3; grid-column: 1 / -1; background: #11151a; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.cv-wrap { position: relative; }
+canvas { display: block; width: 100%; border-radius: 10px; touch-action: manipulation; }
+.hover { position: absolute; left: 8px; top: 6px; font: 12px var(--mono); color: #fff; background: #000a; border-radius: 6px; padding: 1px 6px; pointer-events: none; }
+.hover:empty { display: none; }
+.dro { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 4px 4px; font: 13px var(--mono); color: var(--muted); }
+.dro b { color: #e8f4ff; font-weight: 600; } .dro b.on { color: var(--ok); } .dro b.cut { color: #ff9f43; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.toolbar2 { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); padding-top: 8px; }
+.lg { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 5px; border-top: 2px solid; }
+.lg.rapid { border-top: 2px dashed #ff5d5d; } .lg.feed { border-color: #5fb3ff; } .lg.cut { border-top: 6px solid #3b434c; outline: 1px solid #6c7682; } .lg.target { border-top: 2px dashed var(--acc); }
+.editor { position: relative; background: #0f1317; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font: 14px/21px var(--mono); }
+.editor:focus-within { border-color: var(--acc); }
+.editor pre, .editor textarea { margin: 0; padding: 12px 14px; font: inherit; white-space: pre; tab-size: 2; letter-spacing: 0; }
+.editor pre { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--text); }
+.editor textarea { position: relative; display: block; width: 100%; min-height: 80px; resize: none; border: 0; outline: none; background: transparent; color: transparent; caret-color: var(--acc); overflow-x: auto; overflow-y: hidden; }
+.editor textarea::selection { background: #5fb3ff55; color: transparent; }
+.tk-c { color: #7f8c99; font-style: italic; } .tk-d { color: #7f8c99; } .tk-g { color: #7cc4ff; font-weight: 600; } .tk-m { color: #f08bd6; font-weight: 600; }
+.tk-a { color: #ffe08a; } .tk-f { color: #ffb38a; } .tk-bad { text-decoration: underline wavy #ff6b6b; text-underline-offset: 3px; }
+.cur-line { background: #ffd23f33; display: inline-block; min-width: calc(100% + 28px); margin: 0 -14px; padding: 0 14px; }
+pre.static { background: #0f1317; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font: 13.5px/1.55 var(--mono); margin: 10px 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 8px 13px; border-radius: 10px; font: 600 14px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--acc); color: #1e1a05; border-color: var(--acc); }
+.btn.ok { background: #1f5a43; border-color: #2f8a66; color: #d9ffef; }
+.btn.ghost { background: transparent; } .btn.danger { background: #742a2a; border-color: #a53e3e; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 12px 20px; font-size: 16px; }
+.out-label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; }
+.msg { padding: 6px 10px; border-radius: 8px; margin: 4px 0; font-size: 14.5px; }
+.msg.error { background: #ff6b6b18; border: 1px solid #ff6b6b55; } .msg.warn { background: #ffb34714; border: 1px solid #ffb34755; } .msg.ok { color: var(--ok); }
+.tests-head { font: 700 17px var(--display); margin-bottom: 6px; } .tests-head.pass { color: var(--ok); } .tests-head.fail { color: var(--warn); }
+.test { display: flex; gap: 8px; padding: 3px 0; font-size: 14.5px; } .test > span { width: 18px; font-weight: 700; }
+.test.pass > span { color: var(--ok); } .test.fail > span { color: var(--bad); } .test .detail { color: var(--muted); font-size: 13.5px; }
+details.msgs { margin-top: 8px; } details.msgs summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.hints .hint { margin-top: 6px; padding: 9px 12px; border-radius: 10px; background: #5fb3ff14; border: 1px solid #5fb3ff44; font-size: 14.5px; }
+.confirm { margin-top: 6px; padding: 9px 12px; border-radius: 10px; background: #ffb34714; border: 1px solid #ffb34755; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14.5px; }
+.confirm[hidden] { display: none; }
+.sol-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-top: 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px clamp(12px, 2.4vw, 22px); margin: 16px 0; }
+.card .sim { margin-bottom: 4px; }
+.card .viewer { background: var(--bg2); }
+.card-head, .drill-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card-head h4, .drill-head h4 { margin: 0; font-size: 19px; }
+.status { font: 12px var(--mono); padding: 3px 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.status.done { color: var(--ok); border-color: #4fd08f66; }
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; } .q-num { font: 800 15px var(--display); color: var(--acc); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--acc); } .opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6b6b18; opacity: .75; text-decoration: line-through; }
+.why { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6b6b12; border: 1px solid #ff6b6b44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+.drill { max-width: 820px; } .pg-q { font-size: 17px; margin: 10px 0; }
+.pg-fb { margin-top: 10px; padding: 9px 12px; border-radius: 10px; min-height: 20px; font-size: 15px; } .pg-fb:empty { display: none; }
+.pg-fb.right { background: #4fd08f18; border: 1px solid #4fd08f55; } .pg-fb.wrong { background: #ff6b6b14; border: 1px solid #ff6b6b55; }
+#pg-cv { cursor: crosshair; }
+.panel-board { background: #c9ccd0; border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+.pgroup .plabel { font: 700 11px var(--display); text-transform: uppercase; letter-spacing: .12em; color: #3a4048; margin-bottom: 6px; }
+.pbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pbtn { min-width: 86px; padding: 10px 10px; border-radius: 8px; border: 2px solid #4a515a; background: #eef0f2; color: #22272d; font: 700 12.5px var(--sans); cursor: pointer; box-shadow: 0 3px 0 #4a515a; }
+.pbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #4a515a; }
+.pbtn.cstart { background: #2fae62; color: #fff; border-color: #1c6b3c; box-shadow: 0 3px 0 #1c6b3c; }
+.pbtn.fhold { background: #ffd23f; border-color: #8d7413; box-shadow: 0 3px 0 #8d7413; }
+.pbtn.estop { width: 84px; height: 84px; min-width: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff6b6b, #c41d1d 70%); color: #fff; border: 6px solid #ffd23f; box-shadow: 0 4px 0 #7a1010; font-size: 12px; }
+.report .row, .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row input { flex: 1; min-width: 160px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 10px; background: #0f1317; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+.prose h3 { color: var(--acc2); margin-top: 24px; } .prose h3:first-child { margin-top: 4px; } .prose li { margin: 6px 0; }
+.habits li { margin: 5px 0; }
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #ffd23f88; } .toast.badge { border-color: var(--ok); }
+@media (max-width: 1100px) {
+  .sim { grid-template-columns: 1fr; }
+  .viewer { position: static; order: 1; } .code-col { order: 2; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 57px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .stats { grid-template-columns: 1fr 1fr 1fr; }
+  .editor textarea, .editor pre { font-size: 16px; } .editor { line-height: 23px; }
+}
+@media (max-width: 520px) { .unit-hero { flex-direction: column; align-items: flex-start; } .stat { flex-direction: column; text-align: center; gap: 2px; } .pbtn { min-width: 74px; font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">Turn <span>Quest</span></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout"><nav id="nav" aria-label="Course navigation"></nav><main id="main"></main></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// ============================================================
+//  TURN QUEST — Fanuc-style lathe simulator (turning, inches)
+//  X is a DIAMETER. Z is along the part: Z0. is the finished face, minus is toward the chuck.
+//  Pure functions: no DOM. simulate(code) -> result; runChecks(result, check) -> list.
+// ============================================================
+const STOCK = { dia: 2.0, face: 0.05, chuckZ: -3.0, jawR: 1.6 };   // 2" bar, face .05 past Z0., chuck jaws at Z-3.
+const HOME = { x: 3.4, z: 0.8 };                                   // turret home (diameter, z)
+const TOOLS = {
+  1: { kind: "turn", name: "Roughing tool (80° insert)" },
+  2: { kind: "turn", name: "Finishing tool (35° insert)" },
+  3: { kind: "groove", name: "Groove / cutoff tool (.125 wide)", w: 0.125 },
+  4: { kind: "drill", name: "1/2 drill", r: 0.25 },
+};
+const ZMIN = -3.6, ZMAX = 0.6, DZ = 0.005, NZ = Math.round((ZMAX - ZMIN) / DZ) + 1;
+const AXIS_WORDS = "XZUWRIK";
+
+// ---------- material model: outer and inner radius at each z ----------
+function freshStock() {
+  const outer = new Float32Array(NZ), inner = new Float32Array(NZ);
+  for (let i = 0; i < NZ; i++) { const z = ZMIN + i * DZ; outer[i] = z <= STOCK.face + 1e-9 ? STOCK.dia / 2 : 0; }
+  return { outer, inner, cutoffZ: null };
+}
+const zi = (z) => Math.round((z - ZMIN) / DZ);
+const zAt = (i) => ZMIN + i * DZ;
+function materialAt(stock, z, r) {
+  if (z < ZMIN || z > ZMAX) return false;
+  if (stock.cutoffZ !== null && z > stock.cutoffZ) return false;
+  const i = zi(z);
+  return r < stock.outer[i] - 0.003 && r > stock.inner[i] + 0.003;
+}
+// remove material for one tool tip position; returns the radial depth of material that was in the way
+function removeAt(stock, kind, z, r) {
+  let depth = 0;
+  if (kind === "turn") {
+    const i0 = Math.max(0, zi(z)), i1 = Math.min(NZ - 1, zi(z + 0.6));
+    for (let i = i0; i <= i1; i++) {
+      const lim = Math.max(0, r) + (zAt(i) - z) * 0.5;
+      if (stock.outer[i] > lim) { if (i === i0) depth = Math.max(depth, stock.outer[i] - lim); stock.outer[i] = Math.max(lim, 0); }
+    }
+  } else if (kind === "groove") {
+    const i0 = Math.max(0, zi(z)), i1 = Math.min(NZ - 1, zi(z + TOOLS[3].w));
+    for (let i = i0; i <= i1; i++) if (stock.outer[i] > r) { depth = Math.max(depth, stock.outer[i] - r); stock.outer[i] = Math.max(r, 0); }
+  } else if (kind === "drill") {
+    const R = TOOLS[4].r, i0 = Math.max(0, zi(z));
+    for (let i = i0; i < NZ; i++) { const want = Math.min(R, (zAt(i) - z) * 1.66); if (stock.inner[i] < want) stock.inner[i] = want; }
+  }
+  return depth;
+}
+function pathSamples(pts, step) {
+  const out = [];
+  for (let k = 0; k < pts.length - 1; k++) {
+    const a = pts[k], b = pts[k + 1], len = Math.hypot(b.x - a.x, b.z - a.z);
+    const n = Math.max(1, Math.ceil(len / step));
+    for (let i = (k === 0 ? 0 : 1); i <= n; i++) { const t = i / n; out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }); }
+  }
+  return out;
+}
+// replay all cutting moves (used by the drawing to show material at any moment of the animation)
+function replayStock(segs, progress) {
+  const st = freshStock();
+  const last = progress ? progress.i : segs.length - 1;
+  for (let i = 0; i <= last && i < segs.length; i++) {
+    const s = segs[i];
+    if (s.type !== "feed" || !s.kind) continue;
+    let pts = s.pts;
+    if (progress && i === progress.i && progress.f < 1) pts = partialPts(pts, progress.f);
+    for (const p of pathSamples(pts, 0.004)) removeAt(st, s.kind, p.z, p.x / 2);
+    checkCutoff(st);
+  }
+  return st;
+}
+function checkCutoff(st) {
+  if (st.cutoffZ !== null) return;
+  for (let i = 0; i < NZ; i++) {
+    const z = zAt(i);
+    if (z > STOCK.chuckZ && z < STOCK.face && STOCK.dia / 2 > 0 && st.outer[i] <= st.inner[i] + 0.004) {
+      // material on both sides? only a cutoff if there was material to the right
+      let right = false; for (let k = i + 1; k < NZ && zAt(k) <= STOCK.face; k++) if (st.outer[k] > st.inner[k] + 0.1) { right = true; break; }
+      if (right) { st.cutoffZ = z; return; }
+    }
+  }
+}
+function partialPts(pts, f) {
+  if (f >= 1) return pts;
+  let total = 0; const lens = [];
+  for (let k = 1; k < pts.length; k++) { const l = Math.hypot(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z); lens.push(l); total += l; }
+  let want = total * f; const out = [pts[0]];
+  for (let k = 1; k < pts.length; k++) {
+    if (want <= lens[k - 1]) { const t = lens[k - 1] ? want / lens[k - 1] : 1, a = pts[k - 1], b = pts[k]; out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }); return out; }
+    want -= lens[k - 1]; out.push(pts[k]);
+  }
+  return out;
+}
+
+// ---------- arcs in the X(diameter) / Z plane; drawn with Z to the right and X up ----------
+function arcCenter(s, e, r, cw) {          // s, e: {x: z, y: radius}
+  const dx = e.x - s.x, dy = e.y - s.y, d = Math.hypot(dx, dy);
+  if (d < 1e-9) return null;
+  const ar = Math.abs(r);
+  if (d > 2 * ar + 1e-4) return { tooSmall: true };
+  const h = Math.sqrt(Math.max(0, ar * ar - (d / 2) * (d / 2)));
+  const mx = (s.x + e.x) / 2, my = (s.y + e.y) / 2, nx = -dy / d, ny = dx / d;
+  let side = cw ? -1 : 1; if (r < 0) side = -side;
+  return { x: mx + side * nx * h, y: my + side * ny * h };
+}
+function arcPts(from, to, c, cw) {          // from/to in machine terms {x: diameter, z}
+  const s = { x: from.z, y: from.x / 2 }, e = { x: to.z, y: to.x / 2 };
+  let a0 = Math.atan2(s.y - c.y, s.x - c.x), a1 = Math.atan2(e.y - c.y, e.x - c.x);
+  if (cw) { if (a1 >= a0 - 1e-9) a1 -= 2 * Math.PI; } else { if (a1 <= a0 + 1e-9) a1 += 2 * Math.PI; }
+  const r = Math.hypot(s.x - c.x, s.y - c.y), n = Math.max(8, Math.ceil(Math.abs(a1 - a0) * r / 0.02));
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push({ z: c.x + r * Math.cos(a), x: 2 * (c.y + r * Math.sin(a)) }); }
+  pts[pts.length - 1] = { x: to.x, z: to.z };
+  return pts;
+}
+
+function parseLine(raw) {
+  let s = raw.replace(/\([^)]*\)?/g, " ").replace(/;/g, " ").trim().toUpperCase();
+  if (s.startsWith("/")) s = s.slice(1);
+  if (s === "" || s === "%") return { empty: true };
+  if (/^O\d+/.test(s)) return { empty: true, oline: true };
+  const words = [], bad = [];
+  const re = /([A-Z])\s*([+-]?(?:\d+\.?\d*|\.\d+))/g;
+  let m, last = 0;
+  while ((m = re.exec(s))) {
+    const between = s.slice(last, m.index).trim();
+    if (between) bad.push(between);
+    words.push({ L: m[1], v: parseFloat(m[2]), raw: m[2] });
+    last = re.lastIndex;
+  }
+  const tail = s.slice(last).trim();
+  if (tail) bad.push(tail);
+  return { words, bad };
+}
+
+function simulate(code) {
+  const lines = code.replace(/\r/g, "").split("\n");
+  const blocks = lines.map((t, i) => {
+    const p = parseLine(t); p.line = i + 1;
+    if (!p.empty) { const n = p.words.find((w) => w.L === "N"); if (n) p.n = n.v; }
+    return p;
+  });
+  const st = { x: HOME.x, z: HOME.z, motion: null, tool: 0, ofs: 0, spindle: 0, s: 0, css: false, maxRpm: 0, f: 0, ipr: true, coolant: false };
+  const stock = freshStock();
+  const R = { segs: [], holes: [], msgs: [], codes: new Set(), visits: [], ended: false, halted: false, crash: null, toolChanges: 0, endState: null,
+    lineCount: lines.length, blocks: [], toolsCut: new Set(), homed: false, warned: {} };
+  const msg = (level, line, text, kind) => R.msgs.push({ level, line, text, kind: kind || "" });
+  const warnOnce = (key, line, text) => { if (R.warned[key]) return; R.warned[key] = 1; msg("warn", line, text); };
+  let halt = false;
+  const rpmNow = () => st.css ? Math.min(st.maxRpm || 99999, 3.82 * st.s / Math.max(st.x, 0.01)) : st.s;
+  const snap = (line, extra) => R.blocks.push(Object.assign({ line, x: st.x, z: st.z, spindle: st.spindle, rpm: Math.round(rpmNow()), css: st.css, s: st.s, coolant: st.coolant, tool: st.tool, ofs: st.ofs, f: st.f }, extra || {}));
+  const stop = (line, text, at) => { msg("error", line, text, "crash"); R.halted = true; R.crash = { line, x: at ? at.x : st.x, z: at ? at.z : st.z, text }; halt = true; snap(line, { crash: true }); };
+  const toolReady = (ln) => {
+    if (!st.tool) { stop(ln, "ALARM: no tool selected. Call one first, like T0101 (tool 1, offset 1)."); return false; }
+    if (!st.ofs) { stop(ln, `CRASH RISK: tool T${pad(st.tool)} has no offset (T${pad(st.tool)}00). Write T${pad(st.tool)}${pad(st.tool)} so the control knows where the tip is.`); return false; }
+    return true;
+  };
+  const addSeg = (type, from, to, ln, pts, kind) => {
+    const seg = { type, from: { ...from }, to: { ...to }, line: ln, pts: pts || [{ ...from }, { ...to }], tool: st.tool, kind: kind || null };
+    R.segs.push(seg); R.visits.push({ x: to.x, z: to.z }); return seg;
+  };
+  const chuckHit = (p) => p.z < STOCK.chuckZ + 0.02 && p.x / 2 < STOCK.jawR + 0.15;
+  const rapid = (to, ln, homing) => {
+    const from = { x: st.x, z: st.z };
+    if (!homing && !toolReady(ln)) return false;
+    if (to.x < -0.081) { addSeg("rapid", from, to, ln); stop(ln, "CRASH: X is past the center of the part. When facing, stop at X-.04.", to); return false; }
+    for (const p of pathSamples([from, to], 0.005)) {
+      if (chuckHit(p)) { addSeg("rapid", from, p, ln); stop(ln, "CRASH: the tool ran into the chuck jaws. Stay right of Z-2.9.", p); return false; }
+      if (materialAt(stock, p.z, p.x / 2)) { addSeg("rapid", from, p, ln); stop(ln, "CRASH: rapid (G00) into the metal. Rapid only through the air, then feed (G01) into the part.", p); return false; }
+    }
+    addSeg("rapid", from, to, ln); st.x = to.x; st.z = to.z; return true;
+  };
+  const feed = (to, ln, pts) => {
+    const from = { x: st.x, z: st.z };
+    if (!toolReady(ln)) return false;
+    if (st.f <= 0) { stop(ln, "ALARM: feed rate is zero. G01, G02 and G03 need an F word (like F.01)."); return false; }
+    const kind = TOOLS[st.tool] ? TOOLS[st.tool].kind : "turn";
+    pts = pts || [{ ...from }, { ...to }];
+    const samples = pathSamples(pts, 0.004);
+    let touched = false, maxDepth = 0;
+    const work = { outer: stock.outer.slice(), inner: stock.inner.slice(), cutoffZ: stock.cutoffZ };
+    for (const p of samples) {
+      if (p.x < -0.08) { addSeg("feed", from, p, ln, null, kind); stop(ln, "CRASH: X is past the center of the part. When facing, stop at X-.04.", p); return false; }
+      if (chuckHit(p)) { addSeg("feed", from, p, ln, null, kind); stop(ln, "CRASH: the tool fed into the chuck jaws. Stay right of Z-2.9.", p); return false; }
+      const wi = zi(p.z), inMetal = (p.z >= ZMIN && p.z <= ZMAX && (work.cutoffZ === null || p.z <= work.cutoffZ) && work.outer[wi] > p.x / 2 + 0.0005 && p.x / 2 >= work.inner[wi] - 0.0005 && p.x > 0.003) || (kind === "drill" && p.z < STOCK.face && Math.abs(p.x) < 0.01 && work.inner[zi(p.z)] < TOOLS[4].r - 0.01);
+      if (inMetal) {
+        if (!touched) {
+          touched = true;
+          if (st.spindle === 0) { addSeg("feed", from, p, ln, null, kind); stop(ln, "CRASH: the tool touched metal with the spindle stopped. Turn it on first (like G97 S1000 M03).", p); return false; }
+        }
+        if (kind === "drill" && Math.abs(p.x) > 0.01) { addSeg("feed", from, p, ln, null, kind); stop(ln, "CRASH: a drill only works on the center line. Put it at X0. before feeding in Z.", p); return false; }
+      }
+      const d = removeAt(work, kind, p.z, p.x / 2);
+      maxDepth = Math.max(maxDepth, d);
+    }
+    if (touched) {
+      R.toolsCut.add(st.tool);
+      const dz = Math.abs(to.z - from.z), dx = Math.abs(to.x - from.x) / 2;
+      if (kind === "turn" && st.tool !== 2 && dz > dx && dz > 0.15 && maxDepth > 0.105) warnOnce("deep" + ln, ln, "That's a deep cut for one pass. In this course take no more than .1 per side (X .2 smaller) each pass.");
+      if (kind === "groove" && dz > 0.01) warnOnce("gside" + ln, ln, "A groove tool should only move straight in and out (X), not sideways in the metal.");
+      if (st.css && !st.maxRpm && Math.min(st.x, to.x) < 0.6) { stop(ln, "CRASH RISK: G96 near the center with no G50 limit. The spindle speeds up toward infinity. Add G50 S2000 before G96.", to); return false; }
+      if (st.f >= 0.05 && st.ipr) warnOnce("bigf", ln, `F${st.f} inches per turn is a very heavy feed. Lathe feeds are small, like F.01.`);
+    }
+    stock.outer.set(work.outer); stock.inner.set(work.inner);
+    addSeg("feed", from, to, ln, pts, kind);
+    checkCutoff(stock);
+    if (kind === "drill" && touched) R.holes.push({ z: to.z, line: ln });
+    st.x = to.x; st.z = to.z; return true;
+  };
+  const arcMove = (to, W, cw, ln) => {
+    const from = { x: st.x, z: st.z };
+    let c;
+    if (W.R !== undefined) {
+      c = arcCenter({ x: from.z, y: from.x / 2 }, { x: to.z, y: to.x / 2 }, W.R, cw);
+      if (!c) { msg("warn", ln, "Arc starts and ends at the same point, so nothing moved."); return true; }
+      if (c.tooSmall) { stop(ln, "ALARM: R is too small to reach that end point. Check the X Z end point and the R value."); return false; }
+    } else if (W.I !== undefined || W.K !== undefined) c = { x: from.z + (W.K || 0), y: from.x / 2 + (W.I || 0) };
+    else { stop(ln, "ALARM: G02/G03 needs an R (radius)."); return false; }
+    return feed(to, ln, arcPts(from, to, c, cw));
+  };
+
+  // G71 / G70 helpers
+  const findN = (n) => blocks.findIndex((b) => !b.empty && b.n === n);
+  function profileFrom(pi, qi, ln) {
+    const pts = [];
+    let cx = null, cz = null, mode = 1;
+    for (let k = pi; k <= qi; k++) {
+      const b = blocks[k]; if (b.empty) continue;
+      const W = {}; let g = null;
+      for (const w of b.words) { if (w.L === "G") g = w.v; else W[w.L] = w.v; }
+      if (g !== null) mode = g;
+      if (cx === null) { if (W.X === undefined) { stop(ln, `ALARM: the first profile line (N${blocks[pi].n}) must give an X diameter.`); return null; } cx = W.X; cz = W.Z !== undefined ? W.Z : null; pts.push({ x: cx, z: cz }); continue; }
+      const to = { x: W.X !== undefined ? W.X : W.U !== undefined ? cx + W.U : cx, z: W.Z !== undefined ? W.Z : W.W !== undefined ? cz + W.W : cz };
+      if (mode === 2 || mode === 3) {
+        let c;
+        if (W.R !== undefined) c = arcCenter({ x: cz, y: cx / 2 }, { x: to.z, y: to.x / 2 }, W.R, mode === 2);
+        if (!c || c.tooSmall) { stop(ln, `ALARM: arc in the profile (line ${b.line}) can't reach its end point.`); return null; }
+        arcPts({ x: cx, z: cz }, to, c, mode === 2).slice(1).forEach((p) => pts.push(p));
+      } else pts.push(to);
+      cx = to.x; cz = to.z;
+    }
+    return pts;
+  }
+
+  let pc = 0, returnTo = null, returnStart = null;
+  const nextIndex = [];
+  while (pc < blocks.length && !halt && !R.ended) {
+    const b = blocks[pc]; const ln = b.line; let jump = null;
+    if (returnTo !== null && pc === returnTo.endAfter) { /* finished G70 profile */ }
+    if (b.empty) { pc++; if (returnTo && pc > returnTo.q) { const rs = returnTo; returnTo = null; if (!rapid({ x: rs.sx, z: rs.sz }, rs.line)) break; pc = rs.after; } continue; }
+    if (b.bad.length) { stop(ln, `ALARM: can't read "${b.bad[0]}". Every word is a letter followed by a number, like X1.5`); break; }
+    const W = {}, G = [], M = [];
+    for (const w of b.words) {
+      if (w.L === "G") { G.push(w.v); R.codes.add("G" + String(w.v).padStart(2, "0")); }
+      else if (w.L === "M") { M.push(w.v); R.codes.add("M" + String(w.v).padStart(2, "0")); }
+      else if (w.L === "N" || w.L === "O") {}
+      else {
+        if (W[w.L] !== undefined) { stop(ln, `ALARM: ${w.L} appears twice on this line.`); break; }
+        W[w.L] = w.v; W["_" + w.L] = w.raw;
+        if (AXIS_WORDS.includes(w.L) && !w.raw.includes(".") && w.v !== 0 && !(G.includes(71))) msg("error", ln, `${w.L}${w.raw} has no decimal point. On a real Fanuc control this can mean ${w.L}.000${w.raw.replace(/^[+-]/, "")} (ten-thousandths of an inch)! Write ${w.L}${w.raw}. instead.`, "decimal");
+        if (w.L === "F" && !w.raw.includes(".") && w.v !== 0) msg("error", ln, `F${w.raw} has no decimal point. Lathe feeds are written like F.01 (one hundredth of an inch per turn).`, "decimal");
+      }
+    }
+    if (halt) break;
+    for (const k of Object.keys(W)) if (!k.startsWith("_") && !"XZUWRIKFSTPQ".includes(k)) { stop(ln, `ALARM: "${k}" is not used in this course.`); break; }
+    if (halt) break;
+
+    let g28 = false, newMotion = null, g50 = false, g71 = false, g70 = false;
+    for (const g of G) {
+      if ([0, 1, 2, 3].includes(g)) newMotion = g;
+      else if (g === 20) {}
+      else if (g === 21) stop(ln, "This course uses inches (G20). G21 switches to millimeters.");
+      else if (g === 18 || g === 40 || g === 80 || g === 54) {}
+      else if (g === 41 || g === 42) stop(ln, "Tool nose radius compensation (G41/G42) isn't covered in this simulator.");
+      else if (g === 99) st.ipr = true;
+      else if (g === 98) stop(ln, "This course uses G99 (feed per turn of the part), the normal lathe feed mode. G98 is inches per minute.");
+      else if (g === 97) st.css = false;
+      else if (g === 96) st.css = true;
+      else if (g === 50) g50 = true;
+      else if (g === 28) g28 = true;
+      else if (g === 71) g71 = true;
+      else if (g === 70) g70 = true;
+      else if (g === 4) {}
+      else if (g === 90 || g === 91) stop(ln, `G${g} isn't used on this lathe. Use X and Z for absolute moves, U and W for small incremental moves.`);
+      else stop(ln, `ALARM: G${g} isn't used in this course.`);
+      if (halt) break;
+    }
+    if (halt) break;
+
+    // tool call
+    if (W.T !== undefined) {
+      const t = Math.floor(W.T / 100), o = Math.round(W.T % 100);
+      const raw = W._T.replace(/^0+/, "");
+      if (!TOOLS[t]) { stop(ln, `ALARM: there's no tool ${t} in this turret. Tools are T0101, T0202, T0303 and T0404.`); break; }
+      if (o !== 0 && o !== t) { stop(ln, `CRASH RISK: T${pad(t)}${pad(o)} uses offset ${o} with tool ${t}. The offset number must match the tool: T${pad(t)}${pad(t)}.`); break; }
+      const near = materialNear(stock, st);
+      if (t !== st.tool && near) { stop(ln, "CRASH: the turret indexed right next to the part. Send it home first (G28 U0. W0.), then change tools."); break; }
+      if (t !== st.tool) { R.toolChanges++; st.spindle = st.spindle; }
+      st.tool = t; st.ofs = o; void raw;
+    }
+    if (g50 && W.S !== undefined) { st.maxRpm = W.S; }
+    else if (W.S !== undefined) st.s = W.S;
+    if (M.includes(3) || M.includes(4)) {
+      if (st.s <= 0) { stop(ln, "ALARM: spindle speed is zero. Put an S number before M03, like G97 S1000 M03."); break; }
+      if (st.css && !st.maxRpm) warnOnce("g50", ln, "G96 is on with no G50 speed limit. Always set G50 S____ first so the spindle can't run away near the center.");
+      st.spindle = M.includes(3) ? 1 : -1;
+      if (M.includes(4)) msg("warn", ln, "M04 runs the spindle in reverse. The tools on this lathe cut with M03.");
+    }
+    if (M.includes(8)) st.coolant = true;
+    if (W.F !== undefined && !g71) st.f = W.F;
+
+    const tgt = (axis, inc, cur) => W[axis] !== undefined ? W[axis] : W[inc] !== undefined ? cur + W[inc] : cur;
+    if (g28) {
+      if (W.X !== undefined || W.Z !== undefined) {
+        const mid = { x: tgt("X", "U", st.x), z: tgt("Z", "W", st.z) };
+        if (!rapid(mid, ln)) break;
+      }
+      const to = { x: (W.U !== undefined || W.X !== undefined) ? HOME.x : st.x, z: (W.W !== undefined || W.Z !== undefined) ? HOME.z : st.z };
+      if (!rapid({ x: to.x, z: st.z }, ln, true)) break;
+      if (!rapid(to, ln, true)) break;
+      if (to.x === HOME.x && to.z === HOME.z) R.homed = true;
+    } else if (g71) {
+      if (W.P === undefined) {   // first G71 line: depth and retract
+        st.g71 = { d: W.U, e: W.R !== undefined ? W.R : 0.05 };
+        if (!(W.U > 0)) { stop(ln, "ALARM: the first G71 line needs U (depth per side), like G71 U.1 R.05"); break; }
+      } else {
+        if (!st.g71) { stop(ln, "ALARM: G71 needs two lines. First: G71 U.1 R.05  Then: G71 P__ Q__ U.02 W.005 F.01"); break; }
+        const pi = findN(W.P), qi = findN(W.Q);
+        if (pi < 0 || qi < 0 || qi < pi) { stop(ln, `ALARM: can't find the profile lines N${W.P} to N${W.Q}. Number the first and last profile lines with N.`); break; }
+        if (W.F !== undefined) st.f = W.F;
+        const prof = profileFrom(pi, qi, ln); if (!prof) break;
+        const u = W.U || 0, w = W.W || 0, d = st.g71.d, e = st.g71.e;
+        const sx = st.x, sz = st.z;
+        const off = prof.map((p, k) => ({ x: p.x + u, z: (p.z === null ? sz : p.z) + w }));
+        if (off[0].z === null || isNaN(off[0].z)) off[0].z = sz;
+        // profile must grow in X as Z goes toward the chuck (type I)
+        let level = sx - 2 * d;
+        const minX = off[0].x;
+        if (sx <= minX) { stop(ln, "ALARM: start G71 from above the stock (X bigger than the part), like X2.2 Z.1"); break; }
+        let ok = true;
+        while (level > minX + 1e-6 && ok) {
+          // find where the profile reaches this diameter
+          let zEnd = off[off.length - 1].z;
+          for (let k = 1; k < off.length; k++) {
+            const a = off[k - 1], c = off[k];
+            if (c.x >= level - 1e-6 && a.x < level) { const t = c.x === a.x ? 0 : (level - a.x) / (c.x - a.x); zEnd = a.z + (c.z - a.z) * t; break; }
+          }
+          ok = rapid({ x: level, z: sz }, ln) && feed({ x: level, z: zEnd }, ln) && feed({ x: level + 2 * e, z: zEnd + e }, ln) && rapid({ x: level + 2 * e, z: sz }, ln);
+          level -= 2 * d;
+        }
+        if (!ok) break;
+        // semi-finish along the offset profile
+        if (!rapid({ x: off[0].x, z: sz }, ln)) break;
+        let good = true;
+        for (let k = 0; k < off.length && good; k++) { if (k === 0 && Math.abs(off[0].z - sz) < 1e-6) continue; good = feed(off[k], ln); }
+        if (!good) break;
+        if (!rapid({ x: Math.max(st.x, sx), z: st.z }, ln) || !rapid({ x: sx, z: sz }, ln)) break;
+        pc = qi + 1; snap(ln); continue;
+      }
+    } else if (g70) {
+      const pi = findN(W.P), qi = findN(W.Q);
+      if (pi < 0 || qi < 0 || qi < pi) { stop(ln, `ALARM: can't find the profile lines N${W.P} to N${W.Q} for G70.`); break; }
+      returnTo = { q: qi, after: pc + 1, sx: st.x, sz: st.z, line: ln };
+      snap(ln); pc = pi; continue;
+    } else {
+      if (newMotion !== null) st.motion = newMotion;
+      const has = ["X", "Z", "U", "W"].some((k) => W[k] !== undefined);
+      if (has) {
+        const m = st.motion;
+        if (m === null) { stop(ln, "ALARM: no motion code yet. Tell the machine how to move: G00 (rapid) or G01 (feed)."); break; }
+        const to = { x: tgt("X", "U", st.x), z: tgt("Z", "W", st.z) };
+        if (m === 0) { if (!rapid(to, ln)) break; }
+        else if (m === 1) { if (!feed(to, ln)) break; }
+        else if (!arcMove(to, W, m === 2, ln)) break;
+      }
+    }
+    if (halt) break;
+    if (M.includes(5)) st.spindle = 0;
+    if (M.includes(9)) st.coolant = false;
+    if (M.includes(30) || M.includes(2)) { R.ended = true; R.endState = { spindle: st.spindle, coolant: st.coolant, x: st.x, z: st.z }; }
+    snap(ln);
+    pc++;
+    if (returnTo && pc > returnTo.q) { const rs = returnTo; returnTo = null; if (!rapid({ x: Math.max(st.x, rs.sx), z: st.z }, rs.line) || !rapid({ x: rs.sx, z: rs.sz }, rs.line)) break; pc = rs.after; }
+    void jump; void nextIndex; void returnStart;
+  }
+  if (!R.ended && !R.halted) msg("error", 0, "The program never ended. The last line should be M30.", "noend");
+  if (!R.endState) R.endState = { spindle: st.spindle, coolant: st.coolant, x: st.x, z: st.z };
+  R.final = { x: st.x, z: st.z, spindle: st.spindle, coolant: st.coolant, tool: st.tool };
+  R.stock = stock;
+  return R;
+}
+const pad = (n) => String(n).padStart(2, "0");
+function materialNear(stock, st) {
+  for (let dz = -0.5; dz <= 0.5; dz += 0.05) for (let dr = -0.5; dr <= 0.5; dr += 0.05) if (materialAt(stock, st.z + dz, st.x / 2 + dr)) return true;
+  return st.z < STOCK.chuckZ + 0.4 && st.x / 2 < STOCK.jawR + 0.4;
+}
+
+// ---------- checks ----------
+const fmt = (n) => { let s = (Math.round(n * 1000) / 1000).toString(); if (!s.includes(".")) s += "."; return s.replace(/^(-?)0\.(?=\d)/, "$1."); };
+const fmt2 = (n) => fmt(Math.round(n * 100) / 100);
+// target profile: [[z, dia], ...] from the face toward the chuck; diameter at each z by straight lines (vertical steps allowed)
+function profileDiaAt(prof, z) {
+  for (let k = 1; k < prof.length; k++) {
+    const [za, da] = prof[k - 1], [zb, db] = prof[k];
+    if (z <= za + 1e-9 && z >= zb - 1e-9) { if (Math.abs(za - zb) < 1e-9) return Math.max(da, db); const t = (z - za) / (zb - za); return da + (db - da) * t; }
+  }
+  return null;
+}
+function nearStep(prof, z) { for (let k = 1; k < prof.length; k++) if (Math.abs(prof[k][0] - prof[k - 1][0]) < 1e-9 && Math.abs(z - prof[k][0]) < 0.025) return true; return false; }
+function runChecks(R, ck) {
+  ck = ck || {};
+  const out = [], add = (ok, label, detail) => out.push({ ok, label, detail: ok ? "" : (detail || "") });
+  const errs = R.msgs.filter((m) => m.level === "error" && m.kind !== "decimal" && m.kind !== "noend");
+  add(errs.length === 0, "Runs with no alarms or crashes", errs[0] ? `Line ${errs[0].line}: ${errs[0].text}` : "");
+  const dec = R.msgs.filter((m) => m.kind === "decimal");
+  add(dec.length === 0, "Every X, Z, U, W, R and F has a decimal point", dec[0] ? `Line ${dec[0].line}: ${dec[0].text}` : "");
+  add(R.ended, "Program ends with M30", R.halted ? "The program stopped early at the alarm above." : "Add M30 as the last line.");
+  const st = R.stock;
+  if (ck.spindleOff) add(R.ended && R.endState.spindle === 0, "Spindle is stopped (M05) before the end", "Add M05 after the tool is clear of the part.");
+  if (ck.home) add(R.homed, "Sends the turret home (G28 U0. W0.)", "Add G28 U0. W0. near the end so the turret goes home.");
+  if (ck.noCut) add(R.toolsCut.size === 0, "The tool never touches the metal", "Stay in the air for this one.");
+  if (ck.anyCut) add(R.toolsCut.size > 0, "Cuts some metal", "Nothing was cut. Feed (G01) into the part.");
+  if (ck.visits) for (const v of ck.visits) add(R.visits.some((p) => Math.abs(p.x - v[0]) < 0.006 && Math.abs(p.z - v[1]) < 0.006), `Tool goes to X${fmt(v[0])} Z${fmt(v[1])}`, "No move ends at that spot.");
+  if (ck.face) {
+    let left = null;
+    for (let i = zi(0.012); i <= zi(STOCK.face); i++) if (st.outer[i] > st.inner[i] + 0.06 && (st.cutoffZ === null || zAt(i) <= st.cutoffZ)) { left = zAt(i); break; }
+    add(left === null, "Face is cut flat at Z0.", "There's still metal past Z0. Face across the whole end, past the center (X-.04).");
+    let deep = null;
+    for (let i = zi(-0.03); i <= zi(-0.006); i++) if (st.outer[i] < STOCK.dia / 2 - 0.01 && !(ck.profile)) { deep = zAt(i); break; }
+    if (!ck.profile) add(deep === null, "Doesn't face too deep", deep !== null ? "The face was cut past Z0." : "");
+  }
+  if (ck.profile) {
+    const prof = ck.profile, z0 = prof[0][0], z1 = prof[prof.length - 1][0];
+    let left = null, gouge = null;
+    for (let i = zi(z1) + 1; i <= zi(z0) - 1; i++) {
+      const z = zAt(i); if (nearStep(prof, z)) continue;
+      const want = profileDiaAt(prof, z) / 2, have = st.outer[i];
+      if (st.cutoffZ !== null && z > st.cutoffZ) continue;
+      if (have > want + 0.007 && !left) left = { z, d: have * 2, want: want * 2 };
+      if (have < want - 0.007 && !gouge) gouge = { z, d: have * 2, want: want * 2 };
+    }
+    add(!left, "Cuts the whole dashed shape", left ? `Metal left near Z${fmt2(left.z)}: the diameter is X${fmt2(left.d)} but should be X${fmt2(left.want)}.` : "");
+    add(!gouge, "Doesn't cut too deep anywhere", gouge ? `Cut too deep near Z${fmt2(gouge.z)}: X${fmt2(gouge.d)} instead of X${fmt2(gouge.want)}.` : "");
+  }
+  if (ck.hole) {
+    const r = ck.hole.d / 2; let shallow = null;
+    for (let i = zi(-ck.hole.depth + 0.17); i <= zi(-0.01); i++) if (st.inner[i] < r - 0.01) { shallow = zAt(i); break; }
+    add(shallow === null && R.holes.length > 0, `Drills a ${fmt(ck.hole.d)} hole ${fmt(ck.hole.depth)} deep`, R.holes.length ? `The hole isn't full size at Z${fmt2(shallow)}. Drill deeper.` : "No hole was drilled.");
+    const deepest = Math.min(...R.holes.map((h) => h.z), 9);
+    add(deepest >= -ck.hole.depth - 0.25, "Hole isn't drilled too deep", `The drill went to Z${fmt2(deepest)}.`);
+  }
+  if (ck.cutoff !== undefined) add(st.cutoffZ !== null && Math.abs(st.cutoffZ - ck.cutoff) < 0.14, `Cuts the part off at Z${fmt(ck.cutoff)}`, st.cutoffZ !== null ? `It was cut off at Z${fmt2(st.cutoffZ)}.` : "The part wasn't cut off. Feed the cutoff tool all the way to X0.");
+  if (ck.mustUse) for (const c of ck.mustUse) add(R.codes.has(c), `Uses ${c}`, `This one needs ${c}.`);
+  if (ck.tools) for (const t of ck.tools) add(R.toolsCut.has(t), `Cuts with T${pad(t)}${pad(t)} (${TOOLS[t].name})`, `Tool ${t} never cut anything.`);
+  if (ck.onlyTools) { const bad = [...R.toolsCut].find((t) => !ck.onlyTools.includes(t)); add(!bad, `Only the right tools cut`, bad ? `T${pad(bad)}${pad(bad)} cut metal here, but it shouldn't.` : ""); }
+  return out;
+}
+
+// stock helpers for the drawing
+function cloneStock(st) { return { outer: st.outer.slice(), inner: st.inner.slice(), cutoffZ: st.cutoffZ }; }
+function applySeg(st, s, f) {
+  if (s.type !== "feed" || !s.kind) return;
+  const pts = f < 1 ? partialPts(s.pts, f) : s.pts;
+  for (const p of pathSamples(pts, 0.004)) removeAt(st, s.kind, p.z, p.x / 2);
+  checkCutoff(st);
+}
+
+if (typeof module !== "undefined") module.exports = { simulate, runChecks, replayStock, freshStock, arcCenter, arcPts, STOCK, HOME, TOOLS, parseLine, ZMIN, ZMAX, DZ, NZ, zi, zAt };
+
+// ============================================================
+//  TURN QUEST — course content (Fanuc-style turning, inches)
+//  Teachers: set SHOW_SOLUTIONS to false to hide every sample solution.
+// ============================================================
+const SHOW_SOLUTIONS = true;
+
+// L(code, comment) lines up the comments in a neat column
+const L = (code, comment) => comment ? (code.padEnd(24) + "(" + comment + ")") : code;
+const P = (...lines) => lines.flat().join("\n") + "\n";
+const TOOL_NAMES = { 1: "roughing tool", 2: "finishing tool", 3: "groove/cutoff tool", 4: "1/2 drill" };
+const RPM = (s) => [L(`G97 S${s || 1000} M03`, `spindle on: ${s || 1000} RPM`)];
+const CSS = [L("G50 S2500", "spindle speed limit: 2500 RPM"), L("G96 S400 M03", "constant surface speed, spindle on")];
+
+function HEAD(o, name, x, z, tool, spin) {
+  tool = tool || 1;
+  return [
+    "%",
+    `O${o} (${name})`,
+    L("G20 G99 G40", "safe start: inches, feed per turn"),
+    L("G28 U0. W0.", "send the turret home"),
+    L(`T0${tool}0${tool}`, `tool ${tool}, offset ${tool}: ${TOOL_NAMES[tool]}`),
+    ...(spin || RPM()),
+    L(`G00 X${x} Z${z} M08`, "rapid to the start spot, coolant on"),
+  ];
+}
+const FOOT = [
+  L("M09", "coolant off"),
+  L("M05", "spindle off"),
+  L("G28 U0. W0.", "send the turret home"),
+  L("M30", "end of program"),
+  "%",
+];
+const HOME_CHANGE = (tool, spin) => [
+  L("G28 U0. W0.", "turret home before the tool change"),
+  L(`T0${tool}0${tool}`, `tool ${tool}, offset ${tool}: ${TOOL_NAMES[tool]}`),
+  ...(spin || RPM()),
+];
+// target shapes: list of [z, diameter] from the face toward the chuck
+function ARC(z1, d1, z2, d2, r, cw) {
+  const c = arcCenter({ x: z1, y: d1 / 2 }, { x: z2, y: d2 / 2 }, r, cw);
+  return arcPts({ x: d1, z: z1 }, { x: d2, z: z2 }, c, cw).map((p) => [p.z, p.x]);
+}
+
+const UNITS = [
+// ------------------------------------------------------------ UNIT 1
+{
+  id: "u1", num: 1, icon: "🏭", title: "Meet the Lathe",
+  blurb: "What a CNC lathe is, its main parts, the X and Z axes, and why X is a diameter.",
+  badge: { icon: "🏭", name: "Shop Rat" },
+  lesson: [
+    ["h", "What does a CNC lathe do?"],
+    ["p", `A <b>lathe</b> spins the metal and holds the cutting tool still. That's the opposite of a mill. The bar is clamped in a <b>chuck</b> and turns fast while a tool on the <b>turret</b> moves along it and peels off metal. Everything a lathe makes is <b>round</b>: shafts, pins, bolts, bushings. <b>CNC</b> means the machine follows a <b>program</b> written in <b>G-code</b>, read by a <b>Fanuc</b> control.`],
+    ["svg", "lathe"],
+    ["table", { head: ["Part", "What it does"], rows: [
+      ["Headstock + spindle", "The motor end. Spins the chuck and the part."],
+      ["Chuck and jaws", "Grip the bar. The jaws squeeze it tight."],
+      ["Turret", "Holds several tools. It rotates (indexes) to bring the next tool into position."],
+      ["Tool", "The cutter. Most are a small hard <b>insert</b> clamped in a holder."],
+      ["Tailstock", "Supports the far end of long parts. We won't use it in this course."],
+      ["Control", "The screen and buttons. It reads the program and moves the turret."],
+    ]}],
+    ["h", "Two axes: X and Z"],
+    ["p", `A lathe only needs two directions, because the part spins to make the third.`],
+    ["table", { head: ["Axis", "Direction", "Plus (+) means", "Minus (−) means"], rows: [
+      ["Z", "Along the part", "Toward the tailstock, away from the chuck", "<b>Toward the chuck</b>, deeper along the part"],
+      ["X", "Across the part", "Away from the center, bigger", "Toward the center, smaller"],
+    ]}],
+    ["warn", `<b>X is a diameter, not a distance.</b> <code>X2.</code> means the tool is cutting a part <b>2 inches across</b>. The tool tip is only 1 inch from the center line. Measure across the whole bar, like calipers would.`],
+    ["svg", "dia"],
+    ["h", "The side view and the grid"],
+    ["p", `In this course you look at the part from the <b>side</b>. The grey shape is a <b>2-inch bar</b> sticking out of the chuck on the left. The yellow dash-dot line is the <b>center line</b>. The top half and bottom half are mirror images, because the part is round. The tool always works on the top half.`],
+    ["p", `The <b>work zero</b> (<code>X0. Z0.</code>) is the yellow dot: the center of the finished front face. Read the grid like this: <b>Z</b> is left and right (minus is toward the chuck), and <b>X</b> is the diameter, labeled on the right side. No calculating: just read the label.`],
+    ["pointgame"],
+    ["h", "Lathe safety, every single time"],
+    ["table", { head: ["Rule", "Why"], rows: [
+      ["<b>Never leave the chuck key in the chuck.</b> Take it out the moment you're done with it.", "When the spindle starts, a key left in the chuck becomes a flying weapon."],
+      ["Safety glasses on before you walk in.", "Hot chips fly off a spinning part."],
+      ["No gloves, loose sleeves, jewelry or loose hair near the chuck.", "A spinning chuck grabs fabric and pulls you in."],
+      ["Door closed while it runs.", "Keeps chips, coolant and broken inserts inside."],
+      ["Pull long stringy chips with a chip hook, only when the spindle is stopped.", "Lathe chips are long, razor-sharp and hot."],
+      ["First run of any program: one line at a time, hand on FEED HOLD.", "That's how you catch a mistake before it crashes. (Unit 2)"],
+    ]}],
+  ],
+  drill: "pointgame",
+  quiz: [
+    { q: "On a lathe, what spins?", opts: ["The cutting tool", "The part", "The turret", "Nothing spins"], a: 1, why: "The part spins in the chuck. The tool stays still and moves along it." },
+    { q: "The tool is at <code>X1.5</code>. How far is the tool tip from the center line?", opts: ["1.5 inches", ".75 inches", "3 inches", "0 inches"], a: 1, why: "X is the diameter. The tip is half of that from the center: .75 inches." },
+    { q: "Which way does <b>Z minus</b> move the tool?", opts: ["Away from the chuck", "Toward the chuck", "Toward the center line", "Up"], a: 1, why: "Z- moves along the part toward the chuck." },
+    { q: "Where is the work zero (<code>X0. Z0.</code>) in this course?", opts: ["The chuck face", "The center of the finished front face of the part", "The turret's home spot", "The tip of the tool"], a: 1, why: "Every position is measured from the center of the front face." },
+    { q: "You just tightened the jaws with the chuck key. What's the very next thing you do with the key?", opts: ["Leave it in the chuck for next time", "Take it out of the chuck", "Put it on top of the turret", "Hand it to a classmate while the spindle runs"], a: 1, why: "Never leave the key in the chuck. When the spindle starts it gets thrown." },
+  ],
+  challenges: [],
+},
+// ------------------------------------------------------------ UNIT 2
+{
+  id: "u2", num: 2, icon: "🎛️", title: "The Control Panel",
+  blurb: "Modes and buttons: how to run a program safely, one line at a time, and how to stop it.",
+  badge: { icon: "🎛️", name: "Button Boss" },
+  lesson: [
+    ["h", "Modes: what the machine is ready to do"],
+    ["p", `The control is always in one <b>mode</b>. The names below are the usual Fanuc ones; your lathe's builder may label them a little differently.`],
+    ["table", { head: ["Mode", "Use it to…"], rows: [
+      ["EDIT", "Type a new program or change one."],
+      ["MEM (also called AUTO)", "Run a program stored in memory."],
+      ["MDI", "Type one or two lines and run them once, like <code>G97 S500 M03</code>."],
+      ["JOG", "Move an axis by holding a direction button."],
+      ["HANDLE (MPG)", "Move an axis slowly with the handwheel, for careful setup."],
+      ["REF / ZRN (zero return)", "Send X and Z to their home spots after turning the machine on."],
+    ]}],
+    ["h", "The buttons that keep you safe"],
+    ["table", { head: ["Button", "What it does"], rows: [
+      ["CYCLE START", "Starts the program, or continues it after a stop."],
+      ["FEED HOLD", "Freezes all motion right away. Press CYCLE START to continue. <b>Your first choice when something looks wrong.</b>"],
+      ["E-STOP", "Big red mushroom button. Cuts power to motion and spindle. For real emergencies: injury, a crash happening, smoke."],
+      ["RESET", "Stops the program, rewinds it and clears alarms after you fix the problem."],
+      ["SINGLE BLOCK", "Runs <b>one line</b> each time you press CYCLE START."],
+      ["RAPID OVERRIDE", "Slows down the fast G00 moves (100%, 50%, 25%…)."],
+      ["FEED OVERRIDE", "Speeds up or slows down cutting moves while they run."],
+      ["CHUCK CLAMP (pedal)", "Opens and closes the jaws. Only with the spindle stopped and your hands clear."],
+    ]}],
+    ["tip", "The first-run habit", `The first time any program runs: <b>SINGLE BLOCK on</b>, <b>RAPID OVERRIDE at 25%</b>, door closed, one hand on <b>FEED HOLD</b>, and your eyes on the screen's <i>distance to go</i>. Before each line, ask: where will the tool go next? You'll practice this with the <b>Single block</b> button in the simulator.`],
+    ["panel"],
+  ],
+  drill: "panel",
+  quiz: [
+    { q: "The turret is moving toward the part faster than you expected, but nobody's in danger. What do you press first?", opts: ["FEED HOLD", "RESET", "EDIT", "CYCLE START"], a: 0, why: "FEED HOLD freezes motion and lets you look. E-STOP is for real emergencies." },
+    { q: "Which mode lets you run one quick line like <code>G97 S500 M03</code> without a program?", opts: ["EDIT", "MDI", "JOG", "MEM"], a: 1, why: "MDI: Manual Data Input." },
+    { q: "With SINGLE BLOCK on, what happens each time you press CYCLE START?", opts: ["The whole program runs", "One line runs, then it stops", "The program is deleted", "The spindle turns off"], a: 1, why: "One block (line) per press. Perfect for checking a new program." },
+    { q: "When is it OK to press the chuck pedal to open the jaws?", opts: ["Any time", "Only with the spindle stopped and your hands clear", "While the part is spinning slowly", "During FEED HOLD with the spindle on"], a: 1, why: "Opening the jaws on a spinning part throws the part." },
+    { q: "You fixed the problem that caused an alarm. Which button clears it?", opts: ["E-STOP", "FEED HOLD", "RESET", "CYCLE START"], a: 2, why: "RESET clears the alarm and rewinds the program." },
+  ],
+  challenges: [],
+},
+// ------------------------------------------------------------ UNIT 3
+{
+  id: "u3", num: 3, icon: "📄", title: "Your First Program",
+  blurb: "How a lathe program is built, line by line, and what T0101 means. Run one in the simulator.",
+  badge: { icon: "📄", name: "First Program" },
+  lesson: [
+    ["h", "A program is a list of lines"],
+    ["p", `The control reads a program <b>from the top down, one line at a time</b>. Each line is a <b>block</b>, made of <b>words</b>: a letter followed by a number, like <code>X2.</code> or <code>M03</code>. Anything inside <code>( )</code> is a <b>comment</b>, a note for people that the machine ignores.`],
+    ["table", { head: ["Letter", "Meaning", "Example"], rows: [
+      ["%", "Start and end of the file", "<code>%</code>"],
+      ["O", "Program number (and name in a comment)", "<code>O1001 (PIN)</code>"],
+      ["G", "How to move, or a setting", "<code>G00</code> rapid, <code>G01</code> feed"],
+      ["M", "Machine action", "<code>M03</code> spindle on, <code>M30</code> end"],
+      ["X", "Diameter to go to", "<code>X1.5</code>"],
+      ["Z", "Position along the part", "<code>Z-1.</code>"],
+      ["F", "Feed: inches per turn of the part", "<code>F.01</code>"],
+      ["S", "Spindle speed", "<code>S1000</code>"],
+      ["T", "Tool <b>and</b> offset number", "<code>T0101</code>"],
+    ]}],
+    ["h", "T0101: tool and offset"],
+    ["p", `A lathe tool call has <b>four digits</b>. The first two pick the <b>tool</b> (which pocket on the turret). The last two pick the <b>offset</b>: the stored numbers that tell the control exactly where that tool's tip is. They should <b>always match</b>.`],
+    ["table", { head: ["Code", "Meaning"], rows: [
+      ["<code>T0101</code>", "Tool 1 with offset 1 ✔"],
+      ["<code>T0303</code>", "Tool 3 with offset 3 ✔"],
+      ["<code>T0102</code>", "Tool 1 using tool 2's numbers ✘ The tip isn't where the control thinks."],
+      ["<code>T0100</code>", "Tool 1 with no offset ✘"],
+    ]}],
+    ["warn", `<b>The decimal point rule.</b> Always write a decimal point on X, Z, U, W, R and F: <code>X2.</code> not <code>X2</code>, and <code>F.01</code>. On many Fanuc controls <code>X2</code> means 0.0002 inches. The simulator flags every missing decimal point in red.`],
+    ["h", "Every program has the same frame"],
+    ["p", `The programs in this course start with the same lines and end with the same lines. Read the comments on the right. Press <b>▶ Run</b> to watch, then <b>⟲ Rewind</b> and step through it with <b>⏭ Single block</b>, one line at a time, like on the real machine.`],
+    ["sim", P(HEAD(1000, "FIRST LOOK", "2.2", ".1"),
+      L("G00 X2.5 Z-1.", "rapid to a new spot, in the air"),
+      L("G00 X2.2 Z.1", "and back"),
+      FOOT)],
+    ["p", `<span class="key rapid">Red dashed lines</span> are rapid moves through the air. <code>G28 U0. W0.</code> sends the turret <b>home</b>, out of the way at the upper right. Nothing touches the metal yet: <code>X2.2</code> is bigger than the 2-inch bar, and <code>Z.1</code> is just past its face.`],
+  ],
+  quiz: [
+    { q: "What does <code>T0303</code> mean?", opts: ["Tool 3 with offset 3", "Tool 33", "3 tools", "Spindle speed 303"], a: 0, why: "First two digits: tool. Last two: offset. They should match." },
+    { q: "Why is <code>T0102</code> dangerous?", opts: ["It's not dangerous", "Tool 1 uses tool 2's offset, so the tip isn't where the control thinks", "It loads two tools", "It turns the spindle backwards"], a: 1, why: "The offset tells the control where the tip is. The wrong offset means the tool goes to the wrong place." },
+    { q: "Which is the correct way to write a feed of one hundredth of an inch per turn?", opts: ["F01", "F.01", "F1", "F 0.01 inches"], a: 1, why: "F.01 with the decimal point." },
+    { q: "The tool is at <code>X2.2 Z.1</code> and the bar is 2 inches across with its face at Z0. Is the tool touching metal?", opts: ["Yes", "No, it's just outside the bar and just past the face", "Only on the bottom half", "It's inside the chuck"], a: 1, why: "X2.2 is bigger than the 2-inch bar and Z.1 is in front of the face: safe air." },
+    { q: "What does <code>G28 U0. W0.</code> do?", opts: ["Cuts the face", "Sends the turret home", "Turns on coolant", "Ends the program"], a: 1, why: "It sends X and Z home, out of the way." },
+  ],
+  challenges: [
+    { id: "u3-c1", title: "Tour the part",
+      task: `Move the tool through the air to three spots around the part: <code>X2.5 Z-2.</code>, <code>X2.5 Z.5</code> and <code>X.5 Z.5</code>. Stay in the air (rapid moves only).`,
+      starter: P(HEAD(1001, "TOUR THE PART", "2.2", ".1"),
+        "(TODO: on the next line write  G00 X2.5 Z-2.   to go above the part near the chuck)",
+        "",
+        "(TODO: write  G00 X2.5 Z.5   to come back out past the face)",
+        "",
+        "(TODO: write  G00 X.5 Z.5   to go down in front of the face, near the center)",
+        "",
+        FOOT),
+      check: { visits: [[2.5, -2], [2.5, 0.5], [0.5, 0.5]], noCut: true },
+      hints: ["Replace each empty line under a TODO with the code it tells you to write.", "Every X and Z number needs its decimal point."],
+      solution: P(HEAD(1001, "TOUR THE PART", "2.2", ".1"),
+        L("G00 X2.5 Z-2.", "above the part, near the chuck"),
+        L("G00 X2.5 Z.5", "back out past the face"),
+        L("G00 X.5 Z.5", "in front of the face, near the center"),
+        FOOT) },
+    { id: "u3-c2", title: "Fix the T code and the decimals",
+      task: `This program should send tool 1 to <code>X2.5 Z.5</code>. It has a wrong tool call and two numbers missing their decimal points. Press <b>Run</b>, read the messages, and fix all three.`,
+      starter: P("%", "O1002 (FIX IT)",
+        L("G20 G99 G40", "safe start"),
+        L("G28 U0. W0.", "turret home"),
+        L("T0102", "tool 1, offset 1"),
+        L("G97 S1000 M03", "spindle on"),
+        L("G00 X2.5 Z5", "rapid to X2.5 Z.5"),
+        L("G00 X3", "rapid up to X3."),
+        FOOT),
+      check: { visits: [[2.5, 0.5], [3, 0.5]] },
+      hints: ["The offset number (last two digits of T) must match the tool number.", "Z5 is missing a decimal point AND the comment says Z.5, not Z5."],
+      solution: P("%", "O1002 (FIX IT)",
+        L("G20 G99 G40", "safe start"),
+        L("G28 U0. W0.", "turret home"),
+        L("T0101", "tool 1, offset 1"),
+        L("G97 S1000 M03", "spindle on"),
+        L("G00 X2.5 Z.5", "rapid to X2.5 Z.5"),
+        L("G00 X3.", "rapid up to X3."),
+        FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 4
+{
+  id: "u4", num: 4, icon: "🔄", title: "Facing and Turning",
+  blurb: "Rapid through the air, feed through the metal. Face the end, then turn a smaller diameter.",
+  badge: { icon: "🔄", name: "Turner" },
+  lesson: [
+    ["h", "Two ways to move in a straight line"],
+    ["table", { head: ["Code", "Name", "Speed", "Use it for"], rows: [
+      ["<code>G00</code>", "Rapid", "As fast as the machine can go", "Moving <b>through the air only</b>. Never into metal."],
+      ["<code>G01</code>", "Feed", "The F number: <code>F.01</code> = .01 inch every turn of the part", "Anything that touches metal."],
+    ]}],
+    ["p", `Both stay on until you change them. After a <code>G01</code> line, a line with just <code>Z-1.</code> is also a feed move.`],
+    ["tip", "Feed per turn (G99)", `On a lathe, feed is measured <b>per turn of the part</b> (that's <code>G99</code> in the safe start line). <code>F.01</code> means the tool moves .01 inch each time the part spins once. Lathe feeds are small numbers like <code>F.005</code> to <code>F.015</code>. In this course they're always given to you.`],
+    ["h", "Facing: cleaning up the end"],
+    ["p", `The saw-cut bar sticks out a little past <code>Z0.</code>. A <b>facing</b> pass makes the end flat: rapid to just above the bar at <code>Z0.</code>, then feed straight down across the face, a little <b>past the center</b> to <code>X-.04</code> so no nub is left.`],
+    ["sim", P(HEAD(1003, "FACE", "2.2", "0."),
+      L("G01 X-.04 F.005", "feed down across the face, just past center"),
+      L("G00 Z.1", "back off the face"),
+      L("X2.2", "rapid up above the part"),
+      FOOT)],
+    ["h", "Turning: making a smaller diameter"],
+    ["p", `A <b>turning</b> pass makes the part smaller: rapid to the new diameter just in front of the face (<code>Z.1</code>), feed along toward the chuck to the length you want, feed straight up off the part, then rapid back out.`],
+    ["sim", P(HEAD(1004, "TURN", "1.8", ".1"),
+      L("G01 Z-1. F.01", "feed along to Z-1., cutting X1.8"),
+      L("X2.2", "feed straight up off the part"),
+      L("G00 Z.1", "rapid back out past the face"),
+      FOOT)],
+    ["h", "How much per pass?"],
+    ["p", `In this course, each pass takes off <b>.1 per side</b>. Because X is a diameter, that's <b>X .2 smaller</b> each pass: 2.0 → 1.8 → 1.6. Going from X2. to X1.6 takes two passes.`],
+    ["warn", `<b>Pull straight up before rapiding back.</b> If you rapid back toward the face while the tool is still down at the cut diameter, it's fine on a plain diameter, but after a shoulder it would rapid through metal. Feed up to <code>X2.2</code> first, every time.`],
+  ],
+  quiz: [
+    { q: "When facing, why does the tool go to <code>X-.04</code> instead of stopping at <code>X0.</code>?", opts: ["To save time", "So it goes a little past center and leaves no nub", "Because X0. is an alarm", "To cut the chuck"], a: 1, why: "Going just past center makes sure the whole face is cut." },
+    { q: "What does <code>F.01</code> mean with <code>G99</code> on?", opts: ["10 inches per minute", ".01 inch every turn of the part", "1000 RPM", "Depth of cut"], a: 1, why: "G99 is feed per turn. F.01 = .01 inch per revolution." },
+    { q: "The bar is 2 inches across. To take .1 per side, what X is the first turning pass?", opts: ["X1.9", "X1.8", "X1.", "X2.1"], a: 1, why: ".1 per side = .2 off the diameter: 2.0 − .2 = 1.8." },
+    { q: "After feeding along to <code>Z-1.</code> at X1.8, what comes next?", opts: ["G00 Z.1 right away", "Feed straight up to X2.2, then rapid back", "M30", "G01 X0."], a: 1, why: "Come straight up off the part first, then rapid in the air." },
+    { q: "Which code takes the tool into the metal?", opts: ["G00", "G01 with an F", "M03", "G28"], a: 1, why: "Anything touching metal is a feed move." },
+  ],
+  challenges: [
+    { id: "u4-c1", title: "Face the end",
+      task: `Face the end of the part flat at <code>Z0.</code>. The tool already starts at <code>X2.2 Z0.</code>.`,
+      starter: P(HEAD(1005, "FACE THE END", "2.2", "0."),
+        "(TODO: feed across the face to just past center:   G01 X-.04 F.005)",
+        "",
+        "(TODO: back off the face:   G00 Z.1)",
+        "",
+        "(TODO: rapid up above the part:   X2.2)",
+        "",
+        FOOT),
+      check: { face: true },
+      hints: ["Three lines: feed across, back off, rapid up.", "The feed is F.005 for facing."],
+      solution: P(HEAD(1005, "FACE THE END", "2.2", "0."),
+        L("G01 X-.04 F.005", "feed across the face"), L("G00 Z.1", "back off"), L("X2.2", "rapid up"), FOOT) },
+    { id: "u4-c2", title: "Turn a diameter",
+      task: `Turn the part down to <code>X1.8</code> from the face to <code>Z-1.25</code>, following the dashed shape. One pass.`,
+      starter: P(HEAD(1006, "TURN X1.8", "2.2", ".1"),
+        "(TODO: rapid down to the cut diameter in front of the face:   G00 X1.8)",
+        "",
+        "(TODO: feed along to the length:   G01 Z-1.25 F.01)",
+        "",
+        "(TODO: feed straight up off the part:   X2.2)",
+        "",
+        "(TODO: rapid back out:   G00 Z.1)",
+        "",
+        FOOT),
+      check: { profile: [[0, 1.8], [-1.25, 1.8], [-1.25, 2], [-2, 2]] },
+      hints: ["Rapid down, feed along, feed up, rapid back.", "Check that every X and Z has a decimal point."],
+      solution: P(HEAD(1006, "TURN X1.8", "2.2", ".1"),
+        L("G00 X1.8", "rapid down to X1.8"), L("G01 Z-1.25 F.01", "turn to Z-1.25"), L("X2.2", "feed up"), L("G00 Z.1", "rapid back out"), FOOT) },
+    { id: "u4-c3", title: "Two passes to X1.6",
+      task: `Turn the part down to <code>X1.6</code> from the face to <code>Z-1.</code>. That's .2 per side, so it takes <b>two passes</b>: first X1.8, then X1.6.`,
+      starter: P(HEAD(1007, "TWO PASSES", "2.2", ".1"),
+        "(Pass 1: X1.8 to Z-1.  Rapid down, feed along, feed up, rapid back.)",
+        "",
+        "(Pass 2: same thing at X1.6)",
+        "",
+        FOOT),
+      check: { profile: [[0, 1.6], [-1, 1.6], [-1, 2], [-1.75, 2]] },
+      hints: ["Each pass is four lines: G00 X__ / G01 Z-1. F.01 / X2.2 / G00 Z.1", "The simulator warns you if a pass is deeper than .1 per side."],
+      solution: P(HEAD(1007, "TWO PASSES", "2.2", ".1"),
+        L("G00 X1.8", "pass 1"), L("G01 Z-1. F.01", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"),
+        L("X1.6", "pass 2"), L("G01 Z-1.", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"), FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 5
+{
+  id: "u5", num: 5, icon: "⚙️", title: "Spindle Speed & Crashes",
+  blurb: "RPM vs. surface speed, the G50 limit, and the five crashes the simulator will catch.",
+  badge: { icon: "⚙️", name: "Crash Detective" },
+  lesson: [
+    ["h", "Two ways to set spindle speed"],
+    ["table", { head: ["Code", "Means", "Example"], rows: [
+      ["<code>G97 S1000</code>", "Constant RPM: the part spins 1000 turns per minute no matter what.", "Drilling, threading, simple work"],
+      ["<code>G96 S400</code>", "Constant <b>surface speed</b>: the control speeds the spindle up as the diameter gets smaller, so the tool always cuts at the same speed (400 surface feet per minute).", "Facing and turning: better finish, longer tool life"],
+      ["<code>G50 S2500</code>", "Top speed limit: the spindle will never go faster than 2500 RPM.", "<b>Always before G96</b>"],
+    ]}],
+    ["warn", `<b>G50 before G96, every time.</b> With G96, the smaller the diameter, the faster the spindle spins. At the center (<code>X0.</code>) it would try to spin <i>infinitely</i> fast. Without a G50 limit, a facing pass can spin the chuck faster than it's rated for. The simulator treats that as a crash.`],
+    ["sim", P(HEAD(1008, "CSS FACE", "2.2", "0.", 1, CSS),
+      L("G01 X-.04 F.005", "face: watch the RPM climb in the readout"),
+      L("G00 Z.1", "back off"), L("X2.2", "rapid up"), FOOT)],
+    ["p", `Use <b>⏭ Single block</b> on that example and watch <b>Spindle</b> in the readout: the RPM rises as the tool moves toward the center, then stops at the 2500 limit.`],
+    ["h", "Spindle on, spindle off"],
+    ["table", { head: ["Code", "What it does"], rows: [
+      ["<code>M03</code>", "Spindle on, normal direction. Every tool in this course cuts with M03."],
+      ["<code>M04</code>", "Spindle in reverse. Used for some tools that are mounted upside down. Not in this course."],
+      ["<code>M05</code>", "Spindle stop. After the tool is clear of the part."],
+    ]}],
+    ["h", "The five crashes"],
+    ["table", { head: ["Crash", "What happened", "Fix"], rows: [
+      ["Rapid into the metal", "<code>G00</code> moved the tool into the part.", "Rapid only in the air. Feed (G01) to touch metal."],
+      ["Cutting with the spindle stopped", "The tool hit metal before <code>M03</code>.", "Turn the spindle on before the first cut."],
+      ["Into the chuck", "The tool went too far toward the chuck (past Z-2.9).", "Check your Z numbers. Minus is toward the chuck!"],
+      ["Wrong offset", "<code>T0102</code>: the control doesn't know where the tip is.", "Offset number = tool number: <code>T0101</code>."],
+      ["G96 with no G50", "The spindle sped up out of control near the center.", "<code>G50 S2500</code> before <code>G96</code>."],
+    ]}],
+  ],
+  quiz: [
+    { q: "With <code>G96 S400</code>, what happens to the RPM as the tool faces toward the center?", opts: ["It stays the same", "It goes up", "It goes down", "The spindle stops"], a: 1, why: "Constant surface speed: smaller diameter = faster spin." },
+    { q: "What must always come before <code>G96</code>?", opts: ["G50 S____ (speed limit)", "M30", "G28", "T0100"], a: 0, why: "G50 sets the top speed so the spindle can't run away near the center." },
+    { q: "Which spindle code do the tools in this course cut with?", opts: ["M03", "M04", "M05", "M08"], a: 0, why: "M03 is the normal direction for these tools." },
+    { q: "The tool is going to <code>Z-3.5</code> on this lathe. What happens?", opts: ["It cuts nicely", "It crashes into the chuck", "Nothing", "The part falls off"], a: 1, why: "The chuck jaws start at Z-3. Minus is toward the chuck." },
+    { q: "When is G97 (constant RPM) the better choice?", opts: ["Facing", "Drilling on the center line", "Turning a big diameter", "Never"], a: 1, why: "A drill sits at X0. G96 would demand infinite RPM there." },
+  ],
+  challenges: [
+    { id: "u5-c1", title: "Crash Detective: the rapid",
+      task: `This program should turn <code>X1.8</code> to <code>Z-1.</code>, but it crashes on one line. Run it, find the crash, and fix it.`,
+      starter: P(HEAD(1009, "CRASH 1", "2.2", ".1"),
+        L("G00 X1.8", "rapid down to X1.8"),
+        L("G00 Z-1.", "turn to Z-1."),
+        L("G01 X2.2 F.01", "feed up off the part"),
+        L("G00 Z.1", "rapid back"), FOOT),
+      check: { profile: [[0, 1.8], [-1, 1.8], [-1, 2], [-1.75, 2]] },
+      hints: ["Read the comment on the crash line. Is the code really doing that?", "Cutting needs G01 and a feed rate."],
+      solution: P(HEAD(1009, "CRASH 1", "2.2", ".1"),
+        L("G00 X1.8", "rapid down"), L("G01 Z-1. F.01", "turn to Z-1."), L("X2.2", "feed up"), L("G00 Z.1", "rapid back"), FOOT) },
+    { id: "u5-c2", title: "Crash Detective: the silent spindle",
+      task: `This one crashes the moment the tool touches the part. Find out why and fix it. (The result should be the same X1.8 turn.)`,
+      starter: P("%", "O1010 (CRASH 2)", L("G20 G99 G40", "safe start"), L("G28 U0. W0.", "turret home"), L("T0101", "tool 1, offset 1"),
+        L("G00 X2.2 Z.1 M08", "rapid to the start, coolant on"),
+        L("G00 X1.8", "rapid down"), L("G01 Z-1. F.01", "turn"), L("X2.2", "feed up"), L("G00 Z.1", "rapid back"), FOOT),
+      check: { profile: [[0, 1.8], [-1, 1.8], [-1, 2], [-1.75, 2]], spindleOff: true },
+      hints: ["Something is missing between the tool call and the first move.", "Add a spindle line: G97 S1000 M03"],
+      solution: P(HEAD(1010, "CRASH 2", "2.2", ".1"),
+        L("G00 X1.8", "rapid down"), L("G01 Z-1. F.01", "turn"), L("X2.2", "feed up"), L("G00 Z.1", "rapid back"), FOOT) },
+    { id: "u5-c3", title: "Crash Detective: the runaway spindle",
+      task: `This facing program uses constant surface speed. It crashes near the center. Add the one line that fixes it.`,
+      starter: P("%", "O1011 (CRASH 3)", L("G20 G99 G40", "safe start"), L("G28 U0. W0.", "turret home"), L("T0101", "tool 1, offset 1"),
+        L("G96 S400 M03", "constant surface speed, spindle on"),
+        L("G00 X2.2 Z0. M08", "rapid to the start"),
+        L("G01 X-.04 F.005", "face"), L("G00 Z.1", "back off"), L("X2.2", "rapid up"), FOOT),
+      check: { face: true, mustUse: ["G50"] },
+      hints: ["What limits the spindle speed?", "Put G50 S2500 on its own line right before G96."],
+      solution: P(HEAD(1011, "CRASH 3", "2.2", "0.", 1, CSS), L("G01 X-.04 F.005", "face"), L("G00 Z.1", "back off"), L("X2.2", "rapid up"), FOOT) },
+    { id: "u5-c4", title: "Crash Detective: the chuck",
+      task: `This program should turn <code>X1.8</code> to <code>Z-2.</code>, but someone mistyped a Z number. Find it before the tool finds the chuck.`,
+      starter: P(HEAD(1012, "CRASH 4", "2.2", ".1"),
+        L("G00 X1.8", "rapid down"), L("G01 Z-3.2 F.01", "turn to Z-2."), L("X2.2", "feed up"), L("G00 Z.1", "rapid back"), FOOT),
+      check: { profile: [[0, 1.8], [-2, 1.8], [-2, 2], [-2.5, 2]] },
+      hints: ["Compare each comment with its code.", "The chuck jaws start at Z-3."],
+      solution: P(HEAD(1012, "CRASH 4", "2.2", ".1"),
+        L("G00 X1.8", "rapid down"), L("G01 Z-2. F.01", "turn to Z-2."), L("X2.2", "feed up"), L("G00 Z.1", "rapid back"), FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 6
+{
+  id: "u6", num: 6, icon: "📐", title: "Chamfers, Tapers & Radii",
+  blurb: "Move X and Z together for angles, and use G02/G03 for rounded corners.",
+  badge: { icon: "📐", name: "Shape Maker" },
+  lesson: [
+    ["h", "Moving X and Z together"],
+    ["p", `Put <b>both</b> X and Z on one <code>G01</code> line and the tool moves in a straight, slanted line. That's how you cut <b>chamfers</b> (small angled edges that break a sharp corner) and <b>tapers</b> (a diameter that changes along the part).`],
+    ["p", `A <b>45° chamfer</b> moves the same distance in Z as it moves <b>per side</b> in X. A .1 chamfer: Z moves .1, the diameter changes by .2. The example below breaks the corner of a 1.8 diameter. It starts a little in front of the face so the line enters the corner cleanly.`],
+    ["sim", P(HEAD(1013, "CHAMFER", "1.8", ".1"),
+      L("G01 Z-1. F.01", "turn X1.8 first"),
+      L("X2.2", "up"), L("G00 Z.1", "back out"),
+      L("X1.4", "rapid to the chamfer start, in front of the face"),
+      L("G01 X1.8 Z-.1 F.005", "chamfer: X and Z together"),
+      L("X2.2", "up off the part"), L("G00 Z.1", "back out"),
+      FOOT)],
+    ["h", "Rounded corners: G02 and G03"],
+    ["p", `Arcs use an end point and an <b>R</b> (radius). In this course's side view, the rule is easy:`],
+    ["svg", "arcs"],
+    ["table", { head: ["Code", "Shape", "Example"], rows: [
+      ["<code>G03</code>", "<b>Rounded corner</b>: bulges out (convex), like the edge of the face", "<code>G03 X1.8 Z-.1 R.1</code>"],
+      ["<code>G02</code>", "<b>Fillet</b>: curves in (concave), in the corner where a small diameter meets a shoulder", "<code>G02 X1.8 Z-1.5 R.1</code>"],
+    ]}],
+    ["tip", "Read it, don't compute it", `The end point is just the next corner on the drawing, and R is the radius on the drawing. If the arc comes out bulging the wrong way, swap G02 and G03.`],
+  ],
+  quiz: [
+    { q: "What does <code>G01 X1.8 Z-.1 F.005</code> cut, starting from <code>X1.6 Z0.</code>?", opts: ["A straight diameter", "A 45° chamfer", "A groove", "A radius"], a: 1, why: "X and Z change together: a slanted line. .1 in Z and .1 per side is 45°." },
+    { q: "A .1 × 45° chamfer changes the diameter by how much?", opts: [".1", ".2", ".05", "1."], a: 1, why: ".1 per side = .2 on the diameter." },
+    { q: "Which code rounds the outside corner at the face (bulging out)?", opts: ["G02", "G03", "G01", "G00"], a: 1, why: "In this view, G03 is the convex rounded corner." },
+    { q: "What does R mean on a G02 or G03 line?", opts: ["Rapid", "The radius of the arc", "Return", "Rough"], a: 1, why: "R is the arc's radius." },
+    { q: "A taper is…", opts: ["A diameter that changes along the part", "A groove", "A hole", "A thread"], a: 0, why: "A taper is a slanted, cone-shaped diameter, cut with X and Z on one line." },
+  ],
+  challenges: [
+    { id: "u6-c1", title: "Chamfer the corner",
+      task: `The part is already turned to <code>X1.8</code>. Add a <b>.1 × 45° chamfer</b> on the front corner: from <code>X1.6</code> at the face to <code>X1.8</code> at <code>Z-.1</code>. Start in front of the face at <code>X1.4 Z.1</code> so the line runs through the corner.`,
+      starter: P(HEAD(1014, "CHAMFER IT", "1.8", ".1"),
+        L("G01 Z-1. F.01", "turn X1.8"), L("X2.2", "up"), L("G00 Z.1", "back out"),
+        "(TODO: rapid to the chamfer start:   X1.4)",
+        "",
+        "(TODO: cut the chamfer:   G01 X1.8 Z-.1 F.005)",
+        "",
+        "(TODO: up and out:   X2.2   then   G00 Z.1)",
+        "",
+        FOOT),
+      check: { profile: [[0, 1.6], [-0.1, 1.8], [-1, 1.8], [-1, 2], [-1.75, 2]] },
+      hints: ["From X1.4 Z.1 to X1.8 Z-.1 is a 45° line that passes through X1.6 Z0.", "Feed back up to X2.2 before the rapid back."],
+      solution: P(HEAD(1014, "CHAMFER IT", "1.8", ".1"),
+        L("G01 Z-1. F.01", "turn X1.8"), L("X2.2", "up"), L("G00 Z.1", "back out"),
+        L("X1.4", "chamfer start"), L("G01 X1.8 Z-.1 F.005", "chamfer"), L("X2.2", "up"), L("G00 Z.1", "back out"), FOOT) },
+    { id: "u6-c2", title: "Cut a taper",
+      task: `Turn the part to <code>X1.8</code> to <code>Z-1.5</code> (one pass), then cut a <b>taper</b>: from <code>X1.6</code> at the face down to <code>X1.8</code> at <code>Z-1.</code>. One G01 line with X and Z does the taper.`,
+      starter: P(HEAD(1015, "TAPER", "1.8", ".1"),
+        "(Pass 1: turn X1.8 to Z-1.5, up, back)",
+        "",
+        "(Taper: rapid to X1.6 at Z.1 is NOT on the taper line... start right at the face instead:)",
+        "(G00 X1.6 Z.1 / G01 Z0. F.005 / X1.8 Z-1. / X2.2 / G00 Z.1)",
+        "",
+        FOOT),
+      check: { profile: [[0, 1.6], [-1, 1.8], [-1.5, 1.8], [-1.5, 2], [-2, 2]] },
+      hints: ["Do the straight X1.8 pass first, then the taper on top of it.", "G01 Z0. puts the tool on the face at X1.6. Then X1.8 Z-1. cuts the slant."],
+      solution: P(HEAD(1015, "TAPER", "1.8", ".1"),
+        L("G01 Z-1.5 F.01", "turn X1.8"), L("X2.2", "up"), L("G00 Z.1", "back out"),
+        L("X1.6", "taper start, in front of the face"), L("G01 Z0. F.005", "to the face"), L("X1.8 Z-1.", "taper"), L("X2.2", "up"), L("G00 Z.1", "back out"), FOOT) },
+    { id: "u6-c3", title: "Round the corner",
+      task: `The part is turned to <code>X1.8</code>. Round the front corner with a <b>.1 radius</b>: start on the face at <code>X1.6 Z0.</code> and arc to <code>X1.8 Z-.1</code>. Is it G02 or G03?`,
+      starter: P(HEAD(1016, "RADIUS", "1.8", ".1"),
+        L("G01 Z-1. F.01", "turn X1.8"), L("X2.2", "up"), L("G00 Z.1", "back out"),
+        L("X1.4", "in front of the face"),
+        L("G01 Z0. F.005", "touch the face line"),
+        L("X1.6", "up the face to the start of the radius"),
+        "(TODO: the arc to X1.8 Z-.1 with R.1)",
+        "",
+        L("G01 X2.2", "up off the part"), L("G00 Z.1", "back out"),
+        FOOT),
+      check: { profile: [...ARC(0, 1.6, -0.1, 1.8, 0.1, false).filter((p) => p[0] <= -0.03), [-1, 1.8], [-1, 2], [-1.75, 2]], mustUse: ["G03"] },
+      hints: ["A rounded outside corner bulges out.", "G03 X1.8 Z-.1 R.1"],
+      solution: P(HEAD(1016, "RADIUS", "1.8", ".1"),
+        L("G01 Z-1. F.01", "turn X1.8"), L("X2.2", "up"), L("G00 Z.1", "back out"),
+        L("X1.4", "in front of the face"), L("G01 Z0. F.005", "touch the face line"), L("X1.6", "start of the radius"),
+        L("G03 X1.8 Z-.1 R.1", "rounded corner"), L("G01 X2.2", "up"), L("G00 Z.1", "back out"), FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 7
+{
+  id: "u7", num: 7, icon: "🪚", title: "Grooves, Holes & Cutoff",
+  blurb: "Plunge a groove, drill on the center line, and cut the finished part off the bar.",
+  badge: { icon: "🪚", name: "Part Maker" },
+  lesson: [
+    ["h", "The groove and cutoff tool (T0303)"],
+    ["p", `Tool 3 is a thin blade, <b>.125 wide</b>. It only moves <b>straight in and straight out</b> (X). Its program point is the <b>left corner</b> of the blade (the side toward the chuck), so the groove it makes goes from that Z to .125 toward the face.`],
+    ["table", { head: ["Step", "Code", "Why"], rows: [
+      ["1. Rapid above the groove", "<code>G00 X2.2 Z-1.125</code>", "In the air, lined up with the groove"],
+      ["2. Feed straight in, slowly", "<code>G01 X1.6 F.003</code>", "Groove tools are fragile: small feed"],
+      ["3. Rapid straight out", "<code>G00 X2.2</code>", "Out the way it came in"],
+    ]}],
+    ["sim", P(HEAD(1017, "GROOVE", "2.2", "-1.125", 3, RPM(800)),
+      L("G01 X1.6 F.003", "feed straight in"),
+      L("G00 X2.2", "rapid straight out"),
+      FOOT)],
+    ["h", "Drilling on the center line (T0404)"],
+    ["p", `A drill goes <b>only on the center line</b>: <code>X0.</code>. Rapid to <code>X0. Z.2</code>, then feed in Z. Drill in <b>pecks</b>: drill part way, pull out to clear the chips, rapid back to just above where you stopped, drill some more. Use <code>G97</code> (RPM), not G96.`],
+    ["sim", P(HEAD(1018, "DRILL", "0.", ".2", 4, RPM(900)),
+      L("G01 Z-.5 F.004", "peck 1"),
+      L("G00 Z.2", "pull out to clear chips"),
+      L("Z-.45", "rapid back to just above the bottom"),
+      L("G01 Z-1. F.004", "peck 2 to full depth"),
+      L("G00 Z.2", "out of the hole"),
+      FOOT)],
+    ["p", `The <code>Z</code> number is where the <b>drill tip</b> stops. The pointed tip makes the full-size part of the hole a little shorter.`],
+    ["h", "Cutting the part off"],
+    ["p", `The last step on most lathe parts: the cutoff tool feeds <b>all the way to X0.</b>, slowly, and the finished part drops off. For a part <b>1.5 long</b>, put the blade's left corner at <code>Z-1.625</code> (1.5 plus the .125 blade width).`],
+    ["warn", `<b>Never reach in to catch a part.</b> Let it fall into the parts catcher or chip pan. Wait for the spindle to stop.`],
+  ],
+  quiz: [
+    { q: "How does a groove tool move in the metal?", opts: ["Along Z like a turning tool", "Straight in and straight out (X only)", "In circles", "Any direction"], a: 1, why: "The thin blade only plunges in X. Side loads break it." },
+    { q: "Where does a drill go on a lathe?", opts: ["Any X", "Only on the center line, X0.", "X2.2", "At the chuck"], a: 1, why: "The hole is on the center of the spinning part." },
+    { q: "Why drill in pecks?", opts: ["It looks cool", "To clear chips out of the hole", "To save tool changes", "To cut faster"], a: 1, why: "Chips packed in a hole can break the drill." },
+    { q: "Which spindle mode for drilling?", opts: ["G96 constant surface speed", "G97 constant RPM", "Either", "M04"], a: 1, why: "At X0. G96 would demand infinite RPM." },
+    { q: "To cut off a part 1.5 long with a .125 blade (left corner is the program point), where does the blade go?", opts: ["Z-1.5", "Z-1.625", "Z-1.375", "Z0."], a: 1, why: "1.5 + .125 = 1.625. The blade then cuts from Z-1.625 to Z-1.5." },
+  ],
+  challenges: [
+    { id: "u7-c1", title: "Cut a groove",
+      task: `Cut a groove <code>X1.6</code> deep from <code>Z-1.125</code> to <code>Z-1.</code> (one .125 blade width) with tool 3. Feed in with <code>F.003</code>.`,
+      starter: P(HEAD(1019, "GROOVE IT", "2.2", ".1", 3, RPM(800)),
+        "(TODO: rapid above the groove:   G00 X2.2 Z-1.125)",
+        "",
+        "(TODO: feed straight in:   G01 X1.6 F.003)",
+        "",
+        "(TODO: rapid straight out:   G00 X2.2)",
+        "",
+        FOOT),
+      check: { profile: [[0, 2], [-1, 2], [-1, 1.6], [-1.125, 1.6], [-1.125, 2], [-2, 2]], tools: [3] },
+      hints: ["The blade's left corner is the program point, so Z-1.125 puts the groove from Z-1.125 to Z-1.", "In with G01, out with G00."],
+      solution: P(HEAD(1019, "GROOVE IT", "2.2", ".1", 3, RPM(800)),
+        L("G00 X2.2 Z-1.125", "above the groove"), L("G01 X1.6 F.003", "feed in"), L("G00 X2.2", "out"), FOOT) },
+    { id: "u7-c2", title: "Drill a hole",
+      task: `Drill the 1/2 hole on the center line with tool 4 so the drill tip reaches <code>Z-1.</code>. Use two pecks: to <code>Z-.5</code>, out, then to <code>Z-1.</code>.`,
+      starter: P(HEAD(1020, "DRILL IT", "0.", ".2", 4, RPM(900)),
+        "(TODO: peck 1:   G01 Z-.5 F.004)",
+        "",
+        "(TODO: out to clear chips:   G00 Z.2)",
+        "",
+        "(TODO: back down to just above the bottom:   Z-.45)",
+        "",
+        "(TODO: peck 2:   G01 Z-1.)",
+        "",
+        "(TODO: out of the hole:   G00 Z.2)",
+        "",
+        FOOT),
+      check: { hole: { d: 0.5, depth: 1 }, tools: [4] },
+      hints: ["The drill is already on the center line at X0. Z.2.", "Every Z needs its decimal point."],
+      solution: P(HEAD(1020, "DRILL IT", "0.", ".2", 4, RPM(900)),
+        L("G01 Z-.5 F.004", "peck 1"), L("G00 Z.2", "clear chips"), L("Z-.45", "back down"), L("G01 Z-1.", "peck 2"), L("G00 Z.2", "out"), FOOT) },
+    { id: "u7-c3", title: "Cut it off",
+      task: `Cut off a part <b>1.5 long</b> with tool 3. Put the blade at <code>Z-1.625</code> and feed all the way to <code>X0.</code> with <code>F.002</code>.`,
+      starter: P(HEAD(1021, "CUT OFF", "2.2", ".1", 3, RPM(700)),
+        "(TODO: rapid above the cut:   G00 X2.2 Z-1.625)",
+        "",
+        "(TODO: feed all the way to the center:   G01 X0. F.002)",
+        "",
+        "(TODO: rapid back out:   G00 X2.2)",
+        "",
+        FOOT),
+      check: { cutoff: -1.625, tools: [3] },
+      hints: ["1.5 long + .125 blade = Z-1.625.", "Feed to X0., the center line, or the part stays attached."],
+      solution: P(HEAD(1021, "CUT OFF", "2.2", ".1", 3, RPM(700)),
+        L("G00 X2.2 Z-1.625", "above the cut"), L("G01 X0. F.002", "cut off"), L("G00 X2.2", "out"), FOOT) },
+  ],
+},
+// ------------------------------------------------------------ UNIT 8
+{
+  id: "u8", num: 8, icon: "🧰", title: "Roughing Cycles & Tool Changes",
+  blurb: "Let G71 do all the roughing passes for you, finish with G70, and change tools safely.",
+  badge: { icon: "🧰", name: "Cycle Pro" },
+  lesson: [
+    ["h", "Why a roughing cycle?"],
+    ["p", `Taking a 2-inch bar down to 1 inch at .1 per side is <b>five passes</b>, four lines each. A <b>G71 roughing cycle</b> does every pass for you. You describe the <b>finished shape once</b>, and the control figures out the passes.`],
+    ["h", "The shape: a numbered list of lines"],
+    ["p", `Write the finished shape from the face toward the chuck, as normal G00/G01/G02/G03 lines. Put an <b>N number</b> on the <b>first</b> line (like <code>N10</code>) and on the <b>last</b> line (like <code>N20</code>). The first line must be a straight move to the smallest diameter.`],
+    ["h", "G71: two lines"],
+    ["table", { head: ["Line", "Word", "Means"], rows: [
+      ["<code>G71 U.1 R.05</code>", "U", "Depth of each pass, per side (.1)"],
+      ["", "R", "How far it pulls up after each pass (.05)"],
+      ["<code>G71 P10 Q20 U.02 W.005 F.012</code>", "P, Q", "First and last N numbers of the shape"],
+      ["", "U, W", "Leave a little extra for the finish pass: .02 on the diameter, .005 on the faces"],
+      ["", "F", "Roughing feed"],
+    ]}],
+    ["h", "G70: the finish pass"],
+    ["p", `<code>G70 P10 Q20</code> runs the shape lines once, exactly on size, with the feed written in the shape. Usually you switch to the sharper <b>finishing tool</b> first.`],
+    ["h", "Changing tools safely"],
+    ["p", `The turret spins to change tools. If it does that next to the part, a tool can hit it. <b>Always send the turret home first</b>, then call the new tool, then set the spindle again.`],
+    ["sim", P(HEAD(1022, "ROUGH AND FINISH", "2.2", ".1", 1, CSS),
+      L("G71 U.1 R.05", "rough: .1 per side, pull up .05"),
+      L("G71 P10 Q20 U.02 W.005 F.012", "shape is N10 to N20, leave .02 / .005"),
+      L("N10 G00 X1.", "shape start: smallest diameter"),
+      L("G01 Z-.75 F.006", "1. diameter"),
+      L("X1.5", "up the shoulder"),
+      L("Z-1.5", "1.5 diameter"),
+      L("N20 X2.2", "shape end: up off the part"),
+      ...HOME_CHANGE(2, CSS),
+      L("G00 X2.2 Z.1", "back to the cycle start point"),
+      L("G70 P10 Q20", "finish pass along the shape"),
+      FOOT)],
+  ],
+  quiz: [
+    { q: "In <code>G71 U.1 R.05</code>, what does U.1 mean?", opts: ["Each pass is .1 deep per side", "Leave .1 for finishing", "Feed .1", "Move .1 in Z"], a: 0, why: "On the first G71 line, U is the depth of each roughing pass per side." },
+    { q: "What do P10 and Q20 point to?", opts: ["Tools 10 and 20", "The first and last lines of the finished shape", "Speeds", "Feeds"], a: 1, why: "P and Q are the N numbers of the first and last shape lines." },
+    { q: "Which cycle does the finish pass?", opts: ["G71", "G70", "G28", "G50"], a: 1, why: "G70 runs the shape once, on size." },
+    { q: "What must happen right before a tool change?", opts: ["Turn off coolant", "Send the turret home (G28 U0. W0.)", "Face the part", "Nothing"], a: 1, why: "The turret spins to change tools. Do it far from the part." },
+    { q: "On the second G71 line, <code>U.02</code> means…", opts: ["Depth per pass", "Leave .02 on the diameter for the finish pass", "Retract .02", "Feed .02"], a: 1, why: "Same letter, different line, different meaning: on line 2, U is the finish allowance." },
+  ],
+  challenges: [
+    { id: "u8-c1", title: "Rough and finish a stepped shaft",
+      task: `Use <b>G71</b> with tool 1 and <b>G70</b> with tool 2 to make this shape: <code>X1.2</code> from the face to <code>Z-.5</code>, up to <code>X1.6</code> to <code>Z-1.25</code>, then up off the part. The shape lines are written for you; add the cycles and the tool change.`,
+      starter: P(HEAD(1023, "STEPPED SHAFT", "2.2", ".1", 1, CSS),
+        "(TODO: first G71 line: .1 per side, pull up .05)",
+        "",
+        "(TODO: second G71 line: P10 Q20, leave U.02 W.005, feed F.012)",
+        "",
+        L("N10 G00 X1.2", "shape start"),
+        L("G01 Z-.5 F.006", "1.2 diameter"),
+        L("X1.6", "shoulder"),
+        L("Z-1.25", "1.6 diameter"),
+        L("N20 X2.2", "shape end"),
+        "(TODO: turret home, tool 2, spindle again (G50 S2500 / G96 S400 M03))",
+        "",
+        "(TODO: back to X2.2 Z.1, then G70 P10 Q20)",
+        "",
+        FOOT),
+      check: { profile: [[0, 1.2], [-0.5, 1.2], [-0.5, 1.6], [-1.25, 1.6], [-1.25, 2], [-2, 2]], mustUse: ["G71", "G70"], tools: [1, 2] },
+      hints: ["G71 U.1 R.05 then G71 P10 Q20 U.02 W.005 F.012", "Tool change: G28 U0. W0. / T0202 / G50 S2500 / G96 S400 M03", "Then G00 X2.2 Z.1 and G70 P10 Q20."],
+      solution: P(HEAD(1023, "STEPPED SHAFT", "2.2", ".1", 1, CSS),
+        L("G71 U.1 R.05", "rough"), L("G71 P10 Q20 U.02 W.005 F.012", "shape N10-N20"),
+        L("N10 G00 X1.2", "shape start"), L("G01 Z-.5 F.006", "1.2 diameter"), L("X1.6", "shoulder"), L("Z-1.25", "1.6 diameter"), L("N20 X2.2", "shape end"),
+        ...HOME_CHANGE(2, CSS), L("G00 X2.2 Z.1", "cycle start point"), L("G70 P10 Q20", "finish"), FOOT) },
+  ],
+},
+];
+
+// ------------------------------------------------------------ CAPSTONES
+const CAPSTONE_PROFILE = [[0, 0.8], [-0.1, 1.0], [-0.75, 1.0], [-0.75, 1.5], ...ARC(-1.5, 1.5, -1.7, 1.9, 0.2, true).map((p, i) => i === 0 ? [-1.5, 1.5] : p), [-2.0, 1.9], [-2.0, 2.0], [-2.6, 2.0]];
+const CAPSTONES = [
+  { id: "cap-pin", icon: "📌", title: "Shoulder Pin",
+    task: `Write a whole program for this pin, in this order:<br>1. <b>Face</b> the end with tool 1 (G96 with a G50 limit).<br>2. <b>Rough</b> with G71 (tool 1): chamfer from <code>X.8</code> at the face to <code>X1.</code> at <code>Z-.1</code>, <code>X1.</code> to <code>Z-.75</code>, up to <code>X1.5</code>, <code>X1.5</code> to <code>Z-1.5</code>, a <b>.2 fillet</b> (G02) up to <code>X1.9 Z-1.7</code>, <code>X1.9</code> to <code>Z-2.</code>, then up off the part.<br>3. <b>Finish</b> with G70 (tool 2).<br>4. <b>Cut off</b> the part at <code>Z-2.</code> with tool 3 (blade at <code>Z-2.125</code>).`,
+    starter: P("%", "O2001 (SHOULDER PIN)",
+      "(Use the Unit 8 program as your guide.)",
+      "(1. Safe start, turret home, T0101, G50 + G96 spindle, rapid to X2.2 Z0., face)",
+      "(2. Back to X2.2 Z.1, G71 two lines, shape N10 to N20)",
+      "(   Shape start: N10 G00 X.6   then  G01 X1. Z-.1 F.006   makes the chamfer)",
+      "(3. Turret home, T0202, spindle, X2.2 Z.1, G70)",
+      "(4. Turret home, T0303, G97 S700 M03, cut off at Z-2.125)",
+      "(5. Coolant off, spindle off, turret home, M30)",
+      "", "%"),
+    check: { profile: CAPSTONE_PROFILE.filter((p) => p[0] >= -2), face: true, cutoff: -2.125, mustUse: ["G71", "G70", "G50", "G02"], tools: [1, 2, 3], spindleOff: true, home: true },
+    hints: ["Build it in pieces: get the facing to run, then add G71, then G70, then the cutoff. Run after each piece.", "The fillet line in the shape is G02 X1.9 Z-1.7 R.2", "Cutting off at Z-2.125 makes the part 2. long."],
+    solution: P("%", "O2001 (SHOULDER PIN)",
+      L("G20 G99 G40", "safe start"), L("G28 U0. W0.", "turret home"), L("T0101", "tool 1: roughing"), ...CSS,
+      L("G00 X2.2 Z0. M08", "facing start"), L("G01 X-.04 F.005", "face"), L("G00 Z.1", "back off"), L("X2.2", "cycle start point"),
+      L("G71 U.1 R.05", "rough"), L("G71 P10 Q20 U.02 W.005 F.012", "shape N10-N20"),
+      L("N10 G00 X.6", "shape start"), L("G01 X1. Z-.1 F.006", "chamfer"), L("Z-.75", "1. diameter"), L("X1.5", "shoulder"), L("Z-1.5", "1.5 diameter"),
+      L("G02 X1.9 Z-1.7 R.2", "fillet"), L("G01 Z-2.", "1.9 diameter"), L("N20 X2.2", "shape end"),
+      ...HOME_CHANGE(2, CSS), L("G00 X2.2 Z.1", "cycle start point"), L("G70 P10 Q20", "finish"),
+      ...HOME_CHANGE(3, RPM(700)), L("G00 X2.2 Z-2.125", "above the cutoff"), L("G01 X0. F.002", "cut off"), L("G00 X2.2", "out"),
+      FOOT) },
+  { id: "cap-fixit", icon: "🧯", title: "Fix the Setup Sheet",
+    task: `A new operator wrote this program: face the part, turn <code>X1.6</code> to <code>Z-1.</code> in two passes, then cut a groove with tool 3 at <code>Z-1.125</code> down to <code>X1.4</code>. It has <b>four</b> mistakes. Two of them would crash on the very first run. Find and fix them all.`,
+    starter: P("%", "O2002 (FIX IT)",
+      L("G20 G99 G40", "safe start"), L("G28 U0. W0.", "turret home"), L("T0101", "tool 1: roughing"),
+      L("G96 S400 M03", "constant surface speed, spindle on"),
+      L("G00 X2.2 Z0. M08", "facing start"), L("G01 X-.04 F.005", "face"), L("G00 Z.1", "back off"),
+      L("X1.8", "pass 1"), L("G01 Z-1. F.01", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"),
+      L("X1.6", "pass 2"), L("G01 Z-1", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"),
+      L("T0302", "tool 3, offset 3: groove"), L("G97 S800 M03", "spindle"), L("G00 X2.2 Z-1.125", "above the groove"), L("G01 X1.4 F.003", "groove"), L("G00 X2.2", "out"),
+      FOOT),
+    check: { profile: [[0, 1.6], [-1, 1.6], [-1, 1.4], [-1.125, 1.4], [-1.125, 2], [-2, 2]], face: true, mustUse: ["G50"], spindleOff: true },
+    hints: ["Fix the first alarm, run again, repeat. The simulator stops at the first problem it finds.", "What has to come before G96? What has to come before a tool change? Do the T digits match?", "One feed line is missing a decimal point."],
+    solution: P("%", "O2002 (FIX IT)",
+      L("G20 G99 G40", "safe start"), L("G28 U0. W0.", "turret home"), L("T0101", "tool 1: roughing"), ...CSS,
+      L("G00 X2.2 Z0. M08", "facing start"), L("G01 X-.04 F.005", "face"), L("G00 Z.1", "back off"),
+      L("X1.8", "pass 1"), L("G01 Z-1. F.01", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"),
+      L("X1.6", "pass 2"), L("G01 Z-1.", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"),
+      ...HOME_CHANGE(3, RPM(800)), L("G00 X2.2 Z-1.125", "above the groove"), L("G01 X1.4 F.003", "groove"), L("G00 X2.2", "out"),
+      FOOT) },
+  { id: "cap-bushing", icon: "🔩", title: "Bushing",
+    task: `Make a bushing: <b>face</b> the end (tool 1), <b>drill</b> the 1/2 hole so the tip reaches <code>Z-1.5</code> in pecks (tool 4), <b>turn</b> the outside to <code>X1.8</code> to <code>Z-1.25</code> (tool 1, you can do this before drilling), and <b>cut off</b> at 1. long (tool 3, blade at <code>Z-1.125</code>). You decide the order. Remember: turret home before every tool change, G97 for the drill.`,
+    starter: P("%", "O2003 (BUSHING)", "(Plan the order on paper first: which tool, which moves.)", "", "%"),
+    check: { face: true, profile: [[0, 1.8], [-1, 1.8]], hole: { d: 0.5, depth: 1.5 }, cutoff: -1.125, tools: [1, 3, 4], spindleOff: true, home: true },
+    hints: ["Face and turn with T0101 first (G50/G96), then drill with T0404 (G97), then cut off with T0303 (G97).", "Drill pecks: G01 Z-.5 / G00 Z.2 / Z-.45 / G01 Z-1. / G00 Z.2 / Z-.95 / G01 Z-1.5 / G00 Z.2"],
+    solution: P("%", "O2003 (BUSHING)",
+      L("G20 G99 G40", "safe start"), L("G28 U0. W0.", "turret home"), L("T0101", "tool 1: roughing"), ...CSS,
+      L("G00 X2.2 Z0. M08", "facing start"), L("G01 X-.04 F.005", "face"), L("G00 Z.1", "back off"),
+      L("X1.8", "turn X1.8"), L("G01 Z-1.25 F.01", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"),
+      ...HOME_CHANGE(4, RPM(900)), L("G00 X0. Z.2", "on the center line"),
+      L("G01 Z-.5 F.004", "peck 1"), L("G00 Z.2", "clear"), L("Z-.45", "back down"), L("G01 Z-1.", "peck 2"), L("G00 Z.2", "clear"), L("Z-.95", "back down"), L("G01 Z-1.5", "peck 3"), L("G00 Z.2", "out"),
+      ...HOME_CHANGE(3, RPM(700)), L("G00 X2.2 Z-1.125", "above the cutoff"), L("G01 X0. F.002", "cut off"), L("G00 X2.2", "out"),
+      FOOT) },
+];
+
+// ------------------------------------------------------------ DRILLS
+const POINT_ROUNDS = [[2, 0], [1, -1], [0, -2], [1.5, -0.5], [3, 0.5], [0.5, -2.5], [2.5, -1.5], [1, 0.5]];
+
+const PANEL_BUTTONS = [
+  { id: "EDIT", group: "mode", desc: "EDIT mode is for typing and changing programs." },
+  { id: "MEM", group: "mode", desc: "MEM (AUTO) runs a stored program." },
+  { id: "MDI", group: "mode", desc: "MDI runs one or two typed lines without a program." },
+  { id: "JOG", group: "mode", desc: "JOG moves an axis while you hold a direction button." },
+  { id: "HANDLE", group: "mode", desc: "HANDLE moves an axis with the handwheel, slowly and precisely." },
+  { id: "REF", group: "mode", desc: "REF / zero return sends the axes home after power-on." },
+  { id: "SINGLE BLOCK", group: "fn", desc: "SINGLE BLOCK runs one line per press of CYCLE START." },
+  { id: "CHUCK PEDAL", group: "fn", desc: "The chuck pedal opens and closes the jaws. Spindle stopped, hands clear." },
+  { id: "OPT STOP", group: "fn", desc: "OPTIONAL STOP pauses at M01 lines." },
+  { id: "RAPID OVERRIDE", group: "fn", desc: "RAPID OVERRIDE slows down the G00 moves." },
+  { id: "RESET", group: "run", desc: "RESET stops and rewinds the program and clears alarms." },
+  { id: "CYCLE START", group: "run", desc: "CYCLE START starts or continues the program." },
+  { id: "FEED HOLD", group: "run", desc: "FEED HOLD freezes motion. CYCLE START continues." },
+  { id: "E-STOP", group: "estop", desc: "E-STOP cuts power to motion and spindle. Emergencies only." },
+];
+const PANEL_ROUNDS = [
+  { q: "The turret is heading toward the chuck faster than you expected. Freeze motion so you can look.", a: "FEED HOLD" },
+  { q: "A classmate's sleeve is caught near the spinning chuck!", a: "E-STOP" },
+  { q: "You want the program to run just one line each time you press start.", a: "SINGLE BLOCK" },
+  { q: "You need to type a new program into the control.", a: "EDIT" },
+  { q: "You want to start the spindle with one quick line, <code>G97 S500 M03</code>, without a program.", a: "MDI" },
+  { q: "The machine was just turned on. Send X and Z to their home spots.", a: "REF" },
+  { q: "First run of a new program: make the fast G00 moves slower.", a: "RAPID OVERRIDE" },
+  { q: "The spindle is stopped and your hands are clear. Open the jaws to load a new bar.", a: "CHUCK PEDAL" },
+  { q: "You fixed the cause of an alarm. Clear it and rewind the program.", a: "RESET" },
+  { q: "Everything checks out after a feed hold. Continue the program.", a: "CYCLE START" },
+];
+
+// ------------------------------------------------------------ PLAYGROUND + CHEAT SHEET
+const PLAYGROUND_START = P(HEAD(3000, "PLAYGROUND", "2.2", ".1"), L("G00 X1.8", "try anything!"), L("G01 Z-1. F.01", "turn"), L("X2.2", "up"), L("G00 Z.1", "back"), FOOT);
+
+const CHEAT = [
+  ["G00", "Rapid move (air only)", "G00 X2.2 Z.1"],
+  ["G01", "Feed move, straight line (needs F)", "G01 Z-1. F.01"],
+  ["G02", "Arc: fillet in a corner (curves in)", "G02 X1.9 Z-1.7 R.2"],
+  ["G03", "Arc: rounded corner (bulges out)", "G03 X1.8 Z-.1 R.1"],
+  ["G20 G99 G40", "Safe start: inches, feed per turn", "G20 G99 G40"],
+  ["G28 U0. W0.", "Send the turret home", "G28 U0. W0."],
+  ["G50 S_", "Spindle speed limit (before G96!)", "G50 S2500"],
+  ["G96 S_", "Constant surface speed (SFM)", "G96 S400 M03"],
+  ["G97 S_", "Constant RPM", "G97 S1000 M03"],
+  ["G71", "Roughing cycle (two lines)", "G71 U.1 R.05 / G71 P10 Q20 U.02 W.005 F.012"],
+  ["G70", "Finish pass along the shape", "G70 P10 Q20"],
+  ["T____", "Tool and offset (must match)", "T0101"],
+  ["M03 / M05", "Spindle on / stop", "G97 S1000 M03"],
+  ["M08 / M09", "Coolant on / off", "M08"],
+  ["M30", "End of program", "M30"],
+  ["X", "Diameter", "X1.5"],
+  ["Z", "Along the part (minus = toward the chuck)", "Z-1."],
+  ["U / W", "Small incremental moves in X / Z", "U-.2"],
+  ["F", "Feed, inches per turn", "F.01"],
+  ["N", "Line number (marks the shape for G71/G70)", "N10"],
+];
+
+// ============================================================
+//  TURN QUEST — app (UI, editor, renderer, progress)
+// ============================================================
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const fmtN = (n) => { let s = (Math.round(n * 1000) / 1000).toString(); if (!s.includes(".")) s += "."; return s.replace(/^(-?)0\.(?=\d)/, "$1."); };
+
+// ---------- state ----------
+const TEACHER_PASS_HASH = "0ki66v81xnitna"; // passcode lock for the Teacher Guide (change it from inside the guide)
+const LS_KEY = "turnquest.v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, ch: {}, chSol: {}, drill: {}, badges: {}, code: {}, ran: false, crashed: false, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }, 150); }
+
+const XP = { quiz: 10, drill: 40, ch: 50, chSol: 25, cap: 150, first: 10 };
+const RANKS = [[0, "Trainee"], [200, "Setup Helper"], [500, "Operator"], [900, "Programmer"], [1400, "Machinist"]];
+function rankOf(xp) {
+  let i = 0;
+  RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; });
+  const next = RANKS[i + 1];
+  return { i, name: RANKS[i][1], floor: RANKS[i][0], next: next ? next[0] : null };
+}
+const qid = (u, i) => `${u.id}-q${i}`;
+function unitProgress(u) {
+  let done = 0, total = 0;
+  u.quiz.forEach((q, i) => { total++; if (S.quiz[qid(u, i)]) done++; });
+  u.challenges.forEach((c) => { total++; if (S.ch[c.id]) done++; });
+  if (u.drill) { total++; if (S.drill[u.drill]) done++; }
+  return { done, total, pct: total ? Math.round(100 * done / total) : 0, complete: done === total };
+}
+const SPECIAL = [
+  { id: "first-run", icon: "▶️", name: "Spindle Up", desc: "Ran your first program" },
+  { id: "crash", icon: "💥", name: "Crash Test Dummy", desc: "Crashed in the simulator (better here than on the machine)" },
+  { id: "clean", icon: "🧤", name: "Clean Hands", desc: "8 challenges passed without viewing the solution" },
+  { id: "capstone", icon: "🏆", name: "Capstone", desc: "Finished a capstone program" },
+  { id: "all", icon: "🎓", name: "Lathe Graduate", desc: "Completed all 8 units" },
+];
+function allBadges() { return UNITS.map((u) => ({ id: "unit-" + u.id, icon: u.badge.icon, name: u.badge.name, desc: `Completed Unit ${u.num}: ${u.title}` })).concat(SPECIAL); }
+function checkBadges() {
+  const earn = (id) => {
+    if (S.badges[id]) return;
+    S.badges[id] = Date.now();
+    const b = allBadges().find((x) => x.id === id);
+    if (b) toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge");
+  };
+  if (S.ran) earn("first-run");
+  if (S.crashed) earn("crash");
+  UNITS.forEach((u) => { if (unitProgress(u).complete) earn("unit-" + u.id); });
+  if (Object.keys(S.ch).filter((k) => S.ch[k] && !S.chSol[k]).length >= 8) earn("clean");
+  if (CAPSTONES.some((c) => S.ch[c.id])) earn("capstone");
+  if (UNITS.every((u) => unitProgress(u).complete)) earn("all");
+  save();
+}
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n;
+  toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp);
+  if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); save(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// ---------- G-code highlighter ----------
+function hl(src, curLine) {
+  const lines = src.split("\n");
+  return lines.map((line, i) => {
+    let out = "", last = 0, m;
+    const re = /(\([^)\n]*\)?)|(%)|(\b[GM]\d+(?:\.\d+)?)|([XZUWRIKF][+-]?(?:\d+\.?\d*|\.\d+)?)|([STPQNO][+-]?(?:\d+\.?\d*|\.\d+)?)/gi;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-c">${esc(t)}</span>`;
+      else if (m[2]) out += `<span class="tk-d">${t}</span>`;
+      else if (m[3]) out += `<span class="${/^g/i.test(t) ? "tk-g" : "tk-m"}">${esc(t)}</span>`;
+      else if (m[4]) {
+        const num = t.slice(1);
+        const nodec = num !== "" && !num.includes(".") && parseFloat(num) !== 0;
+        out += `<span class="tk-a${nodec ? " tk-bad" : ""}">${esc(t)}</span>`;
+      }
+      else out += `<span class="tk-f">${esc(t)}</span>`;
+      last = re.lastIndex;
+    }
+    out += esc(line.slice(last));
+    return i + 1 === curLine ? `<span class="cur-line">${out || " "}</span>` : out;
+  }).join("\n");
+}
+
+// ---------- canvas board (side view of the lathe) ----------
+// world: horizontal = Z (right = toward the tailstock/face), vertical = radius (X/2) above the center line
+const VIEW = { z0: -3.75, z1: 0.95, r0: -1.3, r1: 1.85 };
+function setupCanvas(cv) {
+  const wUnits = VIEW.z1 - VIEW.z0, hUnits = VIEW.r1 - VIEW.r0;
+  const cssW = cv.clientWidth || 600, dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(cssW * dpr);
+  cv.height = Math.round(cssW * hUnits / wUnits * dpr);
+  cv.style.height = Math.round(cssW * hUnits / wUnits) + "px";
+  const sc = cv.width / wUnits;
+  return { ctx: cv.getContext("2d"), sc, dpr, px: (z) => (z - VIEW.z0) * sc, py: (r) => (VIEW.r1 - r) * sc };
+}
+function toWorld(cv, ev) {
+  const r = cv.getBoundingClientRect(), sc = r.width / (VIEW.z1 - VIEW.z0);
+  const z = (ev.clientX - r.left) / sc + VIEW.z0, rad = VIEW.r1 - (ev.clientY - r.top) / sc;
+  return { z, r: rad, x: rad * 2 };
+}
+function drawStock(G, st) {
+  const { ctx, sc, px, py } = G, w = DZ * sc + 1;
+  for (let i = 0; i < NZ; i++) {
+    const z = zAt(i);
+    if (z > STOCK.face + 1e-9) break;
+    const o = st.outer[i], n = st.inner[i];
+    if (o <= n + 0.002) continue;
+    const off = st.cutoffZ !== null && z > st.cutoffZ;
+    ctx.fillStyle = off ? "rgba(169,178,188,.22)" : "#a9b2bc";
+    ctx.fillRect(px(z), py(o), w, (o - n) * sc);
+    ctx.fillRect(px(z), py(-n), w, (o - n) * sc);
+  }
+  // outline
+  ctx.strokeStyle = "#5d6773"; ctx.lineWidth = 1.5 * G.dpr;
+  for (const sgn of [1, -1]) {
+    ctx.beginPath(); let started = false;
+    for (let i = 0; i < NZ; i++) { const z = zAt(i); if (z > STOCK.face + 1e-9) break; if (st.cutoffZ !== null && z > st.cutoffZ) break; const o = st.outer[i]; const y = py(sgn * o); if (!started) { ctx.moveTo(px(z), y); started = true; } else ctx.lineTo(px(z), y); }
+    ctx.stroke();
+  }
+  if (st.cutoffZ !== null) {
+    ctx.fillStyle = "#4fd08f"; ctx.font = `700 ${Math.round(12 * G.dpr)}px "Archivo", sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText("✓ part cut off", px(st.cutoffZ) + 6 * G.dpr, py(1.15));
+  }
+}
+function drawBoard(G, opts) {
+  opts = opts || {};
+  const { ctx, sc, px, py } = G, W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#2b3138"; ctx.fillRect(0, 0, W, H);
+  // chuck body and jaws
+  ctx.fillStyle = "#454e58"; ctx.fillRect(px(VIEW.z0), py(1.85), (STOCK.chuckZ - 0.45 - VIEW.z0) * sc, (1.85 + 1.3) * sc);
+  drawStock(G, opts.stock || freshStock());
+  ctx.fillStyle = "#5b6672";
+  for (const sgn of [1, -1]) { const top = sgn > 0 ? STOCK.jawR : -STOCK.dia / 2; ctx.fillRect(px(STOCK.chuckZ - 0.45), py(top), 0.45 * sc, (STOCK.jawR - STOCK.dia / 2) * sc); }
+  ctx.fillStyle = "#e8ecf1"; ctx.font = `${Math.round(11 * G.dpr)}px "IBM Plex Sans", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.save(); ctx.translate(px((VIEW.z0 + STOCK.chuckZ - 0.45) / 2), py(0.55)); ctx.rotate(-Math.PI / 2); ctx.fillText("CHUCK", 0, 0); ctx.restore();
+  // grid
+  for (let z = -3; z <= 0.75 + 1e-9; z += 0.25) {
+    const major = Math.abs(z - Math.round(z)) < 1e-9;
+    ctx.strokeStyle = major ? "rgba(232,236,241,.22)" : "rgba(232,236,241,.08)"; ctx.lineWidth = 1 * G.dpr;
+    ctx.beginPath(); ctx.moveTo(px(z), py(1.75)); ctx.lineTo(px(z), py(-1.15)); ctx.stroke();
+  }
+  for (let d = 0.5; d <= 3.5 + 1e-9; d += 0.5) {
+    const r = d / 2, major = Math.abs(d - Math.round(d)) < 1e-9;
+    ctx.strokeStyle = major ? "rgba(232,236,241,.22)" : "rgba(232,236,241,.08)";
+    ctx.beginPath(); ctx.moveTo(px(-3), py(r)); ctx.lineTo(px(0.85), py(r)); ctx.stroke();
+  }
+  // center line
+  ctx.save(); ctx.setLineDash([14 * G.dpr, 4 * G.dpr, 3 * G.dpr, 4 * G.dpr]); ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 1.2 * G.dpr;
+  ctx.beginPath(); ctx.moveTo(px(VIEW.z0), py(0)); ctx.lineTo(px(VIEW.z1), py(0)); ctx.stroke(); ctx.restore();
+  // labels
+  ctx.fillStyle = "#e8ecf1"; ctx.font = `${Math.round(11 * G.dpr)}px "IBM Plex Mono", monospace`;
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let z = -3; z <= 0; z++) ctx.fillText(`Z${z === 0 ? "0" : z}.`, px(z), py(-1.17));
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let d = 0; d <= 3; d++) ctx.fillText(`X${d}.`, px(VIEW.z1) - 5 * G.dpr, py(d / 2));
+  ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(px(0), py(0), 4.5 * G.dpr, 0, 7); ctx.fill();
+  if (opts.target) drawTarget(G, opts.target);
+}
+function drawTarget(G, ck) {
+  const { ctx, px, py, sc } = G;
+  ctx.save(); ctx.setLineDash([7 * G.dpr, 5 * G.dpr]); ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2.2 * G.dpr; ctx.lineCap = "round";
+  if (ck.profile) for (const sgn of [1, -1]) { ctx.beginPath(); ck.profile.forEach(([z, d], i) => (i ? ctx.lineTo(px(z), py(sgn * d / 2)) : ctx.moveTo(px(z), py(sgn * d / 2)))); ctx.stroke(); }
+  if (ck.face) { ctx.beginPath(); ctx.moveTo(px(0), py(STOCK.dia / 2 + 0.1)); ctx.lineTo(px(0), py(-STOCK.dia / 2 - 0.1)); ctx.stroke(); }
+  if (ck.hole) { const r = ck.hole.d / 2, z = -ck.hole.depth; ctx.beginPath(); ctx.moveTo(px(0.05), py(r)); ctx.lineTo(px(z + r / 1.66), py(r)); ctx.lineTo(px(z), py(0)); ctx.lineTo(px(z + r / 1.66), py(-r)); ctx.lineTo(px(0.05), py(-r)); ctx.stroke(); }
+  if (ck.cutoff !== undefined) { ctx.beginPath(); ctx.moveTo(px(ck.cutoff), py(STOCK.dia / 2 + 0.15)); ctx.lineTo(px(ck.cutoff), py(-STOCK.dia / 2 - 0.15)); ctx.stroke(); }
+  if (ck.visits) for (const v of ck.visits) { ctx.beginPath(); ctx.arc(px(v[1]), py(v[0] / 2), 9 * G.dpr, 0, 7); ctx.stroke(); }
+  ctx.restore(); void sc;
+}
+function drawSegs(G, segs, progress) {
+  const { ctx, px, py } = G;
+  const lastI = progress ? progress.i : segs.length - 1;
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 1.6 * G.dpr;
+  for (let i = 0; i <= lastI && i < segs.length; i++) {
+    const s = segs[i]; let pts = s.pts;
+    if (progress && i === progress.i) pts = partialPts(pts, progress.f);
+    if (pts.length < 2) continue;
+    ctx.strokeStyle = s.type === "rapid" ? "#ff5d5d" : "#5fb3ff";
+    ctx.setLineDash(s.type === "rapid" ? [5 * G.dpr, 4 * G.dpr] : []);
+    ctx.beginPath(); pts.forEach((p, k) => (k ? ctx.lineTo(px(p.z), py(p.x / 2)) : ctx.moveTo(px(p.z), py(p.x / 2)))); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawTool(G, p, tool, cutting) {
+  const { ctx, sc, px, py } = G;
+  if (!p) return;
+  const kind = TOOLS[tool] ? TOOLS[tool].kind : "turn", z = p.z, r = p.x / 2;
+  const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(px(a), py(b)) : ctx.moveTo(px(a), py(b)))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5 * G.dpr; ctx.stroke(); } };
+  ctx.save();
+  const hi = cutting ? "#ff9f43" : "#ffd23f";
+  if (!tool) {
+    poly([[z, r], [z + 0.08, r + 0.25], [z - 0.08, r + 0.25]], "rgba(255,255,255,.35)", "#ffffff");
+  } else if (kind === "turn") {
+    poly([[z + 0.12, r + 0.24], [z + 0.38, r + 0.24], [z + 0.38, r + 1.9], [z + 0.12, r + 1.9]], "#6c7782", "#2b3138");
+    poly([[z, r], [z + 0.06, r + 0.26], [z + 0.32, r + 0.32], [z + 0.26, r + 0.06]], hi, "#1d2228");
+  } else if (kind === "groove") {
+    poly([[z, r + 0.35], [z + 0.3, r + 0.35], [z + 0.3, r + 1.9], [z, r + 1.9]], "#6c7782", "#2b3138");
+    poly([[z, r], [z + TOOLS[3].w, r], [z + TOOLS[3].w, r + 0.75], [z, r + 0.75]], hi, "#1d2228");
+  } else if (kind === "drill") {
+    const R = TOOLS[4].r;
+    poly([[z + R / 1.66, R], [z + 1.9, R], [z + 1.9, -R], [z + R / 1.66, -R], [z, 0]], hi, "#1d2228");
+    ctx.strokeStyle = "rgba(29,34,40,.6)"; ctx.lineWidth = 1.2 * G.dpr;
+    for (let k = 0; k < 6; k++) { const a = z + 0.25 + k * 0.25; ctx.beginPath(); ctx.moveTo(px(a), py(R)); ctx.lineTo(px(a + 0.18), py(-R)); ctx.stroke(); }
+  }
+  ctx.restore(); void sc;
+}
+function drawCrash(G, c) {
+  const { ctx, px, py } = G, x = px(c.z), y = py(c.x / 2), r = 13 * G.dpr;
+  ctx.save(); ctx.strokeStyle = "#ff3b3b"; ctx.lineWidth = 4 * G.dpr; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke();
+  ctx.fillStyle = "#ff3b3b"; ctx.font = `700 ${Math.round(13 * G.dpr)}px "Archivo", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.fillText("CRASH", x, y - r - 3 * G.dpr);
+  ctx.restore();
+}
+
+// ---------- simulator widget ----------
+const SIMS = {};
+function simHTML(id, o) {
+  SIMS[id] = Object.assign({ id }, o);
+  const code = o.saved && S.code[id] != null ? S.code[id] : o.starter;
+  let btns = `<button class="btn primary" data-act="run" data-id="${id}">▶ Run</button>
+    <button class="btn" data-act="step" data-id="${id}" title="Run one line at a time, like SINGLE BLOCK">⏭ Single block</button>
+    <button class="btn ghost" data-act="stop" data-id="${id}" title="Rewind to the start">⟲ Rewind</button>`;
+  if (o.check) btns += `<button class="btn ok" data-act="check" data-id="${id}">✓ Check</button>`;
+  let btns2 = "";
+  if (o.hints && o.hints.length) btns2 += `<button class="btn ghost sm" data-act="hint" data-id="${id}">💡 Hint</button>`;
+  if (o.solution && SHOW_SOLUTIONS) btns2 += `<button class="btn ghost sm" data-act="sol" data-id="${id}">🔑 Solution</button>`;
+  btns2 += `<button class="btn ghost sm" data-act="reset-code" data-id="${id}" title="Restore the starting code">↺ Reset code</button>`;
+  return `<div class="sim" data-sim="${id}">
+    <div class="viewer">
+      <div class="cv-wrap"><canvas data-cv="${id}" aria-label="Side view of the lathe, part and tool path"></canvas><div class="hover" data-hover="${id}"></div></div>
+      <div class="dro" data-dro="${id}"></div>
+      <div class="toolbar">${btns}</div>
+      <div class="legend"><span><i class="lg rapid"></i>rapid (G00)</span><span><i class="lg feed"></i>feed (G01/G02/G03)</span><span><i class="lg cut"></i>metal left</span>${o.check ? `<span><i class="lg target"></i>finished shape</span>` : ""}</div>
+    </div>
+    <div class="code-col">
+      <div class="editor" data-ed="${id}"><pre class="hl" aria-hidden="true"></pre><textarea wrap="off" spellcheck="false" autocapitalize="characters" autocomplete="off" autocorrect="off" data-gramm="false" aria-label="G-code program">${esc(code)}</textarea></div>
+      <div class="toolbar2">${btns2}</div>
+      <div class="hints" data-hints="${id}"></div>
+      <div class="confirm" data-confirm="${id}" hidden></div>
+      <div class="solution" data-solution="${id}" hidden></div>
+    </div>
+    <div class="results" data-results="${id}" hidden></div>
+  </div>`;
+}
+function paintEditor(id) {
+  const ed = $(`.editor[data-ed="${id}"]`);
+  if (!ed) return;
+  const ta = $("textarea", ed), pre = $("pre", ed);
+  let v = ta.value;
+  if (v.endsWith("\n")) v += " ";
+  pre.innerHTML = hl(v, SIMS[id].curLine);
+  const cs = getComputedStyle(ta);
+  const LH = parseFloat(cs.lineHeight) || 21, PAD = parseFloat(cs.paddingTop) || 12;
+  const h = ta.value.split("\n").length * LH + PAD * 2 + 14;
+  ta.style.height = h + "px"; pre.style.height = h + "px";
+  pre.scrollLeft = ta.scrollLeft;
+}
+function getCode(id) { const ed = $(`.editor[data-ed="${id}"] textarea`); return ed ? ed.value : ""; }
+function setCode(id, code) { const ta = $(`.editor[data-ed="${id}"] textarea`); if (!ta) return; ta.value = code; ta.dispatchEvent(new Event("input")); }
+
+function initSims(root) {
+  $$(".sim", root).forEach((el) => {
+    const id = el.dataset.sim, cfg = SIMS[id];
+    const ta = $("textarea", el), pre = $("pre", el);
+    paintEditor(id);
+    ta.addEventListener("input", () => {
+      const a = ta.selectionStart, b = ta.selectionEnd;
+      const up = ta.value.replace(/[‘’“”]/g, "'");
+      if (up !== ta.value) { ta.value = up; ta.selectionStart = a; ta.selectionEnd = b; }
+      cfg.curLine = null;
+      stopAnim(id);
+      cfg.result = null;
+      paintEditor(id);
+      if (cfg.saved) { S.code[id] = ta.value; save(); }
+      drawSim(id);
+    });
+    ta.addEventListener("scroll", () => { pre.scrollLeft = ta.scrollLeft; });
+    ta.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runSim(id); }
+    });
+    const cv = $("canvas", el);
+    cfg.G = setupCanvas(cv);
+    cv.addEventListener("mousemove", (ev) => {
+      const w = toWorld(cv, ev), hv = $(`[data-hover="${id}"]`);
+      if (w.z < -3.1 || w.z > 0.9 || w.r < -0.05 || w.r > 1.8) { hv.textContent = ""; return; }
+      const sx = Math.round(w.x * 4) / 4, sz = Math.round(w.z * 4) / 4;
+      hv.textContent = `pointer ≈ X${fmtN(sx)} Z${fmtN(sz)}`;
+    });
+    cv.addEventListener("mouseleave", () => { $(`[data-hover="${id}"]`).textContent = ""; });
+    drawSim(id);
+  });
+}
+function stockFor(cfg, progress) {
+  const R = cfg.result;
+  if (!R) return freshStock();
+  if (!progress) return R.stock;
+  let c = cfg.sc;
+  if (!c || c.R !== R || c.upTo > progress.i - 1) c = cfg.sc = { R, upTo: -1, st: freshStock() };
+  while (c.upTo < progress.i - 1) { c.upTo++; applySeg(c.st, R.segs[c.upTo], 1); }
+  if (progress.i < 0 || progress.i >= R.segs.length) return c.st;
+  const st = cloneStock(c.st); applySeg(st, R.segs[progress.i], progress.f); return st;
+}
+function drawSim(id, progress, toolPos) {
+  const cfg = SIMS[id];
+  if (!cfg || !cfg.G) return;
+  const R = cfg.result;
+  let pos = toolPos, tool = 0, cutting = false;
+  if (!pos && R && !progress) pos = R.final;
+  if (!pos) pos = { x: HOME.x, z: HOME.z };
+  if (R) {
+    const seg = progress && progress.i >= 0 ? R.segs[progress.i] : null;
+    tool = seg ? seg.tool : (progress ? (R.blocks.filter((b) => b.line <= (cfg.curLine || 0)).pop() || {}).tool || 0 : R.final.tool);
+    cutting = !!(seg && seg.type === "feed" && progress.f < 1);
+  }
+  drawBoard(cfg.G, { target: cfg.check, stock: stockFor(cfg, progress) });
+  if (R) {
+    drawSegs(cfg.G, R.segs, progress);
+    if (R.crash && (!progress || progress.done)) drawCrash(cfg.G, R.crash);
+  }
+  drawTool(cfg.G, pos, tool, cutting);
+  renderDRO(id, pos, tool);
+}
+function renderDRO(id, pos, tool) {
+  const cfg = SIMS[id], R = cfg.result, dro = $(`[data-dro="${id}"]`);
+  if (!dro) return;
+  let blk = null;
+  if (R && R.blocks.length) {
+    const ln = cfg.curLine;
+    blk = ln ? R.blocks.filter((b) => b.line <= ln).pop() : R.blocks[R.blocks.length - 1];
+    if (!cfg.curLine && cfg.anim) blk = null;
+  }
+  const t = blk ? blk.tool : (tool || 0), o = blk ? blk.ofs : 0;
+  const sp = blk && blk.spindle ? `<b class="on">${blk.css ? `${blk.s} SFM · ${blk.rpm} RPM` : `${blk.rpm} RPM`}</b>` : `<b>OFF</b>`;
+  const cl = blk && blk.coolant ? `<b class="on">ON</b>` : `<b>OFF</b>`;
+  dro.innerHTML = `<span>X <b>${fmtN(pos.x)}</b> <small>dia</small></span><span>Z <b>${fmtN(pos.z)}</b></span>
+    <span>Tool <b>T${String(t).padStart(2, "0")}${String(o).padStart(2, "0")}</b></span><span>Spindle ${sp}</span><span>Coolant ${cl}</span>`;
+}
+
+// animation
+function stopAnim(id) { const c = SIMS[id]; if (c && c.anim) { cancelAnimationFrame(c.anim.raf); c.anim = null; } }
+function simulateFor(id) {
+  const cfg = SIMS[id];
+  cfg.result = simulate(getCode(id));
+  if (!S.ran && cfg.result.segs.length) { S.ran = true; addXP(XP.first, "first program"); }
+  if (cfg.result.crash && !S.crashed) { S.crashed = true; checkBadges(); }
+  return cfg.result;
+}
+function segDur(s) {
+  let len = 0;
+  for (let k = 1; k < s.pts.length; k++) len += Math.hypot((s.pts[k].x - s.pts[k - 1].x) / 2, s.pts[k].z - s.pts[k - 1].z);
+  return Math.max(40, len * (s.type === "rapid" ? 110 : 420));
+}
+function animate(id, fromI, toI, onDone) {
+  const cfg = SIMS[id], R = cfg.result;
+  stopAnim(id);
+  if (fromI > toI) { onDone && onDone(); return; }
+  let i = fromI, t0 = performance.now();
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tick = (now) => {
+    const s = R.segs[i];
+    const d = reduce ? 1 : segDur(s);
+    let f = (now - t0) / d;
+    if (f >= 1) {
+      i++; t0 = now; f = 0;
+      if (i > toI) {
+        cfg.anim = null;
+        cfg.drawnTo = toI;
+        drawSim(id, { i: toI, f: 1, done: toI === R.segs.length - 1 }, R.segs[toI].to);
+        onDone && onDone();
+        return;
+      }
+    }
+    const seg = R.segs[i];
+    cfg.curLine = seg.line;
+    paintEditor(id);
+    const pp = partialPts(seg.pts, f);
+    drawSim(id, { i, f }, pp[pp.length - 1]);
+    cfg.anim.raf = requestAnimationFrame(tick);
+  };
+  cfg.anim = { raf: requestAnimationFrame(tick) };
+}
+function runSim(id) {
+  const R = simulateFor(id), cfg = SIMS[id];
+  cfg.step = null;
+  hideResults(id);
+  if (window.innerWidth < 900) { const v = $(`.sim[data-sim="${id}"] .viewer`); if (v && v.getBoundingClientRect().top < 0) v.scrollIntoView({ behavior: "smooth" }); }
+  if (!R.segs.length) { cfg.curLine = null; paintEditor(id); drawSim(id); showMessages(id); return; }
+  animate(id, 0, R.segs.length - 1, () => { cfg.curLine = R.crash ? R.crash.line : null; paintEditor(id); drawSim(id); showMessages(id); });
+}
+function execLines(R, code) {
+  const lines = code.split("\n"), out = [];
+  const lastLine = R.crash ? R.crash.line : (R.blocks.length ? R.blocks[R.blocks.length - 1].line : lines.length);
+  for (let i = 0; i < lines.length && i + 1 <= lastLine; i++) if (!parseLine(lines[i]).empty) out.push(i + 1);
+  return out;
+}
+function stepSim(id) {
+  const cfg = SIMS[id];
+  if (cfg.anim) return;
+  if (!cfg.step || !cfg.result) {
+    simulateFor(id);
+    hideResults(id);
+    cfg.step = { lines: execLines(cfg.result, getCode(id)), k: -1, segI: -1 };
+  }
+  const R = cfg.result, st = cfg.step;
+  st.k++;
+  if (st.k >= st.lines.length) { cfg.step = null; cfg.curLine = null; paintEditor(id); drawSim(id); showMessages(id); return; }
+  const ln = st.lines[st.k];
+  cfg.curLine = ln; paintEditor(id);
+  const idxs = R.segs.map((s, i) => (s.line === ln ? i : -1)).filter((i) => i >= 0);
+  const finish = () => {
+    const prog = st.segI >= 0 ? { i: st.segI, f: 1, done: false } : { i: -1, f: 1 };
+    const isCrashLine = R.crash && R.crash.line === ln;
+    const pos = st.segI >= 0 ? R.segs[st.segI].to : { x: HOME.x, z: HOME.z };
+    const blk = R.blocks.find((b) => b.line === ln);
+    drawSim(id, isCrashLine ? { i: st.segI, f: 1, done: true } : prog, blk && st.segI < 0 ? { x: blk.x, z: blk.z } : pos);
+    if (isCrashLine || st.k === st.lines.length - 1) { showMessages(id); cfg.step = null; }
+  };
+  if (idxs.length) { animate(id, idxs[0], idxs[idxs.length - 1], () => { st.segI = idxs[idxs.length - 1]; finish(); }); }
+  else finish();
+}
+function rewind(id) {
+  const cfg = SIMS[id];
+  stopAnim(id); cfg.step = null; cfg.result = null; cfg.curLine = null;
+  paintEditor(id); drawSim(id); hideResults(id);
+}
+function hideResults(id) { const r = $(`[data-results="${id}"]`); if (r) { r.hidden = true; r.innerHTML = ""; } }
+function msgsHTML(R) {
+  if (!R.msgs.length) return `<div class="msg ok">✓ No alarms or warnings.</div>`;
+  return R.msgs.map((m) => `<div class="msg ${m.level}">${m.level === "error" ? "⛔" : "⚠️"} ${m.line ? `<b>Line ${m.line}:</b> ` : ""}${esc(m.text)}</div>`).join("");
+}
+function showMessages(id) {
+  const R = SIMS[id].result, box = $(`[data-results="${id}"]`);
+  if (!R || !box) return;
+  box.innerHTML = `<div class="out-label">Control messages</div>${msgsHTML(R)}`;
+  box.hidden = false;
+}
+function checkSim(id) {
+  const cfg = SIMS[id];
+  stopAnim(id);
+  const R = simulateFor(id);
+  cfg.step = null; cfg.curLine = R.crash ? R.crash.line : null;
+  paintEditor(id); drawSim(id);
+  const res = runChecks(R, cfg.check);
+  const passed = res.filter((r) => r.ok).length, all = passed === res.length;
+  const box = $(`[data-results="${id}"]`);
+  box.innerHTML = `<div class="tests-head ${all ? "pass" : "fail"}">${all ? "🎉 All checks passed!" : `${passed} / ${res.length} checks passed`}</div>` +
+    res.map((r) => `<div class="test ${r.ok ? "pass" : "fail"}"><span>${r.ok ? "✓" : "✗"}</span><div>${esc(r.label)}${r.detail ? `<div class="detail">${esc(r.detail)}</div>` : ""}</div></div>`).join("") +
+    `<details class="msgs"><summary>Control messages (${R.msgs.length})</summary>${msgsHTML(R)}</details>`;
+  box.hidden = false;
+  if (all) onPassed(id);
+}
+function onPassed(id) {
+  const cfg = SIMS[id];
+  if (S.ch[id]) return;
+  S.ch[id] = true;
+  if (cfg.kind === "capstone") addXP(XP.cap, "capstone complete");
+  else addXP(S.chSol[id] ? XP.chSol : XP.ch, "challenge passed");
+  const b = $(`[data-chstatus="${id}"]`);
+  if (b) { b.textContent = "✓ Passed"; b.className = "status done"; }
+}
+
+// ---------- point game ----------
+let PG = { i: 0, G: null, shown: null };
+function pointgameHTML() {
+  const done = S.drill.pointgame;
+  return `<div class="card drill" id="pointgame">
+    <div class="drill-head"><h4>🎯 Point finder</h4><span class="status${done ? " done" : ""}">${done ? "✓ Done" : XP.drill + " XP"}</span></div>
+    <p class="pg-q" id="pg-q"></p>
+    <div class="cv-wrap"><canvas id="pg-cv" aria-label="Lathe side view: click a spot"></canvas><div class="hover" id="pg-hover"></div></div>
+    <div class="pg-fb" id="pg-fb" aria-live="polite"></div>
+  </div>`;
+}
+const snapPt = (w) => ({ x: Math.max(0, Math.round(w.x * 2) / 2), z: Math.round(w.z * 4) / 4 });
+function initPointgame() {
+  const cv = $("#pg-cv");
+  if (!cv) return;
+  PG.G = setupCanvas(cv); PG.i = 0; PG.shown = null;
+  pgRender();
+  cv.addEventListener("mousemove", (ev) => {
+    const w = toWorld(cv, ev), p = snapPt(w);
+    $("#pg-hover").textContent = (w.z < -3.1 || w.z > 0.9 || w.r < -0.1 || w.r > 1.8) ? "" : `pointer ≈ X${fmtN(p.x)} Z${fmtN(p.z)}`;
+  });
+  cv.addEventListener("click", (ev) => {
+    if (PG.i >= POINT_ROUNDS.length) return;
+    const p = snapPt(toWorld(cv, ev)), [tx, tz] = POINT_ROUNDS[PG.i], fb = $("#pg-fb");
+    PG.shown = p;
+    if (p.x === tx && p.z === tz) {
+      PG.i++; fb.className = "pg-fb right"; fb.innerHTML = `✓ Yes, that's <b>X${fmtN(tx)} Z${fmtN(tz)}</b>`;
+      if (PG.i >= POINT_ROUNDS.length) {
+        fb.innerHTML += " All points found!";
+        if (!S.drill.pointgame) { S.drill.pointgame = true; save(); addXP(XP.drill, "point finder"); const st = $("#pointgame .status"); if (st) { st.textContent = "✓ Done"; st.className = "status done"; } }
+      }
+    } else {
+      fb.className = "pg-fb wrong";
+      const xHint = p.x === tx / 2 ? "It looks like you used the radius. X is the <b>diameter</b>: twice the distance from the center line." : "Check X: how far up from the center line (as a diameter).";
+      const hint = p.x !== tx && p.z !== tz ? "Both numbers are off." : p.z !== tz ? "Your X is right. Check Z (left and right): minus is toward the chuck." : xHint;
+      fb.innerHTML = `✗ You clicked <b>X${fmtN(p.x)} Z${fmtN(p.z)}</b>. ${hint}`;
+    }
+    pgRender();
+  });
+}
+function pgRender() {
+  const G = PG.G; drawBoard(G, {});
+  const { ctx, px, py } = G;
+  if (PG.shown) { ctx.fillStyle = "#ff5d5d"; ctx.beginPath(); ctx.arc(px(PG.shown.z), py(PG.shown.x / 2), 6 * G.dpr, 0, 7); ctx.fill(); }
+  POINT_ROUNDS.slice(0, PG.i).forEach(([x, z]) => { ctx.fillStyle = "#4fd08f"; ctx.beginPath(); ctx.arc(px(z), py(x / 2), 6 * G.dpr, 0, 7); ctx.fill(); });
+  const q = $("#pg-q");
+  q.innerHTML = PG.i < POINT_ROUNDS.length ? `Round ${PG.i + 1} of ${POINT_ROUNDS.length}: click the spot <b>X${fmtN(POINT_ROUNDS[PG.i][0])} Z${fmtN(POINT_ROUNDS[PG.i][1])}</b>` : `Done! You can read the lathe grid. <button class="btn ghost sm" data-act="pg-again">Play again</button>`;
+}
+
+// ---------- panel drill ----------
+let PANEL = { i: 0 };
+function panelHTML() {
+  const done = S.drill.panel;
+  const btn = (b) => `<button class="pbtn ${b.group} ${b.id === "E-STOP" ? "estop" : ""} ${b.id === "CYCLE START" ? "cstart" : ""} ${b.id === "FEED HOLD" ? "fhold" : ""}" data-act="panel" data-b="${esc(b.id)}">${esc(b.id)}</button>`;
+  return `<div class="card drill" id="panel">
+    <div class="drill-head"><h4>🎛️ Panel drill</h4><span class="status${done ? " done" : ""}">${done ? "✓ Done" : XP.drill + " XP"}</span></div>
+    <p class="pg-q" id="panel-q"></p>
+    <div class="panel-board">
+      <div class="pgroup"><div class="plabel">Mode</div><div class="pbtns">${PANEL_BUTTONS.filter((b) => b.group === "mode").map(btn).join("")}</div></div>
+      <div class="pgroup"><div class="plabel">Functions</div><div class="pbtns">${PANEL_BUTTONS.filter((b) => b.group === "fn").map(btn).join("")}</div></div>
+      <div class="pgroup run"><div class="plabel">Run</div><div class="pbtns">${PANEL_BUTTONS.filter((b) => b.group === "run" || b.group === "estop").map(btn).join("")}</div></div>
+    </div>
+    <div class="pg-fb" id="panel-fb" aria-live="polite"></div>
+  </div>`;
+}
+function panelRender() {
+  const q = $("#panel-q");
+  if (!q) return;
+  q.innerHTML = PANEL.i < PANEL_ROUNDS.length ? `Situation ${PANEL.i + 1} of ${PANEL_ROUNDS.length}: ${PANEL_ROUNDS[PANEL.i].q}` : `Done! <button class="btn ghost sm" data-act="panel-again">Run it again</button>`;
+}
+function panelClick(id) {
+  if (PANEL.i >= PANEL_ROUNDS.length) return;
+  const r = PANEL_ROUNDS[PANEL.i], fb = $("#panel-fb"), b = PANEL_BUTTONS.find((x) => x.id === id);
+  if (id === r.a) {
+    PANEL.i++;
+    fb.className = "pg-fb right";
+    fb.innerHTML = `✓ <b>${esc(id)}</b>. ${esc(b.desc)}`;
+    if (PANEL.i >= PANEL_ROUNDS.length && !S.drill.panel) { S.drill.panel = true; save(); addXP(XP.drill, "panel drill"); const st = $("#panel .status"); if (st) { st.textContent = "✓ Done"; st.className = "status done"; } }
+  } else {
+    fb.className = "pg-fb wrong";
+    fb.innerHTML = `✗ Not that one. ${esc(b.desc)}`;
+  }
+  panelRender();
+}
+
+// ---------- figures ----------
+const FIGS = {
+  lathe: `<svg viewBox="0 0 520 290" class="fig-svg" role="img" aria-label="CNC lathe seen from the front: chuck, part, turret and the X and Z directions">
+    <rect width="520" height="290" fill="#232930"/>
+    <rect x="20" y="240" width="480" height="24" rx="4" fill="#59636e"/>
+    <rect x="20" y="60" width="95" height="180" fill="#4a535d"/>
+    <rect x="115" y="95" width="40" height="110" rx="6" fill="#6b7580"/>
+    <rect x="155" y="104" width="18" height="30" fill="#8f99a4"/><rect x="155" y="166" width="18" height="30" fill="#8f99a4"/>
+    <rect x="155" y="128" width="190" height="44" fill="#c7ced6"/>
+    <path d="M150 150h290" stroke="#ffd23f" stroke-width="2" stroke-dasharray="14 4 3 4"/>
+    <rect x="370" y="30" width="90" height="70" rx="8" fill="#5c6670"/>
+    <rect x="352" y="96" width="22" height="34" fill="#78828d"/>
+    <path d="M352 130l-10 -4 6 -12z" fill="#ffd23f"/>
+    <rect x="420" y="160" width="60" height="80" fill="#4a535d"/><rect x="400" y="190" width="30" height="20" fill="#6b7580"/>
+    <g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#e8ecf1">
+      <text x="67" y="52" text-anchor="middle">Headstock</text><text x="135" y="222" text-anchor="middle">Chuck + jaws</text>
+      <text x="250" y="122" text-anchor="middle">Part (spins)</text><text x="415" y="22" text-anchor="middle">Turret</text>
+      <text x="300" y="98">Tool</text><text x="450" y="230" text-anchor="middle" font-size="12">Tailstock</text>
+      <text x="230" y="186" fill="#ffd23f">center line (X0.)</text>
+    </g>
+    <g stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M250 270h0" stroke="none"/>
+      <path d="M200 70h110" stroke="#5fb3ff"/><path d="M298 60l12 10-12 10" stroke="#5fb3ff"/>
+      <path d="M492 118V40" stroke="#ff6b6b"/><path d="M482 52l10-12 10 12" stroke="#ff6b6b"/>
+    </g>
+    <g font-family="Archivo, sans-serif" font-weight="800" font-size="18">
+      <text x="196" y="60" fill="#5fb3ff">Z+ toward the tailstock</text>
+      <text x="492" y="138" fill="#ff6b6b" text-anchor="end" font-size="15">X+ away</text><text x="492" y="156" fill="#ff6b6b" text-anchor="end" font-size="15">from center</text>
+    </g>
+  </svg>`,
+  dia: `<svg viewBox="0 0 520 230" class="fig-svg" role="img" aria-label="X is the diameter: a 2 inch bar is X2., and its edge is 1 inch from the center line">
+    <rect width="520" height="230" fill="#232930"/>
+    <rect x="70" y="45" width="300" height="140" fill="#a9b2bc"/>
+    <path d="M50 115h360" stroke="#ffd23f" stroke-width="2" stroke-dasharray="14 4 3 4"/>
+    <path d="M400 45v140" stroke="#ff6b6b" stroke-width="3"/><path d="M392 55l8-10 8 10M392 175l8 10 8-10" stroke="#ff6b6b" stroke-width="3" fill="none"/>
+    <path d="M330 115v-70" stroke="#5fb3ff" stroke-width="3"/><path d="M322 55l8-10 8 10" stroke="#5fb3ff" stroke-width="3" fill="none"/>
+    <g font-family="Archivo, sans-serif" font-weight="800">
+      <text x="415" y="110" font-size="22" fill="#ff6b6b">X2.</text><text x="415" y="134" font-size="14" fill="#e8ecf1">diameter</text>
+      <text x="280" y="88" font-size="16" fill="#5fb3ff" text-anchor="end">1" from center</text>
+    </g>
+    <text x="220" y="215" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" fill="#e8ecf1">Measure across the whole bar, like calipers. That number is X.</text>
+  </svg>`,
+  arcs: `<svg viewBox="0 0 520 220" class="fig-svg" role="img" aria-label="In this view, G03 rounds a corner (convex), G02 makes a fillet (concave)">
+    <rect width="520" height="220" fill="#232930"/>
+    <path d="M30 170 V60 H150 A30 30 0 0 1 180 90 V170 Z" fill="#a9b2bc"/>
+    <path d="M30 60 H150 A30 30 0 0 1 180 90 V170" fill="none" stroke="#ff9f43" stroke-width="5"/>
+    <path d="M290 170 V60 H370 V80 A30 30 0 0 0 400 110 H490 V170 Z" fill="#a9b2bc"/>
+    <path d="M490 110 H400 A30 30 0 0 1 370 80 V60" fill="none" stroke="#5fb3ff" stroke-width="5"/>
+    <g font-family="Archivo, sans-serif" font-weight="800" text-anchor="middle">
+      <text x="110" y="40" font-size="24" fill="#ff9f43">G03</text><text x="430" y="40" font-size="24" fill="#5fb3ff">G02</text>
+      <text x="105" y="200" font-size="14" fill="#e8ecf1">rounded corner (bulges out)</text><text x="400" y="200" font-size="14" fill="#e8ecf1">fillet in a corner (curves in)</text>
+    </g>
+  </svg>`,
+};
+
+// ---------- views ----------
+const REG_LESSON = {};
+function tableHTML(t) {
+  return `<div class="tbl-wrap"><table><thead><tr>${t.head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function lessonHTML(u) {
+  return u.lesson.map((b, idx) => {
+    const [t, a] = b;
+    if (t === "h") return `<h3>${a}</h3>`;
+    if (t === "p") return `<p>${a}</p>`;
+    if (t === "table") return tableHTML(a);
+    if (t === "tip") return `<div class="callout tip"><div class="callout-label">💡 ${a}</div>${b[2]}</div>`;
+    if (t === "warn") return `<div class="callout warn"><div class="callout-label">⚠️ Watch out</div>${a}</div>`;
+    if (t === "svg") return `<figure class="fig">${FIGS[a]}</figure>`;
+    if (t === "sim") return simHTML(`${u.id}-ex${idx}`, { starter: a, kind: "example" });
+    if (t === "pointgame") return pointgameHTML();
+    if (t === "panel") return panelHTML();
+    return "";
+  }).join("");
+}
+function quizHTML(u) {
+  return u.quiz.map((q, i) => {
+    const id = qid(u, i), done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}">
+      <div class="q-head"><span class="q-num">Q${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${q.opts.map((o, j) => `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-qid="${id}" data-i="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div>
+    </div>`;
+  }).join("");
+}
+function challengeHTML(c, n, kind) {
+  const st = S.ch[c.id] ? `<span class="status done" data-chstatus="${c.id}">✓ Passed</span>` : `<span class="status" data-chstatus="${c.id}">${kind === "capstone" ? XP.cap : (S.chSol[c.id] ? XP.chSol : XP.ch)} XP</span>`;
+  return `<div class="card challenge">
+    <div class="card-head"><h4>${kind === "capstone" ? c.icon + " " : `Challenge ${n}: `}${c.title}</h4>${st}</div>
+    <p>${c.task}</p>
+    ${simHTML(c.id, { starter: c.starter, check: c.check, hints: c.hints, solution: c.solution, saved: true, kind: kind || "challenge" })}
+  </div>`;
+}
+function viewUnit(u) {
+  const p = unitProgress(u), prev = UNITS[u.num - 2], next = UNITS[u.num];
+  return `
+  <section class="unit-hero"><div class="uh-icon">${u.icon}</div>
+    <div><div class="eyebrow">Unit ${u.num} of ${UNITS.length}</div><h2>${u.title}</h2><p>${u.blurb}</p>
+    <div class="prog"><div class="prog-bar"><div style="width:${p.pct}%"></div></div><span>${p.done}/${p.total} done</span></div></div></section>
+  <nav class="subnav"><button data-act="jump" data-to="sec-learn">📖 Learn</button><button data-act="jump" data-to="sec-quiz">❓ Quiz</button>${u.challenges.length ? `<button data-act="jump" data-to="sec-ch">🛠️ Challenges</button>` : ""}</nav>
+  <section id="sec-learn" class="lesson">${lessonHTML(u)}</section>
+  <section id="sec-quiz"><h2 class="sec-title">❓ Quick check</h2><p class="muted">10 XP for each one right on the first try.</p>${quizHTML(u)}</section>
+  ${u.challenges.length ? `<section id="sec-ch"><h2 class="sec-title">🛠️ Challenges</h2><p class="muted">Write the program, press <b>▶ Run</b> to watch it, then <b>✓ Check</b>. Your code is saved in this browser.</p>${u.challenges.map((c, i) => challengeHTML(c, i + 1)).join("")}</section>` : ""}
+  <div class="pager">${prev ? `<a class="btn ghost" href="#unit-${prev.num}">← ${prev.num}. ${prev.title}</a>` : `<a class="btn ghost" href="#home">← Home</a>`}
+  ${next ? `<a class="btn primary" href="#unit-${next.num}">${next.num}. ${next.title} →</a>` : `<a class="btn primary" href="#capstone">Capstone 🏆</a>`}</div>`;
+}
+function viewHome() {
+  const nextU = UNITS.find((u) => !unitProgress(u).complete);
+  const r = rankOf(S.xp), badges = allBadges();
+  return `
+  <section class="hero"><div class="hero-text">
+    <div class="eyebrow">CNC turning with a Fanuc control · no programming experience needed</div>
+    <h1>Turn <span>Quest</span></h1>
+    <p>Learn to read and write the G-code that runs a CNC lathe. Every unit has a short lesson, a quick check, and challenges you solve in a built-in simulator that draws your toolpath and catches crashes before they happen on a real machine.</p>
+    <p class="muted">No math required: every position is read off a grid.</p>
+    <div class="hero-cta"><a class="btn primary big" href="#unit-${nextU ? nextU.num : 1}">${S.xp ? "Continue" : "Start"}: Unit ${nextU ? nextU.num : 1} →</a><a class="btn ghost big" href="#cheatsheet">📋 Code cheat sheet</a></div>
+  </div></section>
+  <section class="stats">
+    <div class="stat"><div class="stat-big">${S.xp}</div><div><b>XP</b><small>${r.name}</small></div></div>
+    <div class="stat"><div class="stat-big">${UNITS.filter((u) => unitProgress(u).complete).length}/${UNITS.length}</div><div><b>Units</b><small>complete</small></div></div>
+    <div class="stat"><div class="stat-big">${Object.keys(S.badges).length}</div><div><b>Badges</b><small>of ${badges.length}</small></div></div>
+  </section>
+  <h2 class="sec-title">🗺️ The course</h2>
+  <div class="unit-grid">${UNITS.map((u) => { const p = unitProgress(u); return `
+    <a class="unit-card${p.complete ? " complete" : ""}" href="#unit-${u.num}"><div class="uc-top"><span class="uc-icon">${u.icon}</span><span class="uc-num">Unit ${u.num}</span>${p.complete ? `<span class="uc-badge">${u.badge.icon}</span>` : ""}</div>
+    <h3>${u.title}</h3><p>${u.blurb}</p><div class="prog"><div class="prog-bar"><div style="width:${p.pct}%"></div></div><span>${p.pct}%</span></div></a>`; }).join("")}
+    <a class="unit-card cap" href="#capstone"><div class="uc-top"><span class="uc-icon">🏆</span><span class="uc-num">Final</span></div><h3>Capstone</h3><p>Make a shoulder pin from scratch, fix a broken setup sheet, or plan your own bushing.</p></a>
+  </div>
+  <h2 class="sec-title">🏅 Badges</h2>
+  <div class="badges">${badges.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">📤 Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="13"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button>
+    <span id="reset-confirm" hidden>This erases all XP, badges and saved programs in this browser. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewCapstone() {
+  return `<section class="page-head"><div class="eyebrow">Final project</div><h2>🏆 Capstone</h2><p>Pick one, or do all three. Each one checks itself: the finished shape, the tools used and the safety habits.</p></section>
+  ${CAPSTONES.map((c) => challengeHTML(c, 0, "capstone")).join("")}`;
+}
+function viewPlayground() {
+  return `<section class="page-head"><div class="eyebrow">Sandbox</div><h2>🧪 Playground</h2><p>Try anything. Your program is saved in this browser.</p></section>
+  ${simHTML("playground", { starter: PLAYGROUND_START, saved: true, kind: "playground" })}`;
+}
+function viewCheat() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 Code cheat sheet</h2><p>The codes used in this course. Print it or keep it open in another tab.</p></section>
+  ${tableHTML({ head: ["Code", "What it does", "Example"], rows: CHEAT.map((r) => [`<code>${esc(r[0])}</code>`, r[1], `<code>${esc(r[2])}</code>`]) })}
+  <h2 class="sec-title">The program frame</h2>
+  <pre class="static">${hl(PLAYGROUND_START)}</pre>
+  <h2 class="sec-title">Ten habits</h2>
+  <ol class="habits">
+    <li>Decimal point on every X, Z, U, W, R and F.</li><li>G00 only in the air. G01 to touch metal.</li>
+    <li>X is a diameter. Z minus is toward the chuck.</li><li>Tool and offset match: T0101, T0202…</li>
+    <li>G50 speed limit before every G96.</li><li>Turret home (G28 U0. W0.) before every tool change.</li>
+    <li>Feed straight up off the part before rapiding back.</li><li>Drill only on the center line, with G97.</li>
+    <li>Chuck key out of the chuck, every time.</li><li>First run: SINGLE BLOCK on, rapid override low, hand on FEED HOLD.</li>
+  </ol>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem("tq.teacher") === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+  <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return viewTeacherInner();
+}
+function viewTeacherInner() {
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>Turn Quest is a self-paced introduction to CNC turning with a Fanuc-style lathe control for students with no programming background. Students learn by writing short programs in a browser simulator that shows the part from the side, removes metal as the tool cuts, and flags crashes.</p></section>
+  <div class="card prose">
+    <h3>Suggested pacing (about 8 class periods)</h3>
+    ${tableHTML({ head: ["Day", "Units", "Notes"], rows: [
+      ["1", "1 Meet the Lathe · 2 Control Panel", "Do these next to the real lathe if you can. Drill the chuck key rule."],
+      ["2", "3 Your First Program", "Big ideas: X is a diameter, T0101 tool/offset, the decimal point rule."],
+      ["3", "4 Facing and Turning", "The turning pattern (rapid down, feed along, feed up, rapid back) is reused everywhere."],
+      ["4", "5 Spindle Speed & Crashes", "G50 before G96. Crash Detective challenges make good warm-ups later too."],
+      ["5", "6 Chamfers, Tapers & Radii", "Expect G02/G03 mix-ups. In this side view G03 = rounded outside corner."],
+      ["6", "7 Grooves, Holes & Cutoff", "The groove tool's left-corner reference point is worth a demo on the machine."],
+      ["7", "8 Roughing Cycles", "Point out that U means different things on the two G71 lines."],
+      ["8", "Capstone", "Shoulder Pin is a good assessment: a whole program from a blank page."],
+    ]})}
+    <h3>What the simulator does</h3>
+    <ul>
+      <li>Reads a Fanuc-style turning subset (Group A style G codes): G00 G01 G02 G03 (R or I/K), G20 G28 G40 G50 G70 G71 G96 G97 G99, M03 M04 M05 M08 M09 M30, plus T (four digits) S F N, and U/W incremental moves.</li>
+      <li>Side view of a 2.0 in bar, face at Z0, chuck jaws at Z-3. The metal is removed as each tool cuts: turning insert, .125 groove/cutoff blade (left corner is the reference), 1/2 drill.</li>
+      <li>Stops with a CRASH for: G00 into the metal, cutting with the spindle stopped, hitting the chuck jaws, going past the center line, no tool or a mismatched offset (T0102), indexing the turret near the part, G96 near the center without G50, and drilling off center.</li>
+      <li>Warns on cuts deeper than .1 per side, groove tools moving sideways in the metal, large feeds and M04.</li>
+      <li>Flags every axis value without a decimal point.</li>
+      <li>Challenge checks compare the finished part to the dashed target shape, plus facing, holes, cutoff, tools used and required codes.</li>
+    </ul>
+    <h3>What it does not do</h3>
+    <ul>
+      <li>No tool nose radius compensation (G41/G42): the path is the tool tip.</li>
+      <li>No threading (G76/G92), no G72/G73/G74/G75 cycles, no tailstock or bar feeder.</li>
+      <li>Single fixed bar size (2.0 in), inches only, simplified home position and tool shapes. No real feeds and speeds checks.</li>
+    </ul>
+    <h3>Matching it to your machine</h3>
+    <ul>
+      <li>This course uses Fanuc Group A G codes (G99 feed per rev, G50 speed clamp). Some lathes use Group B or C (G95, G92). Check your control.</li>
+      <li>Panel button names vary by machine builder. Go over your machine's actual panel in Unit 2.</li>
+      <li>Your shop may use a different turret, tool numbers or a different groove-tool reference corner. Adjust the tool list to match.</li>
+      <li>Some controls are set up so <code>X2</code> means 2 inches (“calculator-style” decimal input). Keep teaching the decimal point anyway: it's always correct.</li>
+      <li>Program comments here are in normal case for easier reading. Older controls only accept uppercase comments, so convert before loading a program onto the machine.</li>
+      <li>Always prove out a student program on the real machine with SINGLE BLOCK and low rapid override, as taught in Unit 2.</li>
+    </ul>
+    <h3>Scoring and progress</h3>
+    <ul>
+      <li>Quiz: 10 XP on the first try. Drills: 40 XP. Challenge: 50 XP (25 if the solution was viewed first). Capstone: 150 XP.</li>
+      <li>Progress is saved in each student's browser and doesn't sync between devices. Students submit with <b>Home → Copy progress report</b>. It's self-reported, so also check the capstone on screen.</li>
+    </ul>
+    <h3>Hosting</h3>
+    <ul>
+      <li>One HTML file with no outside dependencies except optional web fonts. Works offline.</li>
+      <li><b>Hide solutions:</b> open the file in a text editor, find <code>const SHOW_SOLUTIONS = true;</code> and change it to <code>false</code>.</li>
+    </ul>
+    <h3>Change passcode</h3>
+    <p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p>
+  </div>`;
+}
+
+// ---------- report ----------
+function reportText() {
+  const el = $("#student-name");
+  if (el) { S.name = el.value.trim(); save(); }
+  const lines = [`TURN QUEST progress report: ${S.name || "(no name)"}`, `Date: ${new Date().toLocaleDateString()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
+  UNITS.forEach((u) => {
+    const qd = u.quiz.filter((q, i) => S.quiz[qid(u, i)]).length;
+    const cd = u.challenges.filter((c) => S.ch[c.id]).length;
+    const peek = u.challenges.filter((c) => S.chSol[c.id]).length;
+    lines.push(`Unit ${u.num} ${u.title}: quiz ${qd}/${u.quiz.length}` + (u.drill ? `, drill ${S.drill[u.drill] ? "done" : "not done"}` : "") +
+      (u.challenges.length ? `, challenges ${cd}/${u.challenges.length}${peek ? ` (${peek} solution viewed)` : ""}` : ""));
+  });
+  lines.push("");
+  CAPSTONES.forEach((c) => lines.push(`Capstone ${c.title}: ${S.ch[c.id] ? "done" : "not done"}${S.chSol[c.id] ? " (solution viewed)" : ""}`));
+  const b = allBadges().filter((x) => S.badges[x.id]).map((x) => x.name);
+  lines.push("", `Badges (${b.length}): ${b.join(", ") || "none yet"}`);
+  return lines.join("\n");
+}
+
+// ---------- events ----------
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem("tq.teacher", TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>turn-quest.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code> near the top of the script, and replace it with:</p><pre class="static">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line; return;
+  }
+  if (act === "copy-pass") { try { navigator.clipboard.writeText($("#pass-out").dataset.line).then(() => toast("Copied.", "")); } catch (err) {} return; }
+  if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem("tq.teacher"); } catch (err) {} route(); return; }
+  if (act === "run") runSim(id);
+  else if (act === "step") stepSim(id);
+  else if (act === "stop") rewind(id);
+  else if (act === "check") checkSim(id);
+  else if (act === "reset-code") { setCode(id, SIMS[id].starter); rewind(id); }
+  else if (act === "hint") {
+    const box = $(`[data-hints="${id}"]`), n = $$(".hint", box).length, h = SIMS[id].hints;
+    if (n >= h.length) { toast("No more hints. You've got this!", ""); return; }
+    const d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<b>Hint ${n + 1}/${h.length}:</b> ${h[n]}`; box.appendChild(d);
+  }
+  else if (act === "sol") {
+    const c = $(`[data-confirm="${id}"]`), pen = SIMS[id].kind === "challenge" && !S.ch[id] && !S.chSol[id];
+    c.innerHTML = `<span>${pen ? "Show the solution? This challenge will then be worth 25 XP instead of 50." : "Show the sample solution?"}</span><button class="btn primary sm" data-act="sol-yes" data-id="${id}">Show it</button><button class="btn ghost sm" data-act="sol-no" data-id="${id}">Keep trying</button>`;
+    c.hidden = false;
+  }
+  else if (act === "sol-no") $(`[data-confirm="${id}"]`).hidden = true;
+  else if (act === "sol-yes") {
+    $(`[data-confirm="${id}"]`).hidden = true;
+    if (!S.ch[id]) { S.chSol[id] = true; save(); }
+    const box = $(`[data-solution="${id}"]`);
+    box.innerHTML = `<div class="sol-head"><span>🔑 Sample solution</span><button class="btn ghost sm" data-act="sol-copy" data-id="${id}">Copy into editor</button></div><pre class="static">${hl(SIMS[id].solution)}</pre>`;
+    box.hidden = false;
+  }
+  else if (act === "sol-copy") setCode(id, SIMS[id].solution);
+  else if (act === "answer") {
+    const qId = b.dataset.qid, i = +b.dataset.i;
+    if (S.quiz[qId]) return;
+    const [uid, qn] = qId.split("-q"), u = UNITS.find((x) => x.id === uid), q = u.quiz[+qn];
+    const box = b.closest(".quiz"), why = $(".why", box);
+    if (i === q.a) {
+      b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+      const first = !S.quizMiss[qId];
+      S.quiz[qId] = first ? "first" : "later";
+      why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done");
+      save();
+      if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+    } else {
+      b.classList.add("wrong"); b.disabled = true; S.quizMiss[qId] = true; save();
+      why.innerHTML = "<b>Not quite.</b> Try another answer."; why.className = "why wrong"; why.hidden = false;
+    }
+  }
+  else if (act === "panel") panelClick(b.dataset.b);
+  else if (act === "panel-again") { PANEL.i = 0; $("#panel-fb").innerHTML = ""; panelRender(); }
+  else if (act === "pg-again") { PG.i = 0; PG.shown = null; $("#pg-fb").innerHTML = ""; pgRender(); }
+  else if (act === "jump") { const t = document.getElementById(b.dataset.to); if (t) t.scrollIntoView({ behavior: "smooth" }); }
+  else if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "copy-report") {
+    const txt = reportText(), box = $("#report-box"); box.value = txt; box.hidden = false;
+    try { navigator.clipboard.writeText(txt).then(() => toast("Report copied.", ""), () => { box.select(); toast("Select the text and copy it.", ""); }); }
+    catch (err) { box.select(); toast("Select the text and copy it.", ""); }
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); try { localStorage.removeItem(LS_KEY); } catch (err) {} renderHeader(); route(); toast("Progress reset.", ""); }
+});
+
+// ---------- header/nav/router ----------
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${r.name}</b><small>${S.xp} XP</small>`;
+  $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) {
+  const cur = (location.hash || "#home") === href;
+  return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`;
+}
+function renderNav() {
+  let h = navItem("#home", "🏠", "Home") + navItem("#cheatsheet", "📋", "Cheat Sheet") + `<div class="nav-sec">Units</div>`;
+  UNITS.forEach((u) => { const p = unitProgress(u); h += navItem(`#unit-${u.num}`, u.icon, `${u.num}. ${u.title}`, `<span class="ni-prog${p.complete ? " done" : ""}">${p.complete ? "✓" : p.pct + "%"}</span>`); });
+  h += `<div class="nav-sec">Build</div>` + navItem("#capstone", "🏆", "Capstone", CAPSTONES.some((c) => S.ch[c.id]) ? `<span class="ni-prog done">✓</span>` : "") + navItem("#playground", "🧪", "Playground");
+  h += `<div class="nav-sec">For teachers</div>` + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher Guide");
+  $("#nav").innerHTML = h;
+}
+function route() {
+  Object.keys(SIMS).forEach(stopAnim);
+  for (const k of Object.keys(SIMS)) delete SIMS[k];
+  const h = (location.hash || "#home").slice(1), m = h.match(/^unit-(\d+)$/);
+  let html;
+  if (m && UNITS[+m[1] - 1]) html = viewUnit(UNITS[+m[1] - 1]);
+  else if (h === "capstone") html = viewCapstone();
+  else if (h === "playground") html = viewPlayground();
+  else if (h === "cheatsheet") html = viewCheat();
+  else if (h === "teacher") html = viewTeacher();
+  else html = viewHome();
+  const main = $("#main");
+  main.innerHTML = html;
+  initSims(main);
+  if ($("#pg-cv")) initPointgame();
+  if ($("#panel-q")) { PANEL.i = 0; panelRender(); }
+  renderNav();
+  document.body.classList.remove("nav-open");
+  window.scrollTo(0, 0);
+}
+let resizeT = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    Object.keys(SIMS).forEach((id) => { const cv = $(`canvas[data-cv="${id}"]`); if (cv) { SIMS[id].G = setupCanvas(cv); drawSim(id); } });
+    const pc = $("#pg-cv"); if (pc) { PG.G = setupCanvas(pc); pgRender(); }
+  }, 150);
+});
+window.addEventListener("hashchange", route);
+renderHeader();
+route();
+checkBadges();
+})();
+
+</script>
+</body>
+</html>
