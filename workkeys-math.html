@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkKeys Applied Math Gap Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">WorkKeys <span>Applied Math</span></a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  WORKKEYS SHARED — medal art, level labels, figure builders
+// ============================================================
+const MEDAL_HERO = `<svg viewBox="0 0 300 300" class="medal" aria-hidden="true"><defs>
+<linearGradient id="md-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#f4c430"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+<linearGradient id="md-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c5282"/><stop offset="1" stop-color="#1f3a5f"/></linearGradient></defs>
+<path d="M92 10 L140 10 L170 120 L122 120 Z" fill="url(#md-r)"/><path d="M208 10 L160 10 L130 120 L178 120 Z" fill="#c2412d"/>
+<g class="md-spin"><circle cx="150" cy="190" r="92" fill="url(#md-g)" stroke="#8a6200" stroke-width="5"/>
+<circle cx="150" cy="190" r="72" fill="none" stroke="#8a6200" stroke-width="3" stroke-dasharray="6 6"/>
+<path d="M150 136 L164 172 L203 174 L172 198 L183 236 L150 214 L117 236 L128 198 L97 174 L136 172 Z" fill="#fff8d6" stroke="#8a6200" stroke-width="4" stroke-linejoin="round"/>
+<path d="M92 160 Q110 118 150 112" fill="none" stroke="#fffbe6" stroke-width="6" opacity=".7" stroke-linecap="round"/></g></svg>`;
+const WK_TAG = { 3: "Bronze level", 4: "Silver level", 5: "Gold level", 6: "Platinum level", 7: "Highest level" };
+const WK_CSS = `.medal { display: block; width: 100%; height: auto; overflow: visible; }
+.medal .md-spin { transform-box: fill-box; transform-origin: center; animation: md-wobble 1.6s ease-in-out infinite alternate 1s; }
+@keyframes md-wobble { from { transform: rotate(-6deg) scale(.98); } to { transform: rotate(6deg) scale(1.04); } }
+.cele-lob:has(.medal) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(244,196,48,.55)); }
+@media (prefers-reduced-motion: reduce) { .medal .md-spin { animation: none; } }`;
+const WK_TIPS_COMMON = [
+  ["The levels build on each other", "Questions run from Level 3 (easiest) to Level 7 (hardest). Each level includes the skills below it, so close the lowest gaps on your map first."],
+  ["Don't leave anything blank", "Your score counts right answers only. There's no penalty for guessing, so answer every question, even if you have to guess at the end."],
+  ["Watch the clock", "Each test is 55 minutes. If a question is taking too long, make your best guess, flag it if you can, and move on. Easier points may be waiting further on."],
+  ["Read the question before the material", "Know what you're looking for first. Then go back to the chart, document or problem and hunt for exactly that."],
+];
+// ---- figure builders: all original, made-up workplace data ----
+const fesc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function tbl(title, head, rows, note) {
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>${note ? `<div class="small muted" style="margin-top:6px">${note}</div>` : ""}</div>`;
+}
+const PAL = ["#2c5282", "#e8a33d", "#1f8a52", "#c2412d", "#7b5ea7", "#4a9fb5"];
+function axisFrame(W, H, L, T, R, B, ymax, step, unit, side, ymin) {
+  ymin = ymin || 0; let g = "";
+  for (let v = ymin; v <= ymax + 1e-9; v += step) {
+    const y = T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+    g += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#e3ded2"/><text x="${side === "r" ? W - R + 6 : L - 6}" y="${y + 4}" font-size="12" text-anchor="${side === "r" ? "start" : "end"}" fill="#4a5568">${+v.toFixed(2)}${unit || ""}</text>`;
+  }
+  return g;
+}
+function bar(title, labels, values, o) {
+  o = o || {}; const W = 540, H = 280, L = 56, T = 16, R = 12, B = 46, ymax = o.ymax || Math.max(...values) * 1.15, step = o.step || ymax / 5;
+  const bw = (W - L - R) / labels.length;
+  let g = axisFrame(W, H, L, T, R, B, ymax, step, o.unit);
+  labels.forEach((lab, i) => {
+    const v = values[i], h = (H - T - B) * v / ymax, x = L + i * bw + bw * 0.18, y = H - B - h;
+    g += `<rect x="${x}" y="${y}" width="${bw * 0.64}" height="${h}" fill="${(o.colors && o.colors[i]) || o.color || PAL[0]}" rx="2"/>`;
+    if (o.labels !== false) g += `<text x="${x + bw * 0.32}" y="${y - 5}" font-size="12" text-anchor="middle" fill="#1d2433">${o.fmt ? o.fmt(v) : v}</text>`;
+    g += `<text x="${x + bw * 0.32}" y="${H - B + 17}" font-size="12" text-anchor="middle" fill="#1d2433">${fesc(lab)}</text>`;
+  });
+  if (o.xtitle) g += `<text x="${(W + L) / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="#4a5568">${o.xtitle}</text>`;
+  if (o.ytitle) g += `<text x="14" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(-90 14 ${(H - B + T) / 2})">${o.ytitle}</text>`;
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "bar chart")}">${g}<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#4a5568"/></svg>${o.note ? `<div class="small muted">${o.note}</div>` : ""}</div>`;
+}
+function line(title, labels, series, o) {
+  o = o || {}; const W = 560, H = 290, L = 56, T = 16, R = o.y2 ? 56 : 30, B = 58;
+  const ymax = o.ymax, step = o.step || ymax / 5, n = labels.length, xAt = (i) => L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1));
+  const y0 = o.ymin || 0;
+  let g = axisFrame(W, H, L, T, R, B, ymax, step, o.unit, "", y0);
+  if (o.y2) g += axisFrame(W, H, L, T, R, B, o.y2.ymax, o.y2.step, o.y2.unit, "r").replace(/<line[^>]*\/>/g, "");
+  labels.forEach((lab, i) => { g += `<text x="${xAt(i)}" y="${H - B + 17}" font-size="12" text-anchor="middle" fill="#1d2433">${fesc(lab)}</text>`; });
+  series.forEach((s, k) => {
+    const c = s.color || PAL[k], mx = s.right ? o.y2.ymax : ymax, mn = s.right ? 0 : y0, yAt = (v) => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+    if (s.bars) { const bw = (W - L - R) / n * 0.5; s.vals.forEach((v, i) => { g += `<rect x="${xAt(i) - bw / 2}" y="${yAt(v)}" width="${bw}" height="${H - B - yAt(v)}" fill="${c}" opacity=".55"/>`; }); }
+    else { g += `<polyline fill="none" stroke="${c}" stroke-width="3" points="${s.vals.map((v, i) => `${xAt(i)},${yAt(v)}`).join(" ")}" ${s.dash ? 'stroke-dasharray="7 5"' : ""}/>`;
+      s.vals.forEach((v, i) => { g += `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="3.5" fill="${c}"/>`; if (o.points) g += `<text x="${xAt(i)}" y="${(() => { const ot = series.find((x, j) => j !== k && !x.bars && !x.right); const up = ot ? v >= ot.vals[i] : true; return up ? yAt(v) - 8 : yAt(v) + 17; })()}" font-size="11" text-anchor="middle" fill="${c}">${v}</text>`; }); }
+  });
+  const lg = series.map((s, k) => `<tspan fill="${s.color || PAL[k]}">■</tspan> ${fesc(s.name)}`).join("   ");
+  g += `<text x="${(W) / 2}" y="${H - 14}" font-size="12.5" text-anchor="middle" fill="#1d2433">${lg}</text>`;
+  if (o.ytitle) g += `<text x="14" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(-90 14 ${(H - B + T) / 2})">${o.ytitle}</text>`;
+  if (o.y2 && o.y2.title) g += `<text x="${W - 10}" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(90 ${W - 10} ${(H - B + T) / 2})">${o.y2.title}</text>`;
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "line chart")}">${g}<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#4a5568"/></svg>${o.note ? `<div class="small muted">${o.note}</div>` : ""}</div>`;
+}
+function pie(title, slices, o) {
+  o = o || {}; const W = 520, H = 240, cx = 120, cy = 120, r = 100, tot = slices.reduce((a, s) => a + s[1], 0);
+  let a = -Math.PI / 2, g = "";
+  slices.forEach(([lab, v], i) => {
+    const a2 = a + 2 * Math.PI * v / tot, big = a2 - a > Math.PI ? 1 : 0, c = PAL[i % PAL.length];
+    g += `<path d="M${cx},${cy} L${cx + r * Math.cos(a)},${cy + r * Math.sin(a)} A${r},${r} 0 ${big} 1 ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    g += `<rect x="250" y="${28 + i * 30}" width="16" height="16" fill="${c}"/><text x="274" y="${41 + i * 30}" font-size="14" fill="#1d2433">${fesc(lab)}: ${o.fmt ? o.fmt(v) : v}</text>`;
+    a = a2;
+  });
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "pie chart")}">${g}</svg></div>`;
+}
+function flow(title, steps) {
+  // steps: array of strings; "?" draws an empty box. Arrows between, wrapping in rows of 3.
+  const per = 3, bw = 150, bh = 56, gx = 34, gy = 34, W = per * bw + (per - 1) * gx + 20, rows = Math.ceil(steps.length / per), H = rows * bh + (rows - 1) * gy + 20;
+  let g = "";
+  steps.forEach((s, i) => {
+    const r = Math.floor(i / per), c = r % 2 ? per - 1 - (i % per) : i % per, x = 10 + c * (bw + gx), y = 10 + r * (bh + gy), miss = s === "?";
+    g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="9" fill="${miss ? "#fff7e6" : "#eef3fa"}" stroke="${miss ? "#e8a33d" : "#2c5282"}" stroke-width="2" ${miss ? 'stroke-dasharray="6 4"' : ""}/>`;
+    const words = (miss ? "?  ?  ?" : s).split(" "), lines = []; let cur = "";
+    words.forEach((w) => { if ((cur + " " + w).trim().length > 19) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }); lines.push(cur);
+    lines.forEach((ln, k) => { g += `<text x="${x + bw / 2}" y="${y + bh / 2 + 5 + (k - (lines.length - 1) / 2) * 16}" font-size="13" text-anchor="middle" fill="#1d2433" font-weight="${miss ? 700 : 400}">${fesc(ln)}</text>`; });
+    if (i < steps.length - 1) {
+      const r2 = Math.floor((i + 1) / per);
+      if (r2 === r) { const dir = r % 2 ? -1 : 1, x1 = dir > 0 ? x + bw : x, x2 = x1 + dir * gx; g += `<line x1="${x1}" y1="${y + bh / 2}" x2="${x2 - dir * 6}" y2="${y + bh / 2}" stroke="#4a5568" stroke-width="2"/><path d="M${x2},${y + bh / 2} l${-dir * 9},-5 v10 z" fill="#4a5568"/>`; }
+      else { g += `<line x1="${x + bw / 2}" y1="${y + bh}" x2="${x + bw / 2}" y2="${y + bh + gy - 6}" stroke="#4a5568" stroke-width="2"/><path d="M${x + bw / 2},${y + bh + gy} l-5,-9 h10 z" fill="#4a5568"/>`; }
+    }
+  });
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "flowchart")}">${g}</svg></div>`;
+}
+const doc = (html) => `<div class="fig doc">${html}</div>`;
+
+const CFG = {
+  key: "wkam", code: "WA1", file: "workkeys-math.html", calc: true,
+  domWord: "Level", objWord: "skill", objWordCap: "Skill", trapWord: "Common mistakes",
+  domLabel: (d) => `Level ${d.n}`, domTag: (d) => WK_TAG[d.n], navName: (d) => `Level ${d.n}: ${d.name}`,
+  examLine: "The ACT WorkKeys Applied Math test: 34 questions in 55 minutes, five answer choices each. A calculator is allowed and a formula sheet is provided. Scores are reported as levels 3 to 7 (plus below 3).",
+  checkupNote: `<p class="small muted">Use the 🧮 calculator (bottom left) and the 📐 formula sheet, just like on the real test.</p>`,
+  allGreen: `<p>Take ACT's official WorkKeys practice tests to work on speed, then schedule the real test. Redo the mastery check for any skill that slips.</p>`,
+  hero: MEDAL_HERO, pet: null, css: WK_CSS,
+  winAll: ["APPLIED MATH: ALL GREEN", "Every skill from Level 3 to Level 7 is known or mastered. You're ready for timed practice tests."],
+  winDom: (d) => [`LEVEL ${d.n} CONQUERED`, `Every Level ${d.n} skill is green. ${d.n < 7 ? `On to Level ${d.n + 1}.` : "That's the top level."}`],
+  winObj: "SKILL MASTERED",
+  extraNav: `<a href="#formulas" class="nav-item"><span class="ni-icon">📐</span><span>Formula sheet</span></a>`,
+  pages: { formulas: () => `<section class="page-head"><div class="eyebrow">Reference</div><h2>📐 Formula sheet</h2><p>A practice sheet like the one you get on test day: conversions and shape formulas. You don't have to memorize these, but you do have to know when to use them.</p></section><div class="card prose">${FORMULA_SHEET}</div>` },
+  teacherIntro: "See exactly which WorkKeys Applied Math skills each learner is missing, level by level, then let them close those gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of the 19 skills (38 total), done one level at a time (5–15 minutes each). Every learner gets the same questions, so results compare fairly. An "I don't know" button keeps learners from guessing past gaps.</li>
+      <li><b>Map:</b> each skill becomes <b>Gap</b> (0 of 2), <b>Shaky</b> (1 of 2) or <b>Knows it</b> (2 of 2).</li>
+      <li><b>Study path:</b> gaps first, lowest level first, because the levels build on each other.</li>
+      <li><b>Lessons:</b> a plain-language method with a worked example, flip cards, common mistakes, and a mastery check (80% turns the tile green).</li>
+      <li><b>Tools:</b> an on-screen calculator and a practice formula sheet, like the real test.</li></ol>
+    <h3>How levels connect to the NCRC</h3>
+    <p>The WorkKeys National Career Readiness Certificate level is set by the <b>lowest</b> of a learner's Applied Math, Graphic Literacy and Workplace Documents levels: all 3s or higher = Bronze, 4s = Silver, 5s = Gold, 6s = Platinum. The level tags on this map follow that pattern.</p>
+    <h3>Suggested plan</h3><ol>
+      <li>First session: learners do the check-up for Levels 3–5 (and 6–7 if they're doing well) and send their code.</li>
+      <li>Paste the codes here. Teach the top rows of <b>Teach these first</b> to the group.</li>
+      <li>Learners work their own study path. Collect new codes each week.</li>
+      <li>When a learner's map is green through their target level, move to ACT's official practice tests.</li></ol>
+    <h3>Accuracy notes</h3><ul>
+      <li>Skills follow ACT's public descriptions of the Applied Math levels. All questions, the formula sheet and the examples are original. They are not real WorkKeys items.</li>
+      <li>Two questions per skill is a quick screen, not a level score. Only the real test gives an official level.</li>
+      <li>Answers use π ≈ 3.14, as on the formula sheet.</li>
+      <li>Codes are a light check-sum, not real security.</li></ul>`,
+};
+
+// ============================================================
+//  WORKKEYS APPLIED MATH PRACTICE BANK — original questions written to
+//  ACT's public level descriptions. Not actual WorkKeys items.
+//  q(skill, question, [correct, 4 wrong], explanation, {chk: expression that equals the answer})
+//  The first two questions of each skill are the check-up questions.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "m" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+
+// ---------------- 3.1 ----------------
+q("3.1", "A warehouse had 1,250 boxes of gloves. A shipment of 375 boxes went out today. How many boxes are left?",
+  ["875", "1,625", "925", "775", "975"], "Left means subtract: 1,250 − 375 = 875.", { chk: "1250-375" });
+q("3.1", "A cooler reads −8°F. After the door is left open, the temperature rises 21 degrees. What does it read now?",
+  ["13°F", "29°F", "−29°F", "−13°F", "21°F"], "A rise means add: −8 + 21 = 13.", { chk: "-8+21" });
+q("3.1", "Each case holds 36 cans. How many cans are in 14 full cases?",
+  ["504", "50", "468", "540", "432"], "Know one case, want many: multiply. 36 × 14 = 504.", { chk: "36*14" });
+q("3.1", "A crew of 6 workers shares 168 service calls equally. How many calls does each worker get?",
+  ["28", "162", "174", "1,008", "26"], "Share equally means divide: 168 ÷ 6 = 28.", { chk: "168/6" });
+q("3.1", "A company's account balance is −$215. A payment of $480 comes in. What is the new balance?",
+  ["$265", "$695", "−$695", "−$265", "$480"], "Add the payment: −215 + 480 = 265.", { chk: "-215+480" });
+
+// ---------------- 3.2 ----------------
+q("3.2", "A customer buys items costing $6.49, $3.25 and $11.80. She pays with a $50 bill. How much change should she get?",
+  ["$28.46", "$21.54", "$38.46", "$28.56", "$31.71"], "Total: 6.49 + 3.25 + 11.80 = 21.54. Change: 50 − 21.54 = 28.46.", { chk: "50-(6.49+3.25+11.80)" });
+q("3.2", "A job took 2 hours and 45 minutes. How many hours is that, written as a decimal?",
+  ["2.75 hours", "2.45 hours", "2.5 hours", "3.45 hours", "2.70 hours"], "45 minutes is 3/4 of an hour = 0.75. So 2.75 hours.", { chk: "2+45/60" });
+q("3.2", "Lunch for the crew costs $37.65. You pay with two $20 bills. How much change do you get?",
+  ["$2.35", "$3.35", "$2.65", "$17.65", "$12.35"], "2 × 20 = 40. 40 − 37.65 = 2.35.", { chk: "40-37.65" });
+q("3.2", "You buy a hammer for $14.99, a tape measure for $8.50 and a box of nails for $4.75. What is the total before tax?",
+  ["$28.24", "$27.24", "$23.49", "$19.74", "$28.14"], "14.99 + 8.50 + 4.75 = 28.24.", { chk: "14.99+8.50+4.75" });
+q("3.2", "A customer owes $63.20 and hands you $100. How much change is due?",
+  ["$36.80", "$37.80", "$46.80", "$36.20", "$163.20"], "100 − 63.20 = 36.80.", { chk: "100-63.20" });
+
+// ---------------- 3.3 ----------------
+q("3.3", "A drill bit is 3/8 inch. What is that as a decimal?",
+  ["0.375 inch", "0.38 inch", "2.667 inches", "0.83 inch", "0.035 inch"], "3 ÷ 8 = 0.375.", { chk: "3/8" });
+q("3.3", "A quality report says 0.04 of the parts were rejected. What percent is that?",
+  ["4%", "0.04%", "40%", "0.4%", "400%"], "Decimal to percent: × 100. 0.04 × 100 = 4%.", { chk: "0.04*100" });
+q("3.3", "A gauge shows a tank is 3/4 full. What percent full is it?",
+  ["75%", "34%", "43%", "25%", "70%"], "3/4 = 0.75 = 75%.", { chk: "3/4*100" });
+q("3.3", "Which decimal equals 1/5?",
+  ["0.2", "0.15", "0.5", "5.0", "0.25"], "1 ÷ 5 = 0.2.", { chk: "1/5" });
+q("3.3", "A shift is 30 minutes shorter than normal. What fraction of an hour is 30 minutes?",
+  ["1/2", "1/3", "3/10", "1/4", "3/4"], "30 of 60 minutes = 1/2.");
+
+// ---------------- 4.1 ----------------
+q("4.1", "Bolts come 50 to a box. You have 1,000 bolts to pack and have already filled 13 boxes. How many more boxes will you fill?",
+  ["7", "20", "650", "987", "350"], "Packed: 13 × 50 = 650. Left: 1,000 − 650 = 350 bolts. Boxes: 350 ÷ 50 = 7.", { chk: "(1000-13*50)/50" });
+q("4.1", "A technician earns $22 an hour and works 6 hours on Monday and 8 hours on Tuesday. How much does she earn for the two days?",
+  ["$308", "$176", "$132", "$154", "$36"], "Hours: 6 + 8 = 14. Pay: 14 × 22 = 308.", { chk: "(6+8)*22" });
+q("4.1", "A cold storage room is at −12°F. It warms 4 degrees each hour for 5 hours. What is the temperature then?",
+  ["8°F", "−32°F", "−8°F", "20°F", "−7°F"], "Total rise: 4 × 5 = 20. −12 + 20 = 8.", { chk: "-12+4*5" });
+q("4.1", "You order 4 boxes of gloves at $18 each and pay with a $100 bill. How much change do you get?",
+  ["$28", "$72", "$82", "$18", "$38"], "Cost: 4 × 18 = 72. Change: 100 − 72 = 28.", { chk: "100-4*18" });
+q("4.1", "A roll holds 150 feet of tape. Each package uses 4 feet. After 23 packages, how many feet are left on the roll?",
+  ["58 feet", "92 feet", "127 feet", "146 feet", "37 feet"], "Used: 23 × 4 = 92. Left: 150 − 92 = 58.", { chk: "150-23*4" });
+
+// ---------------- 4.2 ----------------
+q("4.2", "Over 5 days, a worker made these numbers of sales calls: 12, 9, 15, 10 and 14. What is the average per day?",
+  ["12", "60", "15", "11", "13"], "Sum = 60. 60 ÷ 5 = 12.", { chk: "(12+9+15+10+14)/5" });
+q("4.2", "Four samples weighed 2.4 lb, 2.9 lb, 3.1 lb and 2.6 lb. What is the average weight?",
+  ["2.75 lb", "11 lb", "2.85 lb", "2.6 lb", "3.67 lb"], "Sum = 11.0. 11 ÷ 4 = 2.75.", { chk: "(2.4+2.9+3.1+2.6)/4" });
+q("4.2", "A store's daily sales were $820, $940, $760, $1,010, $870 and $900. What was the average daily sales?",
+  ["$883.33", "$885.00", "$5,300", "$1,060", "$870"], "Sum = 5,300. 5,300 ÷ 6 ≈ 883.33.", { chk: "5300/6" });
+q("4.2", "A machine produced 48, 0, 52 and 50 parts in four hours (it was down for repair in the second hour). What was the average per hour?",
+  ["37.5 parts", "50 parts", "150 parts", "48 parts", "25 parts"], "Sum = 150. Divide by 4 hours, including the zero: 37.5.", { chk: "150/4" });
+q("4.2", "Three trucks drove 214 miles, 186 miles and 230 miles. What is the average distance?",
+  ["210 miles", "630 miles", "200 miles", "220 miles", "315 miles"], "Sum = 630. 630 ÷ 3 = 210.", { chk: "630/3" });
+
+// ---------------- 4.3 ----------------
+q("4.3", "A labeling machine labels 24 bottles per minute. How many minutes will it take to label 840 bottles?",
+  ["35 minutes", "20,160 minutes", "864 minutes", "816 minutes", "40 minutes"], "Know total, want time: 840 ÷ 24 = 35.", { chk: "840/24" });
+q("4.3", "A cleaning mix uses 1 part concentrate to 6 parts water. How much concentrate goes with 9 gallons of water?",
+  ["1.5 gallons", "54 gallons", "6 gallons", "15 gallons", "0.67 gallon"], "9 ÷ 6 = 1.5 batches, so 1.5 parts of concentrate.", { chk: "9/6" });
+q("4.3", "A delivery driver averages 45 miles per hour. How far does she drive in 3 hours?",
+  ["135 miles", "15 miles", "48 miles", "42 miles", "180 miles"], "Rate × time = 45 × 3 = 135.", { chk: "45*3" });
+q("4.3", "The ratio of supervisors to workers on a site must be 1 to 8. How many supervisors are needed for 56 workers?",
+  ["7", "8", "448", "64", "6"], "56 ÷ 8 = 7.", { chk: "56/8" });
+q("4.3", "A printer uses 3 cartridges every 2 weeks. How many cartridges will it use in 10 weeks?",
+  ["15", "6", "30", "60", "20"], "10 weeks = 5 two-week periods. 5 × 3 = 15.", { chk: "10/2*3" });
+
+// ---------------- 4.4 ----------------
+q("4.4", "A worker cuts 3/8 inch off one side of a board and 1/8 inch off the other. How much was cut off in total?",
+  ["1/2 inch", "4/16 inch", "3/64 inch", "1/4 inch", "5/8 inch"], "3/8 + 1/8 = 4/8 = 1/2.");
+q("4.4", "Each shelf needs a 2 3/4-foot board. How many feet of board are needed for 8 shelves?",
+  ["22 feet", "16.75 feet", "16 feet", "21.5 feet", "24 feet"], "2 3/4 = 2.75. 2.75 × 8 = 22.", { chk: "2.75*8" });
+q("4.4", "A pipe is 15/16 inch long after trimming 5/16 inch. How long was it before?",
+  ["1 1/4 inches", "10/16 inch", "5/8 inch", "1 inch", "1 1/16 inches"], "15/16 + 5/16 = 20/16 = 1 4/16 = 1 1/4.");
+q("4.4", "A recipe batch uses 1 1/2 pounds of flour. How much flour for 6 batches?",
+  ["9 pounds", "6.5 pounds", "7.5 pounds", "8 pounds", "6.3 pounds"], "1.5 × 6 = 9.", { chk: "1.5*6" });
+q("4.4", "A tank is 1/2 full. Then 0.25 of the tank's capacity is added. How full is it now?",
+  ["75%", "50.25%", "52.5%", "27%", "60%"], "0.5 + 0.25 = 0.75 = 75%.", { chk: "75" });
+
+// ---------------- 5.1 ----------------
+q("5.1", "A $85 tool is on sale for 20% off. What is the sale price?",
+  ["$68.00", "$17.00", "$65.00", "$102.00", "$84.80"], "Pay 80%: 85 × 0.80 = 68.", { chk: "85*0.8" });
+q("5.1", "A shop buys a part for $40 and marks it up 35% to sell. What is the selling price?",
+  ["$54.00", "$14.00", "$75.00", "$26.00", "$41.40"], "40 × 1.35 = 54.", { chk: "40*1.35" });
+q("5.1", "A purchase is $64.00 before tax. Sales tax is 7.5%. What is the total?",
+  ["$68.80", "$4.80", "$71.50", "$64.48", "$69.00"], "64 × 1.075 = 68.80.", { chk: "64*1.075" });
+q("5.1", "A $250 heater is 15% off, and then 6% sales tax is added to the sale price. What is the final price?",
+  ["$225.25", "$227.50", "$212.50", "$247.50", "$237.50"], "Sale: 250 × 0.85 = 212.50. With tax: 212.50 × 1.06 = 225.25.", { chk: "250*0.85*1.06" });
+q("5.1", "A server's tip is 18% of a $72.50 bill. How much is the tip?",
+  ["$13.05", "$4.03", "$85.55", "$1.31", "$18.00"], "72.50 × 0.18 = 13.05.", { chk: "72.5*0.18" });
+
+// ---------------- 5.2 ----------------
+q("5.2", "A cable is 7 feet 4 inches long. How many inches is that?",
+  ["88 inches", "74 inches", "84 inches", "11 inches", "92 inches"], "7 × 12 = 84, plus 4 = 88.", { chk: "7*12+4" });
+q("5.2", "A tank holds 26 quarts. How many gallons is that?",
+  ["6.5 gallons", "104 gallons", "6.25 gallons", "13 gallons", "8.67 gallons"], "Small → big: divide. 26 ÷ 4 = 6.5.", { chk: "26/4" });
+q("5.2", "Two shifts last 3 hours 50 minutes and 2 hours 25 minutes. What is the total time?",
+  ["6 hours 15 minutes", "5 hours 75 minutes", "5 hours 15 minutes", "6 hours 25 minutes", "6 hours 5 minutes"], "Minutes: 50 + 25 = 75 = 1 h 15 min. Hours: 3 + 2 + 1 = 6. Total 6 h 15 min.");
+q("5.2", "A shipment weighs 45 kilograms. About how many pounds is that? (1 kilogram ≈ 2.2 pounds)",
+  ["99 pounds", "20.5 pounds", "47.2 pounds", "90 pounds", "42.8 pounds"], "Multiply: 45 × 2.2 = 99.", { chk: "45*2.2" });
+q("5.2", "Two boards are 2 1/4 feet and 1 2/3 feet long. About how long are they together?",
+  ["3.92 feet", "3.6 feet", "3.33 feet", "4.25 feet", "3.25 feet"], "2.25 + 1.667 ≈ 3.92 feet.", { chk: "2.25+5/3" });
+
+// ---------------- 5.3 ----------------
+q("5.3", "A rectangular yard is 40 feet by 25 feet. How many feet of fencing go all the way around it?",
+  ["130 feet", "1,000 feet", "65 feet", "105 feet", "260 feet"], "Perimeter: 2 × 40 + 2 × 25 = 130.", { chk: "2*40+2*25" });
+q("5.3", "A circular table top is 4 feet across. What is its area? (π ≈ 3.14)",
+  ["12.56 square feet", "50.24 square feet", "12.56 feet", "25.12 square feet", "6.28 square feet"], "Radius = 2. 3.14 × 2 × 2 = 12.56 square feet. (50.24 uses the diameter by mistake.)", { chk: "3.14*2*2" });
+q("5.3", "How much carpet is needed to cover a 15 ft by 12 ft room?",
+  ["180 square feet", "54 square feet", "27 square feet", "90 square feet", "160 square feet"], "Area: 15 × 12 = 180.", { chk: "15*12" });
+q("5.3", "A round tank has a diameter of 6 feet. How far is it around the tank? (π ≈ 3.14)",
+  ["18.84 feet", "28.26 feet", "9.42 feet", "113.04 feet", "37.68 feet"], "Circumference = 3.14 × 6 = 18.84.", { chk: "3.14*6" });
+q("5.3", "A triangular sign has a base of 30 inches and a height of 24 inches. What is its area?",
+  ["360 square inches", "720 square inches", "54 square inches", "84 square inches", "27 square inches"], "½ × 30 × 24 = 360.", { chk: "0.5*30*24" });
+
+// ---------------- 5.4 ----------------
+q("5.4", "Gloves cost $9.60 for a box of 12 pairs or $22.50 for a box of 30 pairs. Which is the better buy, and what is its price per pair?",
+  ["30-pair box, $0.75 per pair", "12-pair box, $0.80 per pair", "30-pair box, $0.80 per pair", "12-pair box, $0.75 per pair", "They cost the same per pair"], "9.60 ÷ 12 = 0.80. 22.50 ÷ 30 = 0.75. The 30-pair box is cheaper per pair.");
+q("5.4", "A worker found the area of a 12 ft by 9 ft room. Step 1: 12 + 9 = 21. Step 2: 21 × 2 = 42. Step 3: answer 42 square feet. Where is the first mistake?",
+  ["Step 1: area is length × width", "Step 2: 21 should be divided by 2", "Step 3: the units should be feet", "There is no mistake", "Step 2: 21 × 2 is 44"], "Area = 12 × 9 = 108. Adding the sides started the error in step 1.");
+q("5.4", "Supplier A sells a part for $3.40 each plus $25 shipping. Supplier B sells it for $3.90 each with free shipping. For 40 parts, which is cheaper?",
+  ["Supplier B, $156", "Supplier A, $161", "Supplier A, $136", "Supplier B, $161", "They cost the same"], "A: 40 × 3.40 + 25 = 161. B: 40 × 3.90 = 156. B is cheaper at $156.");
+q("5.4", "Cleaner is $4.80 for a 32-oz bottle or $13.50 for a 1-gallon (128-oz) jug. What is the lower price per ounce?",
+  ["About $0.105 per ounce (the jug)", "About $0.15 per ounce (the bottle)", "About $0.105 per ounce (the bottle)", "$0.15 per ounce (the jug)", "$0.42 per ounce (the jug)"], "Bottle: 4.80 ÷ 32 = 0.15. Jug: 13.50 ÷ 128 ≈ 0.105. The jug is cheaper per ounce.");
+q("5.4", "To find 15% of $60, a clerk did: Step 1: 15 ÷ 100 = 1.5. Step 2: 1.5 × 60 = 90. Where is the first mistake?",
+  ["Step 1: 15 ÷ 100 is 0.15", "Step 2: should add instead of multiply", "Step 2: 1.5 × 60 is 9", "There is no mistake", "Step 1: should divide 100 by 15"], "15 ÷ 100 = 0.15, and 0.15 × 60 = $9.");
+
+// ---------------- 6.1 ----------------
+q("6.1", "After a 20% discount, a saw costs $96. What was the original price?",
+  ["$120.00", "$115.20", "$76.80", "$116.00", "$100.00"], "$96 is 80% of the original. 96 ÷ 0.80 = 120.", { chk: "96/0.8" });
+q("6.1", "Monthly orders went from 250 to 290. What was the percent increase?",
+  ["16%", "40%", "13.8%", "14%", "86%"], "(290 − 250) ÷ 250 = 40 ÷ 250 = 0.16 = 16%.", { chk: "(290-250)/250*100" });
+q("6.1", "A total of $91.80 includes 8% sales tax. What was the price before tax?",
+  ["$85.00", "$84.46", "$99.14", "$83.80", "$90.00"], "91.80 ÷ 1.08 = 85.", { chk: "91.80/1.08" });
+q("6.1", "A plant cut its energy use from 4,800 kWh to 4,080 kWh. By what percent did it fall?",
+  ["15%", "17.6%", "72%", "85%", "7.2%"], "(4,800 − 4,080) ÷ 4,800 = 720 ÷ 4,800 = 0.15.", { chk: "720/4800*100" });
+q("6.1", "A part sells for $58.50 after a 30% markup on its cost. What was the cost?",
+  ["$45.00", "$40.95", "$41.50", "$76.05", "$43.88"], "58.50 ÷ 1.30 = 45.", { chk: "58.5/1.3" });
+
+// ---------------- 6.2 ----------------
+q("6.2", "A pump moves 2.5 cubic feet of water per minute. How many gallons is that per hour? (1 cubic foot ≈ 7.48 gallons)",
+  ["1,122 gallons", "18.7 gallons", "150 gallons", "448.8 gallons", "1,346.4 gallons"], "2.5 × 7.48 = 18.7 gal/min. × 60 = 1,122 gal/hr.", { chk: "2.5*7.48*60" });
+q("6.2", "A packing line fills 52 cases an hour. How many hours will 1,092 cases take?",
+  ["21 hours", "18.2 hours", "56,784 hours", "20 hours", "26 hours"], "1,092 ÷ 52 = 21.", { chk: "1092/52" });
+q("6.2", "A conveyor moves 90 feet per minute. How many miles is that per hour? (1 mile = 5,280 feet)",
+  ["About 1.02 miles", "About 0.017 mile", "5,400 miles", "About 58.7 miles", "About 1.5 miles"], "90 × 60 = 5,400 ft/hr. 5,400 ÷ 5,280 ≈ 1.02 miles.", { chk: "90*60/5280" });
+q("6.2", "A worker assembles 14 units an hour and works 7.5-hour shifts. How many full shifts to finish an order of 525 units?",
+  ["5 shifts", "37.5 shifts", "4 shifts", "105 shifts", "6 shifts"], "Per shift: 14 × 7.5 = 105. 525 ÷ 105 = 5.", { chk: "525/(14*7.5)" });
+q("6.2", "A recipe calls for 1.5 liters of coolant per machine. How many gallons for 12 machines? (1 liter ≈ 0.264 gallon)",
+  ["About 4.75 gallons", "About 68.2 gallons", "18 gallons", "About 0.4 gallon", "About 3.17 gallons"], "1.5 × 12 = 18 liters. 18 × 0.264 ≈ 4.75 gallons.", { chk: "18*0.264" });
+
+// ---------------- 6.3 ----------------
+q("6.3", "A concrete slab must cover 480 square feet and be 32 feet long. How wide must it be?",
+  ["15 feet", "448 feet", "30 feet", "7.5 feet", "16 feet"], "Width = area ÷ length = 480 ÷ 32 = 15.", { chk: "480/32" });
+q("6.3", "A storage bin is 5 ft long, 4 ft wide and 30 inches deep. What is its volume in cubic feet?",
+  ["50 cubic feet", "600 cubic feet", "20 cubic feet", "39 cubic feet", "500 cubic feet"], "30 inches = 2.5 ft. 5 × 4 × 2.5 = 50.", { chk: "5*4*2.5" });
+q("6.3", "A floor is 18 ft by 15 ft. Flooring is sold by the square yard. How many square yards are needed?",
+  ["30 square yards", "90 square yards", "270 square yards", "11 square yards", "22.5 square yards"], "18 × 15 = 270 sq ft. ÷ 9 = 30 sq yd.", { chk: "18*15/9" });
+q("6.3", "A trench is 30 ft long, 2 ft wide and 3 ft deep. How many cubic yards of dirt are removed?",
+  ["About 6.67 cubic yards", "180 cubic yards", "20 cubic yards", "60 cubic yards", "About 11.7 cubic yards"], "30 × 2 × 3 = 180 cu ft. ÷ 27 ≈ 6.67 cu yd.", { chk: "180/27" });
+q("6.3", "A rectangular sign must have an area of 6 square feet. It is 18 inches tall. How wide must it be, in feet?",
+  ["4 feet", "0.33 foot", "3 feet", "1.5 feet", "108 feet"], "18 in = 1.5 ft. Width = 6 ÷ 1.5 = 4 ft.", { chk: "6/1.5" });
+
+// ---------------- 6.4 ----------------
+q("6.4", "A repair service charges a $45 trip fee plus $70 per hour. Which equation gives the cost C for h hours?",
+  ["C = 45 + 70h", "C = 70 + 45h", "C = (45 + 70)h", "C = 45h + 70h", "C = 115 + h"], "The trip fee is paid once; the hourly rate is multiplied by hours.");
+q("6.4", "To find a circle's area, a worker used 3.14 × 10 × 10 for a circle 10 inches across. Why is the answer wrong?",
+  ["He used the diameter instead of the radius", "He should have used 2 × 3.14 × 10", "He should have added instead of multiplied", "He used the wrong value of π", "Area should be in inches, not square inches"], "10 inches across is the diameter. The radius is 5, so area = 3.14 × 5 × 5 = 78.5.");
+q("6.4", "Boxes of screws: 100 for $6.50, 250 for $15.00, or 500 for $31.00. You need 1,000 screws. Using only the cheapest box size per screw, what will they cost?",
+  ["$60.00", "$62.00", "$65.00", "$31.00", "$15.00"], "Per screw: 0.065, 0.06, 0.062. The 250-box is cheapest. 4 boxes × 15 = $60.", { chk: "4*15" });
+q("6.4", "A worker earns $18 per hour plus $1.50 for each unit sold. Which equation gives pay P for h hours and u units?",
+  ["P = 18h + 1.5u", "P = 18u + 1.5h", "P = (18 + 1.5)hu", "P = 18 + 1.5 + h + u", "P = 19.5(h + u)"], "Hourly part 18h plus per-unit part 1.5u.");
+q("6.4", "A clerk found a $40 item with 25% off as 40 − 25 = $15. Why is this wrong?",
+  ["She took off $25 instead of 25% of $40", "She should have added 25%", "She should have divided 40 by 25", "25% off means paying 25%", "She forgot to add tax"], "25% of $40 is $10, so the sale price is $30.");
+
+// ---------------- 7.1 ----------------
+q("7.1", "A mixture uses 2 1/4 cups of hardener for every 6 gallons of resin. How much hardener is needed for 10 gallons?",
+  ["3.75 cups", "3.35 cups", "26.67 cups", "1.35 cups", "4.25 cups"], "2.25 ÷ 6 = 0.375 cup per gallon. × 10 = 3.75.", { chk: "2.25/6*10" });
+q("7.1", "A blueprint uses a scale of 1/4 inch = 1 foot. A wall measures 5 3/8 inches on the drawing. How long is the real wall?",
+  ["21.5 feet", "1.34 feet", "20 feet", "5.375 feet", "22.5 feet"], "5.375 ÷ 0.25 = 21.5 feet.", { chk: "5.375/0.25" });
+q("7.1", "A crew lays 3/4 mile of cable in 2 1/2 days. At that rate, how many days for 4 1/2 miles?",
+  ["15 days", "1.35 days", "12 days", "6.75 days", "8.4 days"], "Rate: 0.75 ÷ 2.5 = 0.3 mile/day. 4.5 ÷ 0.3 = 15 days.", { chk: "4.5/(0.75/2.5)" });
+q("7.1", "A machine uses 5/8 gallon of oil every 3 hours. How much oil does it use in a 40-hour week?",
+  ["About 8.33 gallons", "About 4.8 gallons", "25 gallons", "About 1.875 gallons", "About 7.5 gallons"], "0.625 ÷ 3 × 40 ≈ 8.33.", { chk: "0.625/3*40" });
+q("7.1", "A paint mix is 3 parts base to 1 1/2 parts tint. How many gallons of tint go with 7 1/2 gallons of base?",
+  ["3.75 gallons", "15 gallons", "11.25 gallons", "2.5 gallons", "4.5 gallons"], "Tint is half of base (1.5 : 3). 7.5 ÷ 2 = 3.75.", { chk: "7.5*1.5/3" });
+
+// ---------------- 7.2 ----------------
+q("7.2", "A cylinder tank is 6 feet across and 10 feet tall. What is its volume? (π ≈ 3.14)",
+  ["282.6 cubic feet", "1,130.4 cubic feet", "188.4 cubic feet", "94.2 cubic feet", "376.8 cubic feet"], "Radius 3. 3.14 × 3 × 3 × 10 = 282.6.", { chk: "3.14*3*3*10" });
+q("7.2", "A cone-shaped hopper has a radius of 2 ft and a height of 3 ft. What is its volume? (π ≈ 3.14)",
+  ["12.56 cubic feet", "37.68 cubic feet", "18.84 cubic feet", "6.28 cubic feet", "50.24 cubic feet"], "⅓ × 3.14 × 2 × 2 × 3 = 12.56.", { chk: "3.14*2*2*3/3" });
+q("7.2", "A spherical tank has a radius of 3 feet. What is its volume? (π ≈ 3.14)",
+  ["113.04 cubic feet", "28.26 cubic feet", "37.68 cubic feet", "84.78 cubic feet", "904.32 cubic feet"], "4/3 × 3.14 × 27 = 113.04.", { chk: "4/3*3.14*27" });
+q("7.2", "A pipe section is a cylinder 8 inches across and 50 inches long. About how many gallons does it hold? (1 gallon = 231 cubic inches, π ≈ 3.14)",
+  ["About 10.9 gallons", "About 43.5 gallons", "2,512 gallons", "About 2.7 gallons", "About 21.7 gallons"], "3.14 × 4 × 4 × 50 = 2,512 cu in. ÷ 231 ≈ 10.9 gallons.", { chk: "3.14*16*50/231" });
+q("7.2", "A cylinder must hold 157 cubic feet and has a radius of 2.5 feet. How tall must it be? (π ≈ 3.14)",
+  ["8 feet", "20 feet", "2 feet", "6.4 feet", "10 feet"], "Height = 157 ÷ (3.14 × 2.5 × 2.5) = 157 ÷ 19.625 = 8.", { chk: "157/(3.14*2.5*2.5)" });
+
+// ---------------- 7.3 ----------------
+q("7.3", "A shop sold 30 filters at $8 and 10 filters at $16. What was the average price per filter sold?",
+  ["$10.00", "$12.00", "$24.00", "$11.00", "$9.60"], "(30 × 8 + 10 × 16) ÷ 40 = 400 ÷ 40 = $10. Not $12, the plain average.", { chk: "(30*8+10*16)/40" });
+q("7.3", "A shaft must be 1.250 inches ± 0.003 inch. Which measurement passes?",
+  ["1.248 inches", "1.254 inches", "1.246 inches", "1.2535 inches", "1.240 inches"], "The allowed range is 1.247 to 1.253. Only 1.248 is inside it.");
+q("7.3", "Delivery times (minutes) were 34, 28, 41, 30, 28, 37 and 45. What is the median?",
+  ["34", "28", "35", "17", "41"], "Sorted: 28, 28, 30, 34, 37, 41, 45. The middle (4th) value is 34.");
+q("7.3", "A course grade is 40% tests, 35% projects and 25% homework. A student scores 80, 90 and 70. What is her grade?",
+  ["81", "80", "82.5", "79", "240"], "0.40 × 80 + 0.35 × 90 + 0.25 × 70 = 32 + 31.5 + 17.5 = 81.", { chk: "0.4*80+0.35*90+0.25*70" });
+q("7.3", "Daily output was 112, 98, 125, 104 and 131 units. What is the range?",
+  ["33", "114", "131", "27", "570"], "Range = largest − smallest = 131 − 98 = 33.", { chk: "131-98" });
+
+// ---------------- 7.4 ----------------
+q("7.4", "Machine A costs $1,200 and uses $30 of electricity a month. Machine B costs $1,500 and uses $18 a month. Over 2 years, how much less does the cheaper option cost in total?",
+  ["$12 less (Machine B)", "$300 less (Machine A)", "$288 less (Machine B)", "$12 less (Machine A)", "They cost the same"], "A: 1,200 + 30 × 24 = 1,920. B: 1,500 + 18 × 24 = 1,932. A is $12 cheaper.");
+q("7.4", "One quote is $4,500 and another is $3,600. The higher quote is what percent more than the lower one?",
+  ["25%", "20%", "80%", "125%", "9%"], "(4,500 − 3,600) ÷ 3,600 = 900 ÷ 3,600 = 25%.", { chk: "900/3600*100" });
+q("7.4", "Printer X costs $150 and $0.04 per page. Printer Y costs $90 and $0.06 per page. For 5,000 pages, which costs less in total?",
+  ["Printer X, $350", "Printer Y, $390", "Printer X, $200", "Printer Y, $300", "They cost the same"], "X: 150 + 0.04 × 5,000 = 350. Y: 90 + 0.06 × 5,000 = 390. X is cheaper.");
+q("7.4", "A $20 LED bulb lasts 20,000 hours. A $3 bulb lasts 2,000 hours. Counting only bulb cost, how much do you save over 20,000 hours with the LED?",
+  ["$10", "$17", "$3", "$40", "$23"], "Cheap bulbs: 10 × $3 = $30. LED: $20. Savings $10.", { chk: "30-20" });
+q("7.4", "Supplier prices dropped from $80 to $68 per unit. By what percent did the price drop?",
+  ["15%", "12%", "17.6%", "85%", "8%"], "(80 − 68) ÷ 80 = 12 ÷ 80 = 15%.", { chk: "12/80*100" });
+
+// ============================================================
+//  WORKKEYS APPLIED MATH — levels, skills, tips, formula sheet
+// ============================================================
+const DOMAINS = [
+  { n: 3, name: "One-step problems", w: 7 },
+  { n: 4, name: "Two-step problems", w: 6 },
+  { n: 5, name: "Percents, measurements and shapes", w: 5 },
+  { n: 6, name: "Multi-step problems", w: 4 },
+  { n: 7, name: "Complex problems", w: 3 },
+];
+const OBJ = {
+  "3.1": "One-step problems", "3.2": "Money and making change", "3.3": "Fractions, decimals and percents",
+  "4.1": "Two-step problems", "4.2": "Averages", "4.3": "Ratios, rates and proportions", "4.4": "Fractions and mixed numbers",
+  "5.1": "Discounts, markups and tax", "5.2": "Converting units and mixed units", "5.3": "Perimeter, circumference and area", "5.4": "Best deal and finding mistakes",
+  "6.1": "Reverse percents and percent change", "6.2": "Rates and multi-step conversions", "6.3": "Area formulas and box volume", "6.4": "Choosing the right equation",
+  "7.1": "Proportions with fractions", "7.2": "Volume of cylinders, cones and spheres", "7.3": "Weighted averages and tolerance", "7.4": "Comparing economic value",
+};
+const TIPS = [
+  ...WK_TIPS_COMMON,
+  ["Use the formula sheet and calculator", "You get a formula sheet with shapes and unit conversions, and you may use a calculator. The skill being tested is knowing <i>which</i> numbers to use and <i>what</i> to do with them. Open the 📐 Formula sheet here and practice with it."],
+  ["Underline the question, cross out the extra numbers", "Higher-level problems include numbers you don't need. Write down only the numbers that matter for what's being asked."],
+  ["Check that your answer makes sense", "A sale price should be less than the original. A wall can't be 900 feet tall. If the answer looks wrong, check whether you multiplied when you should have divided."],
+  ["Watch the units", "If the price is per foot and the length is in inches, convert first. Many wrong choices are the right number in the wrong unit."],
+  ["Answer choices are a clue", "There are five choices. Wrong choices are often the answer you'd get by making a common mistake, like forgetting a step. Don't stop at the first choice that matches; make sure you finished every step."],
+];
+const SORT = {
+  ops: { title: "Which operation solves it?", choices: ["Add", "Subtract", "Multiply", "Divide"],
+    items: [["How much in all for 3 items costing $4, $6 and $9?", 0], ["How many are left after using 18 of 50 bolts?", 1], ["What do 12 boxes of 24 cost if you need the total pieces?", 2], ["Share 96 forms equally among 8 workers.", 3], ["Total hours from 4 shifts of 8 hours.", 2], ["How much warmer is 72° than 58°?", 1], ["How many 6-packs can you make from 90 cans?", 3], ["Combine 14 gallons and 9 gallons.", 0]] },
+};
+const FORMULA_SHEET = `
+<h4>Distance</h4><table class="formula"><tr><td>1 foot = 12 inches</td><td>1 yard = 3 feet</td><td>1 mile = 5,280 feet</td></tr><tr><td>1 inch = 2.54 centimeters</td><td>1 meter ≈ 39.37 inches</td><td>1 kilometer ≈ 0.62 mile</td></tr></table>
+<h4>Area</h4><table class="formula"><tr><td>1 square foot = 144 square inches</td><td>1 square yard = 9 square feet</td><td>1 acre = 43,560 square feet</td></tr></table>
+<h4>Volume</h4><table class="formula"><tr><td>1 cup = 8 fluid ounces</td><td>1 quart = 4 cups</td><td>1 gallon = 4 quarts</td></tr><tr><td>1 gallon = 231 cubic inches</td><td>1 cubic foot ≈ 7.48 gallons</td><td>1 cubic foot = 1,728 cubic inches</td></tr><tr><td>1 cubic yard = 27 cubic feet</td><td>1 liter ≈ 0.264 gallon</td><td></td></tr></table>
+<h4>Weight</h4><table class="formula"><tr><td>1 pound = 16 ounces</td><td>1 ton = 2,000 pounds</td><td>1 kilogram ≈ 2.2 pounds</td></tr></table>
+<h4>Temperature</h4><table class="formula"><tr><td>°C = (°F − 32) ÷ 1.8</td><td>°F = (1.8 × °C) + 32</td></tr></table>
+<h4>Electricity and time</h4><table class="formula"><tr><td>1 kilowatt-hour = 1,000 watt-hours</td><td>amps = watts ÷ volts</td><td>1 hour = 60 minutes</td></tr></table>
+<h4>Shapes (π ≈ 3.14)</h4><table class="formula">
+<tr><th>Shape</th><th>Perimeter / circumference</th><th>Area</th></tr>
+<tr><td>Rectangle (length l, width w)</td><td>2l + 2w</td><td>l × w</td></tr>
+<tr><td>Square (side s)</td><td>4s</td><td>s × s</td></tr>
+<tr><td>Triangle (base b, height h)</td><td>add the three sides</td><td>½ × b × h</td></tr>
+<tr><td>Circle (radius r, diameter d = 2r)</td><td>π × d</td><td>π × r × r</td></tr></table>
+<table class="formula"><tr><th>Solid</th><th>Volume</th></tr>
+<tr><td>Rectangular box</td><td>length × width × height</td></tr>
+<tr><td>Cube (side s)</td><td>s × s × s</td></tr>
+<tr><td>Cylinder</td><td>π × r × r × height</td></tr>
+<tr><td>Cone</td><td>⅓ × π × r × r × height</td></tr>
+<tr><td>Sphere (ball)</td><td>4/3 × π × r × r × r</td></tr></table>`;
+
+// ============================================================
+//  WORKKEYS APPLIED MATH — LESSONS (original examples)
+// ============================================================
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+const EX = (q, steps) => `<div class="fig"><div class="ftitle">Worked example</div><p>${q}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol></div>`;
+
+// ---------------- LEVEL 3 ----------------
+L("3.1", {
+  big: "Level 3 problems take one step. Your whole job is to pick the right operation: add, subtract, multiply or divide. Look for the key words.",
+  body: `
+<h4>Pick the operation</h4>
+<table><tr><th>If the problem asks…</th><th>Do this</th><th>Key words</th></tr>
+<tr><td>How many in all, combined</td><td>Add</td><td>total, altogether, sum, combined</td></tr>
+<tr><td>How many are left, how much more</td><td>Subtract</td><td>left, remain, difference, how much more, warmer, change</td></tr>
+<tr><td>Same amount, several times</td><td>Multiply</td><td>each, per, every, times (when you know one and want many)</td></tr>
+<tr><td>Split into equal parts</td><td>Divide</td><td>per, each, share, split (when you know many and want one)</td></tr></table>
+<h4>Negative numbers</h4>
+<p>Think of a thermometer. Going from −4° up 10° lands at 6°. Going from 3° down 8° lands at −5°. The calculator handles the signs if you type them in.</p>
+${EX("A freezer reads −6°F. During a power outage it rises 15 degrees. What does it read now?", ["Rising means add: −6 + 15.", "Answer: 9°F."])}`,
+  terms: [["Total / altogether", "Add"], ["How many left", "Subtract"], ["Difference", "Subtract"], ["Each (know one, want many)", "Multiply"], ["Share equally", "Divide"], ["Rises / goes up", "Add"], ["Drops / falls", "Subtract"], ["Per (know many, want one)", "Divide"]],
+  traps: ["\"Per\" can mean multiply or divide. Ask: do I know one and want many (multiply), or know many and want one (divide)?", "With negative numbers, a rise of 15 from −6 is 9, not −21 or 21.", "Read what's asked: \"how many are left\" is not \"how many were used\"."],
+  widget: "ops",
+});
+L("3.2", {
+  big: "Money problems at Level 3 are adding up prices and figuring out change. Line up the decimal points (or let the calculator do it) and subtract the total from what was paid.",
+  body: `
+<h4>Two steps you'll see every time</h4>
+<ol><li><b>Add the prices</b> to get the total.</li><li><b>Change = amount paid − total.</b></li></ol>
+<h4>Money and time facts</h4>
+<p>100 cents = $1. A quarter = $0.25, a dime = $0.10, a nickel = $0.05. 60 minutes = 1 hour; 30 minutes = 0.5 hour; 15 minutes = 0.25 hour.</p>
+${EX("A customer buys items for $4.75, $12.30 and $2.95 and pays with a $50 bill. How much change?", ["Total: 4.75 + 12.30 + 2.95 = $20.00.", "Change: 50.00 − 20.00 = $30.00."])}`,
+  terms: [["Change", "Amount paid − total"], ["$0.25", "A quarter"], ["$0.10", "A dime"], ["30 minutes", "0.5 hour"], ["15 minutes", "0.25 hour"], ["45 minutes", "0.75 hour"]],
+  traps: ["Don't stop at the total when the question asks for the change.", "Type $2.05 as 2.05, not 2.5.", "Make sure you added every item. Wrong choices often leave one out."],
+});
+L("3.3", {
+  big: "Fractions, decimals and percents are three ways to write the same amount. Know the common ones by sight, and use division to convert any fraction.",
+  body: `
+<table><tr><th>Fraction</th><th>Decimal</th><th>Percent</th></tr>
+<tr><td>1/2</td><td>0.5</td><td>50%</td></tr><tr><td>1/4</td><td>0.25</td><td>25%</td></tr><tr><td>3/4</td><td>0.75</td><td>75%</td></tr>
+<tr><td>1/5</td><td>0.2</td><td>20%</td></tr><tr><td>1/10</td><td>0.1</td><td>10%</td></tr><tr><td>1/8</td><td>0.125</td><td>12.5%</td></tr><tr><td>1/3</td><td>0.333…</td><td>about 33.3%</td></tr></table>
+<h4>How to convert</h4>
+<ul><li><b>Fraction → decimal:</b> top ÷ bottom. 3/8 = 3 ÷ 8 = 0.375.</li>
+<li><b>Decimal → percent:</b> move the decimal point 2 places right (× 100). 0.375 = 37.5%.</li>
+<li><b>Percent → decimal:</b> move it 2 places left (÷ 100). 6% = 0.06.</li></ul>`,
+  terms: [["1/4", "0.25 = 25%"], ["3/4", "0.75 = 75%"], ["1/8", "0.125 = 12.5%"], ["Fraction → decimal", "Top ÷ bottom"], ["Decimal → percent", "× 100"], ["Percent → decimal", "÷ 100"], ["6%", "0.06"], ["0.5", "50%"]],
+  traps: ["6% is 0.06, not 0.6.", "3/8 means 3 ÷ 8, not 8 ÷ 3.", "0.05 is 5%, and 0.5 is 50%."],
+});
+
+// ---------------- LEVEL 4 ----------------
+L("4.1", {
+  big: "Level 4 problems take two steps, and sometimes the information is out of order. Figure out what you need first, then do the steps in the right order.",
+  body: `
+<h4>Plan before you calculate</h4>
+<ol><li>What's the question asking for? Write the unit (dollars, boxes, hours).</li>
+<li>What do I need to know first to get there? That's step 1.</li>
+<li>Do step 1, then use its answer in step 2.</li></ol>
+${EX("You pack 24 jars per case. You have 300 jars and already packed 8 cases. How many jars still need packing?", ["Step 1: jars already packed = 8 × 24 = 192.", "Step 2: jars left = 300 − 192 = 108."])}
+<h4>Signed numbers</h4><p>An account at −$40 that gets two $35 deposits: −40 + 35 + 35 = $30.</p>`,
+  terms: [["Two-step problem", "Answer of step 1 feeds step 2"], ["Order of steps", "Find what you need first"], ["Write the unit", "Keeps you on track"], ["Signed numbers", "Positive and negative"]],
+  traps: ["A choice usually matches the step-1 answer (192 above). Make sure you finished.", "Don't add numbers just because they're there; ask if you need them.", "Multiply or divide first when the problem gives a per-unit amount."],
+});
+L("4.2", {
+  big: "The average (mean) is the total divided by how many there are. Add everything up, then divide by the count.",
+  body: `
+<p><b>Average = sum of the values ÷ number of values.</b></p>
+${EX("A worker packs 42, 38, 45, 40 and 35 boxes over five days. What is the average per day?", ["Sum: 42 + 38 + 45 + 40 + 35 = 200.", "Count: 5 days.", "Average: 200 ÷ 5 = 40 boxes."])}
+<p>Decimals work the same way: the average of 2.4, 3.1 and 2.9 is 8.4 ÷ 3 = 2.8.</p>`,
+  terms: [["Mean / average", "Sum ÷ count"], ["Sum", "Add them all"], ["Count", "How many values"], ["Zero values", "Still count in the count"]],
+  traps: ["Divide by how many values there are, including any zeros.", "Add every value. Missing one is a common wrong choice.", "Mean is not the middle number (that's the median, Level 7)."],
+});
+L("4.3", {
+  big: "A rate or ratio compares two amounts. If you know the amount for one, multiply; if you know the total, divide. Set the units side by side so they match.",
+  body: `
+<h4>Rates</h4><p>"55 miles per hour", "$12 per hour", "3 parts per minute." To get the total, multiply the rate by the time or amount. To get the rate, divide the total by the time.</p>
+<h4>Ratios and proportions</h4><p>A mix calls for 2 parts cleaner to 5 parts water. For 15 parts water: 15 ÷ 5 = 3 batches, so 3 × 2 = 6 parts cleaner.</p>
+${EX("A machine fills 18 bottles a minute. How long to fill 270 bottles?", ["Know the total, want time: divide.", "270 ÷ 18 = 15 minutes."])}`,
+  terms: [["Rate", "Amount per one unit"], ["Total = rate × time", "Multiply"], ["Time = total ÷ rate", "Divide"], ["Ratio 2:5", "2 parts to 5 parts"], ["Proportion", "Two equal ratios"], ["Unit rate", "Amount for exactly 1"]],
+  traps: ["Keep the ratio in order: 2 cleaner : 5 water is not 5 : 2.", "Check that the units match (minutes vs hours).", "If your time comes out bigger than the total, you multiplied instead of dividing."],
+});
+L("4.4", {
+  big: "Add or subtract fractions with the same bottom number by working only with the tops. Multiply a mixed number by turning it into a decimal first.",
+  body: `
+<h4>Same denominator</h4><p>3/8 + 2/8 = 5/8. 7/16 − 3/16 = 4/16 = 1/4. Only the top numbers change.</p>
+<h4>Mixed numbers × whole numbers</h4><p>Turn the mixed number into a decimal: 2 1/2 = 2.5, 1 3/4 = 1.75. Then multiply. 6 boards × 2 1/2 feet = 6 × 2.5 = 15 feet.</p>
+<h4>Adding known fractions, decimals and percents</h4><p>1/2 + 0.25 = 0.75. 50% + 1/4 = 75%.</p>`,
+  terms: [["3/8 + 2/8", "5/8"], ["Denominator", "Bottom number"], ["Numerator", "Top number"], ["2 1/2", "2.5"], ["1 3/4", "1.75"], ["4/16", "Simplifies to 1/4"]],
+  traps: ["Don't add the bottoms: 3/8 + 2/8 is 5/8, not 5/16.", "1 3/4 is 1.75, not 1.34.", "Multiply the whole mixed number, not just the whole part."],
+});
+
+// ---------------- LEVEL 5 ----------------
+L("5.1", {
+  big: "To find a percent of something, change the percent to a decimal and multiply. A discount comes off, a markup or tax goes on.",
+  body: `
+<table><tr><th>Problem</th><th>Quick way</th></tr>
+<tr><td>Tax of 7% on $40</td><td>40 × 0.07 = $2.80 tax; total = $42.80 (or 40 × 1.07)</td></tr>
+<tr><td>25% off $80</td><td>80 × 0.25 = $20 off; price = $60 (or 80 × 0.75)</td></tr>
+<tr><td>Markup of 40% on a $15 cost</td><td>15 × 0.40 = $6; price = $21 (or 15 × 1.40)</td></tr></table>
+${EX("A $120 jacket is 30% off, then 6% tax is added. What's the final price?", ["Sale: 120 × 0.70 = $84.", "Tax: 84 × 1.06 = $89.04."])}`,
+  terms: [["Percent → decimal", "Divide by 100"], ["Discount", "Price × (1 − rate)"], ["Markup", "Cost × (1 + rate)"], ["Tax", "Price × (1 + rate)"], ["30% off", "Pay 70%"], ["7% tax", "Pay 107%"]],
+  traps: ["Tax is figured on the sale price, not the original, when there's a discount.", "The amount off is not the sale price. Read which one is asked.", "8% is 0.08, not 0.8."],
+});
+L("5.2", {
+  big: "To convert units, multiply or divide by the conversion factor from the formula sheet. Going to a smaller unit gives a bigger number. Mixed units (feet and inches, hours and minutes) are easiest if you convert everything to one unit first.",
+  body: `
+<h4>Multiply or divide?</h4><p>Big unit → small unit: <b>multiply</b> (3 feet = 3 × 12 = 36 inches). Small unit → big unit: <b>divide</b> (90 minutes = 90 ÷ 60 = 1.5 hours).</p>
+<h4>Mixed units</h4>
+${EX("Two pipes are 4 ft 8 in and 3 ft 9 in. Total length?", ["Inches: 8 + 9 = 17 in = 1 ft 5 in.", "Feet: 4 + 3 + 1 = 8 ft.", "Total: 8 ft 5 in."])}
+<h4>Fractions with different bottoms</h4><p>Turn each into a decimal: 2 1/4 + 1 2/3 = 2.25 + 1.667 ≈ 3.92. Or find a common denominator: 9/12 + 8/12.</p>`,
+  terms: [["Big → small unit", "Multiply"], ["Small → big unit", "Divide"], ["1 foot", "12 inches"], ["1 yard", "3 feet"], ["1 gallon", "4 quarts"], ["1 pound", "16 ounces"], ["1 hour", "60 minutes"], ["17 inches", "1 ft 5 in"]],
+  traps: ["2.5 hours is 2 hours 30 minutes, not 2 hours 50 minutes.", "If you converted inches to feet and got a bigger number, you multiplied by mistake.", "Carry extra inches (or minutes) into feet (or hours)."],
+});
+L("5.3", {
+  big: "Perimeter is the distance around (fencing, trim). Area is the space inside (flooring, paint), measured in square units. Use the formula sheet for the shape.",
+  body: `
+<table><tr><th>Shape</th><th>Perimeter</th><th>Area</th></tr>
+<tr><td>Rectangle</td><td>2 × length + 2 × width</td><td>length × width</td></tr>
+<tr><td>Triangle</td><td>add the sides</td><td>½ × base × height</td></tr>
+<tr><td>Circle</td><td>circumference = 3.14 × diameter</td><td>3.14 × radius × radius</td></tr></table>
+${EX("A room is 14 ft by 11 ft. How much baseboard goes around it, and how much carpet covers it?", ["Baseboard (perimeter): 2 × 14 + 2 × 11 = 50 ft.", "Carpet (area): 14 × 11 = 154 square feet."])}
+<p>Radius = half the diameter. A 10-inch-wide circle has a radius of 5 inches.</p>`,
+  terms: [["Perimeter", "Distance around"], ["Area", "Space inside, square units"], ["Circumference", "3.14 × diameter"], ["Circle area", "3.14 × r × r"], ["Radius", "Half the diameter"], ["Triangle area", "½ × base × height"]],
+  traps: ["Fencing and trim = perimeter. Carpet and paint = area.", "Using the diameter instead of the radius in the circle area formula is the most common mistake.", "Area answers are in square units."],
+});
+L("5.4", {
+  big: "For best-deal questions, find the cost of one unit (price ÷ quantity) for each choice and compare. For mistake questions, redo the work one line at a time and find the first wrong line.",
+  body: `
+<h4>Best deal</h4>
+${EX("Paper towels: 6 rolls for $8.40 or 8 rolls for $10.80. Which is the better buy?", ["6-pack: 8.40 ÷ 6 = $1.40 per roll.", "8-pack: 10.80 ÷ 8 = $1.35 per roll.", "The 8-pack is cheaper per roll."])}
+<h4>Finding where a mistake happened</h4><p>Check each step in order. The first step that's wrong is the answer, even if later steps look strange too (they're wrong because of it).</p>`,
+  terms: [["Unit price", "Price ÷ quantity"], ["Best deal", "Lowest unit price"], ["First wrong step", "Where the mistake occurred"], ["Compare like units", "Per roll vs per roll"]],
+  traps: ["The bigger package isn't always cheaper per unit.", "Include shipping or fees when the problem lists them.", "When finding a mistake, pick the first wrong step, not the last."],
+});
+
+// ---------------- LEVEL 6 ----------------
+L("6.1", {
+  big: "A reverse percent works backward from a result to the original. If a price after 20% off is $64, the $64 is 80% of the original, so divide: 64 ÷ 0.80. Percent change = change ÷ original.",
+  body: `
+<h4>Reverse percent</h4>
+${EX("After a 25% markup, a part sells for $45. What did it cost?", ["The $45 is 125% of the cost.", "Cost = 45 ÷ 1.25 = $36."])}
+<p>Check: 36 × 1.25 = 45. ✔</p>
+<h4>Percent change</h4><p><b>(new − old) ÷ old × 100.</b> Sales grew from 80 to 92: (92 − 80) ÷ 80 = 0.15 = 15% increase.</p>`,
+  terms: [["Reverse percent", "Divide by (1 ± rate)"], ["After 20% off", "Price is 80% of original"], ["After 25% markup", "Price is 125% of cost"], ["Percent change", "(new − old) ÷ old"], ["Base", "Always the original amount"]],
+  traps: ["Don't take 20% of the sale price and add it back: 64 + 12.80 ≠ 80. Divide by 0.80 instead.", "Percent change divides by the old value, not the new.", "A rise from 80 to 92 is 12 units but 15%."],
+});
+L("6.2", {
+  big: "Multi-step conversions chain two or more factors. Write the units and cancel them as you go. Production rates are the same idea: units per hour × hours.",
+  body: `
+${EX("A pump moves 3 cubic feet of water per minute. How many gallons per hour is that? (1 cubic foot ≈ 7.48 gallons)", ["Gallons per minute: 3 × 7.48 = 22.44.", "Per hour: 22.44 × 60 = 1,346.4 gallons."])}
+<h4>Production rates</h4><p>A line makes 45 units per hour. A 7.5-hour shift makes 45 × 7.5 = 337.5, so 337 complete units. To find time: units needed ÷ units per hour.</p>`,
+  terms: [["Chain conversions", "Multiply factor by factor"], ["Cancel units", "Keeps you honest"], ["Rate × time", "Amount made"], ["Amount ÷ rate", "Time needed"], ["Per minute → per hour", "× 60"], ["Per hour → per minute", "÷ 60"]],
+  traps: ["Converting per-minute to per-hour multiplies by 60; it doesn't divide.", "Do every step. A choice will match the halfway answer.", "Round only at the end."],
+});
+L("6.3", {
+  big: "Sometimes you know the area and need a side: rearrange the formula (side = area ÷ the other side). Volume of a box is length × width × height, in cubic units. Convert all measurements to the same unit first.",
+  body: `
+${EX("A storage pad must be 360 square feet and 24 feet long. How wide?", ["Area = length × width, so width = area ÷ length.", "360 ÷ 24 = 15 feet."])}
+${EX("A bin is 4 ft long, 3 ft wide and 18 inches deep. Volume in cubic feet?", ["18 inches = 1.5 ft.", "4 × 3 × 1.5 = 18 cubic feet."])}
+<p>Square yards from square feet: divide by 9. Cubic yards from cubic feet: divide by 27.</p>`,
+  terms: [["Width", "Area ÷ length"], ["Box volume", "l × w × h"], ["Cubic feet → cubic yards", "÷ 27"], ["Square feet → square yards", "÷ 9"], ["Same units first", "Convert inches to feet"]],
+  traps: ["To change square feet to square yards divide by 9, not 3.", "Convert inches to feet before multiplying.", "Concrete is sold by the cubic yard: divide cubic feet by 27."],
+});
+L("6.4", {
+  big: "Some questions ask which equation solves the problem, why a solution is wrong, or which deal is best when the result is used in another calculation. Translate the words into math step by step.",
+  body: `
+<h4>Picking the equation</h4>
+${EX("A plumber charges a $65 trip fee plus $80 per hour. Which shows the cost (C) for h hours?", ["Fixed part: 65. Per-hour part: 80 × h.", "C = 65 + 80h."])}
+<h4>Why a mistake happened</h4><p>Typical reasons: used the diameter instead of the radius, divided by the wrong number, forgot to convert units, took a percent of the wrong amount.</p>
+<h4>Best deal, then use it</h4><p>Find the cheapest unit price, then multiply by how many you need.</p>`,
+  terms: [["Fixed fee + rate", "C = fee + rate × amount"], ["Translate words", "\"per\" → multiply by the variable"], ["Why it's wrong", "Name the wrong idea, not the wrong number"], ["Use the result", "Best unit price × quantity"]],
+  traps: ["A fixed fee is added once, not multiplied by the hours.", "\"Why\" questions want the reason (wrong formula, wrong base), not the step number.", "After picking the best deal, finish the calculation the question asks for."],
+});
+
+// ---------------- LEVEL 7 ----------------
+L("7.1", {
+  big: "Level 7 proportions use fractions and mixed numbers. Turn them into decimals, set up the two ratios with matching units, and solve.",
+  body: `
+${EX("A recipe uses 2 3/4 cups of mix for 5 batches. How much for 8 batches?", ["Per batch: 2.75 ÷ 5 = 0.55 cup.", "8 batches: 0.55 × 8 = 4.4 cups."])}
+<p>Or set up a proportion: 2.75/5 = x/8, so x = 2.75 × 8 ÷ 5 = 4.4.</p>
+<h4>Conversions with fractions</h4><p>3/8 inch = 0.375 inch. 2 1/2 quarts = 2.5 ÷ 4 = 0.625 gallon.</p>`,
+  terms: [["Proportion", "a/b = x/d"], ["Cross-multiply", "x = a × d ÷ b"], ["2 3/4", "2.75"], ["3/8", "0.375"], ["Per-one first", "Find the unit rate"]],
+  traps: ["Keep the same units on top in both ratios.", "Convert mixed numbers to decimals before dividing.", "Check: more batches should need more mix."],
+});
+L("7.2", {
+  big: "Cylinders, cones and spheres all start with the circle area (3.14 × r × r). Use the radius, not the diameter, and convert units (often cubic inches to gallons) at the end.",
+  body: `
+<table><tr><th>Solid</th><th>Volume</th></tr>
+<tr><td>Cylinder</td><td>3.14 × r × r × height</td></tr><tr><td>Cone</td><td>⅓ × 3.14 × r × r × height</td></tr><tr><td>Sphere</td><td>4/3 × 3.14 × r × r × r</td></tr></table>
+${EX("A cylinder tank is 4 ft across and 6 ft tall. About how many gallons does it hold?", ["Radius = 2 ft.", "Volume = 3.14 × 2 × 2 × 6 = 75.36 cubic feet.", "Gallons = 75.36 × 7.48 ≈ 563.7 gallons."])}
+<p>Rearranging: height = volume ÷ (3.14 × r × r).</p>`,
+  terms: [["Cylinder", "3.14 × r² × h"], ["Cone", "⅓ of a cylinder"], ["Sphere", "4/3 × 3.14 × r³"], ["Radius", "Half the width"], ["Cubic feet → gallons", "× 7.48"], ["Cubic inches → gallons", "÷ 231"]],
+  traps: ["Use the radius. Using the diameter makes a cylinder 4 times too big.", "A cone is one-third of the matching cylinder.", "Convert to gallons after finding the volume."],
+});
+L("7.3", {
+  big: "A weighted average gives some values more importance. Multiply each value by its weight, add, then divide by the total weight. Tolerance is the allowed range around a target size.",
+  body: `
+${EX("A store sells 40 shirts at $12 and 10 at $20. Average price per shirt?", ["Multiply: 40 × 12 = 480; 10 × 20 = 200.", "Add: 680. Total shirts: 50.", "Weighted average: 680 ÷ 50 = $13.60 (not $16, the plain average of 12 and 20)."])}
+<h4>Center and spread</h4><p><b>Median</b> = middle value when sorted (average the two middle ones if there's an even count). <b>Mode</b> = most common value. <b>Range</b> = largest − smallest.</p>
+<h4>Tolerance</h4><p>A part is 2.500 in ± 0.004 in, so anything from 2.496 to 2.504 passes.</p>`,
+  terms: [["Weighted average", "Σ(value × weight) ÷ Σweight"], ["Median", "Middle value"], ["Mode", "Most common"], ["Range", "Max − min"], ["Tolerance ±", "Allowed range around target"], ["2.500 ± 0.004", "2.496 to 2.504"]],
+  traps: ["Don't just average the prices; weight them by how many.", "Sort the numbers before finding the median.", "A tolerance applies both above and below the target."],
+});
+L("7.4", {
+  big: "To compare value, put every option on the same footing: cost per unit, cost over the same time, or percent difference. Include every cost (fees, shipping, energy) the problem gives.",
+  body: `
+${EX("Bulb A costs $2 and lasts 1,000 hours. Bulb B costs $9 and lasts 10,000 hours. Which costs less per 10,000 hours (bulbs only)?", ["A: need 10 bulbs = $20.", "B: 1 bulb = $9.", "B is cheaper by $11."])}
+<h4>Percent difference</h4><p>How much more is $54 than $45? (54 − 45) ÷ 45 = 0.20 = 20% more.</p>`,
+  terms: [["Same footing", "Per unit or same time span"], ["Total cost", "Price + fees + running costs"], ["Percent more", "(bigger − smaller) ÷ smaller"], ["Percent less", "(bigger − smaller) ÷ bigger"]],
+  traps: ["\"Percent more\" divides by the smaller number; \"percent less\" divides by the bigger one.", "Leaving out a fee or shipping changes the winner.", "Compare over the same time period."],
+});
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>

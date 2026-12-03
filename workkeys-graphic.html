@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkKeys Graphic Literacy Gap Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">WorkKeys <span>Graphic Literacy</span></a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  WORKKEYS SHARED — medal art, level labels, figure builders
+// ============================================================
+const MEDAL_HERO = `<svg viewBox="0 0 300 300" class="medal" aria-hidden="true"><defs>
+<linearGradient id="md-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#f4c430"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+<linearGradient id="md-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c5282"/><stop offset="1" stop-color="#1f3a5f"/></linearGradient></defs>
+<path d="M92 10 L140 10 L170 120 L122 120 Z" fill="url(#md-r)"/><path d="M208 10 L160 10 L130 120 L178 120 Z" fill="#c2412d"/>
+<g class="md-spin"><circle cx="150" cy="190" r="92" fill="url(#md-g)" stroke="#8a6200" stroke-width="5"/>
+<circle cx="150" cy="190" r="72" fill="none" stroke="#8a6200" stroke-width="3" stroke-dasharray="6 6"/>
+<path d="M150 136 L164 172 L203 174 L172 198 L183 236 L150 214 L117 236 L128 198 L97 174 L136 172 Z" fill="#fff8d6" stroke="#8a6200" stroke-width="4" stroke-linejoin="round"/>
+<path d="M92 160 Q110 118 150 112" fill="none" stroke="#fffbe6" stroke-width="6" opacity=".7" stroke-linecap="round"/></g></svg>`;
+const WK_TAG = { 3: "Bronze level", 4: "Silver level", 5: "Gold level", 6: "Platinum level", 7: "Highest level" };
+const WK_CSS = `.medal { display: block; width: 100%; height: auto; overflow: visible; }
+.medal .md-spin { transform-box: fill-box; transform-origin: center; animation: md-wobble 1.6s ease-in-out infinite alternate 1s; }
+@keyframes md-wobble { from { transform: rotate(-6deg) scale(.98); } to { transform: rotate(6deg) scale(1.04); } }
+.cele-lob:has(.medal) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(244,196,48,.55)); }
+@media (prefers-reduced-motion: reduce) { .medal .md-spin { animation: none; } }`;
+const WK_TIPS_COMMON = [
+  ["The levels build on each other", "Questions run from Level 3 (easiest) to Level 7 (hardest). Each level includes the skills below it, so close the lowest gaps on your map first."],
+  ["Don't leave anything blank", "Your score counts right answers only. There's no penalty for guessing, so answer every question, even if you have to guess at the end."],
+  ["Watch the clock", "Each test is 55 minutes. If a question is taking too long, make your best guess, flag it if you can, and move on. Easier points may be waiting further on."],
+  ["Read the question before the material", "Know what you're looking for first. Then go back to the chart, document or problem and hunt for exactly that."],
+];
+// ---- figure builders: all original, made-up workplace data ----
+const fesc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function tbl(title, head, rows, note) {
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>${note ? `<div class="small muted" style="margin-top:6px">${note}</div>` : ""}</div>`;
+}
+const PAL = ["#2c5282", "#e8a33d", "#1f8a52", "#c2412d", "#7b5ea7", "#4a9fb5"];
+function axisFrame(W, H, L, T, R, B, ymax, step, unit, side, ymin) {
+  ymin = ymin || 0; let g = "";
+  for (let v = ymin; v <= ymax + 1e-9; v += step) {
+    const y = T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+    g += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#e3ded2"/><text x="${side === "r" ? W - R + 6 : L - 6}" y="${y + 4}" font-size="12" text-anchor="${side === "r" ? "start" : "end"}" fill="#4a5568">${+v.toFixed(2)}${unit || ""}</text>`;
+  }
+  return g;
+}
+function bar(title, labels, values, o) {
+  o = o || {}; const W = 540, H = 280, L = 56, T = 16, R = 12, B = 46, ymax = o.ymax || Math.max(...values) * 1.15, step = o.step || ymax / 5;
+  const bw = (W - L - R) / labels.length;
+  let g = axisFrame(W, H, L, T, R, B, ymax, step, o.unit);
+  labels.forEach((lab, i) => {
+    const v = values[i], h = (H - T - B) * v / ymax, x = L + i * bw + bw * 0.18, y = H - B - h;
+    g += `<rect x="${x}" y="${y}" width="${bw * 0.64}" height="${h}" fill="${(o.colors && o.colors[i]) || o.color || PAL[0]}" rx="2"/>`;
+    if (o.labels !== false) g += `<text x="${x + bw * 0.32}" y="${y - 5}" font-size="12" text-anchor="middle" fill="#1d2433">${o.fmt ? o.fmt(v) : v}</text>`;
+    g += `<text x="${x + bw * 0.32}" y="${H - B + 17}" font-size="12" text-anchor="middle" fill="#1d2433">${fesc(lab)}</text>`;
+  });
+  if (o.xtitle) g += `<text x="${(W + L) / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="#4a5568">${o.xtitle}</text>`;
+  if (o.ytitle) g += `<text x="14" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(-90 14 ${(H - B + T) / 2})">${o.ytitle}</text>`;
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "bar chart")}">${g}<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#4a5568"/></svg>${o.note ? `<div class="small muted">${o.note}</div>` : ""}</div>`;
+}
+function line(title, labels, series, o) {
+  o = o || {}; const W = 560, H = 290, L = 56, T = 16, R = o.y2 ? 56 : 30, B = 58;
+  const ymax = o.ymax, step = o.step || ymax / 5, n = labels.length, xAt = (i) => L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1));
+  const y0 = o.ymin || 0;
+  let g = axisFrame(W, H, L, T, R, B, ymax, step, o.unit, "", y0);
+  if (o.y2) g += axisFrame(W, H, L, T, R, B, o.y2.ymax, o.y2.step, o.y2.unit, "r").replace(/<line[^>]*\/>/g, "");
+  labels.forEach((lab, i) => { g += `<text x="${xAt(i)}" y="${H - B + 17}" font-size="12" text-anchor="middle" fill="#1d2433">${fesc(lab)}</text>`; });
+  series.forEach((s, k) => {
+    const c = s.color || PAL[k], mx = s.right ? o.y2.ymax : ymax, mn = s.right ? 0 : y0, yAt = (v) => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+    if (s.bars) { const bw = (W - L - R) / n * 0.5; s.vals.forEach((v, i) => { g += `<rect x="${xAt(i) - bw / 2}" y="${yAt(v)}" width="${bw}" height="${H - B - yAt(v)}" fill="${c}" opacity=".55"/>`; }); }
+    else { g += `<polyline fill="none" stroke="${c}" stroke-width="3" points="${s.vals.map((v, i) => `${xAt(i)},${yAt(v)}`).join(" ")}" ${s.dash ? 'stroke-dasharray="7 5"' : ""}/>`;
+      s.vals.forEach((v, i) => { g += `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="3.5" fill="${c}"/>`; if (o.points) g += `<text x="${xAt(i)}" y="${(() => { const ot = series.find((x, j) => j !== k && !x.bars && !x.right); const up = ot ? v >= ot.vals[i] : true; return up ? yAt(v) - 8 : yAt(v) + 17; })()}" font-size="11" text-anchor="middle" fill="${c}">${v}</text>`; }); }
+  });
+  const lg = series.map((s, k) => `<tspan fill="${s.color || PAL[k]}">■</tspan> ${fesc(s.name)}`).join("   ");
+  g += `<text x="${(W) / 2}" y="${H - 14}" font-size="12.5" text-anchor="middle" fill="#1d2433">${lg}</text>`;
+  if (o.ytitle) g += `<text x="14" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(-90 14 ${(H - B + T) / 2})">${o.ytitle}</text>`;
+  if (o.y2 && o.y2.title) g += `<text x="${W - 10}" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(90 ${W - 10} ${(H - B + T) / 2})">${o.y2.title}</text>`;
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "line chart")}">${g}<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#4a5568"/></svg>${o.note ? `<div class="small muted">${o.note}</div>` : ""}</div>`;
+}
+function pie(title, slices, o) {
+  o = o || {}; const W = 520, H = 240, cx = 120, cy = 120, r = 100, tot = slices.reduce((a, s) => a + s[1], 0);
+  let a = -Math.PI / 2, g = "";
+  slices.forEach(([lab, v], i) => {
+    const a2 = a + 2 * Math.PI * v / tot, big = a2 - a > Math.PI ? 1 : 0, c = PAL[i % PAL.length];
+    g += `<path d="M${cx},${cy} L${cx + r * Math.cos(a)},${cy + r * Math.sin(a)} A${r},${r} 0 ${big} 1 ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    g += `<rect x="250" y="${28 + i * 30}" width="16" height="16" fill="${c}"/><text x="274" y="${41 + i * 30}" font-size="14" fill="#1d2433">${fesc(lab)}: ${o.fmt ? o.fmt(v) : v}</text>`;
+    a = a2;
+  });
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "pie chart")}">${g}</svg></div>`;
+}
+function flow(title, steps) {
+  // steps: array of strings; "?" draws an empty box. Arrows between, wrapping in rows of 3.
+  const per = 3, bw = 150, bh = 56, gx = 34, gy = 34, W = per * bw + (per - 1) * gx + 20, rows = Math.ceil(steps.length / per), H = rows * bh + (rows - 1) * gy + 20;
+  let g = "";
+  steps.forEach((s, i) => {
+    const r = Math.floor(i / per), c = r % 2 ? per - 1 - (i % per) : i % per, x = 10 + c * (bw + gx), y = 10 + r * (bh + gy), miss = s === "?";
+    g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="9" fill="${miss ? "#fff7e6" : "#eef3fa"}" stroke="${miss ? "#e8a33d" : "#2c5282"}" stroke-width="2" ${miss ? 'stroke-dasharray="6 4"' : ""}/>`;
+    const words = (miss ? "?  ?  ?" : s).split(" "), lines = []; let cur = "";
+    words.forEach((w) => { if ((cur + " " + w).trim().length > 19) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }); lines.push(cur);
+    lines.forEach((ln, k) => { g += `<text x="${x + bw / 2}" y="${y + bh / 2 + 5 + (k - (lines.length - 1) / 2) * 16}" font-size="13" text-anchor="middle" fill="#1d2433" font-weight="${miss ? 700 : 400}">${fesc(ln)}</text>`; });
+    if (i < steps.length - 1) {
+      const r2 = Math.floor((i + 1) / per);
+      if (r2 === r) { const dir = r % 2 ? -1 : 1, x1 = dir > 0 ? x + bw : x, x2 = x1 + dir * gx; g += `<line x1="${x1}" y1="${y + bh / 2}" x2="${x2 - dir * 6}" y2="${y + bh / 2}" stroke="#4a5568" stroke-width="2"/><path d="M${x2},${y + bh / 2} l${-dir * 9},-5 v10 z" fill="#4a5568"/>`; }
+      else { g += `<line x1="${x + bw / 2}" y1="${y + bh}" x2="${x + bw / 2}" y2="${y + bh + gy - 6}" stroke="#4a5568" stroke-width="2"/><path d="M${x + bw / 2},${y + bh + gy} l-5,-9 h10 z" fill="#4a5568"/>`; }
+    }
+  });
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "flowchart")}">${g}</svg></div>`;
+}
+const doc = (html) => `<div class="fig doc">${html}</div>`;
+
+const CFG = {
+  key: "wkgl", code: "WG1", file: "workkeys-graphic.html",
+  domWord: "Level", objWord: "skill", objWordCap: "Skill", trapWord: "Common mistakes",
+  domLabel: (d) => `Level ${d.n}`, domTag: (d) => WK_TAG[d.n], navName: (d) => `Level ${d.n}: ${d.name}`,
+  examLine: "The ACT WorkKeys Graphic Literacy test: 38 questions in 55 minutes. You read workplace graphics (tables, charts, forms, flowcharts, floor plans, dashboards) and use them to answer questions. Scores are reported as levels 3 to 7.",
+  allGreen: `<p>Take ACT's official WorkKeys practice tests to work on speed, then schedule the real test. Redo the mastery check for any skill that slips.</p>`,
+  hero: MEDAL_HERO, pet: null, css: WK_CSS,
+  winAll: ["GRAPHIC LITERACY: ALL GREEN", "Every skill from Level 3 to Level 7 is known or mastered. You're ready for timed practice tests."],
+  winDom: (d) => [`LEVEL ${d.n} CONQUERED`, `Every Level ${d.n} skill is green. ${d.n < 7 ? `On to Level ${d.n + 1}.` : "That's the top level."}`],
+  winObj: "SKILL MASTERED",
+  teacherIntro: "See exactly which WorkKeys Graphic Literacy skills each learner is missing, level by level, then let them close those gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of the 16 skills (32 total), done one level at a time. Every learner gets the same questions, so results compare fairly. An "I don't know" button keeps learners from guessing past gaps.</li>
+      <li><b>Map:</b> each skill becomes <b>Gap</b> (0 of 2), <b>Shaky</b> (1 of 2) or <b>Knows it</b> (2 of 2).</li>
+      <li><b>Study path:</b> gaps first, lowest level first, because the levels build on each other.</li>
+      <li><b>Lessons:</b> a reading strategy with an example graphic, flip cards, common mistakes, and a mastery check (80% turns the tile green).</li></ol>
+    <h3>How levels connect to the NCRC</h3>
+    <p>The WorkKeys National Career Readiness Certificate level is set by the <b>lowest</b> of a learner's Applied Math, Graphic Literacy and Workplace Documents levels: all 3s or higher = Bronze, 4s = Silver, 5s = Gold, 6s = Platinum. The level tags on this map follow that pattern.</p>
+    <h3>Suggested plan</h3><ol>
+      <li>First session: learners do the check-up for Levels 3–5 (and 6–7 if they're doing well) and send their code.</li>
+      <li>Paste the codes here. Teach the top rows of <b>Teach these first</b> to the group.</li>
+      <li>Learners work their own study path. Collect new codes each week.</li>
+      <li>When a learner's map is green through their target level, move to ACT's official practice tests.</li></ol>
+    <h3>Accuracy notes</h3><ul>
+      <li>Skills follow ACT's public descriptions of the Graphic Literacy levels. All graphics, data and questions are original and made up. They are not real WorkKeys items.</li>
+      <li>Two questions per skill is a quick screen, not a level score. Only the real test gives an official level.</li>
+      <li>Graphics are drawn to work on phones; learners can scroll wide tables sideways.</li>
+      <li>Codes are a light check-sum, not real security.</li></ul>`,
+};
+
+// ============================================================
+//  GRAPHIC LITERACY — original made-up workplace graphics
+// ============================================================
+function mini(label, labels, vals, max) {
+  const W = 230, H = 140, L = 26, B = 22, bw = (W - L - 8) / labels.length;
+  let g = `<text x="${W / 2}" y="14" font-size="13" font-weight="700" text-anchor="middle" fill="#1f3a5f">${label}</text>`;
+  [0, 0.5, 1].forEach((f) => { const y = 20 + (H - 20 - B) * (1 - f); g += `<line x1="${L}" y1="${y}" x2="${W - 6}" y2="${y}" stroke="#e3ded2"/><text x="${L - 4}" y="${y + 4}" font-size="10" text-anchor="end" fill="#4a5568">${max * f}</text>`; });
+  labels.forEach((lab, i) => { const h = (H - 20 - B) * vals[i] / max, x = L + i * bw + bw * 0.2; g += `<rect x="${x}" y="${H - B - h}" width="${bw * 0.6}" height="${h}" fill="#2c5282"/><text x="${x + bw * 0.3}" y="${H - 7}" font-size="11" text-anchor="middle">${lab}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:260px">${g}<line x1="${L}" y1="${H - B}" x2="${W - 6}" y2="${H - B}" stroke="#4a5568"/></svg>`;
+}
+const grid4 = (title, items) => `<div class="fig"><div class="ftitle">${title}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${items.join("")}</div></div>`;
+
+// ---- Level 3 ----
+const G_SCHED = tbl("Front desk schedule, week of June 9", ["Employee", "Mon", "Tue", "Wed", "Thu", "Fri"], [
+  ["Alvarez", "7–3", "7–3", "Off", "7–3", "7–3"], ["Brooks", "3–11", "Off", "3–11", "3–11", "3–11"], ["Chen", "Off", "3–11", "7–3", "Off", "11–7"], ["Dorsey", "11–7", "11–7", "11–7", "11–7", "Off"]],
+  "Shift times use a 24-hour day: 7–3 is 7 a.m. to 3 p.m., 3–11 is 3 p.m. to 11 p.m., 11–7 is 11 p.m. to 7 a.m.");
+const G_PRICES = tbl("Parts price list", ["Part #", "Description", "Sold by", "Price"], [
+  ["H-210", "Hex bolt, 3/8 in", "Box of 50", "$11.40"], ["H-215", "Hex bolt, 1/2 in", "Box of 50", "$14.90"], ["W-102", "Flat washer, 3/8 in", "Box of 100", "$6.25"], ["N-330", "Lock nut, 3/8 in", "Box of 50", "$8.75"], ["N-335", "Lock nut, 1/2 in", "Box of 50", "$10.60"]]);
+const G_SHIP = bar("Units shipped by warehouse, May", ["North", "South", "East", "West"], [420, 310, 515, 280], { ymax: 600, step: 100, ytitle: "Units" });
+const G_BUDGET = pie("Safety budget by category", [["Training", 40], ["Equipment", 30], ["Inspections", 20], ["Signs and labels", 10]], { fmt: (v) => v + "%" });
+const G_RETURNS = flow("Returned item process", ["Receive returned item", "Check receipt and date", "Inspect item for damage", "?", "Restock or send to recycling", "Update inventory count"]);
+const G_LOTO = flow("Lockout procedure before machine repair", ["Tell affected workers", "Shut down the machine", "Isolate all energy sources", "Apply your lock and tag", "Test that energy is off", "Begin the repair"]);
+
+// ---- Level 4 ----
+const G_CALLS = line("Customer service calls per month", ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], [{ name: "Calls", vals: [320, 340, 365, 390, 410, 440] }], { ymax: 500, step: 100, points: true });
+const G_SCRAP = bar("Scrap rate by production line, last week", ["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"], [3.2, 1.8, 4.6, 2.1, 2.9], { ymax: 5, step: 1, unit: "%", fmt: (v) => v + "%" });
+const G_CODES = `<div class="fig"><div class="ftitle">Work order codes</div><table><tr><th>Code</th><th>Department</th></tr><tr><td>EL</td><td>Electrical</td></tr><tr><td>PL</td><td>Plumbing</td></tr><tr><td>HV</td><td>Heating and cooling</td></tr><tr><td>GN</td><td>General repair</td></tr></table>
+<div class="ftitle" style="margin-top:12px">Open work orders</div><table><tr><th>Order #</th><th>Room</th><th>Code</th><th>Priority</th></tr><tr><td>4471</td><td>112</td><td>HV</td><td>High</td></tr><tr><td>4472</td><td>205</td><td>PL</td><td>Low</td></tr><tr><td>4475</td><td>118</td><td>EL</td><td>High</td></tr><tr><td>4478</td><td>301</td><td>GN</td><td>Medium</td></tr><tr><td>4480</td><td>205</td><td>EL</td><td>Medium</td></tr></table></div>`;
+const G_MATCH = grid4("Defects found: Line A 12, Line B 4, Line C 8. Which chart shows this data?", [mini("Chart W", ["A", "B", "C"], [4, 12, 8], 12), mini("Chart X", ["A", "B", "C"], [12, 4, 8], 12), mini("Chart Y", ["A", "B", "C"], [12, 8, 4], 12), mini("Chart Z", ["A", "B", "C"], [8, 4, 12], 12)]);
+const G_MATCH2 = grid4("Orders by day: Mon 30, Tue 50, Wed 50, Thu 20. Which chart shows this data?", [mini("Chart P", ["M", "T", "W", "T"], [30, 50, 20, 50], 60), mini("Chart Q", ["M", "T", "W", "T"], [50, 30, 50, 20], 60), mini("Chart R", ["M", "T", "W", "T"], [30, 50, 50, 20], 60), mini("Chart S", ["M", "T", "W", "T"], [30, 40, 50, 20], 60)]);
+
+// ---- Level 5 ----
+const G_CARRIERS = line("Average delivery time by carrier (days)", ["Q1", "Q2", "Q3", "Q4"], [{ name: "Carrier A", vals: [4.5, 4.0, 3.6, 3.1] }, { name: "Carrier B", vals: [3.0, 3.2, 3.5, 3.9] }], { ymax: 5, step: 1, points: true });
+const G_TEMPS = line("Freezer temperature log (°F), one shift", ["6am", "8am", "10am", "12pm", "2pm", "4pm"], [{ name: "Freezer 1", vals: [-2, -1, -2, -1, -2, -1] }, { name: "Freezer 2", vals: [-3, -1, 2, 5, 8, 11] }], { ymin: -5, ymax: 15, step: 5, points: true, note: "Product must stay at 0°F or colder." });
+const G_VENDORS = tbl("Vendor comparison for safety gloves", ["Vendor", "Price per box", "Delivery time", "Minimum order", "Rating (1–5)"], [
+  ["Allied Supply", "$18.50", "2 days", "10 boxes", "4.6"], ["Bay Industrial", "$16.90", "9 days", "50 boxes", "4.1"], ["Crestline", "$17.25", "3 days", "5 boxes", "3.2"], ["Delta Gear", "$19.80", "1 day", "1 box", "4.8"]],
+  "Your team needs exactly 8 boxes delivered within 4 days, and only uses vendors rated 4.0 or higher.");
+const G_FLOOR = `<div class="fig"><div class="ftitle">Building B, first floor (exits shown in green)</div><svg viewBox="0 0 560 300" role="img" aria-label="Floor plan">
+<rect x="10" y="10" width="540" height="280" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<rect x="10" y="10" width="180" height="120" fill="#eef3fa" stroke="#1d2433"/><text x="100" y="74" text-anchor="middle" font-size="14">Break room</text>
+<rect x="190" y="10" width="200" height="120" fill="#fff7e6" stroke="#1d2433"/><text x="290" y="64" text-anchor="middle" font-size="14">Assembly</text><text x="290" y="84" text-anchor="middle" font-size="12">(eye protection required)</text>
+<rect x="390" y="10" width="160" height="120" fill="#eef3fa" stroke="#1d2433"/><text x="470" y="74" text-anchor="middle" font-size="14">Office</text>
+<rect x="10" y="170" width="250" height="120" fill="#eef3fa" stroke="#1d2433"/><text x="135" y="234" text-anchor="middle" font-size="14">Storage</text>
+<rect x="260" y="170" width="290" height="120" fill="#fff7e6" stroke="#1d2433"/><text x="405" y="224" text-anchor="middle" font-size="14">Loading dock</text><text x="405" y="244" text-anchor="middle" font-size="12">(hard hat required)</text>
+<text x="280" y="155" text-anchor="middle" font-size="13" fill="#4a5568">Main hallway</text>
+<rect x="2" y="132" width="16" height="36" fill="#1f8a52"/><text x="26" y="155" font-size="12" fill="#1f8a52" font-weight="700">Exit 1</text>
+<rect x="542" y="132" width="16" height="36" fill="#1f8a52"/><text x="534" y="155" font-size="12" fill="#1f8a52" font-weight="700" text-anchor="end">Exit 2</text>
+<rect x="380" y="282" width="60" height="16" fill="#1f8a52"/><text x="410" y="276" font-size="12" fill="#1f8a52" font-weight="700" text-anchor="middle">Exit 3</text>
+<circle cx="230" cy="40" r="9" fill="#c2412d"/><text x="230" y="44" text-anchor="middle" font-size="11" fill="#fff">F</text>
+<circle cx="520" cy="200" r="9" fill="#c2412d"/><text x="520" y="204" text-anchor="middle" font-size="11" fill="#fff">F</text>
+<rect x="150" y="150" width="14" height="14" fill="#2c5282"/><text x="157" y="161" text-anchor="middle" font-size="10" fill="#fff">+</text>
+</svg><div class="small muted">Key: <b style="color:#c2412d">F</b> = fire extinguisher · <b style="color:#2c5282">+</b> = first aid kit · green = exit</div></div>`;
+const G_SHUTTLE = tbl("Employee shuttle: Lot C to Plant gates", ["Leaves Lot C", "Gate 1", "Gate 2", "Gate 3", "Notes"], [
+  ["5:40 a.m.", "5:48", "5:53", "5:59", ""], ["6:10 a.m.", "6:18", "6:23", "6:29", ""], ["6:40 a.m.", "6:48", "—", "6:56", "Skips Gate 2"], ["1:40 p.m.", "1:48", "1:53", "1:59", ""], ["2:10 p.m.", "2:18", "2:23", "2:29", "Weekdays only"], ["9:40 p.m.", "9:48", "9:53", "9:59", ""]],
+  "— = does not stop. Shuttles run every day unless noted.");
+
+// ---- Level 6 ----
+const G_RATES = `<div class="fig"><div class="ftitle">Shipping zones</div><table><tr><th>Destination state</th><th>Zone</th></tr><tr><td>Ohio, Indiana, Kentucky</td><td>1</td></tr><tr><td>Illinois, Michigan, Tennessee</td><td>2</td></tr><tr><td>Texas, Georgia, New York</td><td>3</td></tr><tr><td>California, Washington, Oregon</td><td>4</td></tr></table>
+<div class="ftitle" style="margin-top:12px">Ground shipping rates by package weight</div><table><tr><th>Weight</th><th>Zone 1</th><th>Zone 2</th><th>Zone 3</th><th>Zone 4</th></tr>
+<tr><td>Up to 5 lb</td><td>$8.20</td><td>$9.40</td><td>$11.10</td><td>$13.75</td></tr><tr><td>5.1–10 lb</td><td>$10.50</td><td>$12.30</td><td>$14.80</td><td>$18.20</td></tr><tr><td>10.1–20 lb</td><td>$14.90</td><td>$17.60</td><td>$21.40</td><td>$26.90</td></tr><tr><td>20.1–40 lb</td><td>$22.30</td><td>$26.10</td><td>$31.70</td><td>$39.50</td></tr></table>
+<div class="small muted">Packages over 40 lb ship freight. Add $4.00 to any package marked "fragile."</div></div>`;
+const G_SALESRET = line("Monthly sales (bars, left axis) and return rate (line, right axis)", ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], [{ name: "Units sold", bars: true, vals: [800, 950, 1100, 1250, 1400, 1500] }, { name: "Return rate (%)", right: true, vals: [2, 2.5, 3, 4, 5.5, 7], color: "#c2412d" }], { ymax: 1600, step: 400, y2: { ymax: 8, step: 2, unit: "%", title: "Return rate" }, ytitle: "Units sold" });
+const G_STAFF = `${tbl("Average customers per hour", ["Time", "Mon–Thu", "Fri", "Sat"], [["8–10 a.m.", "12", "15", "30"], ["10 a.m.–12 p.m.", "20", "24", "42"], ["12–2 p.m.", "35", "40", "48"], ["2–4 p.m.", "18", "26", "38"], ["4–6 p.m.", "28", "45", "25"]])}${tbl("Staffing guide", ["Customers per hour", "Cashiers needed"], [["Up to 15", "1"], ["16–30", "2"], ["31–45", "3"], ["46 or more", "4"]])}`;
+
+// ---- Level 7 ----
+const G_PLANTS = line("Energy use per unit made (kWh), two plants, with a new process starting in Q3 Year 1", ["Q1 Y1", "Q2 Y1", "Q3 Y1", "Q4 Y1", "Q1 Y2", "Q2 Y2", "Q3 Y2", "Q4 Y2"], [
+  { name: "Plant North (new process)", vals: [5.2, 5.1, 4.9, 4.4, 4.0, 3.8, 3.7, 3.6] }, { name: "Plant South (old process)", vals: [4.6, 4.7, 4.6, 4.8, 4.7, 4.9, 4.8, 5.0], dash: true }], { ymax: 6, step: 1, points: true });
+const G_DASH = `${tbl("Help desk dashboard, last 4 weeks", ["Week", "Tickets opened", "Tickets closed", "Avg. hours to close", "Satisfaction (1–5)"], [["1", "210", "205", "6.5", "4.4"], ["2", "260", "220", "8.0", "4.1"], ["3", "310", "240", "11.5", "3.6"], ["4", "330", "250", "14.0", "3.2"]], "Staff on the help desk: 6 people every week. A new software version was released at the start of Week 2.")}`;
+
+// ============================================================
+//  GRAPHIC LITERACY PRACTICE BANK — original questions and graphics,
+//  written to ACT's public level descriptions. Not actual WorkKeys items.
+//  q(skill, question, [correct, wrong...], explanation, {fig})
+//  The first two questions of each skill are the check-up questions.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "g" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+
+// ---------------- 3.1 Table detail ----------------
+q("3.1", "Who works the 7–3 shift on Wednesday?", ["Chen", "Alvarez", "Brooks", "Dorsey"], "Find the Wednesday column, then the row that says 7–3: Chen.", { fig: G_SCHED });
+q("3.1", "What is the price of a box of 1/2-inch lock nuts?", ["$10.60", "$8.75", "$14.90", "$11.40"], "1/2-inch lock nuts are part N-335, $10.60 per box.", { fig: G_PRICES });
+q("3.1", "Which day does Brooks have off?", ["Tuesday", "Monday", "Wednesday", "Friday"], "Brooks's row shows Off under Tuesday.", { fig: G_SCHED });
+q("3.1", "How many washers come in one box of part W-102?", ["100", "50", "102", "25"], "W-102 is sold by the box of 100.", { fig: G_PRICES });
+q("3.1", "Who works the overnight 11–7 shift on Friday?", ["Chen", "Dorsey", "Brooks", "Alvarez"], "Dorsey is off Friday. Chen's Friday shift is 11–7.", { fig: G_SCHED });
+
+// ---------------- 3.2 Simple chart ----------------
+q("3.2", "Which warehouse shipped the most units in May?", ["East", "North", "South", "West"], "East has the tallest bar, 515 units.", { fig: G_SHIP });
+q("3.2", "What percent of the safety budget goes to inspections?", ["20%", "10%", "30%", "40%"], "The Inspections slice is labeled 20%.", { fig: G_BUDGET });
+q("3.2", "How many units did the South warehouse ship?", ["310", "280", "420", "515"], "The South bar is labeled 310.", { fig: G_SHIP });
+q("3.2", "Which category gets the largest share of the safety budget?", ["Training", "Equipment", "Inspections", "Signs and labels"], "Training is the biggest slice at 40%.", { fig: G_BUDGET });
+q("3.2", "Which warehouse shipped the fewest units?", ["West", "South", "North", "East"], "West has the shortest bar, 280.", { fig: G_SHIP });
+
+// ---------------- 3.3 Process steps ----------------
+q("3.3", "Which step is missing from the returned item process?", ["Decide if the item can be resold", "Print the customer's original order", "Ship the item back to the customer", "Clean the receiving area"], "After inspecting for damage and before restocking or recycling, someone has to decide which one the item gets.", { fig: G_RETURNS });
+q("3.3", "In the lockout procedure, what comes right after applying your lock and tag?", ["Test that energy is off", "Begin the repair work", "Tell affected workers", "Shut down the machine"], "The arrow from \"Apply your lock and tag\" points to \"Test that energy is off.\"", { fig: G_LOTO });
+q("3.3", "In the lockout procedure, what must be done just before applying your lock and tag?", ["Isolate all energy sources", "Test that energy is off", "Begin the repair work", "Tell all affected workers"], "The step before the lock is isolating the energy sources.", { fig: G_LOTO });
+q("3.3", "In the returned item process, what is the last step?", ["Update inventory count", "Inspect item for damage", "Restock or send to recycling", "Receive returned item"], "The flowchart ends with updating the inventory count.", { fig: G_RETURNS });
+q("3.3", "What is the first step of the lockout procedure?", ["Tell affected workers", "Shut down the machine", "Apply your lock and tag", "Isolate all energy sources"], "The flowchart starts by telling affected workers.", { fig: G_LOTO });
+
+// ---------------- 4.1 Compare values ----------------
+q("4.1", "How many more units did East ship than West?", ["235", "105", "205", "795"], "515 − 280 = 235.", { fig: G_SHIP });
+q("4.1", "Which production line had the lowest scrap rate?", ["Line 2", "Line 4", "Line 5", "Line 3"], "Line 2's bar is lowest at 1.8%.", { fig: G_SCRAP });
+q("4.1", "Which lines had a scrap rate above 3%?", ["Lines 1 and 3", "Lines 3 and 5", "Line 3 only", "Lines 1, 3 and 5"], "Line 1 is 3.2% and Line 3 is 4.6%. Line 5 is 2.9%, just under 3%.", { fig: G_SCRAP });
+q("4.1", "The Training share is how many times the Inspections share?", ["2 times", "4 times", "1.5 times", "3 times"], "40% ÷ 20% = 2.", { fig: G_BUDGET });
+q("4.1", "Which two warehouses together shipped more than 900 units?", ["North and East", "North and South", "South and West", "South and East"], "North 420 + East 515 = 935. South + East is 825.", { fig: G_SHIP });
+
+// ---------------- 4.2 Trend ----------------
+q("4.2", "Which statement best describes customer calls from January to June?", ["They increased every month", "They stayed about the same", "They went up, then down", "They decreased every month"], "Each point is higher than the one before: 320 up to 440.", { fig: G_CALLS });
+q("4.2", "Between which two months did calls increase the most?", ["May to June", "January to February", "March to April", "April to May"], "May to June went up 30 (410 → 440). The others went up 20 or 25.", { fig: G_CALLS });
+q("4.2", "If the trend continues, about how many calls should the team plan for in July?", ["About 465", "About 320", "About 400", "About 600"], "Calls have risen 20–30 a month. 440 plus about 25 is about 465.", { fig: G_CALLS });
+q("4.2", "Freezer 2's temperature during the shift:", ["Rose steadily after 8 a.m.", "Stayed about the same all day", "Dropped steadily all shift", "Went up and down every hour"], "It climbed from −1°F at 8 a.m. to 11°F at 4 p.m.", { fig: G_TEMPS });
+q("4.2", "Which carrier's delivery times got worse (longer) each quarter?", ["Carrier B", "Carrier A", "Both carriers", "Neither carrier"], "Carrier B went 3.0 → 3.2 → 3.5 → 3.9 days.", { fig: G_CARRIERS });
+
+// ---------------- 4.3 One graphic to another ----------------
+q("4.3", "Which department handles work order 4471?", ["Heating and cooling", "Electrical", "Plumbing", "General repair work"], "Order 4471 has code HV, and the code table says HV is Heating and cooling.", { fig: G_CODES });
+q("4.3", "How many open work orders belong to the Electrical department?", ["2", "1", "3", "5"], "EL appears on orders 4475 and 4480.", { fig: G_CODES });
+q("4.3", "Room 205 has open orders for which departments?", ["Plumbing and Electrical", "Plumbing only", "Electrical and General repair", "Heating and cooling and Plumbing"], "Room 205 has 4472 (PL, Plumbing) and 4480 (EL, Electrical).", { fig: G_CODES });
+q("4.3", "Which room has a high-priority Electrical order?", ["118", "112", "205", "301"], "Order 4475 is EL and High, in room 118.", { fig: G_CODES });
+q("4.3", "Which department has an order marked Low priority?", ["Plumbing", "Electrical", "General repair", "Heating and cooling"], "Order 4472 is Low priority with code PL, Plumbing.", { fig: G_CODES });
+
+// ---------------- 4.4 Match graphic ----------------
+q("4.4", "Which chart correctly shows the defect data?", ["Chart X", "Chart W", "Chart Y", "Chart Z"], "Chart X has A tallest (12), B shortest (4) and C in between (8).", { fig: G_MATCH });
+q("4.4", "Which chart correctly shows the orders data?", ["Chart R", "Chart P", "Chart Q", "Chart S"], "Chart R shows Mon 30, Tue 50, Wed 50, Thu 20. Chart S has Tue at 40.", { fig: G_MATCH2 });
+q("4.4", "Chart W shows Line A at 4 and Line B at 12. What is wrong with it?", ["It swaps the values for Lines A and B", "It shows Line C higher than it should be", "Its scale goes up to 12 instead of 15", "Nothing; it matches the data correctly"], "Line A should be 12 and Line B should be 4.", { fig: G_MATCH });
+q("4.4", "What mistake does Chart P make?", ["It shows Wednesday and Thursday swapped", "It shows Monday lower than it should be", "It leaves Tuesday out of the chart", "It shows Tuesday at 40 instead of 50"], "Chart P has Wed 20 and Thu 50; they should be Wed 50 and Thu 20.", { fig: G_MATCH2 });
+q("4.4", "In Chart Z, which line is shown with the highest number of defects?", ["Line C", "Line A", "Line B", "All are equal"], "Chart Z's tallest bar is C, which is why it doesn't match the data (A should be highest).", { fig: G_MATCH });
+
+// ---------------- 5.1 Compare / interpret trends ----------------
+q("5.1", "How did the two carriers' delivery times change over the year?", ["Carrier A got faster while Carrier B got slower", "Both carriers got slower", "Both carriers got faster", "Carrier A got slower while Carrier B got faster"], "A dropped from 4.5 to 3.1 days; B rose from 3.0 to 3.9 days.", { fig: G_CARRIERS });
+q("5.1", "In which quarter was Carrier A faster than Carrier B for the first time?", ["Q4", "Q3", "Q2", "Q1"], "In Q3, A was 3.6 and B was 3.5 (B still faster). In Q4, A was 3.1 and B was 3.9.", { fig: G_CARRIERS });
+q("5.1", "What best explains the difference between the two freezers?", ["Freezer 1 held below 0°F; Freezer 2 kept warming", "Both freezers warmed at the same rate", "Freezer 2 was colder than Freezer 1 all day", "Freezer 1 warmed faster than Freezer 2"], "Freezer 1 stayed between −2°F and −1°F. Freezer 2 climbed from −3°F to 11°F.", { fig: G_TEMPS });
+q("5.1", "If both carriers' trends continue, which will likely be faster next quarter?", ["Carrier A", "Carrier B", "They will be equal", "There's no way to tell from a trend"], "A keeps getting faster and B keeps getting slower, so the gap should widen in A's favor.", { fig: G_CARRIERS });
+q("5.1", "Compared with Q1, by about how much did Carrier A's time improve by Q4?", ["About 1.4 days", "About 0.5 day", "About 0.9 day", "About 3.1 days"], "4.5 − 3.1 = 1.4 days faster.", { fig: G_CARRIERS });
+
+// ---------------- 5.2 Decision ----------------
+q("5.2", "Which vendor should the team order from?", ["Delta Gear", "Allied Supply", "Bay Industrial", "Crestline"], "Bay is too slow and needs 50 boxes, Crestline is rated below 4.0, and Allied's minimum is 10 boxes. Only Delta Gear meets every requirement.", { fig: G_VENDORS });
+q("5.2", "Product must stay at 0°F or colder. What should the shift lead do first?", ["Move product out of Freezer 2 and report it", "Move product out of Freezer 1 and report it", "Do nothing, since both freezers are fine", "Turn Freezer 1 colder to make up for it"], "Freezer 2 went above 0°F by 10 a.m. and kept warming. Freezer 1 stayed below 0°F.", { fig: G_TEMPS });
+q("5.2", "Crestline is fast and cheap. Why can't the team use it?", ["Its rating is below 4.0", "Its delivery takes too long", "Its minimum order is too high", "It costs more than Delta Gear"], "Crestline is rated 3.2, below the 4.0 requirement.", { fig: G_VENDORS });
+q("5.2", "By which reading had Freezer 2 first gone above the 0°F limit?", ["10 a.m.", "8 a.m.", "12 p.m.", "6 a.m."], "Freezer 2 read −1°F at 8 a.m. and 2°F at 10 a.m.", { fig: G_TEMPS });
+q("5.2", "If the team didn't care about the rating, which vendor that can deliver in time would be cheapest?", ["Crestline", "Bay Industrial", "Allied Supply", "Delta Gear"], "Bay is cheapest but takes 9 days and needs 50 boxes. Of the others that deliver in 4 days and allow 8 boxes, Crestline ($17.25) is cheapest.", { fig: G_VENDORS });
+
+// ---------------- 5.3 Most effective graphic ----------------
+q("5.3", "A manager wants to show how website visits changed every week for a year. Which graphic works best?", ["Line graph", "Pie chart", "Flowchart", "Floor plan"], "Line graphs show change over time.");
+q("5.3", "Which graphic best shows what share of total spending each department used?", ["Pie chart", "Line graph", "Flowchart", "Scatter plot"], "Pie charts show parts of a whole.");
+q("5.3", "New hires need to follow the steps for handling a customer refund, including the choices along the way. What should the trainer give them?", ["A flowchart", "A pie chart", "A line graph", "A bar chart"], "Flowcharts show steps and decision points in order.");
+q("5.3", "A purchasing clerk looks up exact prices and part numbers for 60 different items every day. Which format is most useful?", ["A table", "A pie chart", "A line graph", "A flowchart"], "Tables are best for looking up exact values.");
+q("5.3", "A supervisor wants to compare last month's output of six machines side by side. What's the most effective choice?", ["A bar chart", "A pie chart", "A flowchart", "A line graph of one machine"], "Bar charts compare amounts across categories.");
+
+// ---------------- 5.4 Dense graphics ----------------
+q("5.4", "Which area requires a hard hat?", ["Loading dock", "Assembly area", "Storage room", "Office"], "The loading dock is labeled \"hard hat required.\"", { fig: G_FLOOR });
+q("5.4", "You must be at Gate 2 by 6:30 a.m. What is the latest shuttle you can take from Lot C?", ["6:10 a.m.", "6:40 a.m.", "5:40 a.m.", "1:40 p.m."], "The 6:10 arrives at Gate 2 at 6:23. The 6:40 skips Gate 2.", { fig: G_SHUTTLE });
+q("5.4", "Where is the first aid kit?", ["In the main hallway", "In the break room", "On the loading dock", "In the front office"], "The blue + symbol sits in the hallway above Storage.", { fig: G_FLOOR });
+q("5.4", "On a Saturday afternoon, you need to reach Gate 3 by 2:30 p.m. Which shuttle should you take?", ["1:40 p.m.", "2:10 p.m.", "6:40 a.m.", "9:40 p.m."], "The 2:10 runs weekdays only. The 1:40 reaches Gate 3 at 1:59.", { fig: G_SHUTTLE });
+q("5.4", "Which exit opens directly out of a work area instead of the main hallway?", ["Exit 3", "Exit 1", "Exit 2", "None of them"], "Exit 3 is on the outside wall of the loading dock.", { fig: G_FLOOR });
+
+// ---------------- 6.1 Cross-reference ----------------
+q("6.1", "What does it cost to ship a 12-lb package to Tennessee?", ["$17.60", "$14.90", "$12.30", "$21.40"], "Tennessee is Zone 2. A 12-lb package is in the 10.1–20 lb row: $17.60.", { fig: G_RATES });
+q("6.1", "How many cashiers are needed on Friday from 4 to 6 p.m.?", ["3", "2", "4", "1"], "Friday 4–6 averages 45 customers an hour. The guide says 31–45 needs 3.", { fig: G_STAFF });
+q("6.1", "A 4-lb package marked fragile is going to Oregon. What is the shipping cost?", ["$17.75", "$13.75", "$22.20", "$12.20"], "Oregon is Zone 4. Up to 5 lb in Zone 4 is $13.75, plus $4.00 for fragile = $17.75.", { fig: G_RATES });
+q("6.1", "How many cashiers should work on Saturday from 12 to 2 p.m.?", ["4", "3", "2", "5"], "Saturday 12–2 averages 48 customers. 46 or more needs 4.", { fig: G_STAFF });
+q("6.1", "A customer in Georgia orders 20 lb of parts. Is it cheaper to send one 20-lb box or two 10-lb boxes, and by how much?", ["One box, by $8.20", "Two boxes, by $8.20", "One box, by $6.60", "They cost the same"], "Georgia is Zone 3. One 20-lb box = $21.40. Two 10-lb boxes = 2 × $14.80 = $29.60. One box saves $8.20.", { fig: G_RATES });
+
+// ---------------- 6.2 Two-axis ----------------
+q("6.2", "In which month did the return rate first go above 5%?", ["May", "April", "June", "March"], "Read the red line against the right axis: April is 4%, May is 5.5%.", { fig: G_SALESRET });
+q("6.2", "About how many units were returned in June?", ["About 105", "About 7", "About 1,500", "About 70"], "June sales were about 1,500 and the return rate was 7%. 1,500 × 0.07 = 105.", { fig: G_SALESRET });
+q("6.2", "Which statement about sales and returns is supported by the chart?", ["The return rate rose faster than sales did", "Sales fell while returns rose", "The return rate stayed flat as sales grew", "Sales and the return rate both fell"], "Sales grew about 1.9 times (800 → 1,500), but the return rate grew 3.5 times (2% → 7%).", { fig: G_SALESRET });
+q("6.2", "What does the right-hand axis measure?", ["Return rate as a percent", "Units sold each month", "Number of units returned", "Months of the year"], "The right axis is labeled Return rate, in percent; the bars use the left axis.", { fig: G_SALESRET });
+q("6.2", "In March, about how many units were sold and what was the return rate?", ["1,100 units and 3%", "3 units and 1,100%", "1,250 units and 4%", "950 units and 2.5%"], "The March bar reaches about 1,100 on the left axis; the line is at 3% on the right axis.", { fig: G_SALESRET });
+
+// ---------------- 6.3 Justify inference ----------------
+q("6.3", "A manager says Saturday mornings need more cashiers than weekday mornings. Which data best supports this?", ["Saturday 10–12 has 42 customers; Mon–Thu has 20", "Friday 4–6 p.m. averages 45 customers", "Mon–Thu 12–2 p.m. averages 35 customers", "Saturday 4–6 p.m. averages 25 customers"], "Comparing the same morning time block on Saturday and weekdays directly supports the claim.", { fig: G_STAFF });
+q("6.3", "Someone claims the rise in returns is only because more units were sold. Which fact best shows that's not the whole story?", ["The return rate rose from 2% to 7%", "Sales rose every single month", "June had the most units sold", "The chart covers six months"], "If returns only grew with sales, the percent would stay flat. The rate itself climbed.", { fig: G_SALESRET });
+q("6.3", "Which conclusion about the shuttle is best supported by the schedule?", ["Gate 2 riders should skip the 6:40 a.m.", "The shuttle never runs on weekends", "Gate 3 is closer to Lot C than Gate 1", "Every shuttle takes 8 minutes to reach Gate 3"], "The 6:40 shows a dash for Gate 2 and the note says it skips Gate 2.", { fig: G_SHUTTLE });
+q("6.3", "A supervisor wants to schedule a 3-cashier minimum on Fridays from 2 p.m. to 6 p.m. Is that supported?", ["Partly: only 4–6 p.m. needs 3", "Yes: both time blocks need 3", "No: both time blocks need only 1", "Yes: both time blocks need 4"], "Friday 2–4 is 26 customers (2 cashiers); 4–6 is 45 (3 cashiers).", { fig: G_STAFF });
+q("6.3", "Which statement about Allied Supply is supported by the comparison table?", ["Its minimum order is too large for this order", "It is the cheapest vendor on the list", "It is rated lower than Crestline", "It delivers faster than any other vendor"], "Allied delivers in 2 days and is rated 4.6, but its minimum order is 10 boxes.", { fig: G_VENDORS });
+
+// ---------------- 7.1 Compare trends (complex) ----------------
+q("7.1", "Which statement best compares the two plants over the two years?", ["North fell after the new process; South slowly rose", "Both plants' energy per unit fell at the same rate", "South used less energy per unit than North the whole time", "North's energy per unit rose while South's fell"], "North drops from 4.9 to 3.6 after Q3 Y1; South drifts up from 4.6 to 5.0.", { fig: G_PLANTS });
+q("7.1", "In which quarter did Plant North first use less energy per unit than Plant South?", ["Q4 Year 1", "Q3 Year 1", "Q1 Year 2", "Q2 Year 1"], "In Q3 Y1 North was 4.9 and South 4.6. In Q4 Y1 North was 4.4 and South 4.8.", { fig: G_PLANTS });
+q("7.1", "What happened to Plant North's rate of improvement in Year 2?", ["It slowed down", "It sped up", "It reversed and got worse", "It stayed exactly the same each quarter"], "North dropped 0.5 and 0.4 in the first quarters after the change, then only 0.2, 0.1 and 0.1.", { fig: G_PLANTS });
+q("7.1", "Over the four weeks, how did tickets opened compare with tickets closed?", ["Opened grew much faster than closed", "Closed grew faster than opened", "Both stayed about flat", "Opened fell while closed rose"], "Opened rose by 120 (210 → 330); closed rose only 45 (205 → 250).", { fig: G_DASH });
+q("7.1", "Which two measures moved in opposite directions on the dashboard?", ["Average hours to close and satisfaction", "Tickets opened and tickets closed", "Tickets opened and average hours to close", "Tickets closed and average hours to close"], "Hours to close went up every week while satisfaction went down every week.", { fig: G_DASH });
+
+// ---------------- 7.2 Composite conclusions ----------------
+q("7.2", "What is the strongest evidence that the new process, and not something affecting both plants, lowered North's energy use?", ["South, without the change, did not fall", "North used more energy than South in Year 1", "Both plants used about 4–5 kWh per unit", "South's line is dashed"], "If a shared factor (like weather or prices) were the cause, South would have dropped too.", { fig: G_PLANTS });
+q("7.2", "Which recommendation is best supported by the dashboard?", ["Add staff or fix the new software's problems", "Reduce help desk staff, since tickets are being closed", "Stop measuring satisfaction", "Do nothing; all measures are improving"], "Tickets jumped after the Week 2 release and staff stayed at 6, so the backlog, wait times and dissatisfaction all grew.", { fig: G_DASH });
+q("7.2", "How many more tickets were opened than closed over the four weeks in total?", ["195", "80", "115", "1,110"], "Differences each week: 5 + 40 + 70 + 80 = 195 unclosed tickets.", { fig: G_DASH });
+q("7.2", "Which conclusion about the help desk is NOT supported by the data?", ["The staff worked fewer hours each week", "The backlog of open tickets grew each week", "Customers grew less satisfied after the release", "Tickets took longer to close each week"], "Staffing stayed at 6 people; the dashboard says nothing about fewer hours worked.", { fig: G_DASH });
+q("7.2", "If Plant South switched to the new process and saw the same improvement North did, about where would it be after a year and a half?", ["About 1.3 kWh lower than where it started", "About 1.3 kWh higher than it started", "Exactly where North ended, at 3.6", "No change from where it started"], "North went from about 4.9 at the change to 3.6, a drop of about 1.3 kWh per unit. Applying the same drop to South is the reasonable estimate.", { fig: G_PLANTS });
+
+// ============================================================
+//  WORKKEYS GRAPHIC LITERACY — levels, skills, tips
+// ============================================================
+const DOMAINS = [
+  { n: 3, name: "Finding information", w: 7 },
+  { n: 4, name: "Comparing and connecting", w: 6 },
+  { n: 5, name: "Interpreting and deciding", w: 5 },
+  { n: 6, name: "Cross-referencing", w: 4 },
+  { n: 7, name: "Complex graphics", w: 3 },
+];
+const OBJ = {
+  "3.1": "Find a detail in a table", "3.2": "Read a simple chart", "3.3": "Next or missing step in a process",
+  "4.1": "Compare values", "4.2": "Spot a trend", "4.3": "Use one graphic to read another", "4.4": "Match data to the right graphic",
+  "5.1": "Compare and interpret trends", "5.2": "Make and justify a decision", "5.3": "Pick the most effective graphic", "5.4": "Read dense graphics",
+  "6.1": "Cross-reference to decide", "6.2": "Two-axis and layered charts", "6.3": "Justify an inference",
+  "7.1": "Compare trends in complex graphics", "7.2": "Conclusions from composite graphics",
+};
+const TIPS = [
+  ...WK_TIPS_COMMON,
+  ["Read the title, labels and key first", "Before answering, spend five seconds on the graphic: What is it about? What do the axes, columns or colors mean? What units? Most wrong answers come from reading the wrong row, column or line."],
+  ["Use your finger (or the mouse)", "Trace across the row and down the column, or straight up from the axis to the line. On a screen, use the mouse pointer as a ruler."],
+  ["Watch the scale", "Check what each gridline is worth and whether the axis starts at zero. A bar that looks twice as tall may not be twice as big."],
+  ["Footnotes matter", "Small print under a table (\"*prices include tax\", \"closed holidays\") often changes the answer at higher levels."],
+  ["No special knowledge needed", "The graphics come from many kinds of workplaces, but everything you need is in the graphic. Don't answer from what you think is usually true."],
+];
+const SORT = {
+  gtype: { title: "Which graphic fits best?", choices: ["Line graph", "Bar chart", "Pie chart", "Table", "Flowchart"],
+    items: [["Monthly sales over two years, to show the trend", 0], ["How a budget is split into parts of the whole", 2], ["Comparing output of five machines last week", 1], ["Exact prices for 40 parts that people look up", 3], ["The steps for handling a customer complaint", 4], ["Temperature every hour during a shift", 0], ["Share of employees in each department", 2], ["Steps to restart a machine after a jam", 4]] },
+};
+
+// ============================================================
+//  WORKKEYS GRAPHIC LITERACY — LESSONS
+// ============================================================
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+const STEPS5 = `<ol><li><b>Title:</b> what is this graphic about?</li><li><b>Labels and key:</b> what do the rows, columns, axes, colors or symbols mean?</li><li><b>Units:</b> dollars, percent, days, pounds?</li><li><b>Question:</b> exactly what am I looking for?</li><li><b>Find it, then check it</b> against the question one more time.</li></ol>`;
+
+L("3.1", {
+  big: "To find a detail in a table, find the right row and the right column. The answer is where they cross.",
+  body: `<h4>Five-second scan for every graphic</h4>${STEPS5}<h4>Example</h4>${G_PRICES}<p>Question: what does a box of 3/8-inch hex bolts cost? Row: <b>H-210, Hex bolt, 3/8 in</b>. Column: <b>Price</b>. Answer: <b>$11.40</b>.</p>`,
+  terms: [["Row", "Goes across"], ["Column", "Goes up and down"], ["Header", "The label at the top of a column"], ["Footnote", "Small print under the table"], ["Cell", "Where a row and column meet"]],
+  traps: ["Read across the correct row; it's easy to slip to the line above or below.", "Check the column header. \"Sold by\" isn't the price.", "Read the footnote: it explains things like what 7–3 means."],
+});
+L("3.2", {
+  big: "Bar charts compare amounts with bar length; pie charts show parts of a whole. Read the labels first, then the bar or slice.",
+  body: `<h4>Bar charts</h4><p>Find the bar's label along the bottom, then read its height against the scale on the left (or the number printed on top).</p>${G_SHIP}<h4>Pie charts</h4><p>Each slice is a share of 100%. The biggest slice is the biggest share.</p>`,
+  terms: [["Bar chart", "Compares amounts"], ["Pie chart", "Parts of a whole"], ["Scale", "The numbers on the axis"], ["Legend / key", "Explains colors or symbols"], ["Slice", "One part of a pie"]],
+  traps: ["Use the scale, not your eye, when bars are close in height.", "Pie slices add to 100%; don't confuse a percent with a count.", "Match the bar to the right label at the bottom."],
+});
+L("3.3", {
+  big: "A flowchart shows steps in order, connected by arrows. Follow the arrows. A missing step has to connect what comes right before it to what comes right after it.",
+  body: `${G_LOTO}<h4>Finding a missing step</h4><p>Look at the box before and the box after the gap. Ask: what must happen to get from the first to the second? In a return process, between "inspect for damage" and "restock or recycle", someone must decide which one.</p>`,
+  terms: [["Flowchart", "Steps connected by arrows"], ["Arrow", "Shows what comes next"], ["Missing step", "Connects before and after"], ["Decision", "A choice that changes the path"]],
+  traps: ["Follow the arrows, not just left-to-right reading: some charts wrap around.", "The missing step must fit both neighbors, not just one.", "\"Right after\" means the very next box."],
+});
+L("4.1", {
+  big: "Comparing values means finding two or more numbers and then saying which is bigger, how much bigger, or which pass a limit.",
+  body: `${G_SCRAP}<ul><li><b>Which is highest/lowest?</b> Compare bar heights.</li><li><b>How much more?</b> Subtract: Line 3 − Line 2 = 4.6 − 1.8 = 2.8 percentage points.</li><li><b>Which are above a limit?</b> Draw an imaginary line across at the limit (3%) and list the bars above it.</li><li><b>How many times as big?</b> Divide: 40% ÷ 20% = 2 times.</li></ul>`,
+  terms: [["How much more", "Subtract"], ["How many times", "Divide"], ["Above a limit", "Imagine a line across"], ["Combined", "Add"]],
+  traps: ["2.9% is not above 3%. Look closely at values near the limit.", "\"How many times\" is division, not subtraction.", "Check you're comparing the same unit (both percents, both counts)."],
+});
+L("4.2", {
+  big: "A trend is the overall direction: going up, going down, staying flat, or changing direction. Look at the whole line, not one point.",
+  body: `${G_CALLS}<p>The line rises every month: an <b>increasing trend</b>. To estimate the next value, look at how much it has been changing each step (about 20–30 here) and continue the pattern.</p>`,
+  terms: [["Increasing", "Goes up over time"], ["Decreasing", "Goes down over time"], ["Steady / flat", "Stays about the same"], ["Biggest change", "Steepest part of the line"], ["Pattern", "A repeating or steady change"]],
+  traps: ["One dip doesn't cancel an overall upward trend.", "The steepest segment shows the biggest change between two points.", "Don't guess a wild jump when estimating: continue the pattern."],
+});
+L("4.3", {
+  big: "Some questions need two graphics: you look something up in one (like a code) and use it to find the answer in the other.",
+  body: `${G_CODES}<p>Question: which department fixes order 4471? Step 1: the order table gives code <b>HV</b>. Step 2: the code table says HV = <b>Heating and cooling</b>.</p>`,
+  terms: [["Key / legend", "Tells what codes mean"], ["Lookup", "Use a value from one table in another"], ["Two-step reading", "Find, then match"]],
+  traps: ["Do both steps; a choice will match the code instead of what it stands for.", "Count every matching row when asked \"how many.\"", "Room numbers and order numbers can look alike; check the column."],
+});
+L("4.4", {
+  big: "To pick the graphic that matches the data, check each data point against each chart. Throw out a chart the moment one value is wrong.",
+  body: `${G_MATCH}<p>Data: A 12, B 4, C 8. Chart W has A at 4 (wrong). Chart Y has B at 8 (wrong). Chart Z has A at 8 (wrong). Chart X matches every value.</p>`,
+  terms: [["Check every value", "One wrong value = wrong chart"], ["Order matters", "Values must line up with labels"], ["Scale", "Make sure the axis matches"]],
+  traps: ["Charts that are almost right are the trap. Check every bar.", "Swapped labels are a common error.", "Look at the scale; the same bars on a different scale mean different values."],
+});
+L("5.1", {
+  big: "At Level 5 you compare two or more trends and say what they mean: which is improving, when lines cross, and what's likely to happen next.",
+  body: `${G_CARRIERS}<p>Carrier A is getting faster (times going down). Carrier B is getting slower. The lines cross between Q3 and Q4: A becomes the faster carrier in Q4.</p><p>For a delivery time, <b>down is better</b>. Always ask whether a higher number is good or bad.</p>`,
+  terms: [["Lines cross", "One overtakes the other"], ["Gap widening", "Trends moving apart"], ["Lower is better", "For time, cost, defects"], ["Interpret", "Say what it means"]],
+  traps: ["For times and costs, a falling line is good news.", "\"First time\" means the earliest point where the condition is true.", "A small difference at one point (3.6 vs 3.5) still counts."],
+});
+L("5.2", {
+  big: "To make a decision from a graphic, list every requirement, then cross out options that fail any one of them. The answer is what's left, and you should be able to say why.",
+  body: `${G_VENDORS}<ul><li>Bay Industrial: 9 days (too slow) ✗</li><li>Crestline: rated 3.2 (too low) ✗</li><li>Allied Supply: minimum order 10 boxes, team needs exactly 8 ✗</li><li>Delta Gear: 1 day, 1-box minimum, 4.8 rating ✓</li></ul>`,
+  terms: [["Requirements", "Rules every choice must pass"], ["Eliminate", "Cross out any choice that fails one rule"], ["Justify", "Name the data that supports it"], ["Cheapest isn't always best", "It must meet the rules"]],
+  traps: ["The cheapest or fastest option is the trap when it fails another requirement.", "Read the note under the table; that's where requirements hide.", "Check every requirement for the option you pick."],
+});
+L("5.3", {
+  big: "Pick a graphic by what it needs to show: change over time → line graph; compare amounts → bar chart; parts of a whole → pie chart; exact lookups → table; steps → flowchart.",
+  body: `<table><tr><th>Need to show</th><th>Best graphic</th></tr><tr><td>Change over time</td><td>Line graph</td></tr><tr><td>Compare amounts across groups</td><td>Bar chart</td></tr><tr><td>Parts of a whole (adds to 100%)</td><td>Pie chart</td></tr><tr><td>Exact numbers to look up</td><td>Table</td></tr><tr><td>Steps and decisions in order</td><td>Flowchart</td></tr><tr><td>Where things are</td><td>Map or floor plan</td></tr></table>`,
+  terms: [["Line graph", "Change over time"], ["Bar chart", "Compare amounts"], ["Pie chart", "Parts of a whole"], ["Table", "Exact lookups"], ["Flowchart", "Steps in order"], ["Floor plan", "Locations"]],
+  traps: ["A pie chart can't show change over time.", "Many separate values to look up = table, not a chart.", "If the parts don't add to a whole, don't use a pie."],
+  widget: "gtype",
+});
+L("5.4", {
+  big: "Dense graphics (floor plans, schedules, dashboards) have lots of information. Use the key, find the one area or row the question is about, and ignore the rest.",
+  body: `${G_SHUTTLE}<p>Question: must be at Gate 2 by 6:30 a.m. The 6:40 skips Gate 2 (the dash). The 6:10 reaches Gate 2 at 6:23. So the 6:10 is the latest one that works.</p><p>Watch the notes: "Weekdays only" and "Skips Gate 2" change the answer.</p>`,
+  terms: [["Key", "Explains symbols"], ["— (dash)", "Usually means no stop / no value"], ["Note", "An exception to the rule"], ["Latest that works", "Check the arrival, not the departure"]],
+  traps: ["The latest departure isn't always the right one; check that it actually stops where you need.", "Notes like \"weekdays only\" rule out options.", "On a floor plan, find the key before reading symbols."],
+});
+L("6.1", {
+  big: "Level 6 cross-referencing: use a value from one graphic to choose the right row or column in a second graphic, then make a decision.",
+  body: `${G_RATES}<p>12-lb package to Tennessee: Tennessee → <b>Zone 2</b> (first table). 12 lb → <b>10.1–20 lb</b> row. Cross Zone 2 with that row: <b>$17.60</b>. Then check the note (fragile adds $4).</p>`,
+  terms: [["Cross-reference", "Use one graphic to read another"], ["Zone / category", "The link between graphics"], ["Range row", "Like 10.1–20 lb"], ["Add-on fee", "Often in a note"]],
+  traps: ["A weight of exactly 10 lb belongs in the 5.1–10 row, not 10.1–20.", "Don't forget fees in the notes.", "Find the zone first; don't guess from the state's location."],
+});
+L("6.2", {
+  big: "A two-axis chart puts two measurements on one graphic, each with its own scale: one on the left, one on the right. Always match each line or bar to its own axis.",
+  body: `${G_SALESRET}<p>The bars (units sold) use the <b>left</b> axis. The red line (return rate) uses the <b>right</b> axis. To estimate returns in June: 1,500 units × 7% = about 105.</p>`,
+  terms: [["Left axis", "Usually the bars"], ["Right axis", "Usually the line"], ["Rate vs count", "Percent vs number"], ["Combine", "Count × rate = amount"]],
+  traps: ["Reading the line against the left axis gives nonsense (the line isn't at 1,100 returns).", "A rising rate means more than just \"more sales.\"", "Check the legend to see which series is which."],
+});
+L("6.3", {
+  big: "Justifying an inference means choosing the data that actually proves the point. The best support compares like with like and speaks directly to the claim.",
+  body: `<p>Claim: Saturday mornings need more cashiers than weekday mornings.</p><ul><li>Strong support: Saturday 10–12 has 42 customers (3 cashiers) vs. 20 on weekdays (2 cashiers): same time, different days.</li><li>Weak support: Friday 4–6 has 45 customers. True, but it's not about Saturday mornings.</li></ul>`,
+  terms: [["Inference", "A conclusion from data"], ["Supporting data", "Directly proves the claim"], ["Like with like", "Same time, same measure"], ["Not supported", "The data doesn't say it"]],
+  traps: ["A true fact that's off-topic is not support.", "\"Partly supported\" is a real answer when data proves only part of a claim.", "Don't pick a conclusion the graphic doesn't mention."],
+});
+L("7.1", {
+  big: "Level 7 graphics are dense: several lines, many periods, maybe an event in the middle. Compare the overall direction of each trend, where they cross, and whether a trend speeds up or slows down.",
+  body: `${G_PLANTS}<ul><li>North falls after the new process starts (Q3 Y1); South drifts up.</li><li>The lines cross between Q3 Y1 and Q4 Y1.</li><li>North's drops get smaller in Year 2: improvement is slowing.</li></ul>`,
+  terms: [["Rate of change", "How fast a line moves"], ["Slowing improvement", "Drops getting smaller"], ["Before and after", "Compare around an event"], ["Crossover", "Where lines swap places"]],
+  traps: ["\"Still improving\" and \"improving faster\" are different claims.", "Compare the same time period for both lines.", "Look at the event marker and the data before it."],
+});
+L("7.2", {
+  big: "Composite graphics combine many measures. The best conclusion ties several measures together in a way that explains them, and doesn't claim anything the data doesn't show.",
+  body: `${G_DASH}<p>Story the data tells: a release in Week 2 → more tickets, same staff → backlog grows → longer close times → satisfaction falls. A good recommendation addresses the cause (staffing or the software issues).</p><p>Watch for conclusions the data doesn't support, like \"staff worked fewer hours\" when staff count stayed the same.</p>`,
+  terms: [["Composite", "Several measures together"], ["Cause and effect", "Look for what changed first"], ["Control group", "Something that didn't change (like South plant)"], ["Unsupported", "Not shown by any measure"]],
+  traps: ["The best evidence often comes from a comparison group that didn't change.", "Pick recommendations that fix the cause, not the symptom.", "Reject answers that add facts not in the graphic."],
+});
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>

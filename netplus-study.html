@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network+ Gap Finder (N10-009)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">Network<span>+</span> Gap Finder</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  NETWORK+ GAP FINDER — settings for the shared engine
+// ============================================================
+const CRAB_HERO = `<svg viewBox="0 0 300 300" class="lobster crab" aria-hidden="true"><defs>
+<linearGradient id="cb-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9e6"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="cb-claw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fb8ee"/><stop offset="1" stop-color="#245f96"/></linearGradient>
+<linearGradient id="cb-tip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a4a"/><stop offset="1" stop-color="#c4210f"/></linearGradient></defs>
+<g stroke="#0f2f4f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g fill="none" stroke-width="7" stroke="#1f5f99">
+<path d="M80 190 L44 196 L26 226"/><path d="M84 206 L52 222 L40 254"/><path d="M96 220 L72 244 L66 274"/>
+<path d="M220 190 L256 196 L274 226"/><path d="M216 206 L248 222 L260 254"/><path d="M204 220 L228 244 L234 274"/></g>
+<g class="arm arm-l"><path d="M96 160 Q70 150 58 128 L76 118 Q86 136 104 144 Z" fill="url(#cb-shell)"/>
+<ellipse class="bicep" cx="72" cy="122" rx="22" ry="18" fill="url(#cb-claw)"/><path d="M60 114 Q70 106 82 110" fill="none" stroke="#cfe8ff" stroke-width="4" opacity=".8"/>
+<path d="M58 118 Q48 96 52 74 L72 78 Q70 98 76 114 Z" fill="url(#cb-shell)"/>
+<g class="claw"><path d="M36 80 Q20 50 36 20 Q50 6 64 18 Q56 36 62 52 Q74 44 80 30 Q94 48 84 70 Q76 88 58 90 Z" fill="url(#cb-claw)"/>
+<path d="M36 22 Q50 6 64 18 Q56 36 62 52 L52 54 Q40 40 36 22 Z" fill="url(#cb-tip)"/><path d="M80 30 Q94 48 84 70 L76 64 Q80 46 80 30 Z" fill="url(#cb-tip)"/></g></g>
+<g class="arm arm-r"><path d="M204 160 Q230 150 242 128 L224 118 Q214 136 196 144 Z" fill="url(#cb-shell)"/>
+<ellipse class="bicep" cx="228" cy="122" rx="22" ry="18" fill="url(#cb-claw)"/><path d="M218 110 Q230 106 240 114" fill="none" stroke="#cfe8ff" stroke-width="4" opacity=".8"/>
+<path d="M242 118 Q252 96 248 74 L228 78 Q230 98 224 114 Z" fill="url(#cb-shell)"/>
+<g class="claw"><path d="M264 80 Q280 50 264 20 Q250 6 236 18 Q244 36 238 52 Q226 44 220 30 Q206 48 216 70 Q224 88 242 90 Z" fill="url(#cb-claw)"/>
+<path d="M264 22 Q250 6 236 18 Q244 36 238 52 L248 54 Q260 40 264 22 Z" fill="url(#cb-tip)"/><path d="M220 30 Q206 48 216 70 L224 64 Q220 46 220 30 Z" fill="url(#cb-tip)"/></g></g>
+<path d="M150 128 C218 128 252 156 248 186 C244 214 204 232 150 232 C96 232 56 214 52 186 C48 156 82 128 150 128 Z" fill="url(#cb-shell)"/>
+<path d="M52 180 L34 170 L56 166 M248 180 L266 170 L244 166" fill="url(#cb-shell)"/>
+<path d="M92 150 Q120 140 150 142" fill="none" stroke="#cfe8ff" stroke-width="5" opacity=".8"/>
+<path d="M108 196 Q150 212 192 196" fill="none" stroke="#123e66" stroke-width="3"/><path d="M128 214 Q150 222 172 214" fill="none" stroke="#123e66" stroke-width="3"/>
+<path d="M128 132 L122 98 M172 132 L178 98" fill="none" stroke-width="6"/>
+<circle cx="121" cy="92" r="12" fill="#fff"/><circle cx="179" cy="92" r="12" fill="#fff"/>
+<circle cx="124" cy="94" r="5.5" fill="#111" stroke="none"/><circle cx="176" cy="94" r="5.5" fill="#111" stroke="none"/>
+<path d="M106 78 L134 86 M194 78 L166 86" fill="none" stroke="#0a1f33" stroke-width="5"/>
+<path d="M132 168 Q150 182 168 168" fill="#fff" stroke="#0a1f33" stroke-width="3"/></g></svg>`;
+const CRAB_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#0f2f4f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<g class="legs" fill="none" stroke-width="3.5" stroke="#1f5f99"><path class="lg1" d="M50 60 L32 66 L24 82"/><path class="lg2" d="M54 68 L40 78 L36 92"/><path class="lg1" d="M62 72 L54 84 L52 94"/>
+<path class="lg2" d="M110 60 L128 66 L136 82"/><path class="lg1" d="M106 68 L120 78 L124 92"/><path class="lg2" d="M98 72 L106 84 L108 94"/></g>
+<g class="claw"><path d="M50 50 Q36 46 30 34 L38 30 Q44 40 54 44 Z" fill="#3f8fd0"/><path d="M22 34 Q12 18 22 4 Q32 0 38 8 Q32 16 36 24 Q42 18 46 12 Q52 24 44 34 Q36 40 22 34 Z" fill="#4b9bdc"/><path d="M22 6 Q32 0 38 8 Q33 16 35 22 L30 22 Q22 14 22 6 Z" fill="#e8331c"/></g>
+<g class="claw2"><path d="M110 50 Q124 46 130 34 L122 30 Q116 40 106 44 Z" fill="#3f8fd0"/><path d="M138 34 Q148 18 138 4 Q128 0 122 8 Q128 16 124 24 Q118 18 114 12 Q108 24 116 34 Q124 40 138 34 Z" fill="#4b9bdc"/><path d="M138 6 Q128 0 122 8 Q127 16 125 22 L130 22 Q138 14 138 6 Z" fill="#e8331c"/></g>
+<path d="M80 40 C108 40 122 50 120 62 C118 74 102 80 80 80 C58 80 42 74 40 62 C38 50 52 40 80 40 Z" fill="#3a8bd0"/>
+<path d="M56 50 Q68 45 82 46" fill="none" stroke="#cfe8ff" stroke-width="3" opacity=".85"/>
+<path d="M72 42 L69 28 M88 42 L91 28" fill="none" stroke-width="3"/><circle cx="68" cy="25" r="5" fill="#fff"/><circle cx="92" cy="25" r="5" fill="#fff"/>
+<circle cx="69.5" cy="26" r="2.4" fill="#111" stroke="none"/><circle cx="90.5" cy="26" r="2.4" fill="#111" stroke="none"/>
+<path d="M74 62 Q80 67 86 62" fill="none" stroke="#0a1f33" stroke-width="2"/></g></svg>`;
+const CFG = {
+  key: "npg", code: "NP1", file: "netplus-study.html",
+  domWord: "Domain", objWord: "exam objective", objWordCap: "Objective",
+  domLabel: (d) => `Domain ${d.n}`, domTag: (d) => `${d.w}% of exam`,
+  examLine: "The exam (N10-009): up to 90 questions (multiple choice plus performance-based), 90 minutes, passing score 720 on a scale of 100–900.",
+  allGreen: `<p>Take full timed practice exams to build speed. Aim for 85% or better before test day, and redo the mastery checks for any topic that slips.</p>`,
+  hero: CRAB_HERO,
+  pet: { svg: CRAB_PET, noun: "crab", emoji: "🦀", he: "he", He: "He", him: "him",
+    stages: [[1, "Legend"], [0.8, "King Crab"], [0.55, "Bruiser"], [0.35, "Pincher"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]] },
+  winAll: ["NETWORK+ MAP: ALL GREEN", "Every one of the 25 objectives is mastered or known. Time for full timed practice exams."],
+  winDom: (d) => [`DOMAIN ${d.n} CONQUERED`, `${d.name} is all green. That's ${d.w}% of the exam locked down.`],
+  winObj: "OBJECTIVE MASTERED",
+  css: `#pet .claw { transform-origin: 50px 46px; } #pet .claw2 { transform-box: view-box; transform-origin: 110px 46px; animation: pet-claw 3.4s ease-in-out infinite 1.2s; }
+.crab .arm-l { transform-origin: 100px 156px; } .crab .arm-r { transform-origin: 200px 156px; }
+.cele-lob:has(.crab) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(90,169,230,.45)); }`,
+  teacherIntro: "Find out exactly which Network+ topics each student is missing, then let them close those gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of the 25 objectives (50 total), done one domain at a time (5–15 minutes each). Every student gets the same questions, so results compare fairly. There's an "I don't know" button so students don't guess their way past gaps.</li>
+      <li><b>Map:</b> each objective becomes <b>Gap</b> (0 of 2 right), <b>Shaky</b> (1 of 2) or <b>Knows it</b> (2 of 2).</li>
+      <li><b>Study path:</b> gaps first, then shaky topics, weighted toward domains worth more on the exam.</li>
+      <li><b>Lessons:</b> plain-language teaching, key-term flip cards, exam traps, and practice tools: OSI layer sorting, port matching, an attack sorter, the troubleshooting-steps game and a subnet tool that does the math so students see the pattern.</li>
+      <li><b>Mastery check:</b> every question for that objective with explanations. 80% or more turns the tile green.</li>
+      <li><b>The crab:</b> a pet in the corner grows as tiles turn green, with fireworks for each mastered topic and bigger ones for each domain. It's the in-between step from the Tech+ shrimp to the Security+ lobster.</li></ol>
+    <h3>Suggested plan</h3><ol>
+      <li>Day 1: everyone does the check-up for all five domains and sends you their code.</li>
+      <li>Paste the codes here. Teach the top 3–5 rows of <b>Teach these first</b> to the whole class.</li>
+      <li>Students work their own study path. Collect new codes weekly to see progress.</li>
+      <li>When a student's map is all green, move them to timed practice exams.</li></ol>
+    <h3>Accuracy notes</h3><ul>
+      <li>Lessons follow the public CompTIA Network+ N10-009 exam objectives. All questions are original, not real exam items or CertMaster content.</li>
+      <li>Objective names are shortened; the official wording is in CompTIA's objectives PDF.</li>
+      <li>Two questions per objective is a quick screen, not a full test. The mastery check confirms it.</li>
+      <li>The real exam includes performance-based questions. The games and scenario questions here practice for them, but can't recreate every format.</li>
+      <li>N10-009 launched June 20, 2024. CompTIA usually retires an exam about three years after launch, so check CompTIA's site for the current retirement date before students book.</li>
+      <li>Codes are a light check-sum, not real security. A student could hand-edit one.</li></ul>`,
+};
+
+// ============================================================
+//  NETWORK+ PRACTICE BANK — original questions written to the public
+//  N10-009 exam objectives. Not actual exam items.
+//  q(objective, question, [correct, wrong1, wrong2, wrong3], explanation)
+//  The first two questions of each objective are the check-up questions.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "n" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+
+// ---------------- 1.1 OSI ----------------
+q("1.1", "A technician says a problem is at the layer where frames are forwarded using MAC addresses. Which OSI layer is that?",
+  ["Layer 2, Data link", "Layer 3, Network", "Layer 1, Physical", "Layer 4, Transport"],
+  "Frames and MAC addresses belong to the data link layer, where switches work.");
+q("1.1", "Which protocol would you choose for a live video call where speed matters more than resending lost data?",
+  ["UDP", "TCP", "ICMP", "ARP"],
+  "UDP has no handshake and no retransmission, so it's low-delay. A late resend is useless in a live call.");
+q("1.1", "A router makes forwarding decisions using which information?",
+  ["Destination IP address", "Destination MAC address", "Source port number", "Cable signal voltage"],
+  "Routers work at layer 3 and look at IP addresses.");
+q("1.1", "Which device works only at layer 1 and sends every bit it receives out every other port?",
+  ["Hub", "Switch", "Router", "Firewall"],
+  "A hub just repeats signals. It has no idea about MAC or IP addresses.");
+q("1.1", "What are the three messages of the TCP handshake, in order?",
+  ["SYN, SYN-ACK, ACK", "ACK, SYN, FIN", "SYN, ACK, FIN", "Discover, Offer, Request"],
+  "TCP opens a connection with SYN, SYN-ACK, ACK. Discover/Offer/Request is DHCP.");
+q("1.1", "TLS encryption and data formatting such as JPEG are associated with which OSI layer?",
+  ["Layer 6, Presentation", "Layer 5, Session", "Layer 2, Data link", "Layer 3, Network"],
+  "The presentation layer handles formatting, encryption and compression.");
+q("1.1", "When data moves down the stack, a segment gets an IP header added. What is it called after that?",
+  ["A packet", "A frame", "A bit stream", "A datagram"],
+  "Segment (layer 4) + IP header = packet (layer 3). Adding the MAC header makes a frame.");
+
+// ---------------- 1.2 Appliances ----------------
+q("1.2", "A website runs on four identical web servers. Which device spreads incoming requests across them and skips a server that fails its health check?",
+  ["Load balancer", "Proxy server", "Layer 2 switch", "Intrusion detection system"],
+  "A load balancer distributes traffic across a server pool and removes unhealthy servers.");
+q("1.2", "What is the difference between an IDS and an IPS?",
+  ["An IPS sits inline and can block traffic; an IDS only alerts", "An IDS sits inline and blocks traffic; an IPS only writes alerts to a log", "An IPS watches only wireless traffic, and an IDS watches only wired traffic", "They are two names for the same device from different vendors"],
+  "Detection systems watch and alert. Prevention systems are inline and can drop malicious traffic.");
+q("1.2", "Users around the world download the same large video files from a company website. What would reduce the delay for users far from the main server?",
+  ["A content delivery network", "A larger default gateway", "A network-attached storage box", "A wireless LAN controller"],
+  "A CDN keeps copies of content on servers close to users.");
+q("1.2", "Every IP packet carries a value that drops by one at each router and is discarded at zero. What is it?",
+  ["Time to live (TTL)", "Maximum transmission unit", "Window size", "Quality of service tag"],
+  "TTL stops packets from looping forever.");
+q("1.2", "A company wants one place to manage settings for 60 access points. What should it use?",
+  ["Wireless LAN controller", "Layer 4 load balancer", "Web content filter", "Fiber media converter"],
+  "A wireless LAN controller centrally manages access points.");
+q("1.2", "Which firewall type can tell the difference between normal web browsing and a file-sharing app that also uses port 443?",
+  ["Next-generation firewall", "Packet-filtering router", "Layer 3 switch with ACLs", "Hub with port security"],
+  "NGFWs inspect applications, not just ports.");
+q("1.2", "Servers need fast block-level storage over a dedicated network. Which solution fits?",
+  ["SAN", "NAS", "CDN", "Proxy"],
+  "A storage area network gives servers block-level disks over its own network. NAS shares files.");
+
+// ---------------- 1.3 Cloud ----------------
+q("1.3", "A company rents virtual machines from a cloud provider and installs and patches its own operating systems on them. Which service model is this?",
+  ["IaaS", "SaaS", "PaaS", "DaaS"],
+  "With infrastructure as a service, the customer manages the OS and everything above it.");
+q("1.3", "Private servers in a VPC must download updates from the internet, but nothing on the internet should be able to start a connection to them. What should be used?",
+  ["NAT gateway", "Internet gateway with public IPs on each server", "Direct connection", "Load balancer"],
+  "A NAT gateway allows outbound connections only.");
+q("1.3", "Which describes a hybrid cloud?",
+  ["On-premises systems working together with a public cloud", "Several companies with the same needs sharing one cloud", "A private cloud used by only one department of a company", "Two SaaS web apps bought from the same cloud provider"],
+  "Hybrid = a mix of private/on-premises and public cloud.");
+q("1.3", "A company needs a consistent, private, high-bandwidth link to its cloud provider that doesn't cross the public internet. What fits best?",
+  ["Direct connection", "Site-to-site VPN", "Clientless VPN", "Split tunnel"],
+  "A direct connection is a dedicated private link. A VPN runs over the internet.");
+q("1.3", "An online store automatically adds servers during a holiday rush and removes them afterward. Which cloud property is this?",
+  ["Elasticity", "Multitenancy", "Data locality", "Federation"],
+  "Elasticity means scaling up and back down with demand.");
+q("1.3", "Which is an example of SaaS?",
+  ["Web-based email the company just signs into", "A rented virtual server", "A platform for deploying the company's own code", "A rented rack in a data center"],
+  "With software as a service the provider runs the whole application.");
+q("1.3", "Running a firewall as a virtual machine instead of a dedicated box is an example of what?",
+  ["Network functions virtualization", "Link aggregation with LACP", "Software-defined storage", "Infrastructure multitenancy"],
+  "NFV runs network functions as software.");
+
+// ---------------- 1.4 Ports ----------------
+q("1.4", "Which port must be open for administrators to manage a switch over an encrypted command line?",
+  ["22", "23", "80", "161"],
+  "SSH uses port 22. Telnet (23) is not encrypted.");
+q("1.4", "A firewall is blocking UDP 53. What will users notice?",
+  ["Websites fail to load by name, but IP addresses work", "They get 169.254.x.x addresses instead of DHCP leases", "Email stops sending between the company's mail servers", "Remote desktop sessions to servers fail to connect"],
+  "UDP 53 is DNS. Without it, names can't be resolved.");
+q("1.4", "Which port does RDP use?",
+  ["3389", "445", "1433", "5060"],
+  "Remote Desktop Protocol listens on 3389.");
+q("1.4", "Which port should be allowed so network devices can send logs to a central log server?",
+  ["514", "123", "389", "69"],
+  "Syslog uses UDP 514.");
+q("1.4", "A video stream is sent once and received only by the devices that joined the stream's group. What traffic type is this?",
+  ["Multicast", "Broadcast", "Unicast", "Anycast"],
+  "Multicast goes to a group of interested receivers.");
+q("1.4", "Which IPsec protocol provides encryption of the data?",
+  ["ESP", "AH", "GRE", "IKE"],
+  "ESP encrypts. AH only authenticates and protects integrity. IKE sets up keys.");
+q("1.4", "Windows file sharing between PCs uses which port?",
+  ["445", "443", "25", "3389"],
+  "SMB uses TCP 445.");
+q("1.4", "Which pair is correct?",
+  ["NTP – 123", "LDAPS – 389", "SMTP – 110", "TFTP – 21"],
+  "NTP is 123. LDAPS is 636, SMTP is 25 (or 587), TFTP is 69.");
+
+// ---------------- 1.5 Media ----------------
+q("1.5", "Two buildings are 800 meters apart. Which cable should connect them?",
+  ["Single-mode fiber", "Cat 6a twisted pair", "Cat 8 twisted pair", "RG-6 coaxial"],
+  "Copper Ethernet tops out at 100 m. Single-mode fiber runs for kilometers.");
+q("1.5", "A switch port needs a 10 Gbps fiber module. Which transceiver fits?",
+  ["SFP+", "SFP", "RJ11", "QSFP28"],
+  "SFP+ is 10 Gbps. SFP is 1 Gbps; QSFP28 is 100 Gbps.");
+q("1.5", "Cable will run through the air-handling space above a drop ceiling. What must it be?",
+  ["Plenum-rated", "Shielded only", "Cat 8", "Direct burial"],
+  "Plenum jackets resist fire and limit toxic smoke in air spaces.");
+q("1.5", "What is the maximum length of a standard copper Ethernet run?",
+  ["100 meters", "55 meters", "300 meters", "1,000 meters"],
+  "100 m (328 ft) for twisted-pair Ethernet.");
+q("1.5", "Which category is the lowest one rated for 10 Gbps over a full 100 m?",
+  ["Cat 6a", "Cat 5e", "Cat 6", "Cat 5"],
+  "Cat 6 only does 10 Gbps up to about 55 m. Cat 6a does it to 100 m.");
+q("1.5", "Which fiber connector is small, latches, and is very common on SFP transceivers?",
+  ["LC", "ST", "F-type", "RJ45"],
+  "LC is the small form-factor connector used on most transceivers.");
+q("1.5", "A cable runs next to large motors and the link shows many errors. Which media would ignore the interference completely?",
+  ["Fiber optic", "UTP Cat 6", "Coaxial", "Twinaxial"],
+  "Fiber carries light, so electromagnetic interference doesn't affect it.");
+
+// ---------------- 1.6 Topologies ----------------
+q("1.6", "In a data center, every access switch connects to every core-level switch so any two servers are the same number of hops apart. Which architecture is this?",
+  ["Spine and leaf", "Three-tier", "Point-to-point", "Bus"],
+  "Spine and leaf: every leaf connects to every spine.");
+q("1.6", "Traffic moving between two servers in the same data center is called what?",
+  ["East-west", "North-south", "Broadcast", "Out-of-band"],
+  "East-west is inside the data center. North-south is in and out.");
+q("1.6", "In a three-tier design, where do user PCs and printers connect?",
+  ["Access layer", "Core layer", "Distribution layer", "Spine layer"],
+  "The access layer is where end devices plug in.");
+q("1.6", "Which topology offers the most redundancy but costs the most in links?",
+  ["Full mesh", "Star", "Point-to-point", "Hub-and-spoke"],
+  "Every node connects to every other node.");
+q("1.6", "In software-defined networking, which part decides where traffic should go?",
+  ["Control plane", "Data plane", "Management port", "Physical layer"],
+  "The control plane makes decisions; the data plane forwards.");
+q("1.6", "A small office combines the core and distribution layers into one pair of switches. What is this called?",
+  ["Collapsed core", "Spine and leaf", "Full mesh", "Screened subnet"],
+  "Collapsed core merges core and distribution.");
+q("1.6", "A network that spans one city and links several offices is best described as a:",
+  ["MAN", "PAN", "LAN", "SAN"],
+  "Metropolitan area network.");
+
+// ---------------- 1.7 IPv4 ----------------
+q("1.7", "A PC shows the address 169.254.33.10. What does this most likely mean?",
+  ["It couldn't reach a DHCP server", "It has a valid public address", "It is using a loopback address", "Its static IP is set correctly"],
+  "169.254.x.x is APIPA: the PC assigned itself an address because DHCP didn't answer.");
+q("1.7", "How many usable host addresses are in a /26 subnet?",
+  ["62", "64", "30", "126"],
+  "2^6 = 64, minus the network and broadcast addresses = 62.");
+q("1.7", "Which address is private?",
+  ["172.20.5.9", "172.40.5.9", "11.4.4.4", "193.168.1.1"],
+  "172.16.0.0–172.31.255.255 is private. 172.40 is outside it.");
+q("1.7", "Which subnet mask matches /27?",
+  ["255.255.255.224", "255.255.255.240", "255.255.255.192", "255.255.255.248"],
+  "/27 = 255.255.255.224 (30 usable hosts).");
+q("1.7", "A link between two routers needs exactly two usable addresses. Which prefix wastes the fewest addresses?",
+  ["/30", "/29", "/28", "/24"],
+  "/30 gives 2 usable hosts, perfect for point-to-point links.");
+q("1.7", "Which address is used to test the computer's own network stack?",
+  ["127.0.0.1", "169.254.0.1", "192.168.0.1", "10.0.0.1"],
+  "127.0.0.1 is the IPv4 loopback.");
+q("1.7", "In the network 192.168.5.0/24, what is the broadcast address?",
+  ["192.168.5.255", "192.168.5.0", "192.168.5.254", "192.168.255.255"],
+  "All host bits set to 1 gives .255.");
+q("1.7", "Which address range is reserved for multicast?",
+  ["224.0.0.0 – 239.255.255.255", "10.0.0.0 – 10.255.255.255", "127.0.0.0 – 127.255.255.255", "240.0.0.0 – 255.255.255.255"],
+  "Class D, 224–239, is multicast.");
+
+// ---------------- 1.8 Modern ----------------
+q("1.8", "A company with branch offices wants software to send video calls over the best of its broadband and cellular links automatically. What fits?",
+  ["SD-WAN", "VXLAN", "Spanning tree", "A hub"],
+  "SD-WAN steers traffic across multiple WAN links by application and link quality.");
+q("1.8", "Which is the correct short form of 2001:0db8:0000:0000:0000:0000:0000:0010?",
+  ["2001:db8::10", "2001:db8::1", "2001:db8:0:10", "2001::db8::10"],
+  "Drop leading zeros and replace one run of zero groups with ::. :: can only appear once.");
+q("1.8", "What does zero trust architecture assume?",
+  ["No user or device is trusted just because it is inside the network", "Devices on the internal LAN are safe once they pass the firewall", "Only the perimeter firewall needs to check a user's identity", "VPN users who signed in once never need to authenticate again"],
+  "Zero trust verifies every request.");
+q("1.8", "A provider delivers secure web gateway, cloud access security broker and zero trust network access from the cloud, but no WAN routing. What is this?",
+  ["SSE", "SASE", "SD-WAN", "NFV"],
+  "SSE is the security half. SASE adds the networking (SD-WAN).");
+q("1.8", "A data center needs more than 4,094 separate layer 2 segments across a routed network. Which technology fits?",
+  ["VXLAN", "802.1Q VLANs", "LACP", "STP"],
+  "VXLAN uses a 24-bit ID, about 16 million segments.");
+q("1.8", "Network changes are written as files and deployed by automation. Later, someone changes a switch by hand. What is that mismatch called?",
+  ["Configuration drift", "Route convergence", "Signal attenuation", "Packet jitter"],
+  "Drift is when the live setup no longer matches the code.");
+q("1.8", "Which IPv6 address type always begins with fe80?",
+  ["Link-local", "Loopback", "Global unicast", "Multicast"],
+  "fe80::/10 is link-local, valid only on the local link.");
+
+// ---------------- 2.1 Routing ----------------
+q("2.1", "A router has routes to 10.1.0.0/16 and 10.1.5.0/24. A packet is going to 10.1.5.9. Which route is used?",
+  ["10.1.5.0/24, because it is the most specific", "10.1.0.0/16, because it was learned first", "The default route, since both overlap", "Both, alternating packets"],
+  "Longest prefix match: the most specific route wins.");
+q("2.1", "Fifty office PCs share one public IP address to reach the internet. What makes this possible?",
+  ["PAT (NAT overload)", "A static default route", "VRRP", "OSPF areas"],
+  "Port address translation tracks each connection by port number.");
+q("2.1", "Which routing protocol is used between organizations across the internet?",
+  ["BGP", "OSPF", "RIP", "EIGRP"],
+  "BGP is the exterior gateway protocol of the internet.");
+q("2.1", "Two routers share one virtual gateway IP so clients keep working if one router fails. Which protocol does this?",
+  ["VRRP", "BGP", "DHCP", "LACP"],
+  "VRRP (and HSRP) are first hop redundancy protocols.");
+q("2.1", "A router learns the same network from OSPF and from a static route. Which does it use, and why?",
+  ["The static route, because it has a lower administrative distance", "OSPF, because dynamic routes always beat static routes", "OSPF, because it has a higher administrative distance", "Whichever of the two routes was entered most recently"],
+  "Static AD is 1, OSPF is 110. Lower AD wins.");
+q("2.1", "Which route is used when no other route matches?",
+  ["0.0.0.0/0", "127.0.0.0/8", "255.255.255.255/32", "169.254.0.0/16"],
+  "That's the default route.");
+q("2.1", "An outside customer must reach a web server at 192.168.1.20 behind a home-style router. What should be configured?",
+  ["Port forwarding", "Split tunneling", "A subinterface", "Link aggregation"],
+  "Port forwarding sends traffic on a port to an inside host.");
+
+// ---------------- 2.2 Switching ----------------
+q("2.2", "Two switches are linked and must carry traffic for VLANs 10, 20 and 30. How should the link be configured?",
+  ["As an 802.1Q trunk", "As an access port in VLAN 10", "As a port mirror", "With jumbo frames disabled"],
+  "Trunks carry many VLANs using 802.1Q tags.");
+q("2.2", "Redundant links between switches cause a broadcast storm. Which protocol should prevent this?",
+  ["Spanning Tree Protocol", "Link Aggregation Control Protocol", "Virtual Router Redundancy Protocol", "Simple Network Management Protocol"],
+  "STP blocks redundant paths to stop loops.");
+q("2.2", "An IP phone and a PC share one wall jack. How should the switch port be set up?",
+  ["Access port with a data VLAN and a voice VLAN", "Trunk port with every VLAN on the switch allowed", "Port mirroring from the PC port to the phone", "Two access ports set to half duplex"],
+  "A voice VLAN separates phone traffic on the same access port.");
+q("2.2", "Which feature combines four switch ports into one faster, redundant logical link?",
+  ["LACP link aggregation", "Port mirroring (SPAN)", "Rapid spanning tree", "802.1Q trunking"],
+  "LACP (802.3ad) bundles links.");
+q("2.2", "What is the standard Ethernet MTU?",
+  ["1500 bytes", "9000 bytes", "64 bytes", "65,535 bytes"],
+  "1500 is standard. About 9000 is a jumbo frame.");
+q("2.2", "An analyst needs a copy of all traffic on a switch port for a packet analyzer. What should be configured?",
+  ["Port mirroring (SPAN)", "Port security sticky MAC", "An 802.1Q trunk port", "A separate voice VLAN"],
+  "Mirroring copies traffic to another port.");
+q("2.2", "Devices in VLAN 10 and VLAN 20 on the same switch can't talk to each other. What is needed?",
+  ["A router or layer 3 switch to route between VLANs", "A hub connecting a port from each VLAN", "Port mirroring between the two VLANs", "A matching native VLAN on both access ports"],
+  "Each VLAN is its own network, so traffic between them must be routed.");
+
+// ---------------- 2.3 Wireless ----------------
+q("2.3", "Three 2.4 GHz access points cover one floor. Which channels should they use?",
+  ["1, 6 and 11", "1, 2 and 3", "6, 7 and 8", "All on channel 6"],
+  "In the US only 1, 6 and 11 don't overlap.");
+q("2.3", "Each employee should sign into Wi-Fi with their own username, checked by a RADIUS server. Which security mode fits?",
+  ["WPA3-Enterprise", "WPA3-Personal", "Open with a captive portal", "WEP"],
+  "Enterprise mode uses 802.1X and RADIUS for per-user sign-in.");
+q("2.3", "Which Wi-Fi generation added the 6 GHz band?",
+  ["Wi-Fi 6E", "Wi-Fi 5", "Wi-Fi 4", "Wi-Fi 6 on 2.4 GHz only"],
+  "Wi-Fi 6E (802.11ax) extended into 6 GHz.");
+q("2.3", "A wireless link must connect two buildings across a parking lot. Which antenna fits?",
+  ["Directional (Yagi or panel)", "Omnidirectional ceiling antenna", "A Bluetooth antenna", "A loopback antenna"],
+  "Directional antennas focus signal in one direction for longer reach.");
+q("2.3", "Compared to 2.4 GHz, 5 GHz Wi-Fi generally offers:",
+  ["More speed and channels, but less range", "Longer range and better wall penetration", "Fewer channels but much faster speeds", "Lower speeds with longer range outdoors"],
+  "Higher frequency = more capacity, less range.");
+q("2.3", "What is a BSSID?",
+  ["The MAC address of one access point radio", "The network name that users see in their list", "The passphrase used by WPA3-Personal", "The channel and width an AP is using"],
+  "SSID is the name; BSSID identifies a specific AP radio.");
+q("2.3", "Guests at a hotel must accept terms on a web page before getting Wi-Fi. What is this?",
+  ["Captive portal", "MAC filtering", "Band steering", "WPA3 SAE"],
+  "A captive portal intercepts the first web request.");
+
+// ---------------- 2.4 Physical ----------------
+q("2.4", "Power goes out for 5 minutes. Which device keeps the switches running?",
+  ["UPS", "PDU", "Patch panel", "Media converter"],
+  "An uninterruptible power supply bridges short outages.");
+q("2.4", "Where do the building's horizontal cable runs terminate in the wiring closet?",
+  ["Patch panel", "UPS", "Generator", "Load balancer"],
+  "Runs are punched down on a patch panel.");
+q("2.4", "The main wiring room where the internet circuit enters the building is called the:",
+  ["MDF", "IDF", "DMZ", "SAN"],
+  "Main distribution frame. IDFs are the floor closets.");
+q("2.4", "A switch is 2U tall. How much rack height does it use?",
+  ["3.5 inches", "1.75 inches", "2 inches", "19 inches"],
+  "1U = 1.75 inches, so 2U = 3.5 inches. (19 inches is rack width.)");
+q("2.4", "A server room's humidity is very low. What risk does this create?",
+  ["Static discharge damaging equipment", "Condensation forming on circuit boards", "Overheating of the UPS batteries", "Corrosion on copper patch cables"],
+  "Dry air builds static. Very humid air causes condensation.");
+q("2.4", "Which device distributes power to equipment in a rack and can report power use remotely?",
+  ["Managed PDU", "Patch panel", "SFP", "Hub"],
+  "A managed power distribution unit.");
+q("2.4", "Racks are arranged so equipment fronts face each other on one aisle and backs face each other on the next. What is this layout?",
+  ["Hot aisle / cold aisle", "Spine and leaf layout", "Collapsed core design", "Raised floor plenum"],
+  "It keeps cold intake air and hot exhaust air apart.");
+
+// ---------------- 3.1 Documentation ----------------
+q("3.1", "A new admin needs to see which subnets and VLANs exist and how traffic flows between them. Which document helps most?",
+  ["Logical network diagram", "Rack diagram", "Physical network diagram", "Asset inventory"],
+  "Logical diagrams show subnets, VLANs and routing.");
+q("3.1", "Before a firmware upgrade on the core switch, what should already be written and approved?",
+  ["A change request with a rollback plan", "A new IP addressing scheme for the core", "A wireless site survey of the building", "An updated rack diagram for the MDF"],
+  "Change management requires approval and a way to undo the change.");
+q("3.1", "Which document lists every device's warranty and support end dates?",
+  ["Asset inventory", "Logical diagram", "SLA", "Wireless survey"],
+  "The asset inventory tracks hardware, licenses and dates.");
+q("3.1", "A vendor will stop releasing security patches for the company's firewalls next year. Which life-cycle term is this?",
+  ["End of support", "Baseline", "Maintenance window", "Rollback"],
+  "After end of support, no more patches, so it must be replaced.");
+q("3.1", "A provider promises 99.9% uptime for an internet circuit. Where is that written?",
+  ["Service level agreement", "Physical network diagram", "Approved change request", "Asset inventory list"],
+  "SLAs define the promised service level.");
+q("3.1", "Which tool tracks which IP addresses are assigned and to which devices?",
+  ["IPAM", "SIEM", "OTDR", "Toner probe"],
+  "IP address management.");
+q("3.1", "A technician wants to compare a router's current settings to the approved standard. What does she compare against?",
+  ["The baseline configuration", "The service level agreement", "The physical network diagram", "The last incident report"],
+  "Baselines define the approved configuration.");
+
+// ---------------- 3.2 Monitoring ----------------
+q("3.2", "A switch should send an alert to the monitoring server the moment a port goes down. Which feature does this?",
+  ["SNMP trap", "SNMP polling", "Port mirroring", "NetFlow sampling"],
+  "Traps are pushed by the device when an event happens.");
+q("3.2", "An admin wants to know which hosts use the most bandwidth and which conversations they're having, without storing full packets. What should be collected?",
+  ["Flow data (NetFlow/IPFIX)", "Full packet captures", "Syslog only", "SNMPv1 community strings"],
+  "Flow records summarize who talked to whom and how much.");
+q("3.2", "Which SNMP version adds encryption and user authentication?",
+  ["SNMPv3", "SNMPv1", "SNMPv2c", "All versions equally"],
+  "v1 and v2c use plain-text community strings.");
+q("3.2", "What does a performance baseline let you do?",
+  ["Recognize when current behavior is abnormal", "Encrypt SNMP and syslog traffic in transit", "Assign IP addresses to new devices automatically", "Block rogue DHCP servers on access ports"],
+  "You need to know what normal looks like to spot problems.");
+q("3.2", "Which system collects logs from many devices, correlates them and raises alerts?",
+  ["SIEM", "IPAM", "PDU", "SFP"],
+  "Security information and event management.");
+q("3.2", "Syslog messages arrive with severity 0 and severity 6. Which is more urgent?",
+  ["Severity 0", "Severity 6", "They are equal", "Severity numbers aren't about urgency"],
+  "0 = emergency, 7 = debug.");
+q("3.2", "An interface shows a rising count of CRC errors. Which monitoring data revealed it?",
+  ["Interface statistics", "DNS query logs", "DHCP lease tables", "The SLA report"],
+  "Interface counters show errors, drops and utilization.");
+
+// ---------------- 3.3 DR ----------------
+q("3.3", "Management says the payroll system can be down for no more than 4 hours. Which value is that?",
+  ["RTO", "RPO", "MTBF", "MTTR"],
+  "Recovery time objective is the maximum downtime.");
+q("3.3", "Which recovery site is cheapest but takes the longest to bring online?",
+  ["Cold site", "Hot site", "Warm site", "Active-active cluster"],
+  "A cold site has space and power only.");
+q("3.3", "The business can lose at most 15 minutes of order data. Which value is that, and what does it require?",
+  ["RPO; backups or replication at least every 15 minutes", "RTO; the system must be restored within 15 minutes", "MTTR; failed hardware must be repaired in 15 minutes", "MTBF; the system can fail once every 15 minutes"],
+  "RPO is how much data (in time) you can afford to lose.");
+q("3.3", "Two firewalls both pass traffic all the time and share the load. What is this called?",
+  ["Active-active", "Active-passive", "Cold standby", "Tabletop"],
+  "Both are active.");
+q("3.3", "The team talks through a disaster scenario around a conference table without touching systems. What is this?",
+  ["Tabletop exercise", "Failover test", "Penetration test", "Site survey"],
+  "A tabletop is a discussion-based test.");
+q("3.3", "A device has a higher MTBF than another model. What does that mean?",
+  ["It tends to run longer between failures", "It usually takes longer to repair when it breaks", "It can restore lost data faster after a failure", "It switches to a backup site more quickly"],
+  "Higher mean time between failures = more reliable.");
+q("3.3", "A company needs to switch to a backup site within minutes with current data. Which site type?",
+  ["Hot site", "Warm site", "Cold site", "Mobile cold site"],
+  "Hot sites run in parallel with current data.");
+
+// ---------------- 3.4 Services ----------------
+q("3.4", "PCs on a new subnet can't get DHCP addresses, but the DHCP server is on another subnet and working. What is most likely missing?",
+  ["A DHCP relay on the router", "An MX record for the new subnet", "A longer lease time in the scope", "A PTR record for the DHCP server"],
+  "Routers don't forward broadcasts; a relay forwards DHCP requests.");
+q("3.4", "Which DNS record maps a name to an IPv6 address?",
+  ["AAAA", "A", "PTR", "MX"],
+  "A is IPv4, AAAA is IPv6.");
+q("3.4", "A network printer must always get the same address from DHCP. What should be configured?",
+  ["A reservation for its MAC address", "An exclusion range for its address", "A shorter lease time for printers", "A CNAME record pointing to its name"],
+  "Reservations tie an IP to a MAC.");
+q("3.4", "Which DNS record tells other servers where to deliver email for a domain?",
+  ["MX", "CNAME", "TXT", "AAAA"],
+  "Mail exchanger record.");
+q("3.4", "Users suddenly can't sign in to the domain and certificates show as invalid. Server clocks are 20 minutes off. Which service should be fixed?",
+  ["NTP", "DHCP", "SNMP", "LDAP"],
+  "Kerberos sign-in and certificates depend on accurate time.");
+q("3.4", "What are the four DHCP messages in order?",
+  ["Discover, Offer, Request, Acknowledge", "Request, Offer, Discover, Acknowledge", "SYN, SYN-ACK, ACK, FIN", "Offer, Discover, Acknowledge, Request"],
+  "DORA.");
+q("3.4", "Which method lets an IPv6 host build its own address from router advertisements without a DHCP server?",
+  ["SLAAC", "APIPA", "NAT64", "PTR"],
+  "Stateless address autoconfiguration.");
+
+// ---------------- 3.5 Access ----------------
+q("3.5", "The core switch's network connection is down. How can an admin still reach its command line?",
+  ["Out-of-band, through the console port", "In-band SSH over the production network to its IP", "HTTPS to the switch's management IP address", "A split-tunnel VPN from the admin's laptop"],
+  "Out-of-band management doesn't depend on the production network.");
+q("3.5", "Remote workers' VPN sends only company traffic through the tunnel; streaming video goes straight to the internet. What is this?",
+  ["Split tunnel", "Full tunnel", "Site-to-site VPN", "Clientless VPN"],
+  "Split tunnel sends only some traffic through the VPN.");
+q("3.5", "Two offices need their whole networks permanently connected over the internet. Which VPN type?",
+  ["Site-to-site", "Client-to-site", "Clientless", "Split tunnel"],
+  "Site-to-site links networks router to router.");
+q("3.5", "Admins must log into one hardened server first and manage devices only from there. What is that server called?",
+  ["Jump box", "Proxy cache", "Honeypot", "Load balancer"],
+  "A jump box (jump host) is a controlled entry point.");
+q("3.5", "Which is the secure replacement for Telnet?",
+  ["SSH", "HTTP", "TFTP", "SNMPv1"],
+  "SSH encrypts the session.");
+q("3.5", "A contractor needs VPN access from a shared computer where installing software isn't allowed. Which VPN fits?",
+  ["Clientless (browser) VPN", "Site-to-site IPsec VPN", "A full-tunnel client VPN", "A GRE tunnel to the office"],
+  "Clientless VPNs run in a web browser.");
+q("3.5", "What is the main security advantage of a full-tunnel VPN over a split tunnel?",
+  ["All traffic passes through company security controls", "It uses less bandwidth on the company's internet link", "It is faster for streaming video and music", "Users don't need to authenticate to connect"],
+  "Everything is inspected by company security.");
+
+// ---------------- 4.1 Concepts ----------------
+q("4.1", "A user enters a password and then taps an approval on a phone app. Why is this MFA?",
+  ["It combines something you know with something you have", "It uses two passwords from the same user account", "It sends the sign-in through two different websites", "It encrypts the password twice before sending it"],
+  "Different factor types make it multifactor.");
+q("4.1", "Network admins sign into routers through a central server that encrypts the whole session and separates authentication from authorization. Which protocol fits?",
+  ["TACACS+", "RADIUS", "LDAP", "SNMP"],
+  "TACACS+ uses TCP and encrypts the full payload.");
+q("4.1", "Where should a company's public web server be placed?",
+  ["In a screened subnet (DMZ)", "On the same VLAN as the HR department", "On the guest Wi-Fi", "Behind the console port"],
+  "A screened subnet separates public servers from the internal network.");
+q("4.1", "Which part of AAA records what a user did after signing in?",
+  ["Accounting", "Authentication", "Authorization", "Availability"],
+  "Accounting logs activity.");
+q("4.1", "A DDoS attack mainly threatens which part of the CIA triad?",
+  ["Availability", "Confidentiality", "Integrity", "Accounting"],
+  "It makes services unavailable.");
+q("4.1", "Users sign in once in the morning and reach email, files and the HR site without signing in again. What is this?",
+  ["Single sign-on", "Multifactor authentication", "Least privilege", "Port security"],
+  "SSO.");
+q("4.1", "Which is an example of least privilege?",
+  ["Help desk can reset passwords but not change firewalls", "Every user is a local administrator on their own PC", "The whole team shares one admin account to save time", "Guests use the staff Wi-Fi so they can reach printers"],
+  "Only the access needed for the job.");
+
+// ---------------- 4.2 Attacks ----------------
+q("4.2", "Users at a coffee shop connect to a network with the shop's name, but it's run by an attacker sitting nearby. What attack is this?",
+  ["Evil twin", "Rogue DHCP server", "VLAN hopping", "MAC flooding"],
+  "A fake AP that copies a legitimate network name.");
+q("4.2", "Several PCs suddenly have the wrong default gateway and DNS server, and an unknown device is answering DHCP requests. What is happening?",
+  ["A rogue DHCP server", "DNS poisoning on the internet", "A DDoS attack", "Attenuation"],
+  "An unauthorized DHCP server is handing out bad settings.");
+q("4.2", "An attacker floods a switch with thousands of fake MAC addresses so it starts sending frames out every port. What is this attack?",
+  ["MAC flooding", "ARP spoofing", "Deauthentication", "Phishing"],
+  "Overflowing the MAC table turns the switch into a hub.");
+q("4.2", "An employee finds an unauthorized wireless router plugged into a wall jack in the break room. What is it called?",
+  ["Rogue access point", "Evil twin attack", "Wireless honeypot", "Captive portal"],
+  "An unauthorized AP connected to the company network.");
+q("4.2", "Someone follows an employee through a badge-controlled door without swiping. What is this?",
+  ["Tailgating", "Shoulder surfing", "Vishing", "Dumpster diving"],
+  "Following someone in without authorization.");
+q("4.2", "An attacker sends forged ARP replies so traffic meant for the gateway goes to his laptop. Which attack is this?",
+  ["ARP spoofing", "DNS spoofing", "Double tagging", "Smurf attack"],
+  "ARP poisoning maps the gateway IP to the attacker's MAC.");
+q("4.2", "Users typing the bank's correct web address end up at a fake site. Which attack is most likely?",
+  ["DNS poisoning", "MAC flooding", "VLAN hopping", "Rogue AP"],
+  "DNS returns the wrong IP for a correct name.");
+
+// ---------------- 4.3 Defenses ----------------
+q("4.3", "Which switch feature blocks DHCP offers from any port except the one leading to the real DHCP server?",
+  ["DHCP snooping", "Port mirroring", "LACP", "Jumbo frames"],
+  "DHCP snooping trusts only specific ports.");
+q("4.3", "An ACL has these rules in order: 1) permit any any, 2) deny host 10.1.1.50. What happens to traffic from 10.1.1.50?",
+  ["It is permitted, because the first rule matches", "It is denied, because deny rules always win", "It is dropped by the implicit deny", "The ACL is rejected by the router"],
+  "ACLs stop at the first match. The deny needs to come before the broad permit.");
+q("4.3", "A switch port should accept only the one PC that is supposed to be there. What should be enabled?",
+  ["Port security", "Rapid spanning tree", "An 802.1Q trunk", "Quality of service"],
+  "Port security limits or locks MAC addresses on a port.");
+q("4.3", "Devices must prove who they are and pass a health check before a switch port lets them on the network. What is this?",
+  ["802.1X with NAC", "MAC filtering", "Port mirroring", "Split tunneling"],
+  "Network access control with port-based authentication.");
+q("4.3", "What happens to traffic that doesn't match any rule in an ACL?",
+  ["It is denied by the implicit deny", "It is permitted by default", "It is sent to the default route", "It is mirrored to the analyzer"],
+  "Every ACL ends with an invisible deny all.");
+q("4.3", "Which feature stops ARP spoofing on a switch?",
+  ["Dynamic ARP inspection", "BPDU guard on edge ports", "Port mirroring", "Link aggregation"],
+  "DAI checks ARP replies against trusted bindings.");
+q("4.3", "Which is the weakest wireless access control because attackers can easily copy a valid value?",
+  ["MAC filtering", "WPA3-Enterprise", "802.1X", "Certificate-based authentication"],
+  "MAC addresses are easy to spoof.");
+
+// ---------------- 5.1 Method ----------------
+q("5.1", "A user reports no network access. Following the troubleshooting method, what should the technician do FIRST?",
+  ["Gather information and ask the user what changed", "Replace the switch that serves the user's desk", "Reimage the user's PC to rule out software", "Document the solution in the ticket system"],
+  "Step 1 is identifying the problem.");
+q("5.1", "A technician tests her theory and it is not confirmed. What should she do next?",
+  ["Establish a new theory or escalate", "Implement the original fix anyway to see if it helps", "Document the problem as solved and close the ticket", "Verify full system functionality before going further"],
+  "Go back to step 2 with a new theory, or escalate.");
+q("5.1", "After implementing a fix, what comes next?",
+  ["Verify full system functionality", "Document findings, actions and outcomes", "Establish a new theory of probable cause", "Question the user again about symptoms"],
+  "Verify (step 6) comes before documenting (step 7).");
+q("5.1", "What is the LAST step of the troubleshooting method?",
+  ["Document findings, actions and outcomes", "Verify full system functionality", "Implement the solution or escalate", "Establish a plan of action to fix it"],
+  "Documentation closes the process.");
+q("5.1", "A technician starts by pinging the server, then works up or down the OSI model depending on the result. Which approach is this?",
+  ["Divide and conquer", "Top-to-bottom OSI", "Bottom-to-top OSI", "Escalation"],
+  "Starting in the middle and splitting is divide and conquer.");
+q("5.1", "Before replacing a 'dead' switch, the tech checks that it's plugged in and powered on. Which part of the method is this?",
+  ["Question the obvious (establish a theory)", "Document findings and lessons learned", "Verify full system functionality", "Establish a plan of action"],
+  "Questioning the obvious is part of step 2.");
+q("5.1", "A fix will take the network down for an hour. When should the technician consider that impact?",
+  ["When establishing a plan of action", "After documenting the fix", "While identifying the problem", "Never; fix it immediately"],
+  "Step 4: plan the fix and its effects.");
+
+// ---------------- 5.2 Cabling ----------------
+q("5.2", "A link works but is very slow, and the switch shows late collisions. One side is set to full duplex and the other to half. What is the problem?",
+  ["Duplex mismatch", "Speed mismatch", "Wrong VLAN", "DNS failure"],
+  "Duplex mismatch = slow and erratic. A speed mismatch usually gives no link.");
+q("5.2", "A 140-meter copper cable run shows errors and drops. What is the most likely cause?",
+  ["Attenuation from exceeding 100 meters", "A duplicate IP address on the segment", "An expired DHCP lease on the client", "A wrong DNS server in the IP settings"],
+  "Copper Ethernet is limited to 100 m.");
+q("5.2", "A switch port's CRC error counter keeps climbing. Where should the technician look first?",
+  ["The cable, connectors and sources of interference", "The DNS server the switch is configured to use", "The DHCP scope options for that VLAN", "The routing table on the core router"],
+  "CRC errors mean damaged frames, almost always physical.");
+q("5.2", "A switch port shows err-disabled after a user plugged in a small hub. What most likely shut it?",
+  ["Port security or BPDU guard", "A DNS resolution failure", "An NTP time mismatch", "A missing DHCP relay"],
+  "Protection features shut the port; an admin must clear it.");
+q("5.2", "A new PTZ camera needs 25 watts, but the switch port provides 802.3af PoE. What happens?",
+  ["It won't get enough power; it needs PoE+ (802.3at)", "It works normally because 802.3af supplies 30 watts", "The switch automatically upgrades the port to 802.3bt", "The camera requests extra power through a DHCP option"],
+  "802.3af gives about 15 W; 802.3at gives about 30 W.");
+q("5.2", "A new fiber link won't come up. The transceivers are single-mode, but the patch cable is orange multimode. What is the issue?",
+  ["Fiber type mismatch", "Duplex mismatch", "Near-end crosstalk", "Native VLAN mismatch"],
+  "Single-mode optics need single-mode fiber.");
+q("5.2", "Errors appear after a technician untwisted several inches of pairs while terminating a cable. What problem was introduced?",
+  ["Crosstalk", "Attenuation from distance", "An IP conflict", "A routing loop"],
+  "Untwisted pairs let signals bleed into each other.");
+
+// ---------------- 5.3 Services issues ----------------
+q("5.3", "A user can ping 8.8.8.8 but can't open www.example.com. What is the most likely problem?",
+  ["DNS", "The default gateway", "The cable", "The DHCP server"],
+  "Reaching IPs but not names points to DNS.");
+q("5.3", "A PC can reach other PCs on its subnet but nothing on other subnets or the internet. What should be checked first?",
+  ["The default gateway setting", "The DNS server address", "The patch cable category", "The switch port speed"],
+  "Traffic leaving the subnet needs the gateway.");
+q("5.3", "Many users get 169.254.x.x addresses on Monday morning. The DHCP server is up. What is a likely cause?",
+  ["The DHCP scope is exhausted", "The DNS records have expired", "The NTP server is down", "SNMP traps were disabled"],
+  "No free addresses left in the pool.");
+q("5.3", "Two PCs keep getting \"duplicate IP address\" warnings. One was given a static IP last week. What is the best fix?",
+  ["Move the static IP outside the DHCP scope", "Shorten the DNS TTL so the names update faster", "Change both PCs to a different Wi-Fi channel", "Replace both patch cables with Cat 6a cables"],
+  "The static IP is inside the DHCP pool and conflicts.");
+q("5.3", "A traceroute shows the same two router hops repeating until the TTL runs out. What is this?",
+  ["A routing loop", "A duplex mismatch", "DNS poisoning", "A rogue AP"],
+  "Packets bounce between routers.");
+q("5.3", "After moving to a new desk, a PC gets an address from the wrong subnet. What is most likely misconfigured?",
+  ["The VLAN on the new switch port", "The DNS cache on the PC after the move", "The NTP server the PC syncs its clock with", "The SNMP community string on the switch"],
+  "The port is in a different VLAN.");
+q("5.3", "Everything works except connections to the database on port 1433. What is most likely blocking it?",
+  ["An ACL or firewall rule", "A bad cable", "The DHCP scope", "A wrong subnet mask on every PC"],
+  "One port failing while everything else works points to filtering.");
+
+// ---------------- 5.4 Performance ----------------
+q("5.4", "Voice calls sound choppy even though bandwidth use is low. Which measurement should be checked?",
+  ["Jitter and packet loss", "Total bandwidth only", "DHCP lease time", "The cable category"],
+  "Voice suffers from variable delay and lost packets.");
+q("5.4", "The network is slow every night when backups run. What is the problem?",
+  ["Congestion on a bottleneck link", "A duplex mismatch on a port", "A rogue DHCP server on the LAN", "An expired certificate on a server"],
+  "More traffic than the link can carry at that time.");
+q("5.4", "A laptop shows a signal of −82 dBm. What does that mean?",
+  ["The signal is weak", "The signal is excellent", "The laptop is wired", "The channel is 82"],
+  "Closer to 0 is stronger; −82 is weak.");
+q("5.4", "Two of your own access points next to each other are both on channel 6 and performance is poor. What is this?",
+  ["Co-channel interference", "Distance attenuation", "Adjacent-channel jitter", "Wireless VLAN hopping"],
+  "Your APs share and fight over the channel.");
+q("5.4", "Which feature would give voice traffic priority over file downloads?",
+  ["QoS", "STP", "NAT", "DHCP snooping"],
+  "Quality of service prioritizes traffic.");
+q("5.4", "A conference room AP has 90 clients connected during meetings and everyone is slow. What is the problem?",
+  ["Overcapacity", "Attenuation", "A routing loop", "An IP conflict"],
+  "Too many clients on one AP; add APs.");
+q("5.4", "What is latency?",
+  ["The delay for data to travel from source to destination", "The variation in delay from one packet to the next", "The maximum amount of data a link can carry", "The share of packets that never reach the destination"],
+  "Latency is delay. Variation is jitter.");
+
+// ---------------- 5.5 Tools ----------------
+q("5.5", "A technician must find which cable in a bundle of 40 runs to wall jack 214. Which tool should she use?",
+  ["Toner and probe", "OTDR", "Protocol analyzer", "Loopback plug"],
+  "The toner puts a tone on the cable; the probe finds it.");
+q("5.5", "Which command shows the path a packet takes and where it stops?",
+  ["traceroute", "ipconfig /all", "nslookup", "netstat -an"],
+  "Traceroute lists each router hop.");
+q("5.5", "Which tool finds the distance to a break in a fiber cable?",
+  ["OTDR", "Toner probe", "RJ45 cable crimper", "Wi-Fi spectrum analyzer"],
+  "Optical time domain reflectometer.");
+q("5.5", "Which command checks what IP address DNS returns for a name?",
+  ["nslookup or dig", "netstat -an", "route print", "ping -t"],
+  "These query DNS directly.");
+q("5.5", "Which command shows the listening ports and open connections on a computer?",
+  ["netstat", "tracert", "nslookup", "arp"],
+  "netstat (or ss on Linux).");
+q("5.5", "A tech needs to see which networks and channels are nearby and how strong each signal is. What tool?",
+  ["Wi-Fi analyzer", "Cable certifier", "Punch-down tool", "TDR"],
+  "A Wi-Fi analyzer shows SSIDs, channels and RSSI.");
+q("5.5", "A tech wants to know which switch and port a wall jack connects to, using the device's own information. Which protocol helps?",
+  ["LLDP or CDP", "SNMP traps", "NTP", "DHCP"],
+  "Discovery protocols report the neighbor device and port.");
+q("5.5", "Which tool proves that a new cable installation meets Cat 6a performance standards?",
+  ["Cable certifier", "Basic continuity tester", "Toner probe", "Loopback plug"],
+  "Certifiers test against the category's specifications.");
+
+// ============================================================
+//  NETWORK+ N10-009 — domains, objective short names, tips, games
+// ============================================================
+const DOMAINS = [
+  { n: 1, name: "Networking Concepts", w: 23 },
+  { n: 2, name: "Network Implementation", w: 20 },
+  { n: 3, name: "Network Operations", w: 19 },
+  { n: 4, name: "Network Security", w: 14 },
+  { n: 5, name: "Network Troubleshooting", w: 24 },
+];
+const OBJ = {
+  "1.1": "The OSI model", "1.2": "Appliances, applications and functions", "1.3": "Cloud concepts and connectivity", "1.4": "Ports, protocols and traffic types",
+  "1.5": "Transmission media and transceivers", "1.6": "Topologies, architectures and types", "1.7": "IPv4 addressing and subnetting", "1.8": "Modern network use cases",
+  "2.1": "Routing technologies", "2.2": "Switching technologies", "2.3": "Wireless technologies", "2.4": "Physical installations",
+  "3.1": "Documentation and processes", "3.2": "Network monitoring", "3.3": "Disaster recovery", "3.4": "IPv4 and IPv6 services", "3.5": "Access and management methods",
+  "4.1": "Security concepts", "4.2": "Types of attacks", "4.3": "Security features and defenses",
+  "5.1": "Troubleshooting methodology", "5.2": "Cabling and interface issues", "5.3": "Network service issues", "5.4": "Performance issues", "5.5": "Troubleshooting tools",
+};
+
+const TIPS = [
+  ["Read the last sentence first", "Most questions are a short story about a network problem. Read what's being asked (\"Which tool…\", \"What should the technician do FIRST?\") before the story so you know which clues matter."],
+  ["Find the clue words", "\"Works by IP but not by name\" means DNS. \"169.254.x.x\" means DHCP failed. \"Slow only at 3 p.m.\" points to congestion. \"Some users on the far side of the building\" points to signal or cable length. The lessons point out these giveaways."],
+  ["FIRST, BEST, MOST likely, NEXT", "Several answers can be true. In troubleshooting questions, follow the 7-step method in order: you identify the problem and gather information before you change anything."],
+  ["Expect performance-based questions (PBQs)", "Hands-on tasks: matching ports to protocols, placing devices in a diagram, reading a config or command output, ordering steps. They often come first. If one is slow, flag it, do the rest, and come back."],
+  ["Know your numbers cold", "Port numbers, cable categories and distances, Wi-Fi bands, and CIDR masks show up again and again. The flip cards and the subnet tool in the lessons are your drill."],
+  ["Don't leave anything blank", "There's no penalty for guessing. Answer every question."],
+  ["Pace yourself", "Up to 90 questions in 90 minutes. PBQs take longer, so keep multiple-choice moving at under a minute each."],
+  ["Know the score scale", "CompTIA reports a scaled score from 100 to 900, and 720 passes. It isn't a percentage, so aim for 85% or better in practice for a cushion."],
+];
+
+const SORT = {
+  osi: { title: "Sort it: which OSI layer?", choices: ["1 Physical", "2 Data link", "3 Network", "4 Transport", "7 Application"],
+    items: [["A switch forwarding frames by MAC address", 1], ["A router choosing a path by IP address", 2], ["TCP and UDP port numbers", 3], ["A cable, a hub, voltage on a wire", 0], ["HTTP, DNS and SMTP", 4], ["An Ethernet frame and its MAC addresses", 1], ["A packet with source and destination IP", 2], ["A segment, with acknowledgments and windowing", 3], ["A wireless signal on 5 GHz", 0], ["A web browser requesting a page", 4]] },
+  ports: { title: "Match the port to the protocol", choices: ["SSH 22", "DNS 53", "HTTPS 443", "RDP 3389", "SMTP 25", "DHCP 67/68"],
+    items: [["Secure remote command line to a router", 0], ["Turning www.example.com into an IP address", 1], ["A secure website", 2], ["Remote desktop to a Windows server", 3], ["One mail server sending email to another", 4], ["A laptop getting an IP address automatically", 5], ["Securely copying a file with SFTP or SCP", 0], ["Looking up a mail server's MX record", 1]] },
+  attacks: { title: "Name that attack", choices: ["On-path", "DDoS", "VLAN hopping", "Rogue DHCP", "Evil twin", "ARP spoofing"],
+    items: [["Thousands of hijacked devices flood a web server", 1], ["A fake access point uses the café's network name", 4], ["Clients get the wrong default gateway from an unknown server", 3], ["An attacker double-tags frames to reach another VLAN", 2], ["An attacker sends fake replies so traffic for the gateway goes to his MAC", 5], ["Someone silently sits between a user and a server and reads the traffic", 0]] },
+};
+const STEPS = {
+  method: { title: "Put the troubleshooting method in order", win: "Perfect. Identify, theorize, test, plan, fix, verify, document.",
+    items: ["Identify the problem", "Establish a theory of probable cause", "Test the theory to determine the cause", "Establish a plan of action", "Implement the solution or escalate", "Verify full system functionality", "Document findings, actions and outcomes"] },
+};
+
+// subnet tool: pick a prefix, the tool does the math
+function snOut() {
+  const o = document.getElementById("sn-out"); if (!o) return;
+  const p = W.sn.p, parts = W.sn.ip.split(".").map(Number), okIp = parts.length === 4 && parts.every((n) => n >= 0 && n <= 255 && Number.isInteger(n));
+  document.getElementById("sn-p").textContent = "/" + p;
+  const mask = (0xffffffff << (32 - p)) >>> 0, toIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join(".");
+  const ipn = okIp ? ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0 : 0, net = (ipn & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
+  const hosts = 2 ** (32 - p) - 2;
+  o.innerHTML = okIp ? `<table><tr><th>Subnet mask</th><td><code>${toIp(mask)}</code></td></tr><tr><th>Network address</th><td><code>${toIp(net)}</code></td></tr><tr><th>Broadcast address</th><td><code>${toIp(bc)}</code></td></tr><tr><th>Usable host range</th><td><code>${toIp(net + 1)}</code> – <code>${toIp(bc - 1)}</code></td></tr><tr><th>Usable hosts</th><td><b>${hosts.toLocaleString()}</b> (2<sup>${32 - p}</sup> − 2)</td></tr></table>` : `<p class="badmsg">Type a full IPv4 address, like 10.1.2.3</p>`;
+}
+const WIDGETS = {
+  subnet(el) {
+    if (!W.sn) W.sn = { p: 24, ip: "192.168.10.77" };
+    el.innerHTML = `<h3>🧮 Subnet tool</h3><p class="small muted">Slide the prefix and watch what changes. The tool does the math; you learn the pattern: every bit you add to the prefix halves the hosts.</p>
+      <div class="ale-grid"><label>IP address<input data-w="ip" value="${esc(W.sn.ip)}"></label><label>Prefix: <span id="sn-p"></span><input type="range" min="8" max="30" value="${W.sn.p}" data-w="p"></label></div><div id="sn-out"></div>`;
+    snOut();
+  },
+};
+function WIDGET_INPUT(t) {
+  if (!W.sn) return;
+  if (t.dataset.w === "p") W.sn.p = +t.value; else W.sn.ip = t.value.trim();
+  snOut();
+}
+
+// ============================================================
+//  NETWORK+ LESSONS — domains 1 and 2
+// ============================================================
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+
+// ---------------- 1.0 NETWORKING CONCEPTS ----------------
+L("1.1", {
+  big: "The OSI model splits networking into 7 layers. Questions describe a device, an address or a problem and ask which layer it lives at. Learn what each layer moves and which devices work there.",
+  body: `
+<h4>The seven layers, bottom to top</h4>
+<table><tr><th>#</th><th>Layer</th><th>What it handles</th><th>Unit of data</th><th>Examples</th></tr>
+<tr><td>7</td><td><b>Application</b></td><td>Services the user's program talks to</td><td>Data</td><td>HTTP, DNS, SMTP, FTP</td></tr>
+<tr><td>6</td><td><b>Presentation</b></td><td>Formatting, encryption, compression</td><td>Data</td><td>TLS encryption, JPEG, ASCII</td></tr>
+<tr><td>5</td><td><b>Session</b></td><td>Opening, keeping and closing conversations</td><td>Data</td><td>Session setup, RPC</td></tr>
+<tr><td>4</td><td><b>Transport</b></td><td>End-to-end delivery, port numbers, reliability</td><td>Segment (TCP) / datagram (UDP)</td><td>TCP, UDP</td></tr>
+<tr><td>3</td><td><b>Network</b></td><td>Logical addressing and routing between networks</td><td>Packet</td><td>IP, ICMP, routers, layer 3 switches</td></tr>
+<tr><td>2</td><td><b>Data link</b></td><td>Delivery on the local network by MAC address</td><td>Frame</td><td>Ethernet, switches, bridges, NICs</td></tr>
+<tr><td>1</td><td><b>Physical</b></td><td>Bits as signals: voltage, light, radio</td><td>Bits</td><td>Cables, connectors, hubs, repeaters, media converters</td></tr></table>
+<p>Memory trick, bottom up: <b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way.</p>
+<h4>Encapsulation</h4>
+<p>On the way out, each layer wraps the data from the layer above with its own header: data → segment (adds ports) → packet (adds IPs) → frame (adds MACs) → bits. The receiver unwraps in reverse.</p>
+<h4>TCP vs UDP (layer 4)</h4>
+<p><b>TCP</b> is connection-oriented: a three-way handshake (SYN, SYN-ACK, ACK), acknowledgments, retransmission, ordering. Used when every byte must arrive (web, email, file transfer). <b>UDP</b> is connectionless: no handshake, no retransmission, low overhead. Used for speed (voice, video, DNS queries, DHCP).</p>`,
+  terms: [["Layer 1 Physical", "Cables, signals, hubs"], ["Layer 2 Data link", "MAC addresses, frames, switches"], ["Layer 3 Network", "IP addresses, packets, routers"], ["Layer 4 Transport", "Ports, TCP and UDP"], ["Layer 5 Session", "Starts and ends conversations"], ["Layer 6 Presentation", "Encryption, formatting"], ["Layer 7 Application", "HTTP, DNS, SMTP"], ["Encapsulation", "Each layer adds its header"], ["Three-way handshake", "SYN, SYN-ACK, ACK"], ["UDP", "Connectionless, fast, no retransmits"]],
+  traps: ["A hub is layer 1 (it repeats bits to every port). A switch is layer 2. A router is layer 3.", "\"Frame\" means layer 2, \"packet\" means layer 3, \"segment\" means layer 4.", "A layer 3 switch can route; it is still a switch."],
+  widget: "osi",
+});
+L("1.2", {
+  big: "Know what each network box does and where it sits: routers join networks, switches join devices, firewalls filter, load balancers spread traffic, and proxies and content delivery networks stand in the middle to speed up or control access.",
+  body: `
+<h4>Physical and virtual appliances</h4>
+<table><tr><th>Device</th><th>What it does</th></tr>
+<tr><td><b>Router</b></td><td>Forwards packets between different networks using IP addresses (layer 3).</td></tr>
+<tr><td><b>Switch</b></td><td>Connects devices on one network and forwards frames by MAC address (layer 2). A layer 3 switch can also route.</td></tr>
+<tr><td><b>Firewall</b></td><td>Allows or blocks traffic by rules. A next-generation firewall (NGFW) also inspects applications and content.</td></tr>
+<tr><td><b>IDS / IPS</b></td><td>Intrusion detection system alerts on suspicious traffic. Intrusion prevention system sits inline and can block it.</td></tr>
+<tr><td><b>Load balancer</b></td><td>Spreads requests across several servers so no single server is overloaded, and skips servers that fail health checks.</td></tr>
+<tr><td><b>Proxy</b></td><td>Makes requests on behalf of clients. Can filter web content and cache pages.</td></tr>
+<tr><td><b>NAS / SAN</b></td><td>Network-attached storage shares files over the network. A storage area network gives servers block-level storage over its own fast network.</td></tr>
+<tr><td><b>Wireless access point / controller</b></td><td>The AP connects Wi-Fi clients to the wired network. A wireless LAN controller manages many APs from one place.</td></tr></table>
+<h4>Applications and functions</h4>
+<ul><li><b>Content delivery network (CDN):</b> copies of a website's content on servers around the world, so users download from the closest one.</li>
+<li><b>VPN:</b> an encrypted tunnel across an untrusted network. Site-to-site joins two offices; client-to-site (remote access) joins one user.</li>
+<li><b>Quality of service (QoS):</b> gives important traffic (like voice) priority over less important traffic.</li>
+<li><b>Time to live (TTL):</b> a counter in each IP packet that drops by one at every router. At zero the packet is thrown away, which stops endless loops. DNS records also have a TTL: how long a cached answer stays valid.</li></ul>`,
+  terms: [["Router", "Joins networks, uses IP"], ["Switch", "Joins devices, uses MAC"], ["NGFW", "Firewall that understands applications"], ["IDS", "Detects and alerts"], ["IPS", "Inline, can block"], ["Load balancer", "Spreads traffic across servers"], ["Proxy", "Requests on behalf of clients"], ["CDN", "Content cached near users worldwide"], ["SAN", "Block storage on its own network"], ["QoS", "Priority for important traffic"]],
+  traps: ["IDS = detect only; IPS = prevent (inline).", "A load balancer spreads load; a proxy acts for clients. Both sit in the middle, but the purpose differs.", "TTL in a packet counts router hops, not seconds."],
+});
+L("1.3", {
+  big: "The cloud is someone else's data center rented on demand. Know the service models (who manages what), the deployment models (who shares it), and how you connect to it.",
+  body: `
+<h4>Service models: who manages what</h4>
+<table><tr><th>Model</th><th>You get</th><th>You manage</th><th>Example</th></tr>
+<tr><td><b>IaaS</b></td><td>Virtual servers, storage, networks</td><td>The OS and everything above it</td><td>Renting a virtual machine</td></tr>
+<tr><td><b>PaaS</b></td><td>A ready platform to run code</td><td>Your application and data</td><td>A managed web-app hosting service</td></tr>
+<tr><td><b>SaaS</b></td><td>A finished application</td><td>Just your data and users</td><td>Web-based email or office apps</td></tr></table>
+<h4>Deployment models</h4>
+<p><b>Public</b> (shared provider infrastructure), <b>private</b> (one organization only), <b>hybrid</b> (a mix of on-premises/private and public) and <b>community</b> (shared by organizations with common needs).</p>
+<h4>Cloud networking words</h4>
+<ul><li><b>VPC (virtual private cloud):</b> your own isolated network inside a public cloud, with your own subnets and route tables.</li>
+<li><b>Network security groups / lists:</b> cloud firewall rules on instances or subnets.</li>
+<li><b>Internet gateway</b> gives a VPC internet access. A <b>NAT gateway</b> lets private instances reach out to the internet without being reachable from it.</li>
+<li><b>Connecting to the cloud:</b> a <b>VPN</b> over the internet (cheap, quick) or a <b>direct connection</b> (private dedicated link: more consistent speed and latency, costs more).</li>
+<li><b>Elasticity</b> = scaling up and down automatically with demand. <b>Scalability</b> = the ability to grow. <b>Multitenancy</b> = many customers share the same hardware, kept separate.</li>
+<li><b>NFV (network functions virtualization):</b> running routers, firewalls and load balancers as software instead of dedicated boxes.</li></ul>`,
+  terms: [["IaaS", "You manage the OS and up"], ["PaaS", "You manage only your app"], ["SaaS", "Finished app, you just use it"], ["Hybrid cloud", "On-premises + public cloud"], ["VPC", "Your private network in the cloud"], ["NAT gateway", "Private instances reach out, not in"], ["Direct connection", "Private link to the provider"], ["Elasticity", "Grows and shrinks with demand"], ["Multitenancy", "Many customers share hardware"], ["NFV", "Network devices as software"]],
+  traps: ["If the customer installs and patches the operating system, it's IaaS.", "A direct connection doesn't go over the public internet; a VPN does.", "Elastic means it shrinks back down too, not just grows."],
+});
+L("1.4", {
+  big: "Every service listens on a well-known port. The exam expects you to match ports to protocols and know which use TCP, UDP or both, plus the four traffic types.",
+  body: `
+<h4>Ports to know</h4>
+<table><tr><th>Port</th><th>Protocol</th><th>Use</th></tr>
+<tr><td>20/21</td><td>FTP</td><td>File transfer (21 control, 20 data), not encrypted</td></tr>
+<tr><td>22</td><td>SSH / SFTP</td><td>Secure remote shell and secure file transfer</td></tr>
+<tr><td>23</td><td>Telnet</td><td>Remote shell, not encrypted (avoid)</td></tr>
+<tr><td>25</td><td>SMTP</td><td>Sending email between servers</td></tr>
+<tr><td>53</td><td>DNS</td><td>Name resolution (UDP for queries, TCP for zone transfers)</td></tr>
+<tr><td>67/68</td><td>DHCP</td><td>Automatic IP addresses (UDP)</td></tr>
+<tr><td>69</td><td>TFTP</td><td>Simple file transfer, no login (UDP)</td></tr>
+<tr><td>80</td><td>HTTP</td><td>Web, not encrypted</td></tr>
+<tr><td>123</td><td>NTP</td><td>Time sync (UDP)</td></tr>
+<tr><td>161/162</td><td>SNMP</td><td>Device monitoring (162 = traps)</td></tr>
+<tr><td>389</td><td>LDAP</td><td>Directory lookups</td></tr>
+<tr><td>443</td><td>HTTPS</td><td>Secure web (TLS)</td></tr>
+<tr><td>445</td><td>SMB</td><td>Windows file and printer sharing</td></tr>
+<tr><td>514</td><td>Syslog</td><td>Sending log messages (UDP)</td></tr>
+<tr><td>587</td><td>SMTP (submission, TLS)</td><td>Email clients sending securely</td></tr>
+<tr><td>636</td><td>LDAPS</td><td>LDAP over TLS</td></tr>
+<tr><td>1433</td><td>SQL Server</td><td>Database</td></tr>
+<tr><td>3389</td><td>RDP</td><td>Remote desktop</td></tr>
+<tr><td>5060/5061</td><td>SIP</td><td>Voice over IP call setup (5061 encrypted)</td></tr></table>
+<h4>Other protocols</h4>
+<p><b>ICMP</b> carries ping and error messages (no ports). <b>GRE</b> is a tunneling protocol. <b>IPsec</b> encrypts IP traffic using <b>AH</b> (integrity and authentication only) and <b>ESP</b> (adds encryption), with <b>IKE</b> setting up the keys.</p>
+<h4>Traffic types</h4>
+<p><b>Unicast</b> = one to one. <b>Broadcast</b> = one to everyone on the local network (IPv4 only). <b>Multicast</b> = one to a group that asked for it. <b>Anycast</b> = one to the nearest of several servers sharing an address.</p>`,
+  terms: [["22", "SSH / SFTP"], ["53", "DNS"], ["67/68", "DHCP"], ["161/162", "SNMP"], ["443", "HTTPS"], ["445", "SMB"], ["3389", "RDP"], ["514", "Syslog"], ["Multicast", "One to an interested group"], ["Anycast", "One to the nearest of many"]],
+  traps: ["SFTP runs over SSH on port 22. FTPS is FTP with TLS (ports 989/990), a different thing.", "IPv6 has no broadcast; it uses multicast instead.", "TFTP (69, UDP) has no login, unlike FTP."],
+  widget: "ports",
+});
+L("1.5", {
+  big: "Pick the cable or wireless link by distance, speed and environment. Copper is cheap and short, fiber goes far and ignores interference, and the transceiver must match the fiber and the speed.",
+  body: `
+<h4>Copper twisted pair (Ethernet)</h4>
+<table><tr><th>Category</th><th>Typical top speed</th><th>Max distance</th></tr>
+<tr><td>Cat 5e</td><td>1 Gbps</td><td>100 m</td></tr>
+<tr><td>Cat 6</td><td>1 Gbps (10 Gbps up to about 55 m)</td><td>100 m</td></tr>
+<tr><td>Cat 6a</td><td>10 Gbps</td><td>100 m</td></tr>
+<tr><td>Cat 8</td><td>25–40 Gbps</td><td>30 m (data center)</td></tr></table>
+<p><b>UTP</b> is unshielded; <b>STP</b> is shielded against interference. <b>Plenum</b>-rated cable has a fire-resistant jacket for air-handling spaces above ceilings. Copper connects with <b>RJ45</b>. <b>Coaxial</b> (RG-6, F-type connector) is used for cable internet. <b>Twinaxial (DAC)</b> cables link switches and servers over short runs.</p>
+<h4>Fiber</h4>
+<table><tr><th>Type</th><th>Light source</th><th>Distance</th><th>Typical color</th></tr>
+<tr><td><b>Single-mode</b></td><td>Laser, thin core</td><td>Kilometers</td><td>Yellow jacket</td></tr>
+<tr><td><b>Multimode</b></td><td>LED/VCSEL, wider core</td><td>Hundreds of meters</td><td>Orange or aqua jacket</td></tr></table>
+<p>Connectors: <b>LC</b> (small, common on transceivers), <b>SC</b> (square push-pull), <b>ST</b> (round twist-lock), <b>MPO</b> (many fibers in one). Polish: <b>UPC</b> (blue) and <b>APC</b> (green, angled); don't mix them.</p>
+<h4>Transceivers</h4>
+<p>Small plug-in modules that turn a switch port into a fiber or copper port: <b>SFP</b> (1 Gbps), <b>SFP+</b> (10 Gbps), <b>QSFP/QSFP28</b> (40/100 Gbps). Both ends must match on fiber type, wavelength and speed. A <b>bidirectional (BiDi)</b> transceiver sends and receives on one fiber using two wavelengths. A <b>media converter</b> joins copper to fiber.</p>
+<h4>Wireless links</h4>
+<p>Wi-Fi (802.11), cellular (4G/5G), satellite (high latency for geostationary; low-earth-orbit is much lower).</p>`,
+  terms: [["Cat 6a", "10 Gbps at 100 m"], ["100 m", "Max copper Ethernet run"], ["Single-mode", "Laser, km distances, yellow"], ["Multimode", "Shorter, orange/aqua"], ["LC", "Small fiber connector"], ["SFP+", "10 Gbps transceiver"], ["QSFP", "40/100 Gbps transceiver"], ["Plenum", "Fire-rated cable for ceilings"], ["DAC / twinax", "Short copper switch links"], ["APC", "Angled green fiber polish"]],
+  traps: ["Over 100 m on copper? The answer is fiber (or a switch in between), not a better category.", "Single-mode and multimode transceivers don't mix.", "STP is shielded twisted pair here, not Spanning Tree (that's 2.2). Read the context."],
+});
+L("1.6", {
+  big: "Topology is the shape of the network. Architecture is how a campus or data center is layered. Network types are named by size: LAN, WAN, and so on.",
+  body: `
+<h4>Topologies</h4>
+<table><tr><th>Topology</th><th>Shape</th><th>Good / bad</th></tr>
+<tr><td><b>Star / hub-and-spoke</b></td><td>Everything connects to a central switch or site</td><td>Easy to manage; the center is a single point of failure</td></tr>
+<tr><td><b>Mesh</b></td><td>Many or all nodes connect to each other</td><td>Very redundant; costly. Full mesh = every node to every node</td></tr>
+<tr><td><b>Point-to-point</b></td><td>One link between two sites</td><td>Simple, dedicated</td></tr>
+<tr><td><b>Hybrid</b></td><td>A mix of the above</td><td>Most real networks</td></tr></table>
+<h4>Architectures</h4>
+<ul><li><b>Three-tier:</b> <b>core</b> (fast backbone) → <b>distribution</b> (routing and policy) → <b>access</b> (where users plug in).</li>
+<li><b>Collapsed core:</b> core and distribution combined for smaller sites.</li>
+<li><b>Spine and leaf:</b> data center design where every leaf switch connects to every spine switch, so any server is the same number of hops from any other.</li>
+<li><b>Traffic flows:</b> <b>north-south</b> = in and out of the data center; <b>east-west</b> = between servers inside it.</li>
+<li><b>SDN (software-defined networking):</b> separates the <b>control plane</b> (decides where traffic goes) from the <b>data plane</b> (forwards it), managed by a central controller. <b>SD-WAN</b> applies this to links between sites.</li></ul>
+<h4>Network types by size</h4>
+<p><b>PAN</b> (personal, Bluetooth), <b>LAN</b> (one building), <b>WLAN</b> (wireless LAN), <b>CAN</b> (campus), <b>MAN</b> (city), <b>WAN</b> (across regions), <b>SAN</b> (storage).</p>`,
+  terms: [["Star", "All to a center; center is a weak point"], ["Full mesh", "Every node linked to every node"], ["Core", "Fast backbone layer"], ["Access", "Where users plug in"], ["Collapsed core", "Core + distribution together"], ["Spine and leaf", "Every leaf to every spine"], ["East-west", "Server-to-server traffic"], ["North-south", "In and out of the data center"], ["Control plane", "Decides the path"], ["Data plane", "Forwards the traffic"]],
+  traps: ["Full mesh links needed for n sites = n(n−1)/2; that's why it's expensive.", "Spine-leaf is about the data center, three-tier is about the campus.", "In SDN the controller is the control plane; switches keep the data plane."],
+});
+L("1.7", {
+  big: "An IPv4 address has a network part and a host part, and the subnet mask (or /prefix) says where the split is. Know the private ranges, special addresses, and that each bit you add to the prefix halves the hosts.",
+  body: `
+<h4>Reading an address</h4>
+<p>192.168.10.77<b>/24</b> means the first 24 bits (192.168.10) are the network and the last 8 bits are hosts. The mask for /24 is 255.255.255.0.</p>
+<h4>Private and special ranges</h4>
+<table><tr><th>Range</th><th>Meaning</th></tr>
+<tr><td>10.0.0.0/8</td><td>Private (RFC 1918)</td></tr>
+<tr><td>172.16.0.0/12 (172.16–172.31)</td><td>Private</td></tr>
+<tr><td>192.168.0.0/16</td><td>Private</td></tr>
+<tr><td>127.0.0.0/8</td><td>Loopback (127.0.0.1 = this computer)</td></tr>
+<tr><td>169.254.0.0/16</td><td>APIPA: the computer gave itself an address because it couldn't reach DHCP</td></tr>
+<tr><td>100.64.0.0/10</td><td>Carrier-grade NAT (shared by ISPs)</td></tr></table>
+<h4>Common prefixes (the tool below does the math)</h4>
+<table><tr><th>Prefix</th><th>Mask</th><th>Usable hosts</th></tr>
+<tr><td>/24</td><td>255.255.255.0</td><td>254</td></tr><tr><td>/25</td><td>255.255.255.128</td><td>126</td></tr>
+<tr><td>/26</td><td>255.255.255.192</td><td>62</td></tr><tr><td>/27</td><td>255.255.255.224</td><td>30</td></tr>
+<tr><td>/28</td><td>255.255.255.240</td><td>14</td></tr><tr><td>/29</td><td>255.255.255.248</td><td>6</td></tr>
+<tr><td>/30</td><td>255.255.255.252</td><td>2 (point-to-point links)</td></tr></table>
+<p>Usable hosts = 2<sup>host bits</sup> − 2. You lose two: the <b>network address</b> (all host bits 0) and the <b>broadcast address</b> (all host bits 1).</p>
+<h4>Classful (old) ranges</h4>
+<p>Class A 1–126, Class B 128–191, Class C 192–223, Class D 224–239 (multicast), Class E 240–255 (experimental). <b>VLSM</b> means using different-size subnets in one network; <b>CIDR</b> is the /prefix notation that replaced classes.</p>`,
+  terms: [["/24", "255.255.255.0, 254 hosts"], ["/30", "2 hosts, point-to-point"], ["10.0.0.0/8", "Private range"], ["172.16.0.0/12", "Private range"], ["192.168.0.0/16", "Private range"], ["169.254.x.x", "APIPA: DHCP failed"], ["127.0.0.1", "Loopback"], ["Broadcast address", "All host bits 1"], ["Class D", "224–239, multicast"], ["CIDR", "/prefix notation"]],
+  traps: ["169.254.x.x is not a misconfigured static IP; it means the client never heard from DHCP.", "172.32.x.x is public. The private 172 range stops at 172.31.", "Hosts = 2^n − 2, not 2^n."],
+  widget: "subnet",
+});
+L("1.8", {
+  big: "Modern networks add software-defined control, zero trust, secure cloud-delivered access, IPv6, IoT and infrastructure written as code. Know what each one solves.",
+  body: `
+<table><tr><th>Term</th><th>What it means</th></tr>
+<tr><td><b>SD-WAN</b></td><td>Software that steers traffic across several WAN links (broadband, cellular, MPLS) by application and link quality, managed centrally.</td></tr>
+<tr><td><b>VXLAN</b></td><td>Stretches layer 2 networks over a layer 3 network, with millions of segment IDs instead of 4,094 VLANs. Used in large data centers.</td></tr>
+<tr><td><b>Zero trust architecture (ZTA)</b></td><td>No user or device is trusted just for being on the network. Every request is checked: identity, device health, least privilege.</td></tr>
+<tr><td><b>SASE / SSE</b></td><td>Secure access service edge: networking (SD-WAN) plus security (secure web gateway, cloud access security broker, zero trust network access, firewall as a service) delivered from the cloud. SSE is the security part alone.</td></tr>
+<tr><td><b>Infrastructure as code (IaC)</b></td><td>Network and server setups written as files and deployed by automation, so builds are repeatable. Watch for <b>configuration drift</b> (live config no longer matches the code).</td></tr>
+<tr><td><b>IPv6 addressing</b></td><td>128-bit addresses in hex, like 2001:db8::1. Ways to live with IPv4: <b>dual stack</b> (run both), <b>tunneling</b> (IPv6 inside IPv4) and <b>NAT64</b> (translation).</td></tr>
+<tr><td><b>IoT / IIoT</b></td><td>Smart devices and industrial sensors. Often weak security, so isolate them on their own segment.</td></tr></table>
+<h4>IPv6 shortcuts</h4>
+<p>Drop leading zeros in each group, and replace one run of all-zero groups with <code>::</code> (only once). <code>2001:0db8:0000:0000:0000:0000:0000:0001</code> = <code>2001:db8::1</code>. <b>::1</b> is loopback; <b>fe80::/10</b> is link-local; <b>2000::/3</b> is global unicast.</p>`,
+  terms: [["SD-WAN", "Smart steering across WAN links"], ["VXLAN", "Layer 2 over layer 3, 16 million segments"], ["Zero trust", "Verify every request"], ["SASE", "Network + security from the cloud"], ["SSE", "The security half of SASE"], ["IaC", "Infrastructure written as code"], ["Configuration drift", "Live config ≠ the code"], ["Dual stack", "IPv4 and IPv6 together"], ["fe80::", "IPv6 link-local"], ["::1", "IPv6 loopback"]],
+  traps: ["You can only use :: once in an IPv6 address.", "SASE includes networking; SSE is only the security services.", "VXLAN solves the 4,094-VLAN limit."],
+});
+
+// ---------------- 2.0 NETWORK IMPLEMENTATION ----------------
+L("2.1", {
+  big: "Routers learn paths by static routes or dynamic routing protocols, then pick the most specific match. NAT lets many private devices share public addresses, and FHRP keeps the gateway up if a router dies.",
+  body: `
+<h4>How a router picks a route</h4>
+<ol><li><b>Longest prefix match</b>: the most specific route wins (/28 beats /24 beats 0.0.0.0/0).</li>
+<li>If two sources offer the same prefix, the lower <b>administrative distance</b> (trustworthiness) wins: connected 0, static 1, eBGP 20, OSPF 110, RIP 120.</li>
+<li>Within one protocol, the lowest <b>metric</b> (cost) wins.</li></ol>
+<p>The <b>default route</b> (0.0.0.0/0) is used when nothing more specific matches, usually pointing to the internet.</p>
+<h4>Routing protocols</h4>
+<table><tr><th>Protocol</th><th>Type</th><th>Notes</th></tr>
+<tr><td><b>OSPF</b></td><td>Link state, interior</td><td>Fast convergence, uses areas, cost based on bandwidth. Open standard.</td></tr>
+<tr><td><b>EIGRP</b></td><td>Advanced distance vector, interior</td><td>Cisco-developed, fast.</td></tr>
+<tr><td><b>RIP</b></td><td>Distance vector, interior</td><td>Hop count, max 15 hops. Old and slow.</td></tr>
+<tr><td><b>BGP</b></td><td>Path vector, exterior</td><td>Routes between organizations on the internet (autonomous systems).</td></tr></table>
+<h4>NAT and PAT</h4>
+<p><b>NAT</b> translates private addresses to public ones. <b>PAT</b> (NAT overload) lets many inside devices share one public IP by tracking port numbers; it's what a home router does. <b>Port forwarding</b> sends outside traffic on a port to one inside server.</p>
+<h4>First hop redundancy (FHRP)</h4>
+<p><b>VRRP</b> and <b>HSRP</b> let two routers share one <b>virtual IP</b> as the default gateway. If the active router fails, the standby takes over and clients never notice.</p>
+<h4>Subinterfaces</h4>
+<p>One physical router port split into logical interfaces, one per VLAN ("router on a stick").</p>`,
+  terms: [["Longest prefix match", "Most specific route wins"], ["Administrative distance", "Trust ranking between route sources"], ["Default route", "0.0.0.0/0, the route of last resort"], ["OSPF", "Link state, cost, areas"], ["BGP", "Routing between organizations"], ["RIP", "Hop count, 15 max"], ["PAT", "Many inside hosts, one public IP"], ["Port forwarding", "Outside port → inside server"], ["VRRP / HSRP", "Shared virtual gateway IP"], ["Subinterface", "One port, many VLANs"]],
+  traps: ["Administrative distance compares different protocols; metric compares routes within one protocol.", "BGP is the exterior gateway protocol; OSPF, EIGRP and RIP are interior.", "Lower AD and lower metric win, not higher."],
+});
+L("2.2", {
+  big: "Switches use VLANs to split one physical network into separate broadcast domains, trunks to carry many VLANs on one link, and Spanning Tree to stop loops.",
+  body: `
+<h4>VLANs</h4>
+<p>A <b>VLAN</b> is a separate layer 2 network on shared switches. Devices in different VLANs need a router or layer 3 switch to talk. VLANs cut broadcast traffic and separate groups (staff, guests, phones).</p>
+<ul><li><b>Access port:</b> carries one VLAN, for an end device.</li>
+<li><b>Trunk port:</b> carries many VLANs between switches, tagging each frame with <b>802.1Q</b>.</li>
+<li><b>Native VLAN:</b> the one VLAN on a trunk whose frames are sent untagged. It must match on both ends.</li>
+<li><b>Voice VLAN:</b> a separate VLAN for IP phones on the same port as a PC.</li>
+<li><b>SVI (switch virtual interface):</b> an IP address on a VLAN in a layer 3 switch, used as that VLAN's gateway.</li></ul>
+<h4>Spanning Tree Protocol (STP, 802.1D)</h4>
+<p>Redundant links between switches can create a loop where frames circle forever (a <b>broadcast storm</b>). STP elects a <b>root bridge</b> and puts extra links into a <b>blocking</b> state. Rapid STP (802.1w) converges faster.</p>
+<h4>Other switch features</h4>
+<ul><li><b>Link aggregation (LACP, 802.3ad):</b> bundles several ports into one faster, redundant link.</li>
+<li><b>Speed and duplex:</b> both ends must match. A <b>duplex mismatch</b> causes slowness and collisions.</li>
+<li><b>MTU / jumbo frames:</b> standard Ethernet MTU is 1500 bytes; jumbo frames (about 9000) help storage traffic but every device in the path must support them.</li>
+<li><b>Port mirroring (SPAN):</b> copies a port's traffic to another port for a packet analyzer.</li></ul>`,
+  terms: [["VLAN", "Separate layer 2 network"], ["Trunk", "Carries many VLANs"], ["802.1Q", "VLAN tagging standard"], ["Native VLAN", "Untagged VLAN on a trunk"], ["Access port", "One VLAN, end device"], ["SVI", "Gateway IP for a VLAN"], ["STP", "Blocks loops"], ["Root bridge", "Center of the spanning tree"], ["LACP", "Bundles links together"], ["Jumbo frame", "About 9000-byte MTU"]],
+  traps: ["A native VLAN mismatch on a trunk causes traffic to leak into the wrong VLAN.", "VLANs separate broadcast domains; switches (without VLANs) separate collision domains.", "Port mirroring copies traffic; it doesn't block anything."],
+});
+L("2.3", {
+  big: "Wi-Fi choice comes down to the standard (speed and band), the channel (avoid overlap), the security (WPA3 when you can) and where you put the access points.",
+  body: `
+<h4>802.11 standards</h4>
+<table><tr><th>Standard</th><th>Name</th><th>Bands</th></tr>
+<tr><td>802.11n</td><td>Wi-Fi 4</td><td>2.4 and 5 GHz</td></tr>
+<tr><td>802.11ac</td><td>Wi-Fi 5</td><td>5 GHz</td></tr>
+<tr><td>802.11ax</td><td>Wi-Fi 6 / 6E</td><td>2.4, 5 GHz (6E adds 6 GHz)</td></tr>
+<tr><td>802.11be</td><td>Wi-Fi 7</td><td>2.4, 5 and 6 GHz</td></tr></table>
+<h4>Bands and channels</h4>
+<ul><li><b>2.4 GHz:</b> longer range, goes through walls better, crowded. Only <b>channels 1, 6 and 11</b> don't overlap (in the US).</li>
+<li><b>5 GHz:</b> faster, more channels, shorter range. Some channels need <b>DFS</b> (they move if radar is detected).</li>
+<li><b>6 GHz:</b> newest, lots of clean channels, shortest range.</li>
+<li><b>Channel width:</b> 20/40/80/160 MHz. Wider is faster but leaves fewer non-overlapping channels.</li>
+<li><b>Band steering:</b> nudges dual-band clients onto 5 or 6 GHz.</li></ul>
+<h4>Network names and modes</h4>
+<p><b>SSID</b> = the network name. <b>BSSID</b> = one AP radio's MAC address. <b>ESSID</b> = one SSID across many APs so clients can roam. <b>Infrastructure mode</b> uses APs; <b>ad hoc</b> is device to device; a <b>mesh</b> has APs relaying to each other wirelessly.</p>
+<h4>Security</h4>
+<table><tr><th>Option</th><th>Use</th></tr>
+<tr><td><b>WPA2-Personal / WPA3-Personal</b></td><td>One shared passphrase (PSK). WPA3 uses SAE, which resists password guessing.</td></tr>
+<tr><td><b>WPA2/WPA3-Enterprise</b></td><td>Each user signs in with their own account through 802.1X and a RADIUS server.</td></tr>
+<tr><td><b>Captive portal</b></td><td>A web page guests must accept before getting access.</td></tr></table>
+<h4>Antennas and placement</h4>
+<p><b>Omnidirectional</b> antennas cover all around (ceiling APs). <b>Directional</b> (Yagi, panel) aim at one area or link two buildings. A <b>site survey</b> and <b>heat map</b> show coverage before and after installing.</p>`,
+  terms: [["Channels 1, 6, 11", "Non-overlapping 2.4 GHz"], ["Wi-Fi 6", "802.11ax"], ["Wi-Fi 6E", "Adds 6 GHz"], ["5 GHz", "Faster, shorter range"], ["SSID", "Network name"], ["BSSID", "One radio's MAC"], ["WPA3-Personal", "SAE passphrase"], ["Enterprise mode", "802.1X + RADIUS per user"], ["Directional antenna", "Aims at one area"], ["Heat map", "Shows signal coverage"]],
+  traps: ["Neighboring APs on 2.4 GHz should use 1, 6 and 11, never 1, 2, 3.", "More power isn't always better: it causes co-channel interference with your own APs.", "Hiding the SSID is not real security."],
+});
+L("2.4", {
+  big: "Physical installs are about where equipment goes and keeping it running: racks, patch panels, power, cooling, and the right environmental controls.",
+  body: `
+<h4>Where things go</h4>
+<ul><li><b>MDF (main distribution frame):</b> the main wiring room where outside lines enter and the core equipment lives.</li>
+<li><b>IDF (intermediate distribution frame):</b> wiring closets on each floor or area, linked back to the MDF.</li>
+<li><b>Patch panel:</b> where building cable runs end; short patch cables connect them to switches. Cable is punched down with a punch-down tool.</li>
+<li><b>Rack sizes:</b> measured in <b>units (U)</b>, 1U = 1.75 inches. Common racks are 42U.</li>
+<li><b>Port-side intake / exhaust:</b> match switch airflow to the rack's <b>hot aisle / cold aisle</b> layout.</li></ul>
+<h4>Power</h4>
+<table><tr><th>Item</th><th>Job</th></tr>
+<tr><td><b>UPS</b></td><td>Battery that keeps gear running through short outages and lets it shut down cleanly.</td></tr>
+<tr><td><b>PDU</b></td><td>Power strip for a rack; managed PDUs can be monitored and switched remotely.</td></tr>
+<tr><td><b>Generator</b></td><td>Long outages. The UPS bridges the gap until it starts.</td></tr>
+<tr><td><b>Redundant power supplies</b></td><td>Two PSUs on separate circuits so one failure doesn't drop the device.</td></tr></table>
+<p>Watch <b>power load</b> (don't overload circuits) and <b>voltage</b> requirements.</p>
+<h4>Environment</h4>
+<p>Control <b>temperature</b> and <b>humidity</b> (too dry causes static, too humid causes condensation). Use <b>fire suppression</b> that won't destroy electronics (clean agent gas instead of water sprinklers where possible). Lock the rooms.</p>`,
+  terms: [["MDF", "Main wiring room"], ["IDF", "Floor wiring closet"], ["Patch panel", "Where cable runs end"], ["1U", "1.75 inches of rack space"], ["UPS", "Battery for short outages"], ["PDU", "Rack power strip"], ["Generator", "Long outages"], ["Hot/cold aisle", "Airflow layout for racks"], ["Humidity control", "Too dry = static"], ["Clean agent", "Fire suppression safe for gear"]],
+  traps: ["A UPS is for short outages and clean shutdown; a generator is for long ones.", "The MDF is the main room; IDFs feed back to it.", "Low humidity is a problem too (static discharge)."],
+});
+
+// ============================================================
+//  NETWORK+ LESSONS — domains 3, 4 and 5
+// ============================================================
+
+// ---------------- 3.0 NETWORK OPERATIONS ----------------
+L("3.1", {
+  big: "Good network teams write things down and control change. Know which document answers which question, and the steps for changing, tracking and retiring equipment.",
+  body: `
+<h4>Documentation</h4>
+<table><tr><th>Document</th><th>Answers</th></tr>
+<tr><td><b>Physical network diagram</b></td><td>Where is it? Racks, rooms, cable runs.</td></tr>
+<tr><td><b>Logical network diagram</b></td><td>How does traffic flow? Subnets, VLANs, routing.</td></tr>
+<tr><td><b>Rack diagram</b></td><td>What's in each U of the rack.</td></tr>
+<tr><td><b>Cable map / labels</b></td><td>Which patch-panel port goes to which wall jack.</td></tr>
+<tr><td><b>Asset inventory</b></td><td>What do we own? Hardware, software, licenses, warranty dates.</td></tr>
+<tr><td><b>IP address management (IPAM)</b></td><td>Which addresses are used and by what.</td></tr>
+<tr><td><b>Baseline configuration</b></td><td>What the approved setup looks like, to compare against.</td></tr>
+<tr><td><b>SLA</b></td><td>The promised level of service, like 99.9% uptime.</td></tr>
+<tr><td><b>Wireless survey / heat map</b></td><td>Where the Wi-Fi signal is strong or weak.</td></tr></table>
+<h4>Life-cycle management</h4>
+<p>Track <b>end of life (EOL)</b> and <b>end of support (EOS)</b> dates: after EOS, no more security patches, so plan replacements. Manage software with <b>patches and firmware updates</b>, and dispose of old gear safely (wipe or destroy drives).</p>
+<h4>Change management</h4>
+<p>A change is <b>requested</b>, reviewed for risk, <b>approved</b> (often by a change advisory board), scheduled in a <b>maintenance window</b>, done with a <b>rollback plan</b>, and documented.</p>
+<h4>Configuration management</h4>
+<p>Keep a <b>production configuration</b> and <b>backups</b> of every device config, compare to the <b>baseline</b>, and catch drift.</p>`,
+  terms: [["Physical diagram", "Where things physically are"], ["Logical diagram", "Subnets, VLANs, traffic flow"], ["Rack diagram", "What's in each U"], ["IPAM", "Tracks IP address use"], ["Baseline", "Approved normal setup"], ["SLA", "Promised service level"], ["EOS", "No more patches"], ["Change request", "Formal ask to change something"], ["Rollback plan", "How to undo a change"], ["Maintenance window", "Approved time for changes"]],
+  traps: ["VLANs and subnets belong on the logical diagram, not the physical one.", "Every change needs a rollback plan before it starts.", "End of support (no patches) is the security risk, more than end of sale."],
+});
+L("3.2", {
+  big: "You can't fix what you can't see. Monitoring collects device stats (SNMP), logs (syslog), flows and packets, then compares them to a baseline and alerts on what's unusual.",
+  body: `
+<h4>Monitoring tools and data</h4>
+<table><tr><th>Method</th><th>What it gives you</th></tr>
+<tr><td><b>SNMP</b></td><td>Device stats (CPU, bandwidth, errors) pulled by a manager, plus <b>traps</b> the device pushes when something happens. Information is organized in a <b>MIB</b> using <b>OIDs</b>. Use <b>SNMPv3</b>: it adds encryption and authentication; v1/v2c use plain-text community strings.</td></tr>
+<tr><td><b>Syslog</b></td><td>Log messages sent to a central server, with severity levels 0 (emergency) to 7 (debug).</td></tr>
+<tr><td><b>Flow data (NetFlow, IPFIX)</b></td><td>Who talked to whom, how much, on which ports. Great for finding top talkers.</td></tr>
+<tr><td><b>Packet capture</b></td><td>Every byte of the traffic (with a tool like Wireshark or tcpdump). Most detail, most storage.</td></tr>
+<tr><td><b>SIEM</b></td><td>Collects logs from everything, correlates them and alerts.</td></tr>
+<tr><td><b>API integration / streaming telemetry</b></td><td>Devices push data continuously to monitoring systems.</td></tr></table>
+<h4>What to watch</h4>
+<ul><li><b>Baseline:</b> what normal looks like, so you can spot what isn't.</li>
+<li><b>Interface statistics:</b> link state, speed/duplex, CRC errors, drops, utilization.</li>
+<li><b>Environmental sensors:</b> temperature, humidity, power.</li>
+<li><b>Uptime / availability</b> and <b>alerts</b> with thresholds.</li>
+<li><b>Port mirroring</b> or a <b>network tap</b> feeds traffic to analyzers.</li></ul>`,
+  terms: [["SNMP trap", "Device pushes an alert"], ["MIB / OID", "How SNMP data is organized"], ["SNMPv3", "Encrypted and authenticated"], ["Community string", "Plain-text SNMPv1/v2c password"], ["Syslog", "Central log messages"], ["Severity 0", "Emergency (7 = debug)"], ["NetFlow", "Who talked to whom, how much"], ["Packet capture", "Every byte"], ["SIEM", "Collects and correlates logs"], ["Baseline", "Normal performance"]],
+  traps: ["SNMP polling is the manager asking; a trap is the device telling.", "Flow data shows conversations, not the contents. Contents need a packet capture.", "Syslog severity 0 is the worst, not the mildest."],
+});
+L("3.3", {
+  big: "Disaster recovery plans say how fast you must be back (RTO) and how much data you can lose (RPO). The site type and backup plan follow from those two numbers.",
+  body: `
+<h4>The numbers</h4>
+<table><tr><th>Term</th><th>Means</th></tr>
+<tr><td><b>RTO</b> (recovery time objective)</td><td>Longest the service can be down.</td></tr>
+<tr><td><b>RPO</b> (recovery point objective)</td><td>How much data, measured in time, you can afford to lose. RPO of 1 hour = back up at least hourly.</td></tr>
+<tr><td><b>MTTR</b> (mean time to repair)</td><td>Average time to fix something.</td></tr>
+<tr><td><b>MTBF</b> (mean time between failures)</td><td>Average time a device runs before failing. Higher is better.</td></tr></table>
+<h4>Recovery sites</h4>
+<table><tr><th>Site</th><th>Ready?</th><th>Cost</th></tr>
+<tr><td><b>Hot</b></td><td>Fully running with current data; switch over in minutes</td><td>Highest</td></tr>
+<tr><td><b>Warm</b></td><td>Equipment in place, data needs loading; hours to days</td><td>Medium</td></tr>
+<tr><td><b>Cold</b></td><td>Space and power only; days to weeks</td><td>Lowest</td></tr>
+<tr><td><b>Cloud site</b></td><td>Recovery in a cloud provider, often pay-as-you-use</td><td>Varies</td></tr></table>
+<h4>High availability</h4>
+<ul><li><b>Active-active:</b> both systems carry traffic all the time; if one fails, the other takes it all.</li>
+<li><b>Active-passive:</b> one works, one waits to take over.</li>
+<li>Remove <b>single points of failure</b>: redundant links, power, devices.</li></ul>
+<h4>Testing the plan</h4>
+<p><b>Tabletop exercise</b> (talk through it), <b>validation tests</b> and full <b>failover</b> tests. An untested plan is a guess.</p>`,
+  terms: [["RTO", "Max downtime allowed"], ["RPO", "Max data loss allowed (in time)"], ["MTTR", "Average time to repair"], ["MTBF", "Average time between failures"], ["Hot site", "Running now, minutes"], ["Warm site", "Gear ready, data not"], ["Cold site", "Space and power only"], ["Active-active", "Both carry traffic"], ["Active-passive", "One waits as backup"], ["Tabletop exercise", "Talk-through of the plan"]],
+  traps: ["RTO is about time to recover; RPO is about data lost. Students swap them.", "The cheapest site is cold; the fastest is hot.", "Higher MTBF is good; higher MTTR is bad."],
+});
+L("3.4", {
+  big: "DHCP hands out addresses, DNS turns names into addresses, and NTP keeps clocks in sync. IPv6 can configure itself with SLAAC. Most \"the internet is down\" calls are really one of these services.",
+  body: `
+<h4>DHCP</h4>
+<p>The client and server trade four messages: <b>D</b>iscover, <b>O</b>ffer, <b>R</b>equest, <b>A</b>cknowledge (DORA). The server hands out an address from a <b>scope</b> (pool) with a <b>lease</b> time, plus options like the default gateway and DNS servers.</p>
+<ul><li><b>Reservation:</b> the same address always goes to one MAC address (good for printers).</li>
+<li><b>Exclusion:</b> addresses in the scope DHCP won't hand out (for static devices).</li>
+<li><b>DHCP relay / IP helper:</b> forwards DHCP broadcasts to a server on another subnet, because routers don't pass broadcasts.</li></ul>
+<h4>DNS records</h4>
+<table><tr><th>Record</th><th>Points</th></tr>
+<tr><td><b>A</b></td><td>Name → IPv4 address</td></tr><tr><td><b>AAAA</b></td><td>Name → IPv6 address</td></tr>
+<tr><td><b>CNAME</b></td><td>Alias → another name</td></tr><tr><td><b>MX</b></td><td>Domain → its mail server</td></tr>
+<tr><td><b>PTR</b></td><td>IP → name (reverse lookup)</td></tr><tr><td><b>TXT</b></td><td>Text, used for email checks like SPF</td></tr>
+<tr><td><b>NS</b></td><td>The authoritative name servers for a zone</td></tr><tr><td><b>SOA</b></td><td>Zone's main settings</td></tr></table>
+<p>A <b>recursive</b> resolver chases the answer for the client; an <b>authoritative</b> server holds the real records. <b>DNSSEC</b> signs records so they can't be faked. <b>DoH/DoT</b> encrypt DNS queries. The local <b>hosts file</b> is checked before DNS.</p>
+<h4>Time and IPv6</h4>
+<p><b>NTP</b> (UDP 123) syncs clocks; the closer to the reference clock, the lower the <b>stratum</b>. Correct time matters for logs, certificates and Kerberos sign-in. <b>PTP</b> gives even more precise time. <b>SLAAC</b> lets IPv6 hosts build their own address from router advertisements, without DHCP.</p>`,
+  terms: [["DORA", "Discover, Offer, Request, Acknowledge"], ["Scope", "DHCP address pool"], ["Reservation", "Same IP for one MAC"], ["DHCP relay", "Forwards DHCP across subnets"], ["A record", "Name → IPv4"], ["AAAA", "Name → IPv6"], ["MX", "Mail server"], ["PTR", "IP → name"], ["NTP", "Time sync, UDP 123"], ["SLAAC", "IPv6 self-configuration"]],
+  traps: ["Clients on another subnet can't get DHCP unless a relay (IP helper) is set up.", "CNAME points to a name, never directly to an IP.", "A wrong clock can break sign-in (Kerberos) and certificates."],
+});
+L("3.5", {
+  big: "How admins and users get in: VPNs for remote access, secure protocols for managing devices, and a separate management path so you can still reach gear when the main network is down.",
+  body: `
+<h4>VPNs</h4>
+<ul><li><b>Site-to-site:</b> connects whole networks, usually router to router with IPsec.</li>
+<li><b>Client-to-site (remote access):</b> one user's device to the company network. A <b>clientless</b> VPN runs in a web browser over TLS.</li>
+<li><b>Full tunnel:</b> all the user's traffic goes through the VPN. <b>Split tunnel:</b> only company traffic does; internet traffic goes directly. Full is more secure; split saves bandwidth.</li></ul>
+<h4>Managing devices</h4>
+<table><tr><th>Method</th><th>Notes</th></tr>
+<tr><td><b>SSH</b></td><td>Encrypted command line. Use instead of Telnet.</td></tr>
+<tr><td><b>GUI / HTTPS</b></td><td>Web management page; use HTTPS, not HTTP.</td></tr>
+<tr><td><b>API</b></td><td>Scripts and automation talk to the device.</td></tr>
+<tr><td><b>Console</b></td><td>A cable straight to the device's console port. Works even when the network is down.</td></tr>
+<tr><td><b>Jump box / jump host</b></td><td>One hardened server admins log into first, then reach devices from there.</td></tr></table>
+<h4>In-band vs out-of-band</h4>
+<p><b>In-band</b> management uses the same network as user traffic. <b>Out-of-band</b> uses a separate path (a management network, console server or cellular modem) so you can fix gear even when the production network is broken.</p>`,
+  terms: [["Site-to-site VPN", "Network to network"], ["Client-to-site VPN", "One user to the network"], ["Clientless VPN", "Runs in the browser"], ["Full tunnel", "All traffic through VPN"], ["Split tunnel", "Only company traffic through VPN"], ["SSH", "Encrypted command line"], ["Console port", "Direct cable access"], ["Jump box", "Hardened stepping-stone server"], ["Out-of-band", "Separate management path"], ["In-band", "Same network as users"]],
+  traps: ["If the network is down, only out-of-band (console, separate network, cellular) still works.", "Split tunnel is less secure than full tunnel.", "Telnet sends passwords in clear text; choose SSH."],
+});
+
+// ---------------- 4.0 NETWORK SECURITY ----------------
+L("4.1", {
+  big: "Security starts with the CIA triad and layers of defense. Know how sign-ins are checked (AAA), how data is protected in transit and at rest, and the zones and segments that keep risky things apart.",
+  body: `
+<h4>Core ideas</h4>
+<ul><li><b>CIA triad:</b> <b>confidentiality</b> (only the right people see it), <b>integrity</b> (it isn't changed), <b>availability</b> (it's there when needed).</li>
+<li><b>Least privilege:</b> only the access a person needs. <b>Defense in depth:</b> several layers, so one failure isn't fatal.</li>
+<li><b>Encryption in transit</b> (TLS, IPsec) and <b>at rest</b> (encrypted drives and databases).</li>
+<li><b>PKI and certificates:</b> prove a server's identity; a <b>self-signed</b> certificate isn't trusted by browsers.</li></ul>
+<h4>AAA and sign-in</h4>
+<table><tr><th>Term</th><th>Means</th></tr>
+<tr><td><b>Authentication</b></td><td>Who are you? (password, token, fingerprint)</td></tr>
+<tr><td><b>Authorization</b></td><td>What are you allowed to do?</td></tr>
+<tr><td><b>Accounting</b></td><td>What did you do? (logs)</td></tr>
+<tr><td><b>MFA</b></td><td>Two or more different factors: something you know, have, or are.</td></tr>
+<tr><td><b>SSO</b></td><td>Sign in once, reach many systems.</td></tr>
+<tr><td><b>RADIUS / TACACS+</b></td><td>Central AAA servers. TACACS+ (TCP) encrypts the whole session and splits AAA, popular for admin logins to network gear. RADIUS (UDP) is common for Wi-Fi and VPN.</td></tr>
+<tr><td><b>LDAP</b></td><td>Directory lookups of users and groups.</td></tr>
+<tr><td><b>SAML</b></td><td>Federated web sign-on between organizations.</td></tr></table>
+<h4>Zones and segmentation</h4>
+<p>A <b>screened subnet</b> (DMZ) holds public-facing servers between the internet and the inside network. Separate <b>guest</b>, <b>IoT</b> and <b>OT/ICS</b> networks from the corporate network. Honeypots lure attackers away from real systems.</p>
+<h4>Compliance words</h4>
+<p><b>PCI DSS</b> (payment cards), <b>GDPR</b> (EU personal data), and <b>data locality</b> (data must stay in a certain country).</p>`,
+  terms: [["Confidentiality", "Only the right people see it"], ["Integrity", "Not changed"], ["Availability", "There when needed"], ["Authentication", "Who you are"], ["Authorization", "What you can do"], ["Accounting", "What you did"], ["MFA", "Two different factor types"], ["TACACS+", "AAA for device admins, TCP"], ["RADIUS", "AAA for Wi-Fi/VPN, UDP"], ["Screened subnet", "DMZ for public servers"]],
+  traps: ["A password plus a PIN is not MFA: both are \"something you know\".", "Authentication comes before authorization.", "A DDoS attacks availability, not confidentiality."],
+});
+L("4.2", {
+  big: "Attacks hit availability (DoS), sit in the middle (on-path, spoofing), trick layer 2 (VLAN hopping, MAC flooding, rogue DHCP), or trick people (phishing, tailgating). Match the clue in the story to the attack.",
+  body: `
+<table><tr><th>Attack</th><th>The clue</th></tr>
+<tr><td><b>DoS / DDoS</b></td><td>A service is flooded until it stops responding. DDoS uses many machines (a botnet).</td></tr>
+<tr><td><b>On-path (man-in-the-middle)</b></td><td>The attacker secretly relays and can read or change traffic between two parties.</td></tr>
+<tr><td><b>ARP spoofing / poisoning</b></td><td>Fake ARP replies link the attacker's MAC to the gateway's IP on the LAN.</td></tr>
+<tr><td><b>DNS poisoning / spoofing</b></td><td>Users typing the right name land on the wrong (malicious) IP.</td></tr>
+<tr><td><b>MAC flooding</b></td><td>Floods the switch's MAC table so it starts sending frames out every port, letting an attacker sniff.</td></tr>
+<tr><td><b>VLAN hopping</b></td><td>Switch spoofing or double tagging to reach a VLAN you shouldn't.</td></tr>
+<tr><td><b>Rogue DHCP server</b></td><td>Clients get wrong addresses, gateway or DNS from an unauthorized server.</td></tr>
+<tr><td><b>Rogue access point</b></td><td>An unauthorized AP plugged into the company network.</td></tr>
+<tr><td><b>Evil twin</b></td><td>A fake AP using a real network's name to trick users into connecting.</td></tr>
+<tr><td><b>Deauthentication</b></td><td>Forged frames kick Wi-Fi clients off, often to push them to an evil twin.</td></tr>
+<tr><td><b>Social engineering</b></td><td>Phishing (fake email), vishing (phone), tailgating/piggybacking (following someone through a secure door), shoulder surfing, dumpster diving.</td></tr>
+<tr><td><b>Malware</b></td><td>Ransomware, worms, trojans and more, often the payload after a successful attack.</td></tr></table>`,
+  terms: [["DDoS", "Flood from many machines"], ["On-path", "Secret middleman"], ["ARP spoofing", "Fake MAC for the gateway"], ["DNS poisoning", "Right name, wrong IP"], ["MAC flooding", "Overflows the switch table"], ["VLAN hopping", "Reaching another VLAN"], ["Rogue DHCP", "Wrong gateway/DNS handed out"], ["Evil twin", "Fake AP, same name"], ["Rogue AP", "Unauthorized AP on the LAN"], ["Tailgating", "Following someone through a door"]],
+  traps: ["Evil twin = fake network that copies a real name. Rogue AP = unauthorized AP connected to your network. They're different.", "Rogue DHCP shows up as clients with the wrong gateway or DNS.", "Piggybacking is with the insider's knowledge; tailgating is without."],
+  widget: "attacks",
+});
+L("4.3", {
+  big: "Defenses match the attacks: lock down switch ports, filter traffic with ACLs and firewalls, check devices before they connect (NAC), and segment the network.",
+  body: `
+<h4>Hardening and access</h4>
+<table><tr><th>Defense</th><th>Stops / does</th></tr>
+<tr><td><b>Port security</b></td><td>Limits which or how many MAC addresses a switch port accepts (stops MAC flooding and unknown devices).</td></tr>
+<tr><td><b>802.1X / NAC</b></td><td>Devices must authenticate (and pass health checks) before the port lets them on.</td></tr>
+<tr><td><b>DHCP snooping</b></td><td>Only trusted ports may send DHCP offers; blocks rogue DHCP servers.</td></tr>
+<tr><td><b>Dynamic ARP inspection</b></td><td>Checks ARP replies against the DHCP snooping table; blocks ARP spoofing.</td></tr>
+<tr><td><b>BPDU guard / root guard</b></td><td>Protects Spanning Tree from rogue switches.</td></tr>
+<tr><td><b>Disable unused ports</b> and change <b>default passwords</b></td><td>Basic hardening.</td></tr>
+<tr><td><b>Unused VLAN as native, no auto-trunking</b></td><td>Stops VLAN hopping.</td></tr></table>
+<h4>Filtering</h4>
+<ul><li><b>ACLs:</b> ordered permit/deny rules read top to bottom; the first match wins, and there's an <b>implicit deny</b> at the end.</li>
+<li><b>Firewall rules:</b> by IP, port, protocol; NGFWs also by application and user.</li>
+<li><b>URL / content filtering</b> blocks web categories.</li>
+<li><b>Screened subnet, segmentation and zones</b> keep risky systems apart. <b>Geofencing</b> limits by location.</li>
+<li><b>MAC filtering</b> on Wi-Fi is weak (MACs are easy to fake).</li></ul>`,
+  terms: [["Port security", "Limits MACs on a port"], ["802.1X", "Port-based authentication"], ["NAC", "Checks devices before access"], ["DHCP snooping", "Blocks rogue DHCP"], ["Dynamic ARP inspection", "Blocks ARP spoofing"], ["BPDU guard", "Protects STP"], ["ACL", "Ordered permit/deny rules"], ["Implicit deny", "Anything not allowed is blocked"], ["First match wins", "ACL rule order matters"], ["Geofencing", "Location-based limits"]],
+  traps: ["ACLs stop at the first match, so a broad permit above a specific deny makes the deny useless.", "Every ACL ends with an invisible deny all.", "DHCP snooping stops rogue DHCP; DAI stops ARP spoofing."],
+});
+
+// ---------------- 5.0 NETWORK TROUBLESHOOTING ----------------
+L("5.1", {
+  big: "CompTIA's 7-step method is tested constantly. The order matters: identify, theorize, test, plan, fix (or escalate), verify, document.",
+  body: `
+<ol><li><b>Identify the problem.</b> Gather information, question users, find symptoms, find out what changed, duplicate the problem if possible, and work on one problem at a time.</li>
+<li><b>Establish a theory of probable cause.</b> Question the obvious. Use the OSI model top-to-bottom or bottom-to-top, or divide and conquer.</li>
+<li><b>Test the theory.</b> If it's confirmed, move on. If not, make a new theory or <b>escalate</b>.</li>
+<li><b>Establish a plan of action</b> to fix it and think about what else it might affect.</li>
+<li><b>Implement the solution or escalate</b> as needed.</li>
+<li><b>Verify full system functionality</b> and, if needed, put <b>preventive measures</b> in place.</li>
+<li><b>Document findings, actions, outcomes and lessons learned.</b></li></ol>
+<h4>Ways to narrow it down</h4>
+<p><b>Top-to-bottom</b> starts at the application; <b>bottom-to-top</b> starts at the cable. <b>Divide and conquer</b> starts in the middle (often a ping) and moves up or down based on the result.</p>`,
+  terms: [["Step 1", "Identify the problem"], ["Step 2", "Theory of probable cause"], ["Step 3", "Test the theory"], ["Step 4", "Plan of action"], ["Step 5", "Implement or escalate"], ["Step 6", "Verify, add prevention"], ["Step 7", "Document"], ["Question the obvious", "Check the simple stuff (part of step 2)"], ["Divide and conquer", "Start in the middle"], ["Escalate", "Hand to someone with more access or skill"]],
+  traps: ["Asking \"what changed?\" is step 1, identifying the problem.", "Documenting is last; verifying comes before it.", "If your theory fails, make a new theory or escalate. Don't start changing things at random."],
+  widget: "method",
+});
+L("5.2", {
+  big: "Physical problems cause most outages. Learn the symptoms of bad cables, wrong cable types, distance limits, interference and mismatched interfaces, and which counters on the switch give them away.",
+  body: `
+<h4>Cable problems</h4>
+<table><tr><th>Problem</th><th>Symptom</th></tr>
+<tr><td><b>Attenuation</b></td><td>Signal weakens over distance (past 100 m on copper): errors, slow or no link.</td></tr>
+<tr><td><b>Interference / EMI</b></td><td>Cable near motors, lights or power lines: CRC errors. Use STP or fiber.</td></tr>
+<tr><td><b>Crosstalk</b></td><td>Signal bleeds between pairs, often from untwisting too much at the connector.</td></tr>
+<tr><td><b>Open / short</b></td><td>A broken wire or wires touching: no link. Find it with a cable tester or TDR.</td></tr>
+<tr><td><b>Wrong pinout</b></td><td>Mixed T568A/T568B ends or split pairs: no link or errors.</td></tr>
+<tr><td><b>Bad fiber</b></td><td>Dirty connectors, bend too tight, wrong type (single vs multimode), or TX/RX swapped.</td></tr></table>
+<h4>Interface problems and counters</h4>
+<ul><li><b>CRC errors:</b> frames damaged in transit, usually cabling or interference.</li>
+<li><b>Runts</b> (frames too small) and <b>giants</b> (too big): often duplex or MTU issues.</li>
+<li><b>Late collisions / duplex mismatch:</b> one side full, the other half duplex: slow and erratic.</li>
+<li><b>Speed mismatch:</b> no link at all.</li>
+<li><b>Port status:</b> <b>error-disabled</b> (shut by port security or BPDU guard), <b>administratively down</b> (someone shut it), <b>suspended</b>.</li>
+<li><b>PoE problems:</b> device needs more power than the switch's budget or port type provides (802.3af ~15 W, 802.3at ~30 W, 802.3bt 60–100 W).</li>
+<li><b>Transceiver mismatch</b> or <b>signal strength</b> too low on fiber.</li></ul>`,
+  terms: [["Attenuation", "Signal fades with distance"], ["EMI", "Electrical interference"], ["Crosstalk", "Signal bleeds between pairs"], ["Open", "Broken wire"], ["CRC errors", "Damaged frames"], ["Runts", "Too-small frames"], ["Giants", "Too-big frames"], ["Duplex mismatch", "Slow, late collisions"], ["Error-disabled", "Port shut by a protection feature"], ["802.3at", "PoE+ about 30 W"]],
+  traps: ["Duplex mismatch = slow but working; speed mismatch = no link.", "Rising CRC errors point to the physical layer, not to DNS or routing.", "A port that's error-disabled won't come back until it's cleared (or times out)."],
+});
+L("5.3", {
+  big: "When the cable is fine but users still can't work, look at services: addressing, DHCP, DNS, gateways, VLANs, ACLs and routing. Each one has a signature symptom.",
+  body: `
+<table><tr><th>Symptom</th><th>Likely cause</th></tr>
+<tr><td>Client has a <b>169.254.x.x</b> address</td><td>DHCP server unreachable or the scope is <b>exhausted</b> (out of addresses).</td></tr>
+<tr><td>Can reach IP addresses but not names</td><td>DNS: wrong DNS server, server down, or a bad record.</td></tr>
+<tr><td>Can reach the local network but not other networks</td><td>Wrong or missing <b>default gateway</b>.</td></tr>
+<tr><td>"Duplicate IP address" warning, intermittent drops</td><td><b>IP conflict</b>: two devices with the same address (often a static IP inside the DHCP scope).</td></tr>
+<tr><td>Device can't reach anything on its own subnet after a move</td><td>Wrong <b>VLAN</b> on the switch port, or wrong <b>subnet mask</b>.</td></tr>
+<tr><td>One service or port fails, everything else works</td><td>An <b>ACL or firewall rule</b> blocking it.</td></tr>
+<tr><td>Traffic stops at the same hop in a traceroute</td><td><b>Routing</b> problem: missing route or a <b>routing loop</b> (the same hops repeating).</td></tr>
+<tr><td>Website shows a certificate warning</td><td>Expired, wrong-name or untrusted certificate, or the client's clock is wrong.</td></tr>
+<tr><td>Can't reach a server by name only on one PC</td><td>A bad entry in that PC's <b>hosts file</b>.</td></tr></table>`,
+  terms: [["169.254", "DHCP failed"], ["Scope exhaustion", "DHCP out of addresses"], ["IP works, names fail", "DNS problem"], ["Local OK, remote fails", "Default gateway"], ["Duplicate IP", "Address conflict"], ["Wrong VLAN", "Can't reach own subnet"], ["Blocked port", "ACL / firewall rule"], ["Repeating traceroute hops", "Routing loop"], ["Hosts file", "Local name override"], ["Certificate warning", "Expired/wrong name/clock"]],
+  traps: ["\"Ping by IP works, by name doesn't\" is almost always DNS.", "A wrong subnet mask can make a device think a local host is remote (or the reverse).", "Fix a conflict by moving static devices outside the DHCP scope or using reservations."],
+});
+L("5.4", {
+  big: "Slow is harder than down. Performance problems come from too much traffic, delay, uneven delay, lost packets, or weak Wi-Fi. Name the measurement and the likely fix.",
+  body: `
+<table><tr><th>Term</th><th>Meaning</th><th>Hurts</th></tr>
+<tr><td><b>Bandwidth</b></td><td>The link's capacity</td><td>Everything, when it's full</td></tr>
+<tr><td><b>Throughput</b></td><td>What actually gets through</td><td></td></tr>
+<tr><td><b>Latency</b></td><td>Delay from one end to the other</td><td>Voice, games, remote desktop</td></tr>
+<tr><td><b>Jitter</b></td><td>Variation in latency</td><td>Voice and video (choppy audio)</td></tr>
+<tr><td><b>Packet loss</b></td><td>Packets that never arrive</td><td>Everything; voice drops words</td></tr>
+<tr><td><b>Congestion / bottleneck</b></td><td>More traffic than a link can carry</td><td>Slowness at busy times</td></tr></table>
+<h4>Wireless performance</h4>
+<ul><li><b>Interference:</b> other networks on the same or overlapping channels, microwaves, Bluetooth.</li>
+<li><b>Signal degradation / attenuation:</b> distance and walls. Check <b>RSSI</b> (signal strength, e.g., −50 dBm is strong, −80 dBm is weak) and <b>SNR</b>.</li>
+<li><b>Co-channel interference:</b> your own APs on the same channel too close together.</li>
+<li><b>Overcapacity:</b> too many clients on one AP.</li>
+<li><b>Roaming problems:</b> a client "sticks" to a far AP instead of moving to a closer one.</li></ul>
+<h4>Fixes</h4>
+<p>Add bandwidth, apply <b>QoS</b> for voice, spread load (link aggregation, load balancing), schedule backups outside work hours, adjust channels and AP power.</p>`,
+  terms: [["Latency", "Delay"], ["Jitter", "Uneven delay"], ["Packet loss", "Packets don't arrive"], ["Throughput", "What actually gets through"], ["Bottleneck", "The slowest link"], ["RSSI", "Received signal strength"], ["−80 dBm", "Weak signal"], ["SNR", "Signal vs noise"], ["Co-channel interference", "Own APs on same channel"], ["QoS", "Priority for voice"]],
+  traps: ["Choppy voice with good bandwidth = jitter or packet loss, not low bandwidth.", "dBm closer to zero is stronger (−45 beats −75).", "Turning AP power up can make co-channel interference worse."],
+});
+L("5.5", {
+  big: "Pick the right tool for the question: is it reachable (ping), where does it stop (traceroute), what's my address (ipconfig), who answers for this name (nslookup), what's on the wire (packet capture), which cable is which (toner).",
+  body: `
+<h4>Commands</h4>
+<table><tr><th>Command</th><th>Answers</th></tr>
+<tr><td><b>ping</b></td><td>Can I reach it? Round-trip time.</td></tr>
+<tr><td><b>tracert / traceroute</b></td><td>Which routers does the path go through, and where does it stop?</td></tr>
+<tr><td><b>ipconfig / ip addr</b> (ifconfig)</td><td>My IP, mask, gateway, DNS. <code>ipconfig /release</code> and <code>/renew</code> redo DHCP. <code>/flushdns</code> clears the DNS cache.</td></tr>
+<tr><td><b>nslookup / dig</b></td><td>What does DNS answer for this name?</td></tr>
+<tr><td><b>netstat / ss</b></td><td>Which connections and listening ports are on this computer?</td></tr>
+<tr><td><b>arp -a</b></td><td>Which MAC goes with which local IP?</td></tr>
+<tr><td><b>route print / ip route</b></td><td>This computer's routing table.</td></tr>
+<tr><td><b>nmap</b></td><td>Which hosts are up and which ports are open?</td></tr>
+<tr><td><b>tcpdump</b></td><td>Command-line packet capture.</td></tr>
+<tr><td><b>show interface / show mac-address-table / show route / show vlan</b></td><td>Switch and router status (Cisco-style commands).</td></tr>
+<tr><td><b>LLDP / CDP</b></td><td>What device and port am I plugged into?</td></tr></table>
+<h4>Hardware and software tools</h4>
+<table><tr><th>Tool</th><th>Use</th></tr>
+<tr><td><b>Cable tester / certifier</b></td><td>Checks wiring; a certifier proves it meets a category's specs.</td></tr>
+<tr><td><b>Toner and probe</b></td><td>Finds which cable in a bundle goes to a jack.</td></tr>
+<tr><td><b>TDR / OTDR</b></td><td>Finds the distance to a break in copper / fiber.</td></tr>
+<tr><td><b>Loopback plug</b></td><td>Tests a port by sending its signal back to itself.</td></tr>
+<tr><td><b>Optical light meter</b></td><td>Measures light level on fiber.</td></tr>
+<tr><td><b>Wi-Fi analyzer</b></td><td>Shows networks, channels and signal strength.</td></tr>
+<tr><td><b>Protocol analyzer</b> (Wireshark)</td><td>Captures and decodes packets.</td></tr>
+<tr><td><b>Punch-down tool / crimper</b></td><td>Terminates cable on panels / attaches RJ45 plugs.</td></tr></table>`,
+  terms: [["ping", "Is it reachable?"], ["traceroute", "Where does the path stop?"], ["nslookup / dig", "DNS answer"], ["netstat", "Connections and listening ports"], ["arp -a", "IP-to-MAC table"], ["nmap", "Open ports and live hosts"], ["Toner and probe", "Trace a cable"], ["OTDR", "Find a fiber break"], ["Loopback plug", "Test a port"], ["Wi-Fi analyzer", "Channels and signal"]],
+  traps: ["A cable tester checks wires; a certifier proves performance to a standard.", "OTDR is for fiber; TDR is for copper.", "ping failing doesn't always mean down: many firewalls block ICMP."],
+});
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>
