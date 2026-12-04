@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD Quest: Autodesk Inventor</title>
+<style>
+:root { --ink:#1d2433; --muted:#5b6474; --line:#d9dde5; --line2:#c7cdd8; --bg:#f4f5f8; --card:#fff; --navy:#1f3a5f; --accent:#d97a00; --ok:#1f8a52; --bad:#c2412d; --amber:#e8a33d;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.5; }
+a { color: var(--navy); }
+header.top { position: sticky; top: 0; z-index: 30; background: var(--navy); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+header.top .logo { color: #fff; text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: .2px; }
+header.top .logo span { color: var(--accent); }
+header.top .xp { margin-left: auto; font-size: 14px; background: rgba(255,255,255,.12); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+#menu-btn { background: rgba(255,255,255,.12); border: 0; color: #fff; font-size: 20px; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 52px); }
+nav.side { background: #fff; border-right: 1px solid var(--line); padding: 12px 8px; position: sticky; top: 52px; height: calc(100vh - 52px); overflow-y: auto; }
+nav.side a { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ink); font-size: 15px; }
+nav.side a:hover { background: var(--bg); } nav.side a.on { background: #e8eef7; font-weight: 700; }
+nav.side .sec { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 12px 10px 4px; }
+nav.side .done { margin-left: auto; color: var(--ok); }
+main { padding: 22px; max-width: 1180px; width: 100%; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav.side { position: fixed; left: 0; top: 52px; z-index: 40; width: 270px; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px rgba(0,0,0,.2); } nav.side.open { transform: none; } main { padding: 14px; } }
+@media (min-width: 861px) { #menu-btn { display: none; } }
+.page-head h2 { margin: 2px 0 6px; font-size: 28px; } .eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.prose h3 { margin: 18px 0 6px; } .prose p, .prose li { font-size: 16px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 15px; } th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; } th { background: #f0f3f8; }
+.tablewrap { overflow-x: auto; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line2); background: #fff; color: var(--ink); border-radius: 10px; padding: 8px 14px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; } .btn.amber { background: var(--amber); border-color: var(--amber); }
+.btn.sm { padding: 5px 10px; font-size: 14px; } .btn.ghost { background: transparent; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.unit-card { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.unit-card:hover { border-color: var(--navy); } .unit-card .ic { font-size: 28px; } .unit-card h4 { margin: 4px 0; } .unit-card .meta { font-size: 13px; color: var(--muted); }
+.pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #eef1f6; color: var(--muted); }
+.pill.ok { background: #e3f4ea; color: var(--ok); }
+.tip { border-left: 4px solid var(--navy); background: #f2f6fb; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.warn { border-left: 4px solid var(--bad); background: #fdf1ee; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.small { font-size: 14px; } .muted { color: var(--muted); }
+kbd { font-family: var(--mono); font-size: 13px; background: #eef1f6; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+/* ---------- the app simulator ---------- */
+.sim { display: grid; grid-template-columns: 300px 1fr; gap: 12px; margin: 14px 0; align-items: start; }
+@media (max-width: 1000px) { .sim { grid-template-columns: 1fr; } }
+.sim > *, .layout > main, .work > *, .appwin { min-width: 0; }
+@media (max-width: 640px) { .mission ol li:not(.cur) { display: none; } .mission ol { margin: 4px 0; } }
+.mission { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; position: sticky; top: 64px; }
+@media (max-width: 1000px) { .mission { position: static; } }
+.mission h4 { margin: 0 0 4px; } .mission .brief { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.mission ol { padding-left: 20px; margin: 8px 0; font-size: 14px; } .mission li { margin: 3px 0; color: var(--muted); }
+.mission li.cur { color: var(--ink); font-weight: 700; } .mission li.did { color: var(--ok); text-decoration: line-through; text-decoration-color: rgba(31,138,82,.35); }
+.mission .say { background: #fff8e8; border: 1px solid #f0d9a8; border-radius: 10px; padding: 9px 11px; font-size: 15px; margin: 8px 0; }
+.fb { font-size: 14px; min-height: 22px; margin: 6px 0; } .fb.ok { color: var(--ok); } .fb.bad { color: var(--bad); }
+.appwin { border: 1px solid #9aa3b2; border-radius: 10px; overflow: hidden; background: var(--app-bg, #e9ebef); box-shadow: 0 8px 24px rgba(20,30,50,.12); font-size: 13px; user-select: none; -webkit-user-select: none; }
+.titlebar { display: flex; align-items: center; gap: 8px; background: var(--app-title, #2b2f36); color: #fff; padding: 4px 10px; font-size: 12.5px; }
+.titlebar .qat { display: flex; gap: 2px; } .titlebar .qat button { background: transparent; border: 0; color: #fff; font-size: 14px; padding: 2px 5px; border-radius: 4px; cursor: pointer; }
+.titlebar .qat button:hover { background: rgba(255,255,255,.15); } .titlebar .tt { margin: 0 auto; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: flex; gap: 2px; background: var(--app-tabs, #d6dae1); padding: 3px 6px 0; overflow-x: auto; scrollbar-width: thin; }
+.tabs button { background: transparent; border: 0; border-radius: 6px 6px 0 0; padding: 5px 11px; font: 600 12.5px var(--sans); color: #333; cursor: pointer; white-space: nowrap; }
+.tabs button.on { background: var(--app-ribbon, #f6f7f9); color: #000; } .tabs button.ctx { color: var(--app-ctx, #1b6ac9); }
+.tabs button.filetab { background: var(--app-file, #1b6ac9); color: #fff; border-radius: 4px; margin-bottom: 3px; }
+.ribbon { display: flex; gap: 0; background: var(--app-ribbon, #f6f7f9); border-bottom: 1px solid #c8cdd5; overflow-x: auto; min-height: 92px; scrollbar-width: thin; }
+.grp { display: flex; flex-direction: column; border-right: 1px solid #d5d9e0; padding: 4px 4px 0; flex: 0 0 auto; }
+.grp .gb { display: flex; gap: 2px; align-items: flex-start; flex: 1; flex-wrap: wrap; max-height: 70px; flex-direction: column; align-content: flex-start; }
+.grp .gl { font-size: 10.5px; color: #555; text-align: center; padding: 2px 0 3px; white-space: nowrap; }
+.rb { display: flex; align-items: center; gap: 4px; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 1px 5px; font: 11.5px var(--sans); color: #222; cursor: pointer; white-space: nowrap; height: 22px; }
+.rb .ri { font-size: 14px; width: 18px; text-align: center; }
+.rb.big { flex-direction: column; height: 68px; width: auto; min-width: 54px; justify-content: center; gap: 2px; padding: 2px 5px; white-space: normal; text-align: center; line-height: 1.1; max-width: 76px; }
+.rb.big .ri { font-size: 24px; width: auto; }
+.rb:hover { background: #e3ecf8; border-color: #b9cde8; } .rb.flash { background: #ffe9b3; border-color: #e8a33d; }
+.rb.hint { outline: 3px solid var(--amber); outline-offset: 1px; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { outline-color: transparent; } }
+.work { display: grid; grid-template-columns: 210px 1fr; min-height: 340px; }
+@media (max-width: 640px) { .work { grid-template-columns: 1fr; } .work .panel { max-height: 170px; } }
+.panel { background: #fff; border-right: 1px solid #c8cdd5; display: flex; flex-direction: column; min-height: 0; }
+.ptabs { display: flex; border-bottom: 1px solid #d5d9e0; overflow-x: auto; } .ptabs button { flex: 1; background: #eef0f3; border: 0; border-right: 1px solid #d5d9e0; font: 600 11px var(--sans); padding: 5px 4px; cursor: pointer; white-space: nowrap; } .ptabs button.on { background: #fff; }
+.ptitle { font: 700 11.5px var(--sans); padding: 5px 8px; background: #eef0f3; border-bottom: 1px solid #d5d9e0; }
+.ptools { display: flex; gap: 1px; flex-wrap: wrap; padding: 3px; border-bottom: 1px solid #e3e6eb; } .ptools button { background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 1px 4px; font-size: 13px; cursor: pointer; min-width: 24px; } .ptools button:hover { background: #e3ecf8; border-color: #b9cde8; }
+.tree { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; flex: 1; }
+.tree li { display: flex; align-items: center; gap: 4px; padding: 2px 6px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.tree li:hover { background: #e3ecf8; } .tree li.sup { color: #999; text-decoration: line-through; } .tree li.hid { opacity: .55; } .tree li.dirty .tl::after { content: " ✖"; color: var(--bad); }
+.tree li .more { margin-left: auto; border: 0; background: transparent; cursor: pointer; font-size: 14px; padding: 0 4px; color: #666; }
+.gfx { position: relative; background: var(--app-gfx, linear-gradient(#fdfdfe, #dfe4ec)); min-height: 340px; overflow: hidden; }
+.gfx svg.view { width: 100%; height: 100%; min-height: 340px; display: block; }
+.gfx svg [data-ev] { pointer-events: all; } .gview { min-width: 0; display: flex; flex-direction: column; } .gfx [data-ev] { cursor: pointer; } .gfx [data-ev]:hover { filter: brightness(1.15) drop-shadow(0 0 3px #1b6ac9); }
+.vcube { position: absolute; right: 10px; top: 10px; width: 92px; } .vcube svg { width: 100%; }
+.vcube [data-ev]:hover { fill: #bcd5f5; }
+.gnomon { position: absolute; left: 10px; bottom: 34px; font: 700 11px var(--mono); }
+.status { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(40,46,56,.85); color: #fff; font-size: 11.5px; padding: 3px 8px; display: flex; gap: 14px; overflow: hidden; white-space: nowrap; }
+.dlg { position: absolute; left: 12px; top: 12px; width: min(330px, calc(100% - 24px)); max-height: calc(100% - 50px); overflow-y: auto; background: #fff; border: 1px solid #8a94a6; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 5; font-size: 12.5px; }
+.dlg.wide { width: min(540px, calc(100% - 24px)); }
+.gview > .dlg, .gview > .dlg.wide { position: static; width: auto; max-height: none; border-radius: 0; box-shadow: none; border-width: 0 0 2px; border-color: #8a94a6; }
+@media (max-width: 640px) { .dlg .dbody { flex-direction: column; } .dlg .pages { width: auto; display: flex; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #e3e6eb; } .dlg .pages button { width: auto; } }
+.dlg .dh { background: var(--app-title, #2b2f36); color: #fff; padding: 5px 9px; font-weight: 700; display: flex; justify-content: space-between; }
+.dlg .dbody { display: flex; } .dlg .pages { width: 140px; border-right: 1px solid #e3e6eb; background: #f6f7f9; flex: 0 0 auto; }
+.dlg .pages button { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 4px 8px; font: 12px var(--sans); cursor: pointer; } .dlg .pages button.on { background: #dbe7f7; font-weight: 700; }
+.dlg .fields { padding: 8px 10px; flex: 1; }
+.dlg .fr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; margin: 5px 0; }
+.dlg .fr.full { grid-template-columns: 1fr; }
+.dlg input, .dlg select { font: 12.5px var(--sans); padding: 3px 5px; border: 1px solid #aab3c2; border-radius: 3px; width: 100%; }
+.dlg .chips { display: flex; gap: 3px; flex-wrap: wrap; } .dlg .chips button { border: 1px solid #aab3c2; background: #fff; border-radius: 3px; padding: 2px 7px; font: 12px var(--sans); cursor: pointer; } .dlg .chips button.on { background: #1b6ac9; color: #fff; border-color: #1b6ac9; }
+.dlg .df { display: flex; justify-content: flex-end; gap: 6px; padding: 7px 9px; border-top: 1px solid #e3e6eb; }
+.dlg .df button { border: 1px solid #8a94a6; background: #f3f4f6; border-radius: 4px; padding: 3px 12px; font: 600 12px var(--sans); cursor: pointer; } .dlg .df button.okb { background: #1f8a52; color: #fff; border-color: #1f8a52; }
+.cmenu { position: absolute; z-index: 9; background: #fff; border: 1px solid #8a94a6; box-shadow: 0 6px 18px rgba(0,0,0,.2); border-radius: 4px; padding: 3px 0; min-width: 190px; }
+.cmenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 4px 12px; font: 12.5px var(--sans); cursor: pointer; } .cmenu button:hover { background: #e3ecf8; }
+.done-banner { background: #e3f4ea; border: 1px solid #a8dcbc; color: #145a36; border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+/* quiz */
+.q { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: #fff; }
+.q .opts { display: grid; gap: 6px; margin-top: 8px; } .q .opt { text-align: left; border: 1px solid var(--line2); background: #fff; border-radius: 9px; padding: 8px 12px; font: 15px var(--sans); cursor: pointer; }
+.q .opt.right { background: #e3f4ea; border-color: var(--ok); } .q .opt.wrong { background: #fdecea; border-color: var(--bad); }
+.q .why { font-size: 14px; color: var(--muted); margin-top: 6px; }
+/* hunt */
+.hunt-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .hunt-q { font-size: 18px; font-weight: 700; } .big-num { font-size: 26px; font-weight: 800; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(140px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 60; max-width: 90vw; }
+#toast.show { transform: translateX(-50%); }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; }
+.confetti i { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .7; } }
+pre.static { background: #f0f3f8; padding: 8px 10px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+input[type=text], input[type=password] { font: 15px var(--sans); padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; } .badge { text-align: center; width: 96px; font-size: 12.5px; } .badge .bi { font-size: 34px; filter: grayscale(1); opacity: .35; } .badge.got .bi { filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rb.hint { animation: none; } .confetti { display: none; } }
+@media print { header.top, nav.side { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<header class="top"><button id="menu-btn" aria-label="Menu">☰</button><a class="logo" href="#home">🧊 CAD <b>Quest</b></a><span class="xp" id="xp"></span></header>
+<div class="layout"><nav class="side" id="nav"></nav><main id="main"></main></div>
+<div id="toast" role="status"></div>
+<script>
+// ============================================================
+//  DRAWING HELPERS for the graphics window (simple look-alikes)
+// ============================================================
+const VB = (inner, bg) => `<svg class="view" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet">${bg || ""}${inner}</svg>`;
+const ISO = { cx: 300, cy: 190, s: 46 };
+function P(x, y, z, o) { o = o || ISO; return [o.cx + (x - y) * 0.866 * o.s, o.cy + (x + y) * 0.5 * o.s - z * o.s]; }
+const pts = (arr) => arr.map((p) => p.join(",")).join(" ");
+function box(x0, y0, z0, w, d, h, o) {
+  o = o || {}; const c = o.color || "#9fb3c8", ev = (n) => (o.ev && o.ev[n] ? ` data-ev="${o.ev[n]}"` : "");
+  const top = [P(x0, y0, z0 + h), P(x0 + w, y0, z0 + h), P(x0 + w, y0 + d, z0 + h), P(x0, y0 + d, z0 + h)];
+  const right = [P(x0 + w, y0, z0), P(x0 + w, y0 + d, z0), P(x0 + w, y0 + d, z0 + h), P(x0 + w, y0, z0 + h)];
+  const left = [P(x0, y0 + d, z0), P(x0 + w, y0 + d, z0), P(x0 + w, y0 + d, z0 + h), P(x0, y0 + d, z0 + h)];
+  return `<g stroke="#2a3340" stroke-width="1.5" stroke-linejoin="round"><polygon points="${pts(left)}" fill="${shade(c, -18)}"${ev("left")}/><polygon points="${pts(right)}" fill="${shade(c, -34)}"${ev("right")}/><polygon points="${pts(top)}" fill="${c}"${ev("top")}/></g>`;
+}
+function shade(hex, amt) { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, v + amt)); return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, "0")).join(""); }
+function isoHole(x, y, z, r, ev) { const [cx, cy] = P(x, y, z); return `<ellipse cx="${cx}" cy="${cy}" rx="${r * ISO.s * 1.22}" ry="${r * ISO.s * 0.7}" fill="#3b4652" stroke="#2a3340" stroke-width="1.5"${ev ? ` data-ev="${ev}"` : ""}/>`; }
+function isoEdge(a, b, ev, col) { const [x1, y1] = P(...a), [x2, y2] = P(...b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col || "#2a3340"}" stroke-width="${ev ? 7 : 2}" stroke-opacity="${ev ? 0.01 : 1}" stroke-linecap="round"${ev ? ` data-ev="${ev}"` : ""}/>`; }
+function hotEdge(a, b, ev) { return isoEdge(a, b, null, "#1b6ac9") + isoEdge(a, b, ev); }
+const ORIGIN = `<g stroke="#999" stroke-width="1" fill="none" opacity=".6"><line x1="300" y1="190" x2="400" y2="240"/><line x1="300" y1="190" x2="200" y2="240"/><line x1="300" y1="190" x2="300" y2="80"/></g><text x="404" y="246" font-size="11" fill="#c2412d">X</text><text x="190" y="246" font-size="11" fill="#1f8a52">Y</text><text x="304" y="82" font-size="11" fill="#2c5282">Z</text>`;
+function grid2d() { let g = ""; for (let x = 0; x <= 600; x += 30) g += `<line x1="${x}" y1="0" x2="${x}" y2="360" stroke="#d7dde6" stroke-width="1"/>`; for (let y = 0; y <= 360; y += 30) g += `<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="#d7dde6" stroke-width="1"/>`; return g + `<line x1="300" y1="0" x2="300" y2="360" stroke="#8fb0d8"/><line x1="0" y1="180" x2="600" y2="180" stroke="#e0a0a0"/>`; }
+const DIM = (x1, y1, x2, y2, t, off) => { off = off || 18; const horiz = Math.abs(y1 - y2) < 1; const dx = horiz ? 0 : off, dy = horiz ? -off : 0; return `<g stroke="#1b6ac9" fill="#1b6ac9" stroke-width="1.2"><line x1="${x1 + dx}" y1="${y1 + dy}" x2="${x2 + dx}" y2="${y2 + dy}"/><line x1="${x1}" y1="${y1}" x2="${x1 + dx}" y2="${y1 + dy}"/><line x1="${x2}" y1="${y2}" x2="${x2 + dx}" y2="${y2 + dy}"/><text x="${(x1 + x2) / 2 + dx + (horiz ? 0 : 6)}" y="${(y1 + y2) / 2 + dy - (horiz ? 4 : -4)}" font-size="13" text-anchor="${horiz ? "middle" : "start"}" stroke="none">${t}</text></g>`; };
+const HOT = (shape) => shape.replace("<", `<`).replace(/^<(\w+)/, `<$1 class="hot"`);
+const label = (x, y, t, c) => `<text x="${x}" y="${y}" font-size="12" fill="${c || "#555"}">${t}</text>`;
+
+// ============================================================
+//  CAD QUEST — Autodesk Inventor button practice (look-alike interface)
+//  Icons are simple stand-ins, not Autodesk artwork.
+// ============================================================
+const APP = {
+  key: "cadquest", name: "Autodesk Inventor", short: "Inventor", file: "cad-quest.html", defaultFile: "Part1",
+  tagline: "Autodesk Inventor · button-by-button practice",
+  logoHTML: "CAD <span style='color:var(--accent)'>Quest</span>",
+  intro: "Learn where every Inventor button lives and the order to click them. Each unit teaches a set of tools, then you run missions in a look-alike Inventor window: tabs, ribbon panels, the model browser, the ViewCube and the dialogs. Wrong clicks tell you what that button really does.",
+  style: "--app-title:#3c3f44;--app-tabs:#e3e5e8;--app-ribbon:#f7f7f8;--app-file:#2a6fc9;--app-ctx:#d97a00;--app-gfx:linear-gradient(#ffffff,#d9e2ee)",
+  fileTab: { id: "file", label: "File" },
+  qat: [["qnew", "New", "📄"], ["qopen", "Open", "📂"], ["qsave", "Save", "💾"], ["qundo", "Undo", "↶"], ["qredo", "Redo", "↷"], ["qreturn", "Return", "⤴"], ["qupdate", "Local Update", "🔄"]],
+  panelName: "Model browser",
+  status: "Ready",
+  ranks: [[0, "Trainee"], [150, "Sketcher"], [400, "Modeler"], [800, "Designer"], [1300, "Lead Designer"], [2000, "CAD Pro"]],
+  tabs: {
+    get: { label: "Get Started", groups: [
+      { label: "Launch", b: [["new", "New", "📄", 1], ["open", "Open", "📂", 1], ["projects", "Projects", "🗂"]] },
+      { label: "My Home", b: [["home", "Home", "🏡", 1]] }] },
+    model: { label: "3D Model", groups: [
+      { label: "Sketch", b: [["start2d", "Start 2D Sketch", "✏️", 1], ["start3d", "Start 3D Sketch", "🖊"]] },
+      { label: "Create", b: [["extrude", "Extrude", "⬛", 1], ["revolve", "Revolve", "🔄", 1], ["loft", "Loft", "🔺"], ["sweep", "Sweep", "〰"], ["rib", "Rib", "🦴"], ["coil", "Coil", "🌀"], ["emboss", "Emboss", "🔠"]] },
+      { label: "Modify", b: [["hole", "Hole", "⭕", 1], ["fillet", "Fillet", "◜"], ["chamfer", "Chamfer", "◤"], ["shell", "Shell", "🥡"], ["draft", "Draft", "📐"], ["thread", "Thread", "🔩"], ["split", "Split", "✂"], ["combine", "Combine", "➕"]] },
+      { label: "Work Features", b: [["wplane", "Plane", "▱", 1], ["waxis", "Axis", "⟋"], ["wpoint", "Point", "•"], ["ucs", "UCS", "⌖"]] },
+      { label: "Pattern", b: [["rectpat", "Rectangular", "▦"], ["circpat", "Circular", "◌"], ["mirror", "Mirror", "⇋"]] }] },
+    sketch: { label: "Sketch", ctx: true, groups: [
+      { label: "Create", b: [["line", "Line", "╱", 1], ["circle", "Circle", "○"], ["arc", "Arc", "◠"], ["rect", "Rectangle", "▭"], ["sfillet", "Fillet", "╮"], ["polygon", "Polygon", "⬡"], ["slot", "Slot", "⊂⊃"], ["text", "Text", "A"], ["spoint", "Point", "✛"], ["projgeo", "Project Geometry", "⤓"]] },
+      { label: "Modify", b: [["move", "Move", "✥"], ["copy", "Copy", "⧉"], ["rotate", "Rotate", "⟳"], ["trim", "Trim", "✂"], ["extend", "Extend", "⇥"], ["offset", "Offset", "⫽"], ["scale", "Scale", "⤢"]] },
+      { label: "Pattern", b: [["srect", "Rectangular", "▦"], ["scirc", "Circular", "◌"], ["smirror", "Mirror", "⇋"]] },
+      { label: "Constrain", b: [["dim", "Dimension", "↔", 1], ["coincident", "Coincident", "⊙"], ["collinear", "Collinear", "⋯"], ["concentric", "Concentric", "◎"], ["fix", "Fix", "🔒"], ["parallel", "Parallel", "∥"], ["perpendicular", "Perpendicular", "⊥"], ["horizontal", "Horizontal", "─"], ["vertical", "Vertical", "│"], ["tangent", "Tangent", "◡"], ["equal", "Equal", "="], ["symmetric", "Symmetric", "⫶"]] },
+      { label: "Format", b: [["construction", "Construction", "┄"], ["centerline", "Centerline", "─·─"], ["drivendim", "Driven Dimension", "(↔)"]] },
+      { label: "Exit", b: [["finish", "Finish Sketch", "✅", 1]] }] },
+    assemble: { label: "Assemble", groups: [
+      { label: "Component", b: [["place", "Place", "📦", 1], ["acreate", "Create", "🆕"], ["apattern", "Pattern", "▦"], ["amirror", "Mirror", "⇋"], ["acopy", "Copy", "⧉"]] },
+      { label: "Position", b: [["freemove", "Free Move", "✥"], ["freerotate", "Free Rotate", "⟳"]] },
+      { label: "Relationships", b: [["constrain", "Constrain", "🔗", 1], ["joint", "Joint", "⚙"], ["assemble", "Assemble", "🧲"], ["showrel", "Show Relationships", "👁"]] }] },
+    placeviews: { label: "Place Views", groups: [
+      { label: "Create", b: [["base", "Base", "🖼", 1], ["projected", "Projected", "⇲", 1], ["auxiliary", "Auxiliary", "⟂"], ["section", "Section", "✂"], ["detail", "Detail", "🔍"], ["overlay", "Overlay", "◫"]] },
+      { label: "Modify", b: [["brk", "Break", "≈"], ["breakout", "Break Out", "◍"], ["slice", "Slice", "⫽"], ["crop", "Crop", "⌗"]] },
+      { label: "Sheets", b: [["newsheet", "New Sheet", "📃", 1]] }] },
+    annotate: { label: "Annotate", groups: [
+      { label: "Dimension", b: [["ddim", "Dimension", "↔", 1], ["baseline", "Baseline", "⊢"], ["ordinate", "Ordinate", "⊾"], ["chain", "Chain", "⇹"], ["retrieve", "Retrieve Model Annotations", "⤓"]] },
+      { label: "Feature Notes", b: [["holethread", "Hole and Thread", "⌀"], ["chamfernote", "Chamfer", "◤"]] },
+      { label: "Text", b: [["dtext", "Text", "A"], ["leadertext", "Leader Text", "↖A"]] },
+      { label: "Symbols", b: [["centermark", "Center Mark", "✛"], ["dcenterline", "Centerline", "─·─"], ["surface", "Surface", "√"], ["fcf", "Feature Control Frame", "⌖"], ["datum", "Datum Identifier", "▲"]] },
+      { label: "Table", b: [["partslist", "Parts List", "📋", 1], ["balloon", "Balloon", "①"], ["autoballoon", "Auto Balloon", "①②"], ["revtable", "Revision", "🗒"], ["holetable", "Hole", "⌗"]] }] },
+    present: { label: "Presentation", groups: [
+      { label: "Model", b: [["insertmodel", "Insert Model", "📥", 1]] },
+      { label: "Component", b: [["tweak", "Tweak Components", "↗", 1], ["fadecomp", "Opacity", "◐"]] },
+      { label: "Workshop", b: [["snapshot", "New Snapshot View", "📸", 1], ["storyboard", "New Storyboard", "🎞"]] },
+      { label: "Publish", b: [["pubvideo", "Video", "🎬"], ["pubraster", "Raster", "🖼"]] }] },
+    inspect: { label: "Inspect", groups: [
+      { label: "Measure", b: [["measure", "Measure", "📏", 1], ["cog", "Center of Gravity", "⊕"]] },
+      { label: "Analysis", b: [["zebra", "Zebra", "🦓"], ["curvature", "Curvature", "⌒"], ["interference", "Analyze Interference", "💥"]] }] },
+    manage: { label: "Manage", groups: [
+      { label: "Parameters", b: [["params", "Parameters", "ƒx", 1]] },
+      { label: "Styles and Standards", b: [["styles", "Styles Editor", "🎨"]] },
+      { label: "Insert", b: [["imate", "iMate", "🧩"]] }] },
+    view: { label: "View", groups: [
+      { label: "Visibility", b: [["objvis", "Object Visibility", "👁", 1], ["dof", "Degrees of Freedom", "🎯"]] },
+      { label: "Appearance", b: [["vstyle", "Visual Style", "🎨"], ["shadows", "Shadows", "🌓"]] },
+      { label: "Windows", b: [["ui", "User Interface", "🧭"], ["clean", "Clean Screen", "⬜"]] },
+      { label: "Navigate", b: [["zoomall", "Zoom All", "🔍"], ["orbit", "Orbit", "🌐"], ["pan", "Pan", "✋"], ["lookat", "Look At", "🎯"]] }] },
+    tools: { label: "Tools", groups: [
+      { label: "Options", b: [["appopt", "Application Options", "⚙", 1], ["docset", "Document Settings", "📑"]] },
+      { label: "Customize", b: [["customize", "Customize", "🛠"]] }] },
+  },
+  tips: {
+    file: "Opens the File menu: New, Open, Save, Save As, Print, iProperties.", qnew: "Starts a new file from a template.", qopen: "Opens an existing file.", qsave: "Saves the active file.", qundo: "Undoes the last action.", qredo: "Redoes an undone action.", qreturn: "Leaves the current edit (like a sketch) and returns to the parent.", qupdate: "Rebuilds the model after changes.",
+    new: "Opens the Create New File dialog with part, assembly, drawing and presentation templates.", open: "Opens an existing Inventor file.", projects: "Sets the active project (.ipj) that tells Inventor where files are.", home: "Shows recent files and projects.",
+    start2d: "Starts a 2D sketch on a plane or flat face you click.", start3d: "Starts a 3D sketch in space.",
+    extrude: "Pushes a closed sketch profile a distance to add or cut material.", revolve: "Spins a sketch profile around an axis to make round parts.", loft: "Blends between two or more profiles.", sweep: "Moves a profile along a path.", rib: "Makes a thin support web from an open sketch.", coil: "Makes springs and coils.", emboss: "Raises or engraves text or shapes on a face.",
+    hole: "Makes standard holes: simple, clearance or tapped, with counterbore, countersink or spotface.", fillet: "Rounds selected edges.", chamfer: "Bevels selected edges.", shell: "Hollows a solid to a wall thickness, removing chosen faces.", draft: "Tapers faces so parts release from a mold.", thread: "Adds cosmetic threads to a cylindrical face.", split: "Splits a part or face with a plane or sketch.", combine: "Joins, cuts or intersects bodies.",
+    wplane: "Creates a work plane (offset, angled, through points).", waxis: "Creates a work axis.", wpoint: "Creates a work point.", ucs: "Creates a user coordinate system.",
+    rectpat: "Copies features in rows and columns.", circpat: "Copies features around an axis.", mirror: "Mirrors features across a plane.",
+    line: "Draws lines; drag from an endpoint to make a tangent arc.", circle: "Draws circles by center point, tangent, or ellipse.", arc: "Draws arcs: three point, tangent or center point.", rect: "Draws rectangles: two point, three point, or from the center.", sfillet: "Rounds a sketch corner with an arc.", polygon: "Draws a regular polygon, inscribed or circumscribed.", slot: "Draws slot shapes.", text: "Adds sketch text.", spoint: "Places sketch points and hole center points.", projgeo: "Projects model edges into the sketch as linked geometry.",
+    move: "Moves sketch geometry.", copy: "Copies sketch geometry.", rotate: "Rotates sketch geometry.", trim: "Removes a segment up to the nearest intersection.", extend: "Lengthens a curve to the next boundary.", offset: "Makes a parallel copy of sketch geometry.", scale: "Resizes sketch geometry.",
+    srect: "Sketch rectangular pattern.", scirc: "Sketch circular pattern.", smirror: "Mirrors sketch geometry across a line.",
+    dim: "Adds sketch dimensions: lengths, diameters, distances and angles.", coincident: "Puts a point on another point or curve.", collinear: "Makes lines lie on the same line.", concentric: "Makes arcs and circles share a center.", fix: "Locks geometry in place.", parallel: "Makes lines parallel.", perpendicular: "Makes lines meet at 90°.", horizontal: "Makes a line horizontal.", vertical: "Makes a line vertical.", tangent: "Makes curves touch smoothly.", equal: "Makes lengths or radii equal.", symmetric: "Mirrors two items about a line.",
+    construction: "Turns geometry into reference lines that don't make profiles.", centerline: "Turns a line into a centerline for revolves and diameter dimensions.", drivendim: "Makes a dimension reference-only.", finish: "Exits the sketch.",
+    place: "Places existing parts or subassemblies into the assembly.", acreate: "Creates a new part inside the assembly.", apattern: "Patterns components.", amirror: "Mirrors components.", acopy: "Copies components.", freemove: "Drags a component within its remaining freedom.", freerotate: "Rotates a component freely.",
+    constrain: "Opens the Place Constraint dialog: Mate, Angle, Tangent, Insert, Symmetry.", joint: "Positions parts with motion joints (rigid, rotational, slider…).", assemble: "Quick constraint by picking geometry.", showrel: "Shows a component's relationships.",
+    base: "Places the first drawing view from a model file.", projected: "Creates orthographic or isometric views from a parent view.", auxiliary: "Projects a view perpendicular to a slanted edge.", section: "Cuts a section view along a line you draw.", detail: "Creates an enlarged view of an area.", overlay: "Shows multiple positions in one view.", brk: "Shortens a long view with a break.", breakout: "Removes material in a local area to show inside.", slice: "Slices a view with a sketch line.", crop: "Crops a view to a boundary.", newsheet: "Adds a sheet to the drawing.",
+    ddim: "Adds general dimensions to a drawing view.", baseline: "Dimensions several features from one baseline.", ordinate: "Adds ordinate (coordinate) dimensions.", chain: "Adds a chain of end-to-end dimensions.", retrieve: "Brings model dimensions into a drawing view.", holethread: "Adds a hole or thread callout.", chamfernote: "Adds a chamfer note.", dtext: "Adds text.", leadertext: "Adds text with an arrow leader.", centermark: "Adds a center mark to a circle.", dcenterline: "Adds a centerline between features.", surface: "Adds a surface texture symbol.", fcf: "Adds a GD&T feature control frame.", datum: "Adds a datum identifier.", partslist: "Places a parts list table from the bill of materials.", balloon: "Adds one item balloon.", autoballoon: "Adds balloons to many components at once.", revtable: "Adds a revision table.", holetable: "Adds a hole table.",
+    insertmodel: "Inserts an assembly into the presentation.", tweak: "Moves or rotates components with trails to explode them.", fadecomp: "Changes component opacity in a presentation.", snapshot: "Saves the current exploded state as a snapshot view.", storyboard: "Creates a storyboard for animation.", pubvideo: "Publishes the storyboard as a video.", pubraster: "Publishes images.",
+    measure: "Measures distances, angles, loops and areas.", cog: "Shows the center of gravity.", zebra: "Checks surface smoothness with stripes.", curvature: "Shows curvature combs.", interference: "Finds parts that overlap in an assembly.",
+    params: "Opens the Parameters table of model and user parameters.", styles: "Edits styles and standards.", imate: "Adds iMates for automatic constraints.",
+    objvis: "Turns categories of objects on or off (work planes, sketches, origin).", dof: "Shows remaining degrees of freedom in an assembly.", vstyle: "Changes shading and edge display.", shadows: "Turns shadows on or off.", ui: "Shows or hides the ViewCube, navigation bar, browser and more.", clean: "Hides the ribbon and panels for more space.", zoomall: "Fits the whole model in the window.", orbit: "Rotates the view freely.", pan: "Slides the view.", lookat: "Turns the view to look straight at a selected face.",
+    appopt: "Program-wide settings.", docset: "Settings for the active document (units, modeling).", customize: "Customizes the ribbon, keyboard and marking menu.",
+  },
+  menus: { vc_home: "Go Home", vc_sethome: "Set Current View as Home", vc_setfront: "Set Current View as Front", vc_resetfront: "Reset Front", vc_options: "Options…", editsketch: "Edit Sketch", editfeat: "Edit Feature", suppress: "Suppress Features", unsuppress: "Unsuppress Features", visibility: "Visibility", grounded: "Grounded", pgo: "Place Grounded at Origin", pdone: "OK", pcreate: "Create", editsheet: "Edit Sheet…", newsheetm: "New Sheet", delete: "Delete", retrieve_m: "Retrieve Model Annotations", measurem: "Measure" },
+  extraMenus: { vcube: { menu: ["vc_home", "vc_sethome", "vc_setfront", "vc_resetfront", "vc_options"] }, placing: { menu: ["pgo", "pdone"] }, proj: { menu: ["pcreate"] }, dview: { menu: ["retrieve_m", "delete"] } },
+};
+// ViewCube with clickable faces, a corner, Home and a menu button
+APP.viewcube = `<div class="vcube" data-menu="vcube"><svg viewBox="0 0 100 100"><g stroke="#556" stroke-width="1.2" font-size="10" font-family="Arial" text-anchor="middle">
+<polygon points="50,12 86,30 50,48 14,30" fill="#e9eef5" data-ev="vc:top"/><text x="50" y="34" stroke="none" fill="#333">TOP</text>
+<polygon points="14,30 50,48 50,88 14,70" fill="#dde5ef" data-ev="vc:front"/><text x="32" y="64" stroke="none" fill="#333">FRONT</text>
+<polygon points="50,48 86,30 86,70 50,88" fill="#d2dcea" data-ev="vc:right"/><text x="68" y="64" stroke="none" fill="#333">RIGHT</text>
+<circle cx="50" cy="48" r="6" fill="#9fb6d6" data-ev="vc:corner"/></g>
+<text x="8" y="12" font-size="13" data-ev="vc:home">🏠</text></svg><button class="more" data-menu-btn="vcube" style="position:absolute;right:-4px;bottom:-6px;border:0;background:#fff;border-radius:4px;font-size:12px;cursor:pointer">⋯</button></div>`;
+
+// ---------- graphics views ----------
+const BLK = { w: 4, d: 2, h: 1 };
+const blockBase = (o) => box(-2, -1, 0, 4, 2, 1, o);
+APP.views = {
+  empty: VB(ORIGIN + label(20, 30, "Graphics window")),
+  planes: VB(`<g opacity=".85"><polygon points="${pts([P(-2, -2, 0), P(2, -2, 0), P(2, 2, 0), P(-2, 2, 0)])}" fill="#f2d6a0" fill-opacity=".45" stroke="#c99a40" data-ev="geo:xyplane"/><polygon points="${pts([P(-2, 0, 0), P(2, 0, 0), P(2, 0, 3), P(-2, 0, 3)])}" fill="#a8c8f0" fill-opacity=".35" stroke="#5a8ac8" data-ev="geo:xzplane"/><polygon points="${pts([P(0, -2, 0), P(0, 2, 0), P(0, 2, 3), P(0, -2, 3)])}" fill="#b8e0b8" fill-opacity=".35" stroke="#5aa05a" data-ev="geo:yzplane"/></g>${ORIGIN}` + label(20, 30, "Click the XY plane (the flat, horizontal one)")),
+  sk0: VB(`<circle cx="300" cy="180" r="7" fill="#c2412d" data-ev="geo:origin"/>` + label(310, 172, "origin"), grid2d()),
+  sk1: VB(`<rect x="240" y="150" width="120" height="60" fill="none" stroke="#2a3340" stroke-width="2" stroke-dasharray="6 4"/><circle cx="300" cy="180" r="5" fill="#c2412d"/><circle cx="360" cy="210" r="9" fill="#1b6ac9" fill-opacity=".3" stroke="#1b6ac9" data-ev="geo:corner"/>` + label(372, 222, "click here for the corner"), grid2d()),
+  sk2: VB(`<rect x="210" y="135" width="180" height="90" fill="#cfe0f5" fill-opacity=".4" stroke="#2a3340" stroke-width="2.5"/><line x1="210" y1="135" x2="390" y2="135" stroke="#1b6ac9" stroke-width="10" stroke-opacity=".15" data-ev="geo:topedge"/><line x1="390" y1="135" x2="390" y2="225" stroke="#1b6ac9" stroke-width="10" stroke-opacity=".15" data-ev="geo:sideedge"/><circle cx="300" cy="180" r="4" fill="#c2412d"/>`, grid2d()),
+  sk3: VB(`<rect x="210" y="135" width="180" height="90" fill="#cfe0f5" fill-opacity=".4" stroke="#2a3340" stroke-width="2.5"/>${DIM(210, 135, 390, 135, "4.000")}<line x1="390" y1="135" x2="390" y2="225" stroke="#1b6ac9" stroke-width="10" stroke-opacity=".15" data-ev="geo:sideedge"/>`, grid2d()),
+  sk4: VB(`<rect x="210" y="135" width="180" height="90" fill="#cfe0f5" fill-opacity=".4" stroke="#2a3340" stroke-width="2.5"/>${DIM(210, 135, 390, 135, "4.000")}${DIM(390, 135, 390, 225, "2.000")}` + label(20, 30, "Fully Constrained", "#1f8a52"), grid2d()),
+  prof: VB(`<polygon points="${pts([P(-2, -1, 0), P(2, -1, 0), P(2, 1, 0), P(-2, 1, 0)])}" fill="#cfe0f5" stroke="#2a3340" stroke-width="2" data-ev="geo:profile"/>${ORIGIN}` + label(20, 30, "Sketch1 (finished): click inside the rectangle to pick the profile")),
+  block: VB(blockBase() + label(20, 30, "Extrusion1: 4 × 2 × 1")),
+  blockedge: VB(blockBase() + hotEdge([-2, 1, 1], [2, 1, 1], "geo:edge") + label(20, 30, "Click the highlighted top edge")),
+  blockf: VB(box(-2, -1, 0, 4, 2, 1, { color: "#a9bdd2" }) + isoEdge([-2, 1, 1], [2, 1, 1], null, "#e8f0fa") + label(20, 30, "Fillet1 on the front top edge")),
+  blockpt: VB(box(-2, -1, 0, 4, 2, 1, { color: "#a9bdd2" }) + `<circle cx="${P(0, 0, 1)[0]}" cy="${P(0, 0, 1)[1]}" r="8" fill="none" stroke="#1b6ac9" stroke-width="3" data-ev="geo:center"/>` + label(20, 30, "Click the sketch center point on the top face")),
+  blockh: VB(box(-2, -1, 0, 4, 2, 1, { color: "#a9bdd2" }) + isoHole(0, 0, 1, 0.35) + isoHole(0, 0, 1, 0.2) + label(20, 30, "Hole1: counterbored hole")),
+  blocktop: VB(box(-2, -1, 0, 4, 2, 1, { color: "#a9bdd2", ev: { top: "geo:topface" } }) + label(20, 30, "Click the top face to remove it")),
+  shelled: VB(box(-2, -1, 0, 4, 2, 1, { color: "#a9bdd2" }) + `<polygon points="${pts([P(-1.8, -0.8, 1), P(1.8, -0.8, 1), P(1.8, 0.8, 1), P(-1.8, 0.8, 1)])}" fill="#56657a" stroke="#2a3340"/>` + label(20, 30, "Shell1: 0.1 in walls, top removed")),
+  shaftsk: VB(`<line x1="120" y1="230" x2="480" y2="230" stroke="#2a3340" stroke-dasharray="18 5 4 5" stroke-width="2" data-ev="geo:axis"/><polygon points="150,230 150,170 300,170 300,140 450,140 450,230" fill="#cfe0f5" stroke="#2a3340" stroke-width="2" data-ev="geo:profile"/>` + label(20, 30, "Half profile above a centerline") + label(470, 250, "centerline"), grid2d()),
+  shaft: VB(`<g stroke="#2a3340" stroke-width="1.5"><rect x="150" y="170" width="150" height="120" fill="#a9bdd2"/><ellipse cx="150" cy="230" rx="14" ry="60" fill="#c4d3e3"/><rect x="300" y="140" width="150" height="180" fill="#9fb3c8"/><ellipse cx="450" cy="230" rx="18" ry="90" fill="#b6c7d9" data-ev="geo:cylface"/></g>` + label(20, 30, "Revolution1: stepped shaft (click the end diameter face for threads)")),
+  shaftt: VB(`<g stroke="#2a3340" stroke-width="1.5"><rect x="150" y="170" width="150" height="120" fill="#a9bdd2"/><rect x="300" y="140" width="150" height="180" fill="#9fb3c8"/>${Array.from({ length: 12 }, (_, i) => `<line x1="${306 + i * 12}" y1="140" x2="${300 + i * 12}" y2="320" stroke="#5a6a7e"/>`).join("")}</g>` + label(20, 30, "Thread1 (cosmetic) on the large diameter")),
+  browser: VB(box(-2, -1, 0, 4, 2, 1, { color: "#a9bdd2" }) + isoHole(0, 0, 1, 0.3) + label(20, 30, "Use the model browser on the left (right-click or tap ⋯)")),
+  nofillet: VB(box(-2, -1, 0, 4, 2, 1, { color: "#a9bdd2" }) + isoHole(0, 0, 1, 0.3) + label(20, 30, "Fillet1 suppressed: the edge is sharp again")),
+  asm0: VB(ORIGIN + label(20, 30, "Assembly1: empty")),
+  asm1: VB(box(-2, -1.5, 0, 4, 3, 0.5, { color: "#b8a98c" }) + label(20, 30, "Base Plate (grounded 📌)")),
+  asm2: VB(box(-2, -1.5, 0, 4, 3, 0.5, { color: "#b8a98c" }) + box(1.2, -2.6, 1.4, 1.5, 1, 1.2, { color: "#8fb2d9", ev: { left: "geo:bracketface" } }) + `<polygon points="${pts([P(-2, -1.5, 0.5), P(2, -1.5, 0.5), P(2, 1.5, 0.5), P(-2, 1.5, 0.5)])}" fill="#d9c9a8" fill-opacity=".01" stroke="#1b6ac9" stroke-width="2" stroke-dasharray="6 4" data-ev="geo:platetop"/>` + label(20, 30, "Bracket placed, not yet constrained")),
+  asm3: VB(box(-2, -1.5, 0, 4, 3, 0.5, { color: "#b8a98c" }) + box(-0.75, -0.5, 0.5, 1.5, 1, 1.2, { color: "#8fb2d9" }) + `<ellipse cx="${P(0, -0.5, 1.2)[0] - 10}" cy="${P(0, -0.5, 1.2)[1]}" rx="9" ry="12" fill="#3b4652" stroke="#1b6ac9" stroke-width="3" data-ev="geo:holeedge"/>` + `<g transform="translate(470 80)"><rect x="0" y="0" width="60" height="18" rx="9" fill="#d4d8de" stroke="#2a3340"/><ellipse cx="0" cy="9" rx="6" ry="9" fill="#c1c7cf" stroke="#1b6ac9" stroke-width="3" data-ev="geo:pinedge"/></g>` + label(20, 30, "Bracket mated to plate. Pin waiting at upper right")),
+  asm4: VB(box(-2, -1.5, 0, 4, 3, 0.5, { color: "#b8a98c" }) + box(-0.75, -0.5, 0.5, 1.5, 1, 1.2, { color: "#8fb2d9" }) + `<rect x="${P(0, -0.5, 1.2)[0] - 70}" y="${P(0, -0.5, 1.2)[1] - 9}" width="70" height="18" rx="9" fill="#d4d8de" stroke="#2a3340"/>` + label(20, 30, "Pin inserted: 1 degree of freedom left (spin)")),
+  asmdof: VB(box(-2, -1.5, 0, 4, 3, 0.5, { color: "#b8a98c" }) + box(-0.75, -0.5, 0.5, 1.5, 1, 1.2, { color: "#8fb2d9" }) + `<rect x="${P(0, -0.5, 1.2)[0] - 70}" y="${P(0, -0.5, 1.2)[1] - 9}" width="70" height="18" rx="9" fill="#d4d8de" stroke="#2a3340"/><path d="M${P(0, -0.5, 1.2)[0] - 40} ${P(0, -0.5, 1.2)[1] - 26} a 14 8 0 1 1 20 0" fill="none" stroke="#c2412d" stroke-width="3" marker-end="url(#a)"/>` + label(20, 30, "Degrees of Freedom shown: the pin can still spin")),
+  pres0: VB(box(-2, -1.5, 0, 4, 3, 0.5, { color: "#b8a98c" }) + box(-0.75, -0.5, 0.5, 1.5, 1, 1.2, { color: "#8fb2d9" }) + `<rect x="${P(0, -0.5, 1.2)[0] - 70}" y="${P(0, -0.5, 1.2)[1] - 9}" width="70" height="18" rx="9" fill="#d4d8de" stroke="#1b6ac9" stroke-width="3" data-ev="geo:pin"/>` + label(20, 30, "Presentation1: click the pin to tweak it")),
+  pres1: VB(box(-2, -1.5, 0, 4, 3, 0.5, { color: "#b8a98c" }) + box(-0.75, -0.5, 0.5, 1.5, 1, 1.2, { color: "#8fb2d9" }) + `<line x1="${P(0, -0.5, 1.2)[0] - 70}" y1="${P(0, -0.5, 1.2)[1]}" x2="${P(0, -0.5, 1.2)[0] - 180}" y2="${P(0, -0.5, 1.2)[1]}" stroke="#2a3340" stroke-dasharray="6 5"/><rect x="${P(0, -0.5, 1.2)[0] - 250}" y="${P(0, -0.5, 1.2)[1] - 9}" width="70" height="18" rx="9" fill="#d4d8de" stroke="#2a3340"/>` + label(20, 30, "Pin tweaked out with a trail line")),
+};
+const SHEET = (inner) => VB(`<rect x="20" y="15" width="560" height="330" fill="#fff" stroke="#333" stroke-width="2"/><rect x="30" y="25" width="540" height="310" fill="none" stroke="#333"/><g font-size="10" fill="#333"><rect x="400" y="285" width="170" height="50" fill="#f7f7f2" stroke="#333"/><text x="406" y="300">TITLE: MOUNTING BLOCK</text><text x="406" y="314">PART NO: MB-210</text><text x="406" y="328">SCALE 1:2   SHEET 1</text></g>${inner}`, `<rect width="600" height="360" fill="#9aa3ad"/>`);
+const FRONTV = `<rect x="70" y="190" width="180" height="45" fill="none" stroke="#111" stroke-width="2"/><line x1="152" y1="190" x2="152" y2="235" stroke="#111" stroke-dasharray="5 4"/><line x1="168" y1="190" x2="168" y2="235" stroke="#111" stroke-dasharray="5 4"/>`;
+const TOPV = `<rect x="70" y="60" width="180" height="90" fill="none" stroke="#111" stroke-width="2"/><circle cx="160" cy="105" r="9" fill="none" stroke="#111" stroke-width="2"/>`;
+const ISOV = `<g transform="translate(330 50) scale(.42)">${box(-2, -1, 0, 4, 2, 1, { color: "#ffffff" })}</g>`;
+Object.assign(APP.views, {
+  sheet: SHEET(label(60, 60, "Sheet:1 (empty)")),
+  dv1: SHEET(`<g data-ev="geo:baseview" data-menu="dview">${FRONTV}<rect x="60" y="180" width="200" height="65" fill="#1b6ac9" fill-opacity=".05" stroke="#1b6ac9" stroke-dasharray="4 3"/></g>` + label(70, 260, "VIEW1 (front): click it to project from it")),
+  dv1b: SHEET(`<g>${FRONTV}</g><rect x="60" y="45" width="200" height="120" fill="#1b6ac9" fill-opacity=".06" stroke="#1b6ac9" stroke-dasharray="4 3" data-ev="geo:above"/><rect x="290" y="40" width="110" height="100" fill="#1b6ac9" fill-opacity=".06" stroke="#1b6ac9" stroke-dasharray="4 3" data-ev="geo:diag"/>` + label(70, 160, "click above for a top view") + label(292, 152, "or diagonal for iso")),
+  dv2: SHEET(FRONTV + `<g opacity=".5">${TOPV}</g>` + label(70, 260, "Top view placed (right-click → Create to finish)")),
+  dv3: SHEET(FRONTV + TOPV + `<circle cx="160" cy="105" r="9" fill="none" stroke="#1b6ac9" stroke-width="10" stroke-opacity=".15" data-ev="geo:hole"/>`),
+  dv4: SHEET(FRONTV + TOPV + `<line x1="160" y1="105" x2="215" y2="70" stroke="#111"/><text x="218" y="68" font-size="11">⌀.500 THRU</text><circle cx="160" cy="105" r="9" fill="none" stroke="#1b6ac9" stroke-width="10" stroke-opacity=".15" data-ev="geo:hole"/>`),
+  dv5: SHEET(FRONTV + TOPV + `<line x1="160" y1="105" x2="215" y2="70" stroke="#111"/><text x="218" y="68" font-size="11">⌀.500 THRU</text><g stroke="#111"><line x1="146" y1="105" x2="174" y2="105"/><line x1="160" y1="91" x2="160" y2="119"/></g>` + label(70, 260, "Center mark and hole note added")),
+  asheet: VB(`<rect x="20" y="15" width="560" height="330" fill="#fff" stroke="#333" stroke-width="2"/>` + label(40, 40, "Sheet:2 (size C)"), `<rect width="600" height="360" fill="#9aa3ad"/>`),
+  aview: VB(`<rect x="20" y="15" width="560" height="330" fill="#fff" stroke="#333" stroke-width="2"/><g transform="translate(40 30) scale(.62)" data-ev="geo:aview">${box(-2, -1.5, 0, 4, 3, 0.5, { color: "#ffffff" })}${box(-0.75, -0.5, 1.9, 1.5, 1, 1.2, { color: "#ffffff" })}<line x1="${P(0, -0.5, 1.2)[0]}" y1="${P(0, -0.5, 1.2)[1]}" x2="${P(0, -0.5, 1.2)[0] - 160}" y2="${P(0, -0.5, 1.2)[1]}" stroke="#333" stroke-dasharray="5 4"/><rect x="${P(0, -0.5, 1.2)[0] - 230}" y="${P(0, -0.5, 1.2)[1] - 9}" width="70" height="18" rx="9" fill="#fff" stroke="#333"/></g>` + label(40, 40, "Exploded view from the presentation"), `<rect width="600" height="360" fill="#9aa3ad"/>`),
+  aballoon: VB(`<rect x="20" y="15" width="560" height="330" fill="#fff" stroke="#333" stroke-width="2"/><g transform="translate(40 30) scale(.62)" data-ev="geo:aview">${box(-2, -1.5, 0, 4, 3, 0.5, { color: "#ffffff" })}${box(-0.75, -0.5, 1.9, 1.5, 1, 1.2, { color: "#ffffff" })}</g>${[["1", 110, 300], ["2", 330, 90], ["3", 120, 130]].map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="#111"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12">${n}</text>`).join("")}<rect x="390" y="230" width="180" height="20" fill="none" stroke="#1b6ac9" stroke-dasharray="4 3" data-ev="geo:place"/>` + label(392, 226, "click to place the parts list"), `<rect width="600" height="360" fill="#9aa3ad"/>`),
+  aplist: VB(`<rect x="20" y="15" width="560" height="330" fill="#fff" stroke="#333" stroke-width="2"/><g transform="translate(40 30) scale(.62)">${box(-2, -1.5, 0, 4, 3, 0.5, { color: "#ffffff" })}${box(-0.75, -0.5, 1.9, 1.5, 1, 1.2, { color: "#ffffff" })}</g>${[["1", 110, 300], ["2", 330, 90], ["3", 120, 130]].map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="#111"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12">${n}</text>`).join("")}<g font-size="10"><rect x="390" y="230" width="180" height="80" fill="#fff" stroke="#111"/><text x="396" y="244">ITEM  QTY  PART NUMBER</text><text x="396" y="262">1     1    BASE PLATE</text><text x="396" y="278">2     1    BRACKET</text><text x="396" y="294">3     1    PIN</text></g>`, `<rect width="600" height="360" fill="#9aa3ad"/>`),
+});
+APP.huntTree = [{ id: "t", label: "Part1", icon: "🧊" }, { id: "o", label: "Origin", icon: "📁", d: 1 }, { id: "e", label: "End of Part", icon: "🛑", d: 1 }];
+
+// ---------- browser trees ----------
+const T_PART0 = [{ id: "part", label: "Part1", icon: "🧊" }, { id: "origin", label: "Origin", icon: "📁", d: 1 }, { id: "eop", label: "End of Part", icon: "🛑", d: 1 }];
+const T_SK = (n) => [{ id: "part", label: "Part1", icon: "🧊" }, { id: "origin", label: "Origin", icon: "📁", d: 1 }, { id: "sk1", label: "Sketch1" + (n || ""), icon: "✏️", d: 1, menu: ["editsketch", "visibility", "delete"] }, { id: "eop", label: "End of Part", icon: "🛑", d: 1 }];
+const T_EX = (extra) => [{ id: "part", label: "Part1", icon: "🧊" }, { id: "origin", label: "Origin", icon: "📁", d: 1 }, { id: "ex1", label: "Extrusion1", icon: "⬛", d: 1, menu: ["editfeat", "suppress", "delete"] }, { id: "sk1", label: "Sketch1", icon: "✏️", d: 2, cls: "hid", menu: ["editsketch", "visibility"] }, ...(extra || []), { id: "eop", label: "End of Part", icon: "🛑", d: 1 }];
+
+// ---------- missions ----------
+const MISSIONS = {
+  newpart: { title: "Start a part and look around", brief: "Create an inch part file, then use the ViewCube and Zoom All.",
+    start: { tabs: ["get", "view", "tools"], active: "get", tree: [], view: "empty", file: "(no document)" },
+    steps: [
+      { short: "Open the File menu → New", say: "Start a new part. Open the <b>File</b> menu (the blue tab at the far left).", expect: "btn:file", set: { dialog: { title: "Create New File", rows: [{ id: "template", label: "Templates", type: "chips", options: ["Standard (in).ipt", "Standard (mm).ipt", "Standard (in).iam", "Standard (in).idw", "Standard (in).ipn"], value: "" }], buttons: [["create", "Create"], ["cancel", "Cancel"]] } } },
+      { short: "Pick the inch part template", say: "The print is in inches and it's a single part. Pick the right template.", expect: "sel:template=Standard (in).ipt", set: { dialog: { title: "Create New File", rows: [{ id: "template", label: "Templates", type: "chips", options: ["Standard (in).ipt", "Standard (mm).ipt", "Standard (in).iam", "Standard (in).idw", "Standard (in).ipn"], value: "Standard (in).ipt" }], buttons: [["create", "Create"], ["cancel", "Cancel"]] } }, hint: "Parts are .ipt files. Inch = (in)." },
+      { short: "Create", say: "Click <b>Create</b>.", expect: "dlg:create", set: { dialog: null, tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", tree: T_PART0, view: "planes", file: "Part1.ipt" } },
+      { short: "ViewCube: Top", say: "Look straight down at the part from above using the ViewCube.", expect: "vc:top", ok: "That's the Top view." },
+      { short: "ViewCube: corner", say: "Now get a three-face isometric-style view by clicking the ViewCube's corner.", expect: "vc:corner" },
+      { short: "Home view", say: "Go back to the saved Home view.", expect: "vc:home" },
+      { short: "Zoom All", say: "Fit everything in the window using the <b>View</b> tab.", expect: "btn:zoomall", hint: "View tab → Navigate panel → Zoom All." },
+    ] },
+  vcset: { title: "Change ViewCube settings", brief: "Redefine Front and make the ViewCube easier to see.",
+    start: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", tree: T_EX(), view: "block", file: "Bracket.ipt" },
+    steps: [
+      { short: "Look at the Right face", say: "This part was modeled lying on its side. Its true front is the cube's Right face. Click <b>Right</b> on the ViewCube.", expect: "vc:right" },
+      { short: "Set Current View as Front", say: "Make this view the new Front. Right-click the ViewCube (or tap its ⋯).", expect: "menu:vc_setfront" },
+      { short: "Open Options", say: "Now open the ViewCube's <b>Options…</b> from the same menu.", expect: "menu:vc_options", set: { dialog: { title: "ViewCube Options", rows: [{ id: "size", label: "Size", type: "sel", options: ["Tiny", "Small", "Normal", "Large"], value: "Normal" }, { id: "opacity", label: "Inactive opacity (%)", type: "in", value: 50 }, { id: "upright", label: "Keep scene upright", type: "chips", options: ["On", "Off"], value: "On" }] } } },
+      { short: "Opacity 80%", say: "Students say the cube is too faint. Set <b>Inactive opacity</b> to <b>80</b> and press Enter.", expect: "in:opacity=80", set: { dialog: { title: "ViewCube Options", rows: [{ id: "size", label: "Size", type: "sel", options: ["Tiny", "Small", "Normal", "Large"], value: "Normal" }, { id: "opacity", label: "Inactive opacity (%)", type: "in", value: 80 }, { id: "upright", label: "Keep scene upright", type: "chips", options: ["On", "Off"], value: "On" }] } } },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null } },
+    ] },
+  sketch: { title: "Sketch and dimension a rectangle", brief: "Start a sketch on the XY plane, draw a centered rectangle, dimension it 4 × 2 and finish.",
+    start: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", tree: T_PART0, view: "planes", file: "Block.ipt" },
+    steps: [
+      { short: "Start 2D Sketch", say: "Start a 2D sketch.", expect: "btn:start2d" },
+      { short: "Pick the XY plane", say: "Click the <b>XY plane</b> to sketch on.", expect: "geo:xyplane", set: { tabs: ["model", "sketch", "inspect", "tools", "manage", "view"], active: "sketch", view: "sk0", tree: T_SK(" (editing)") } },
+      { short: "Rectangle", say: "The Sketch tab opened. Pick the <b>Rectangle</b> tool (we'll use the Two Point Center option).", expect: "btn:rect" },
+      { short: "Click the origin", say: "Click the <b>origin</b> for the rectangle's center.", expect: "geo:origin", set: { view: "sk1" } },
+      { short: "Click the corner", say: "Click to place a corner.", expect: "geo:corner", set: { view: "sk2" } },
+      { short: "Dimension", say: "Now give it exact sizes. Pick the <b>Dimension</b> tool.", expect: "btn:dim" },
+      { short: "Top edge", say: "Click the top edge.", expect: "geo:topedge", set: { dialog: { title: "Edit Dimension", rows: [{ id: "dim", label: "d0", type: "in", value: "3.784" }] } } },
+      { short: "Type 4", say: "Type <b>4</b> and press Enter.", expect: "in:dim=4", set: { dialog: null, view: "sk3" } },
+      { short: "Side edge", say: "Click the right edge.", expect: "geo:sideedge", set: { dialog: { title: "Edit Dimension", rows: [{ id: "dim", label: "d1", type: "in", value: "1.912" }] } } },
+      { short: "Type 2", say: "Type <b>2</b> and press Enter.", expect: "in:dim=2", set: { dialog: null, view: "sk4", status: "Fully Constrained" } },
+      { short: "Finish Sketch", say: "The sketch is fully constrained. Exit the sketch.", expect: "btn:finish", set: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", view: "prof", tree: T_SK(), status: "Ready" } },
+    ] },
+  editsk: { title: "Edit a sketch from the browser", brief: "Change a finished sketch's constraint without starting over.",
+    start: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", tree: T_EX(), view: "block", file: "Block.ipt" },
+    steps: [
+      { short: "Expand and edit Sketch1", say: "In the browser, right-click <b>Sketch1</b> (under Extrusion1) and choose <b>Edit Sketch</b>. On a phone, tap its ⋯ button.", expect: "menu:editsketch", set: { tabs: ["model", "sketch", "inspect", "tools", "manage", "view"], active: "sketch", view: "sk4" } },
+      { short: "Project Geometry", say: "You want a sketch line tied to a model edge. Pick <b>Project Geometry</b>.", expect: "btn:projgeo" },
+      { short: "Make a line construction", say: "Next, turn a helper line into reference geometry so it won't be part of the profile. Pick <b>Construction</b>.", expect: "btn:construction" },
+      { short: "Equal", say: "Two holes in this sketch must always match size. Pick the constraint that does that.", expect: "btn:equal", hint: "Sketch tab → Constrain → Equal (=)." },
+      { short: "Finish Sketch", say: "Exit the sketch so the model updates.", expect: "btn:finish", set: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", view: "block" } },
+    ] },
+  extrude: { title: "Extrude, fillet and add a hole", brief: "Turn the 4 × 2 sketch into a 1 in block, round one edge and add a counterbored hole.",
+    start: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", tree: T_SK(), view: "prof", file: "Block.ipt" },
+    steps: [
+      { short: "Extrude", say: "Make the sketch solid.", expect: "btn:extrude", set: { dialog: { title: "Extrude", rows: [{ id: "prof", label: "Profile", type: "pick", ev: "geo:profile", value: "Select" }, { id: "distance", label: "Distance A", type: "in", value: "0.5" }, { id: "op", label: "Output", type: "chips", options: ["Join", "Cut", "Intersect", "New Solid"], value: "Join" }, { id: "dir", label: "Direction", type: "chips", options: ["Default", "Flipped", "Symmetric", "Asymmetric"], value: "Default" }] } } },
+      { short: "Pick the profile", say: "Click inside the rectangle to choose the profile.", expect: "geo:profile" },
+      { short: "Distance 1", say: "Set <b>Distance A</b> to <b>1</b> and press Enter.", expect: "in:distance=1" },
+      { short: "OK", say: "Output should be Join, direction Default. Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "blockedge", tree: T_EX() } },
+      { short: "Fillet", say: "Round the front top edge.", expect: "btn:fillet", set: { dialog: { title: "Fillet", rows: [{ id: "edges", label: "Edges", type: "pick", ev: "geo:edge", value: "Click to add" }, { id: "radius", label: "Radius", type: "in", value: "0.125" }] } } },
+      { short: "Pick the edge", say: "Click the highlighted edge.", expect: "geo:edge" },
+      { short: "Radius 0.25", say: "Set the radius to <b>0.25</b> and press Enter.", expect: "in:radius=0.25" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "blockpt", tree: T_EX([{ id: "f1", label: "Fillet1", icon: "◜", d: 1, menu: ["editfeat", "suppress"] }, { id: "sk2", label: "Sketch2 (center point)", icon: "✏️", d: 1 }]) } },
+      { short: "Hole", say: "A sketch with a center point is ready on the top face. Start the <b>Hole</b> command.", expect: "btn:hole", set: { dialog: { title: "Hole", rows: [{ id: "pos", label: "Position", type: "pick", ev: "geo:center", value: "Select" }, { id: "type", label: "Type", type: "chips", options: ["Simple", "Clearance", "Tapped", "Taper Tapped"], value: "Simple" }, { id: "seat", label: "Seat", type: "chips", options: ["None", "Counterbore", "Spotface", "Countersink"], value: "None" }, { id: "term", label: "Termination", type: "chips", options: ["Distance", "Through All", "To"], value: "Distance" }] } } },
+      { short: "Pick the center point", say: "Click the center point.", expect: "geo:center" },
+      { short: "Counterbore", say: "A socket head cap screw goes here, sitting below the surface. Pick the right <b>Seat</b>.", expect: "sel:seat=Counterbore", hint: "Cylindrical screw heads sit in a counterbore." },
+      { short: "Through All", say: "The hole goes all the way through. Set <b>Termination</b>.", expect: "sel:term=Through All" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "blockh", tree: T_EX([{ id: "f1", label: "Fillet1", icon: "◜", d: 1, menu: ["editfeat", "suppress"] }, { id: "h1", label: "Hole1", icon: "⭕", d: 1, menu: ["editfeat", "suppress"] }]) } },
+    ] },
+  shell: { title: "Shell a box and pattern it", brief: "Hollow a block into an open-top box, then use a pattern.",
+    start: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", tree: T_EX(), view: "blocktop", file: "Box.ipt" },
+    steps: [
+      { short: "Shell", say: "Make this solid block an open-top box.", expect: "btn:shell", set: { dialog: { title: "Shell", rows: [{ id: "remove", label: "Remove Faces", type: "pick", ev: "geo:topface", value: "Select" }, { id: "thickness", label: "Thickness", type: "in", value: "0.05" }, { id: "dir", label: "Direction", type: "chips", options: ["Inside", "Outside", "Both"], value: "Inside" }] } } },
+      { short: "Remove the top face", say: "Click the top face to remove it.", expect: "geo:topface" },
+      { short: "Thickness 0.1", say: "Walls should be <b>0.1</b> in. Type it and press Enter.", expect: "in:thickness=0.1" },
+      { short: "Keep outside size", say: "The outside dimensions must stay the same. Which direction?", expect: "sel:dir=Inside" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "shelled", tree: T_EX([{ id: "s1", label: "Shell1", icon: "🥡", d: 1, menu: ["editfeat", "suppress"] }]) } },
+      { short: "Circular pattern", say: "Six vent holes must go evenly around a round boss. Which pattern tool?", expect: "btn:circpat" },
+      { short: "Mirror", say: "Then a feature must be copied to the other side of the YZ plane. Which tool?", expect: "btn:mirror" },
+    ] },
+  revolve: { title: "Revolve a shaft and thread it", brief: "Spin a half profile into a stepped shaft and add threads.",
+    start: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", tree: T_SK(), view: "shaftsk", file: "Shaft.ipt" },
+    steps: [
+      { short: "Revolve", say: "Make a round part from the half profile.", expect: "btn:revolve", set: { dialog: { title: "Revolve", rows: [{ id: "prof", label: "Profile", type: "pick", ev: "geo:profile", value: "Select" }, { id: "ax", label: "Axis", type: "pick", ev: "geo:axis", value: "Select" }, { id: "ext", label: "Extents", type: "chips", options: ["Full", "Angle", "To", "Between"], value: "Angle" }] } } },
+      { short: "Profile", say: "Click the profile.", expect: "geo:profile" },
+      { short: "Axis", say: "Click the centerline as the axis.", expect: "geo:axis" },
+      { short: "Full", say: "Make it a full 360° revolve.", expect: "sel:ext=Full" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "shaft", tree: [{ id: "part", label: "Shaft", icon: "🧊" }, { id: "origin", label: "Origin", icon: "📁", d: 1 }, { id: "rv1", label: "Revolution1", icon: "🔄", d: 1, menu: ["editfeat", "suppress"] }, { id: "eop", label: "End of Part", icon: "🛑", d: 1 }] } },
+      { short: "Thread", say: "Add 1/2-13 UNC threads to the large end. Pick the right command (not Hole: the cylinder already exists).", expect: "btn:thread", set: { dialog: { title: "Thread", rows: [{ id: "face", label: "Face", type: "pick", ev: "geo:cylface", value: "Select" }, { id: "full", label: "Full Length", type: "chips", options: ["On", "Off"], value: "On" }, { id: "hand", label: "Direction", type: "chips", options: ["Right Hand", "Left Hand"], value: "Right Hand" }] } } },
+      { short: "Pick the face", say: "Click the large cylinder face.", expect: "geo:cylface" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "shaftt" } },
+    ] },
+  browser: { title: "Suppress, hide and edit in the browser", brief: "Change what the model includes and shows, using only the browser and View tab.",
+    start: { tabs: ["model", "inspect", "tools", "manage", "view"], active: "model", view: "browser", file: "Block.ipt", tree: T_EX([{ id: "f1", label: "Fillet1", icon: "◜", d: 1, menu: ["editfeat", "suppress", "delete"] }, { id: "h1", label: "Hole1", icon: "⭕", d: 1, menu: ["editfeat", "suppress", "delete"] }, { id: "wp1", label: "Work Plane1", icon: "▱", d: 1, menu: ["visibility", "delete"] }]) },
+    steps: [
+      { short: "Suppress Fillet1", say: "A task asks for the volume <b>without</b> the fillet. Turn it off temporarily (don't delete it): right-click <b>Fillet1</b>.", expect: "menu:suppress", set: { view: "nofillet", tree: T_EX([{ id: "f1", label: "Fillet1", icon: "◜", d: 1, cls: "sup", menu: ["unsuppress"] }, { id: "h1", label: "Hole1", icon: "⭕", d: 1, menu: ["editfeat", "suppress", "delete"] }, { id: "wp1", label: "Work Plane1", icon: "▱", d: 1, menu: ["visibility", "delete"] }]) } },
+      { short: "Measure", say: "Now measure. Which tab and tool?", expect: "btn:measure", hint: "Inspect tab → Measure." },
+      { short: "Unsuppress Fillet1", say: "Bring the fillet back with its original settings.", expect: "menu:unsuppress", set: { view: "browser", tree: T_EX([{ id: "f1", label: "Fillet1", icon: "◜", d: 1, menu: ["editfeat", "suppress", "delete"] }, { id: "h1", label: "Hole1", icon: "⭕", d: 1, menu: ["editfeat", "suppress", "delete"] }, { id: "wp1", label: "Work Plane1", icon: "▱", d: 1, menu: ["visibility", "delete"] }]) } },
+      { short: "Hide Work Plane1", say: "Work Plane1 clutters the screen but other features use it. Hide it (don't delete or suppress).", expect: "menu:visibility" },
+      { short: "Object Visibility", say: "Hide <i>all</i> work features in one step instead. Which View tab tool?", expect: "btn:objvis" },
+      { short: "Edit Extrusion1", say: "The block should be 1.5 in thick. That's a feature setting: right-click <b>Extrusion1</b> → Edit Feature.", expect: "menu:editfeat", set: { dialog: { title: "Extrude: Extrusion1", rows: [{ id: "distance", label: "Distance A", type: "in", value: "1" }] } } },
+      { short: "1.5", say: "Type <b>1.5</b> and press Enter.", expect: "in:distance=1.5" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null } },
+    ] },
+  asm: { title: "Build a pin assembly", brief: "Ground the base plate, mate a bracket to it, insert a pin and check degrees of freedom.",
+    start: { tabs: ["assemble", "inspect", "tools", "manage", "view"], active: "assemble", tree: [{ id: "a", label: "Assembly1", icon: "🧩" }, { id: "or", label: "Origin", icon: "📁", d: 1 }], view: "asm0", file: "Pin Assembly.iam" },
+    steps: [
+      { short: "Place", say: "Bring in the first part.", expect: "btn:place", set: { dialog: { title: "Place Component", rows: [{ id: "file", label: "File", type: "chips", options: ["Base Plate.ipt", "Bracket.ipt", "Pin.ipt"], value: "" }], buttons: [["open", "Open"], ["cancel", "Cancel"]] } } },
+      { short: "Base Plate.ipt", say: "Pick <b>Base Plate.ipt</b>.", expect: "sel:file=Base Plate.ipt" },
+      { short: "Open", say: "Click <b>Open</b>.", expect: "dlg:open", set: { dialog: { title: "Placing Base Plate", rows: [{ type: "note", label: "Right-click in the graphics window (or tap ⋯) for placement options." }], buttons: [["menu", "⋯ Right-click menu"]], menu: "placing" } } },
+      { short: "Place Grounded at Origin", say: "The base should be locked in place at the origin. Open the right-click menu.", expect: ["menu:pgo"], hint: "Tap ⋯ Right-click menu, then Place Grounded at Origin.", set: { dialog: null, view: "asm1", tree: [{ id: "a", label: "Pin Assembly", icon: "🧩" }, { id: "or", label: "Origin", icon: "📁", d: 1 }, { id: "bp", label: "Base Plate:1 📌", icon: "🧊", d: 1, menu: ["grounded", "visibility"] }] } },
+      { short: "Place Bracket", say: "Now place <b>Bracket.ipt</b>. Start Place again.", expect: "btn:place", set: { view: "asm1", tree: [{ id: "a", label: "Pin Assembly", icon: "🧩" }, { id: "or", label: "Origin", icon: "📁", d: 1 }, { id: "bp", label: "Base Plate:1 📌", icon: "🧊", d: 1, menu: ["grounded", "visibility"] }], dialog: { title: "Place Component", rows: [{ id: "file", label: "File", type: "chips", options: ["Base Plate.ipt", "Bracket.ipt", "Pin.ipt"], value: "" }], buttons: [["open", "Open"], ["cancel", "Cancel"]] } } },
+      { short: "Bracket.ipt", say: "Pick <b>Bracket.ipt</b>.", expect: "sel:file=Bracket.ipt" },
+      { short: "Open", say: "Click <b>Open</b> (it drops in, floating).", expect: "dlg:open", set: { dialog: null, view: "asm2", tree: [{ id: "a", label: "Pin Assembly", icon: "🧩" }, { id: "or", label: "Origin", icon: "📁", d: 1 }, { id: "bp", label: "Base Plate:1 📌", icon: "🧊", d: 1 }, { id: "br", label: "Bracket:1", icon: "🧊", d: 1 }] } },
+      { short: "Constrain", say: "Position the bracket. Open the constraint dialog.", expect: "btn:constrain", set: { dialog: { title: "Place Constraint", rows: [{ id: "type", label: "Type", type: "chips", options: ["Mate", "Angle", "Tangent", "Insert", "Symmetry"], value: "Mate" }, { id: "sol", label: "Solution", type: "chips", options: ["Mate", "Flush"], value: "Mate" }, { id: "offset", label: "Offset", type: "in", value: "0" }] } } },
+      { short: "Bottom of bracket", say: "The bracket's bottom face presses down onto the plate. Type is Mate. Click the bracket's face.", expect: "geo:bracketface" },
+      { short: "Top of plate", say: "Now click the plate's top face.", expect: "geo:platetop" },
+      { short: "OK", say: "Faces facing each other with no gap: Mate, offset 0. Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "asm3", tree: [{ id: "a", label: "Pin Assembly", icon: "🧩" }, { id: "or", label: "Origin", icon: "📁", d: 1 }, { id: "bp", label: "Base Plate:1 📌", icon: "🧊", d: 1 }, { id: "br", label: "Bracket:1", icon: "🧊", d: 1 }, { id: "pin", label: "Pin:1", icon: "🧊", d: 1 }] } },
+      { short: "Constrain again", say: "The pin goes into the bracket's hole with its head against the face. Open Constrain again.", expect: "btn:constrain", set: { dialog: { title: "Place Constraint", rows: [{ id: "type", label: "Type", type: "chips", options: ["Mate", "Angle", "Tangent", "Insert", "Symmetry"], value: "Mate" }, { id: "offset", label: "Offset", type: "in", value: "0" }] } } },
+      { short: "Insert type", say: "Pick the type that aligns axes and seats the edges in one step.", expect: "sel:type=Insert" },
+      { short: "Pin edge", say: "Click the circular edge under the pin's head.", expect: "geo:pinedge" },
+      { short: "Hole edge", say: "Click the hole's circular edge.", expect: "geo:holeedge" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "asm4" } },
+      { short: "Degrees of Freedom", say: "Check what motion is left. Which View tab tool?", expect: "btn:dof", set: { view: "asmdof" } },
+    ] },
+  pres: { title: "Explode it in a presentation", brief: "Insert the assembly, tweak the pin out and save a snapshot view.",
+    start: { tabs: ["present", "view", "tools"], active: "present", tree: [{ id: "p", label: "Presentation1", icon: "🎞" }], view: "empty", file: "Pin Assembly.ipn" },
+    steps: [
+      { short: "Insert Model", say: "Bring the assembly into the presentation.", expect: "btn:insertmodel", set: { dialog: { title: "Insert", rows: [{ id: "file", label: "File", type: "chips", options: ["Pin Assembly.iam", "Pin.ipt", "Block.idw"], value: "" }], buttons: [["open", "Open"], ["cancel", "Cancel"]] } } },
+      { short: "Pick the assembly", say: "Pick the assembly file.", expect: "sel:file=Pin Assembly.iam" },
+      { short: "Open", say: "Click <b>Open</b>.", expect: "dlg:open", set: { dialog: null, view: "pres0", tree: [{ id: "p", label: "Presentation1", icon: "🎞" }, { id: "sb", label: "Storyboard1", icon: "🎬", d: 1 }, { id: "sc", label: "Scene1: Pin Assembly.iam", icon: "🧩", d: 1 }] } },
+      { short: "Tweak Components", say: "Move the pin out to explode the view.", expect: "btn:tweak", set: { dialog: { title: "Tweak Component", rows: [{ id: "comp", label: "Components", type: "pick", ev: "geo:pin", value: "Select" }, { id: "distance", label: "Distance", type: "in", value: "0" }, { id: "trail", label: "Trails", type: "chips", options: ["All", "None"], value: "All" }] } } },
+      { short: "Pick the pin", say: "Click the pin.", expect: "geo:pin" },
+      { short: "Distance 2.5", say: "Pull it out <b>2.5</b> in. Type it and press Enter.", expect: "in:distance=2.5" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "pres1" } },
+      { short: "New Snapshot View", say: "Save this exploded state so a drawing can use it.", expect: "btn:snapshot" },
+    ] },
+  draw: { title: "Make a part drawing", brief: "Place a front view, project a top view, add a hole note and a center mark.",
+    start: { tabs: ["placeviews", "annotate", "tools", "manage", "view"], active: "placeviews", tree: [{ id: "d", label: "Drawing1", icon: "📐" }, { id: "res", label: "Drawing Resources", icon: "📁", d: 1 }, { id: "s1", label: "Sheet:1", icon: "📃", d: 1, menu: ["editsheet", "newsheetm"] }], view: "sheet", file: "MB-210.idw" },
+    steps: [
+      { short: "Base view", say: "Place the first view of the model.", expect: "btn:base", set: { dialog: { title: "Drawing View", rows: [{ id: "file", label: "File", type: "sel", options: ["", "MB-210.ipt", "Pin Assembly.iam", "Pin Assembly.ipn"], value: "" }, { id: "orient", label: "Orientation", type: "chips", options: ["Front", "Top", "Right", "Iso"], value: "Front" }, { id: "scale", label: "Scale", type: "in", value: "1:1" }, { id: "style", label: "Style", type: "chips", options: ["Hidden Line", "Hidden Line Removed", "Shaded"], value: "Hidden Line" }] } } },
+      { short: "Pick MB-210.ipt", say: "Choose the part <b>MB-210.ipt</b> in the File list.", expect: "sel:file=MB-210.ipt" },
+      { short: "Scale 1:2", say: "The sheet is small: make the view half size. Type the scale and press Enter.", expect: "in:scale=1:2" },
+      { short: "OK", say: "Orientation Front, style Hidden Line. Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "dv1", tree: [{ id: "d", label: "MB-210.idw", icon: "📐" }, { id: "res", label: "Drawing Resources", icon: "📁", d: 1 }, { id: "s1", label: "Sheet:1", icon: "📃", d: 1 }, { id: "v1", label: "VIEW1: MB-210.ipt", icon: "🖼", d: 2, menu: ["retrieve_m", "delete"] }] } },
+      { short: "Projected", say: "Add a top view lined up with the front view.", expect: "btn:projected" },
+      { short: "Pick the parent view", say: "Click the front view.", expect: "geo:baseview", set: { view: "dv1b" } },
+      { short: "Click above", say: "Move up and click to place a top view.", expect: "geo:above", set: { view: "dv2", dialog: { title: "Projected View", rows: [{ type: "note", label: "Right-click (or tap the button) and choose Create." }], buttons: [["menu", "⋯ Right-click menu"]], menu: "proj" } } },
+      { short: "Create", say: "Finish the projected view from the right-click menu.", expect: "menu:pcreate", set: { dialog: null, view: "dv3", active: "annotate" } },
+      { short: "Hole and Thread note", say: "Now annotate. Add a callout that reads the hole's size from the model.", expect: "btn:holethread" },
+      { short: "Click the hole", say: "Click the hole in the top view.", expect: "geo:hole", set: { view: "dv4" } },
+      { short: "Center Mark", say: "Mark the hole's center.", expect: "btn:centermark" },
+      { short: "Click the hole", say: "Click the hole.", expect: "geo:hole", set: { view: "dv5" } },
+    ] },
+  asmdraw: { title: "Assembly drawing with balloons", brief: "Add a size C sheet, place the exploded view, balloon it and add a parts list.",
+    start: { tabs: ["placeviews", "annotate", "tools", "manage", "view"], active: "placeviews", tree: [{ id: "d", label: "PinAssy.idw", icon: "📐" }, { id: "res", label: "Drawing Resources", icon: "📁", d: 1 }, { id: "s1", label: "Sheet:1", icon: "📃", d: 1, menu: ["editsheet", "newsheetm"] }], view: "sheet", file: "PinAssy.idw" },
+    steps: [
+      { short: "New Sheet", say: "Add a second sheet.", expect: ["btn:newsheet", "menu:newsheetm"], set: { tree: [{ id: "d", label: "PinAssy.idw", icon: "📐" }, { id: "res", label: "Drawing Resources", icon: "📁", d: 1 }, { id: "s1", label: "Sheet:1", icon: "📃", d: 1 }, { id: "s2", label: "Sheet:2", icon: "📃", d: 1, menu: ["editsheet", "delete"] }], view: "asheet" } },
+      { short: "Edit Sheet", say: "Make Sheet:2 size C. Right-click <b>Sheet:2</b> in the browser.", expect: "menu:editsheet", set: { dialog: { title: "Edit Sheet", rows: [{ id: "size", label: "Size", type: "sel", options: ["A", "B", "C", "D"], value: "B" }, { id: "orient", label: "Orientation", type: "chips", options: ["Landscape", "Portrait"], value: "Landscape" }] } } },
+      { short: "Size C", say: "Choose <b>C</b>.", expect: "sel:size=C" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null } },
+      { short: "Base view", say: "Place a view.", expect: "btn:base", set: { dialog: { title: "Drawing View", rows: [{ id: "file", label: "File", type: "sel", options: ["", "MB-210.ipt", "Pin Assembly.iam", "Pin Assembly.ipn"], value: "" }, { id: "orient", label: "Orientation", type: "chips", options: ["Front", "Top", "Right", "Iso"], value: "Front" }] } } },
+      { short: "Exploded source", say: "The view must show the parts exploded. Which file?", expect: "sel:file=Pin Assembly.ipn", hint: "Exploded states live in the presentation (.ipn)." },
+      { short: "Iso", say: "Make it an isometric view.", expect: "sel:orient=Iso" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "aview", active: "annotate" } },
+      { short: "Auto Balloon", say: "Balloon every part in one step.", expect: "btn:autoballoon" },
+      { short: "Pick the view", say: "Click the view.", expect: "geo:aview", set: { view: "aballoon" } },
+      { short: "Parts List", say: "Add the table of parts.", expect: "btn:partslist" },
+      { short: "Place it", say: "Click the outlined spot to place it.", expect: "geo:place", set: { view: "aplist" } },
+    ] },
+};
+// projected/place dialogs open the right-click menu with a button
+APP.dlgMenu = { "dlg:menu": true };
+
+// ---------- units ----------
+const UNITS = [
+  { id: "u1", num: 1, icon: "🧭", title: "Interface and Files", blurb: "File types, templates, the ViewCube and navigation.", badge: { icon: "🧭", name: "Navigator" }, missions: ["newpart", "vcset"],
+    hunt: ["file", "new", "open", "projects", "zoomall", "orbit", "pan", "lookat", "vstyle", "ui", "appopt", "docset", "qsave", "qundo", "qreturn"],
+    lesson: [["p", "Inventor is organized by <b>environments</b>. A part (.ipt) shows the 3D Model tab; an assembly (.iam) shows Assemble; a drawing (.idw/.dwg) shows Place Views and Annotate; a presentation (.ipn) shows Presentation. The ribbon changes to match."],
+      ["table", { head: ["File", "Is"], rows: [[".ipt", "Part"], [".iam", "Assembly"], [".idw / .dwg", "Drawing"], [".ipn", "Presentation"], [".ipj", "Project (search paths)"]] }],
+      ["tip", "<b>Templates set units.</b> Standard (in).ipt measures in inches; Standard (mm).ipt in millimeters. Wrong template = every answer off by 25.4."],
+      ["h", "The ViewCube"], ["p", "Click a <b>face</b> for a straight-on view, a <b>corner</b> for a three-face view, the <b>house</b> for Home. Right-click it for Set Current View as Home or Front, Reset Front and Options."],
+      ["btns", ["file", "zoomall", "orbit", "pan", "lookat", "ui", "qreturn"]], ["mission", "newpart"], ["mission", "vcset"]],
+    quiz: [
+      { q: "Which template should a 1-part design measured in inches start from?", opts: ["Standard (in).ipt", "Standard (mm).ipt", "Standard (in).iam", "Standard (in).idw"], a: 0, why: "Parts are .ipt; (in) sets inch units." },
+      { q: "Where is Zoom All?", opts: ["View tab → Navigate", "3D Model tab → Modify", "Tools tab → Options", "Sketch tab → Format"], a: 0, why: "Navigation tools are on the View tab (and the navigation bar)." },
+      { q: "How do you redefine which side the ViewCube calls Front?", opts: ["Right-click the ViewCube → Set Current View as Front", "Rotate the sketch", "Edit the origin planes", "Change the template"], a: 0, why: "It's in the ViewCube's menu." },
+      { q: "Which file is the project file?", opts: [".ipj", ".ipn", ".iam", ".dwg"], a: 0, why: "Projects tell Inventor where files live." },
+      { q: "Where do you hide the ViewCube?", opts: ["View tab → Windows → User Interface", "ViewCube → Reset Front", "Manage tab → Styles", "Inspect tab"], a: 0, why: "User Interface toggles the ViewCube and other UI." }] },
+  { id: "u2", num: 2, icon: "✏️", title: "Sketching", blurb: "Sketch tools, dimensions, constraints and projected geometry.", badge: { icon: "✏️", name: "Sketcher" }, missions: ["sketch", "editsk"],
+    hunt: ["start2d", "line", "circle", "arc", "rect", "sfillet", "polygon", "slot", "spoint", "projgeo", "trim", "extend", "offset", "smirror", "dim", "coincident", "concentric", "fix", "parallel", "perpendicular", "horizontal", "vertical", "tangent", "equal", "symmetric", "construction", "centerline", "finish"],
+    lesson: [["p", "Click <b>Start 2D Sketch</b> (3D Model tab) and pick a plane or flat face. The orange <b>Sketch</b> tab appears with Create, Modify, Pattern, Constrain, Format and Exit panels."],
+      ["btns", ["start2d", "line", "rect", "circle", "projgeo", "trim", "offset", "dim", "equal", "concentric", "construction", "centerline", "finish"]],
+      ["tip", "<b>Fully constrained</b> sketches show it in the status bar. Use geometric constraints for shape and the Dimension tool for size."],
+      ["mission", "sketch"], ["mission", "editsk"]],
+    quiz: [
+      { q: "Which single tool adds lengths, diameters and angles?", opts: ["Dimension", "Measure", "Fix", "Driven Dimension"], a: 0, why: "Dimension does all sketch dimensions." },
+      { q: "Two circles must share one center. Which constraint?", opts: ["Concentric", "Coincident", "Equal", "Tangent"], a: 0, why: "Concentric = same center." },
+      { q: "Which tool links a model edge into the current sketch?", opts: ["Project Geometry", "Offset", "Copy", "Construction"], a: 0, why: "Projected geometry stays associative." },
+      { q: "Which Format tool makes a line usable as a revolve axis and gives diameter dimensions?", opts: ["Centerline", "Construction", "Driven Dimension", "Fix"], a: 0, why: "Centerlines do both." },
+      { q: "How do you leave a sketch?", opts: ["Finish Sketch on the Sketch tab", "Close the file", "Click Extrude", "Press Delete"], a: 0, why: "Finish Sketch (or Return) exits." }] },
+  { id: "u3", num: 3, icon: "🧊", title: "Part Features", blurb: "Extrude, revolve, holes, fillets, shell, patterns and threads.", badge: { icon: "🧊", name: "Modeler" }, missions: ["extrude", "shell", "revolve"],
+    hunt: ["extrude", "revolve", "loft", "sweep", "rib", "coil", "emboss", "hole", "fillet", "chamfer", "shell", "draft", "thread", "split", "combine", "wplane", "waxis", "wpoint", "rectpat", "circpat", "mirror"],
+    lesson: [["p", "Features live on the <b>3D Model</b> tab. <b>Create</b> panel features (Extrude, Revolve…) need a sketch. <b>Modify</b> panel features (Hole, Fillet, Chamfer, Shell, Thread) are placed on existing geometry."],
+      ["btns", ["extrude", "revolve", "hole", "fillet", "chamfer", "shell", "thread", "rectpat", "circpat", "mirror"]],
+      ["table", { head: ["Dialog setting", "Choices"], rows: [["Extrude Output", "Join, Cut, Intersect, New Solid"], ["Extrude Direction", "Default, Flipped, Symmetric, Asymmetric"], ["Hole Type", "Simple, Clearance, Tapped, Taper Tapped"], ["Hole Seat", "None, Counterbore, Spotface, Countersink"], ["Shell Direction", "Inside, Outside, Both"], ["Revolve Extents", "Full, Angle, To, Between"]] }],
+      ["mission", "extrude"], ["mission", "shell"], ["mission", "revolve"]],
+    quiz: [
+      { q: "A socket head cap screw sits below the surface. Which hole seat?", opts: ["Counterbore", "Countersink", "Spotface", "None"], a: 0, why: "Cylindrical heads use counterbores." },
+      { q: "Shell Inside keeps…", opts: ["The outside size the same", "The inside size the same", "Both sizes", "Neither"], a: 0, why: "Walls grow inward." },
+      { q: "Threads on an existing shaft use…", opts: ["Thread", "Hole → Tapped", "Coil", "Emboss"], a: 0, why: "Thread works on existing cylinders." },
+      { q: "Which panel holds Fillet and Shell?", opts: ["Modify", "Create", "Work Features", "Pattern"], a: 0, why: "Placed features are in Modify." },
+      { q: "Six holes evenly around a flange?", opts: ["Circular pattern, count 6, 360°", "Rectangular pattern, count 6", "Mirror", "Circular pattern, count 5"], a: 0, why: "Count includes the original." }] },
+  { id: "u4", num: 4, icon: "🌳", title: "Browser Editing", blurb: "Suppress, hide, edit features and sketches from the browser.", badge: { icon: "🌳", name: "Tree Surgeon" }, missions: ["browser"],
+    hunt: ["objvis", "measure", "params", "qupdate", "cog", "interference"],
+    lesson: [["p", "The model browser lists features in the order they were built. Right-click (or tap ⋯ in this course) for <b>Edit Sketch</b>, <b>Edit Feature</b>, <b>Suppress Features</b>, <b>Unsuppress Features</b> and <b>Visibility</b>."],
+      ["warn", "<b>Suppress</b> changes geometry (mass and volume change). <b>Visibility</b> only hides it on screen."],
+      ["btns", ["objvis", "measure", "params"]], ["mission", "browser"]],
+    quiz: [
+      { q: "Which one changes the part's mass?", opts: ["Suppressing a feature", "Hiding a sketch", "Hiding a work plane", "Object Visibility"], a: 0, why: "Visibility is display only." },
+      { q: "To change extrude depth, you…", opts: ["Edit Feature", "Edit Sketch", "Suppress", "Use Visibility"], a: 0, why: "Depth is a feature setting." },
+      { q: "To change a profile size, you…", opts: ["Edit Sketch", "Edit Feature", "Unsuppress", "Use Measure"], a: 0, why: "Profile sizes are in the sketch." },
+      { q: "Which View tab tool hides all work planes at once?", opts: ["Object Visibility", "Visual Style", "Clean Screen", "Look At"], a: 0, why: "Object Visibility toggles categories." },
+      { q: "A suppressed feature looks…", opts: ["Grayed out in the browser", "Red", "Bold", "Missing from the list"], a: 0, why: "Suppressed features gray out." }] },
+  { id: "u5", num: 5, icon: "🧩", title: "Assemblies and Presentations", blurb: "Place, ground, constrain, check DOF and explode.", badge: { icon: "🧩", name: "Assembler" }, missions: ["asm", "pres"],
+    hunt: ["place", "acreate", "apattern", "freemove", "freerotate", "constrain", "joint", "assemble", "dof", "interference", "insertmodel", "tweak", "snapshot", "storyboard", "pubvideo"],
+    lesson: [["p", "On the <b>Assemble</b> tab, <b>Place</b> brings in parts. Right-click while placing the first one for <b>Place Grounded at Origin</b>. <b>Constrain</b> opens Mate (with Mate/Flush solutions), Angle, Tangent, Insert and Symmetry."],
+      ["table", { head: ["Constraint", "Removes", "Leaves"], rows: [["Mate face-face", "3 DOF", "2 slides, 1 spin"], ["Mate axis-axis", "4 DOF", "Slide and spin on the axis"], ["Insert", "5 DOF", "Spin around the axis"], ["Grounded", "All 6", "Nothing"]] }],
+      ["btns", ["place", "constrain", "freemove", "dof", "insertmodel", "tweak", "snapshot"]], ["mission", "asm"], ["mission", "pres"]],
+    quiz: [
+      { q: "The fastest constraint for a bolt in a hole?", opts: ["Insert", "Mate", "Flush", "Tangent"], a: 0, why: "Insert aligns and seats in one step." },
+      { q: "Where's Degrees of Freedom?", opts: ["View tab", "Assemble tab", "Inspect tab", "Tools tab"], a: 0, why: "View → Visibility → Degrees of Freedom." },
+      { q: "How should the first part be placed?", opts: ["Place Grounded at Origin", "Place and Flush to origin", "Place and suppress", "Create"], a: 0, why: "Grounded at origin locks the base." },
+      { q: "Tweaking a part in a presentation changes the assembly?", opts: ["No", "Yes", "Only if saved", "Only for grounded parts"], a: 0, why: "Presentations are separate." },
+      { q: "Which saves an exploded state for drawings?", opts: ["New Snapshot View", "Storyboard", "Publish Raster", "Tweak"], a: 0, why: "Snapshots are used by drawing views." }] },
+  { id: "u6", num: 6, icon: "📐", title: "Drawings", blurb: "Sheets, views, annotations, balloons and parts lists.", badge: { icon: "📐", name: "Drafter" }, missions: ["draw", "asmdraw"],
+    hunt: ["base", "projected", "auxiliary", "section", "detail", "brk", "breakout", "newsheet", "ddim", "baseline", "ordinate", "retrieve", "holethread", "dtext", "leadertext", "centermark", "dcenterline", "surface", "fcf", "datum", "partslist", "balloon", "autoballoon", "revtable"],
+    lesson: [["p", "Drawings use two tabs: <b>Place Views</b> (Base, Projected, Auxiliary, Section, Detail, New Sheet) and <b>Annotate</b> (dimensions, hole notes, symbols, balloons, parts lists). Right-click a sheet in the browser for <b>Edit Sheet</b>; title blocks are in <b>Drawing Resources</b>."],
+      ["btns", ["base", "projected", "section", "detail", "newsheet", "ddim", "retrieve", "holethread", "centermark", "autoballoon", "partslist"]],
+      ["tip", "For an exploded assembly drawing, base the view on the <b>presentation (.ipn)</b>, not the assembly."],
+      ["mission", "draw"], ["mission", "asmdraw"]],
+    quiz: [
+      { q: "Which command places the first view?", opts: ["Base", "Projected", "Detail", "Section"], a: 0, why: "Base starts every drawing." },
+      { q: "Exploded view source file?", opts: [".ipn", ".iam", ".ipt", ".ipj"], a: 0, why: "Presentations hold exploded snapshots." },
+      { q: "Callout for a hole's size from the model?", opts: ["Hole and Thread", "Leader Text", "Text", "Datum"], a: 0, why: "It reads the hole feature." },
+      { q: "Many balloons at once?", opts: ["Auto Balloon", "Balloon", "Parts List", "Leader Text"], a: 0, why: "Auto Balloon does many." },
+      { q: "Change a sheet to size C?", opts: ["Right-click the sheet → Edit Sheet", "New Sheet", "Base view → Scale", "Styles Editor"], a: 0, why: "Edit Sheet sets size." }] },
+];
+APP.teacher = `<p>CAD Quest teaches where Inventor's buttons are and the order to use them, in a look-alike Inventor window. It's practice for the real program, not a replacement: students should repeat each mission in Inventor itself.</p>
+<h3>How it fits</h3><ul><li><b>Units 1–6</b> follow the Autodesk Certified User: Inventor domains: interface, sketching, part modeling, browser editing, assemblies and drawings.</li><li><b>Missions</b> are step-by-step clicks. Wrong clicks explain what the clicked button actually does; after two wrong tries the step shows exactly where the right button is.</li><li><b>Button Hunt</b> is a 60-second race to find buttons by name or by description. Great as a warm-up.</li><li><b>Progress</b>: students copy a text report from My progress and paste it into your LMS.</li></ul>
+<h3>Suggested pacing</h3><ol><li>Unit 1 + Unit 2 in a day, then repeat the sketch in Inventor.</li><li>Unit 3 over two days with real modeling between missions.</li><li>Units 4–6, one per day, each followed by the same task in Inventor.</li><li>Use the Inventor CAD Gap Finder to find what each student still misses.</li></ol>
+<h3>Accuracy notes</h3><ul><li>Tab, panel and button names follow recent Inventor releases. Some layouts differ slightly by version, and some buttons are drop-downs in Inventor (like the rectangle and circle types).</li><li>Icons are simple stand-ins, not Autodesk artwork.</li><li>The simulator checks clicks and typed values; it doesn't model real geometry.</li></ul>`;
+
+// ============================================================
+//  QUEST SIM ENGINE — practice clicking a real program's buttons
+//  Data comes from APP, UNITS and MISSIONS (see the data file).
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna"; // passcode lock for the Teacher Guide (change it from inside the guide)
+const LS_KEY = APP.key + ".v1", T_KEY = APP.key + ".teacher";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function toast(msg) { const t = $("#toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+function confetti() { const c = document.createElement("div"); c.className = "confetti"; const cols = ["#e8a33d", "#1f8a52", "#2c5282", "#c2412d", "#7b5ea7"]; for (let i = 0; i < 60; i++) { const s = document.createElement("i"); s.style.left = Math.random() * 100 + "%"; s.style.background = cols[i % 5]; s.style.animationDelay = Math.random() * .6 + "s"; c.appendChild(s); } document.body.appendChild(c); setTimeout(() => c.remove(), 2800); }
+
+// ---------- button catalog ----------
+const BTN = {};
+Object.entries(APP.tabs).forEach(([tid, t]) => t.groups.forEach((g) => g.b.forEach(([id, label, icon, big]) => { BTN[id] = { id, label, icon, big, tab: tid, tabLabel: t.label, group: g.label, tip: (APP.tips && APP.tips[id]) || "" }; })));
+if (APP.fileTab) BTN[APP.fileTab.id] = { id: APP.fileTab.id, label: APP.fileTab.label, icon: "🗂", tab: "qat", tabLabel: "File tab", group: "File", tip: (APP.tips && APP.tips[APP.fileTab.id]) || "" };
+(APP.qat || []).forEach(([id, label, icon]) => { if (!BTN[id]) BTN[id] = { id, label, icon, tab: "qat", tabLabel: "Quick Access Toolbar", group: "Quick Access", tip: (APP.tips && APP.tips[id]) || "" }; });
+(APP.paneltools || []).forEach(([id, label, icon]) => { if (!BTN[id]) BTN[id] = { id, label, icon, tab: "panel", tabLabel: APP.panelName || "Manager", group: "toolbar", tip: (APP.tips && APP.tips[id]) || "" }; });
+(APP.extraBtns || []).forEach(([id, label, icon]) => { BTN[id] = { id, label, icon, tab: "dlg", tabLabel: "dialog", group: "dialog", tip: (APP.tips && APP.tips[id]) || "" }; });
+const where = (id) => { const b = BTN[id]; if (!b) return ""; if (id === (APP.fileTab || {}).id) return "the blue File tab at the far left"; if (b.tab === "qat") return "on the Quick Access Toolbar"; if (b.tab === "dlg") return "in the open dialog"; if (b.tab === "panel") return `on the ${b.tabLabel} toolbar`; return `on the <b>${b.tabLabel}</b> tab, <b>${b.group}</b> panel`; };
+
+// ---------- saved progress ----------
+function load() { try { return Object.assign({ name: "", xp: 0, missions: {}, quiz: {}, hunt: 0, huntHard: 0 }, JSON.parse(localStorage.getItem(LS_KEY) || "{}")); } catch (e) { return { name: "", xp: 0, missions: {}, quiz: {}, hunt: 0, huntHard: 0 }; } }
+let S = load();
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} renderXP(); }
+const RANKS = APP.ranks || [[0, "Trainee"], [150, "Operator"], [400, "Technician"], [800, "Programmer"], [1300, "Lead"], [2000, "Expert"]];
+const rank = () => RANKS.filter(([x]) => S.xp >= x).pop()[1];
+function renderXP() { $("#xp").textContent = `⭐ ${S.xp} XP · ${rank()}`; }
+const unitDone = (u) => (u.missions || []).every((m) => S.missions[m]) && (!u.quiz || (S.quiz[u.id] || 0) >= 0.8);
+
+// ---------- simulator ----------
+let SIM = null; // current mission state
+const clone = (o) => JSON.parse(JSON.stringify(o));
+function startMission(mid, host) {
+  const m = MISSIONS[mid];
+  SIM = { mid, host, i: 0, wrong: 0, stepWrong: 0, st: Object.assign({ tabs: Object.keys(APP.tabs).filter((t) => !APP.tabs[t].ctx), active: Object.keys(APP.tabs)[0], tree: [], view: "empty", dialog: null, menu: null, ptab: null, status: "" }, clone(m.start || {})), done: false, fb: "", fbc: "", hint: false };
+  drawSim();
+}
+function stepOf() { return MISSIONS[SIM.mid].steps[SIM.i]; }
+function matches(exp, ev) {
+  const list = Array.isArray(exp) ? exp : [exp];
+  return list.some((x) => {
+    if (x === ev) return true;
+    const m1 = /^(in|sel):([\w-]+)=(.*)$/.exec(x), m2 = /^(in|sel):([\w-]+)=(.*)$/.exec(ev);
+    if (m1 && m2 && m1[1] === m2[1] && m1[2] === m2[2]) { const a = m1[3].trim() === "" ? NaN : Number(m1[3]), b = m2[3].trim() === "" ? NaN : Number(m2[3]); if (!isNaN(a) && !isNaN(b)) return Math.abs(a - b) < 1e-6; return m1[3].trim().toLowerCase() === m2[3].trim().toLowerCase(); }
+    return false;
+  });
+}
+function evLabel(ev) {
+  const [k, rest] = [ev.split(":")[0], ev.slice(ev.indexOf(":") + 1)];
+  if (k === "btn") return BTN[rest] ? BTN[rest].label : rest;
+  if (k === "menu") return (APP.menus && APP.menus[rest]) || rest;
+  if (k === "tab") return (APP.tabs[rest] || {}).label + " tab";
+  if (k === "dlg") return rest.toUpperCase();
+  if (k === "page") return `the ${rest} page`;
+  if (k === "vc") return `ViewCube ${rest}`;
+  return rest.replace(/[-_]/g, " ");
+}
+function expectHelp(exp) {
+  const x = Array.isArray(exp) ? exp[0] : exp, [k, rest] = [x.split(":")[0], x.slice(x.indexOf(":") + 1)];
+  if (k === "btn") return `You need <b>${esc(BTN[rest].label)}</b>, ${where(rest)}.`;
+  if (k === "menu") return `Right-click the item (or tap its ⋯ button) and choose <b>${esc(APP.menus[rest] || rest)}</b>.`;
+  if (k === "tab") return `Click the <b>${esc(APP.tabs[rest].label)}</b> tab.`;
+  if (k === "in" || k === "sel") return `Set <b>${esc(rest.split("=")[0])}</b> to <b>${esc(rest.split("=")[1])}</b> in the panel, then press Enter.`;
+  return "Read the instruction again and look closely at the screen.";
+}
+function fire(ev) {
+  if (!SIM) return;
+  if (ev.startsWith("tab:")) { SIM.st.active = ev.slice(4); SIM.st.menu = null; }
+  if (ev.startsWith("ptab:")) { SIM.st.ptab = ev.slice(5); }
+  if (SIM.done) { drawSim(); return; }
+  const step = stepOf();
+  if (matches(step.expect, ev)) {
+    if (step.set) Object.entries(clone(step.set)).forEach(([k, v]) => { SIM.st[k] = v; });
+    SIM.st.menu = null; SIM.i++; SIM.stepWrong = 0; SIM.hint = false;
+    SIM.fb = "✔ " + (step.ok || "Right."); SIM.fbc = "ok";
+    if (SIM.i >= MISSIONS[SIM.mid].steps.length) finishMission();
+    drawSim(); return;
+  }
+  if (ev.startsWith("tab:") || ev.startsWith("ptab:") || ev.startsWith("tree:") || ev === "noop") { drawSim(); return; }
+  if (ev.startsWith("in:") || ev.startsWith("sel:")) { const expIn = [].concat(step.expect).some((x) => x.startsWith(ev.split("=")[0])); if (!expIn) { drawSim(); return; } }
+  SIM.wrong++; SIM.stepWrong++; SIM.st.menu = null;
+  const b = ev.startsWith("btn:") ? BTN[ev.slice(4)] : null;
+  SIM.fb = `✖ That was <b>${esc(evLabel(ev))}</b>${b && b.tip ? ": " + esc(b.tip.replace(/\.$/, "")) : ""}.` + (SIM.stepWrong >= 2 ? " " + expectHelp(step.expect) : " Try again.");
+  SIM.fbc = "bad";
+  if (b) flash(ev.slice(4));
+  drawSim();
+}
+function flash(id) { setTimeout(() => { const el = $(`.rb[data-b="${id}"]`, SIM && SIM.host); if (el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 600); } }, 0); }
+function finishMission() {
+  SIM.done = true; const first = !S.missions[SIM.mid];
+  if (first) { S.missions[SIM.mid] = true; S.xp += 40; save(); }
+  SIM.fb = first ? "Mission complete! +40 XP" : "Mission complete (again)."; SIM.fbc = "ok";
+  confetti(); checkBadges();
+}
+function checkBadges() { UNITS.forEach((u) => { if (unitDone(u) && !S["badge_" + u.id]) { S["badge_" + u.id] = 1; S.xp += 60; save(); setTimeout(() => toast(`${u.badge.icon} Badge earned: <b>${esc(u.badge.name)}</b> (+60 XP)`), 900); } }); }
+
+function ribbonHTML(st, huntMode) {
+  const tabs = huntMode ? Object.keys(APP.tabs).filter((t) => !APP.tabs[t].hideInHunt) : st.tabs;
+  const act = APP.tabs[st.active] && tabs.includes(st.active) ? st.active : tabs[0];
+  return `<div class="tabs" role="tablist">${APP.fileTab ? `<button class="filetab" data-ev="btn:${APP.fileTab.id}">${esc(APP.fileTab.label)}</button>` : ""}${tabs.map((t) => `<button class="${t === act ? "on" : ""} ${APP.tabs[t].ctx ? "ctx" : ""}" data-ev="tab:${t}" role="tab">${esc(APP.tabs[t].label)}</button>`).join("")}</div>
+  <div class="ribbon">${APP.tabs[act].groups.map((g) => `<div class="grp"><div class="gb">${g.b.map(([id, label, icon, big]) => `<button class="rb ${big ? "big" : ""} ${SIM && SIM.hint && [].concat(stepOf() ? stepOf().expect : []).includes("btn:" + id) ? "hint" : ""}" data-ev="btn:${id}" data-b="${id}" title="${esc(label)}${BTN[id].tip ? " — " + esc(BTN[id].tip) : ""}"><span class="ri">${icon}</span><span>${esc(label)}</span></button>`).join("")}</div><div class="gl">${esc(g.label)}</div></div>`).join("")}</div>`;
+}
+function dialogHTML(d) {
+  if (!d) return "";
+  const fields = (d.rows || []).map((r) => {
+    if (r.type === "sel") return `<div class="fr"><label>${esc(r.label)}</label><select data-in="${r.id}" data-kind="sel">${r.options.map((o) => `<option ${o === r.value ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+    if (r.type === "chips") return `<div class="fr full"><label>${esc(r.label)}</label><div class="chips">${r.options.map((o) => `<button data-ev="sel:${r.id}=${esc(o)}" class="${o === r.value ? "on" : ""}">${esc(o)}</button>`).join("")}</div></div>`;
+    if (r.type === "note") return `<div class="fr full small muted">${r.label}</div>`;
+    if (r.type === "pick") return `<div class="fr"><label>${esc(r.label)}</label><button class="btn sm" data-ev="${r.ev}">${esc(r.value || "Select")}</button></div>`;
+    return `<div class="fr"><label>${esc(r.label)}</label><input data-in="${r.id}" data-kind="in" value="${esc(r.value == null ? "" : r.value)}" inputmode="decimal"></div>`;
+  }).join("");
+  return `<div class="dlg ${d.pages ? "wide" : ""}"><div class="dh"><span>${esc(d.title)}</span><span>✕</span></div><div class="dbody">${d.pages ? `<div class="pages">${d.pages.map((p) => `<button data-ev="page:${p.replace(/\W+/g, "_").toLowerCase()}" class="${p === d.page ? "on" : ""}">${esc(p)}</button>`).join("")}</div>` : ""}<div class="fields">${fields || ""}</div></div><div class="df">${(d.buttons || [["ok", "OK"], ["cancel", "Cancel"]]).map(([id, l]) => `<button data-ev="dlg:${id}" class="${id === "ok" ? "okb" : ""}">${esc(l)}</button>`).join("")}</div></div>`;
+}
+function panelHTML(st) {
+  const ptabs = APP.panelTabs ? `<div class="ptabs">${APP.panelTabs.map(([id, l]) => `<button data-ev="ptab:${id}" class="${(st.ptab || APP.panelTabs[0][0]) === id ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : `<div class="ptitle">${esc(APP.panelName || "Browser")}</div>`;
+  const pt = st.ptab || (APP.panelTabs ? APP.panelTabs[0][0] : null);
+  const tools = APP.paneltools && (!APP.panelToolsOn || APP.panelToolsOn === pt) ? `<div class="ptools">${APP.paneltools.map(([id, l, ic]) => `<button data-ev="btn:${id}" data-b="${id}" title="${esc(l)}">${ic}</button>`).join("")}</div>` : "";
+  const items = (st.tree || []).filter((t) => !APP.panelTabs || (t.p || APP.panelTabs[0][0]) === pt);
+  return `<div class="panel">${ptabs}${tools}<ul class="tree">${items.map((t) => `<li class="${t.cls || ""}" style="padding-left:${6 + (t.d || 0) * 14}px" data-ev="tree:${t.id}" ${t.menu ? `data-menu="${t.id}"` : ""}><span>${t.icon || "▫"}</span><span class="tl">${esc(t.label)}</span>${t.menu ? `<button class="more" data-menu-btn="${t.id}" aria-label="More">⋯</button>` : ""}</li>`).join("")}</ul></div>`;
+}
+function menuHTML(st) {
+  if (!st.menu) return "";
+  const t = (st.tree || []).find((x) => x.id === st.menu.id) || (APP.extraMenus || {})[st.menu.id];
+  const ids = t ? t.menu : [];
+  return `<div class="cmenu" style="left:${st.menu.x}px;top:${st.menu.y}px">${ids.map((m) => `<button data-ev="menu:${m}">${esc(APP.menus[m] || m)}</button>`).join("")}</div>`;
+}
+function viewHTML(st) {
+  const v = APP.views[st.view] || APP.views.empty; const svg = typeof v === "function" ? v(st) : v;
+  return `<div class="gview">${dialogHTML(st.dialog)}<div class="gfx">${svg}${APP.viewcube ? APP.viewcube : ""}${APP.gnomon ? APP.gnomon : ""}${menuHTML(st)}<div class="status">${st.status || APP.status || ""}</div></div></div>`;
+}
+function appHTML(st, huntMode) {
+  return `<div class="appwin" style="${APP.style || ""}"><div class="titlebar"><span class="qat">${(APP.qat || []).map(([id, l, ic]) => `<button data-ev="btn:${id}" data-b="${id}" title="${esc(l)}">${ic}</button>`).join("")}</span><span class="tt">${esc(APP.name)} — ${esc(st.file || APP.defaultFile || "Untitled")}</span></div>${ribbonHTML(st, huntMode)}<div class="work">${panelHTML(st)}${viewHTML(st)}</div></div>`;
+}
+function drawSim() {
+  if (!SIM || !document.body.contains(SIM.host)) return;
+  const m = MISSIONS[SIM.mid], step = stepOf();
+  SIM.host.innerHTML = `<div class="sim"><div class="mission"><h4>🎯 ${esc(m.title)}</h4><p class="brief">${m.brief || ""}</p>
+    ${SIM.done ? `<div class="done-banner">✔ ${esc(SIM.fb)}</div><p class="small">Mistakes: ${SIM.wrong}. ${SIM.wrong === 0 ? "Perfect run!" : "Run it again for a clean run."}</p><div class="row"><button class="btn sm" data-act="sim-restart">Run again</button></div>` : `<div class="say">${step.say}</div>`}
+    <div class="fb ${SIM.fbc}">${SIM.done ? "" : SIM.fb}</div>
+    <ol>${m.steps.map((s, k) => `<li value="${k + 1}" class="${k < SIM.i ? "did" : k === SIM.i && !SIM.done ? "cur" : ""}">${s.short || "Step " + (k + 1)}</li>`).join("")}</ol>
+    ${SIM.done ? "" : `<div class="row"><button class="btn sm" data-act="sim-hint">💡 Hint</button><button class="btn sm ghost" data-act="sim-restart">Restart</button></div>`}</div>
+    <div>${appHTML(SIM.st)}</div></div>`;
+}
+
+// ---------- button hunt ----------
+let HUNT = null;
+function huntPool(unit) { return (unit ? unit.hunt : Object.keys(BTN).filter((id) => BTN[id].tab !== "panel" && BTN[id].tab !== "dlg" && BTN[id].tip)); }
+function startHunt(hard, pool) {
+  HUNT = { hard, pool: shuffle(pool), k: 0, score: 0, miss: 0, t0: Date.now(), left: 60, st: { active: Object.keys(APP.tabs)[0], tree: APP.huntTree || [], view: "empty" } };
+  HUNT.timer = setInterval(() => { if (!HUNT) return; HUNT.left = 60 - Math.floor((Date.now() - HUNT.t0) / 1000); const el = $("#hunt-left"); if (el) el.textContent = Math.max(0, HUNT.left); if (HUNT.left <= 0) endHunt(); }, 250);
+  drawHunt();
+}
+function huntTarget() { return HUNT.pool[HUNT.k % HUNT.pool.length]; }
+function drawHunt(msg) {
+  const host = $("#hunt-host"); if (!host || !HUNT) return; const t = BTN[huntTarget()];
+  host.innerHTML = `<div class="card"><div class="hunt-top"><div>⏱ <span class="big-num" id="hunt-left">${Math.max(0, HUNT.left)}</span>s</div><div>✔ <span class="big-num">${HUNT.score}</span></div><div>✖ ${HUNT.miss}</div><div class="hunt-q">${HUNT.hard ? `Find the button that does this: <i>${esc(t.tip)}</i>` : `Find: <b>${esc(t.label)}</b>`}</div></div><div class="fb ${msg ? msg[0] : ""}">${msg ? msg[1] : "Switch tabs as needed. Hover a button to see its name."}</div></div>${appHTML(Object.assign({ tabs: [] }, HUNT.st), true)}`;
+}
+function huntClick(ev) {
+  if (ev.startsWith("tab:")) { HUNT.st.active = ev.slice(4); drawHunt(); return; }
+  if (!ev.startsWith("btn:")) return;
+  const id = ev.slice(4), want = huntTarget();
+  if (id === want) { HUNT.score++; HUNT.k++; drawHunt(["ok", `✔ ${esc(BTN[id].label)}, ${where(id)}.`]); }
+  else { HUNT.miss++; drawHunt(["bad", `✖ That's ${esc(BTN[id].label)}${BTN[id].tip ? ": " + esc(BTN[id].tip.replace(/\.$/, "")) : ""}.`]); }
+}
+function endHunt() {
+  clearInterval(HUNT.timer); const h = HUNT, key = h.hard ? "huntHard" : "hunt"; HUNT = null;
+  const best = h.score > (S[key] || 0); if (best) S[key] = h.score; const xp = Math.min(30, h.score * 2); S.xp += xp; save();
+  const host = $("#hunt-host"); if (host) host.innerHTML = `<div class="card"><h3>Time!</h3><p>You found <b>${h.score}</b> buttons with ${h.miss} misses. ${best ? "🏆 New best!" : `Best: ${S[key]}.`} +${xp} XP</p><div class="row"><button class="btn primary" data-act="hunt-start" data-hard="${h.hard ? 1 : 0}">Play again</button></div></div>`;
+}
+
+// ---------- quiz ----------
+let QZ = {};
+function quizHTML(u) {
+  const st = QZ[u.id] || (QZ[u.id] = { order: u.quiz.map((q) => shuffle(q.opts.map((_, i) => i))), picks: {} });
+  const answered = Object.keys(st.picks).length, right = Object.entries(st.picks).filter(([k, v]) => v === u.quiz[k].a).length;
+  return `<h3>✅ Check your knowledge</h3>${u.quiz.map((q, k) => { const p = st.picks[k]; return `<div class="q"><div><b>${k + 1}.</b> ${q.q}</div><div class="opts">${st.order[k].map((j) => `<button class="opt ${p != null ? (j === q.a ? "right" : j === p ? "wrong" : "") : ""}" data-act="qz" data-u="${u.id}" data-k="${k}" data-j="${j}" ${p != null ? "disabled" : ""}>${q.opts[j]}</button>`).join("")}</div>${p != null ? `<div class="why">${p === q.a ? "✔" : "✖"} ${q.why}</div>` : ""}</div>`; }).join("")}
+  ${answered === u.quiz.length ? `<div class="card"><b>${right}/${u.quiz.length}</b> right. ${right / u.quiz.length >= 0.8 ? "Passed! " : "You need 80% to pass. "}<button class="btn sm" data-act="qz-reset" data-u="${u.id}">Try again</button></div>` : ""}`;
+}
+
+// ---------- views ----------
+function block(b) {
+  const [t, ...a] = b;
+  if (t === "h") return `<h3>${a[0]}</h3>`; if (t === "p") return `<p>${a[0]}</p>`;
+  if (t === "tip") return `<div class="tip">${a[0]}</div>`; if (t === "warn") return `<div class="warn">${a[0]}</div>`;
+  if (t === "table") return `<div class="tablewrap"><table><tr>${a[0].head.map((h) => `<th>${h}</th>`).join("")}</tr>${a[0].rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  if (t === "btns") return `<div class="tablewrap"><table><tr><th>Button</th><th>Where</th><th>What it does</th></tr>${a[0].map((id) => `<tr><td>${BTN[id].icon} <b>${esc(BTN[id].label)}</b></td><td class="small">${where(id)}</td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>`;
+  if (t === "mission") return `<div class="mission-host" data-mission="${a[0]}"></div>`;
+  if (t === "html") return a[0];
+  return "";
+}
+function viewHome() {
+  const done = UNITS.filter(unitDone).length, nm = Object.keys(MISSIONS).length, md = Object.keys(S.missions).length;
+  return `<section class="page-head"><div class="eyebrow">${esc(APP.tagline)}</div><h2>${APP.logoHTML}</h2><p>${APP.intro}</p></section>
+  <div class="card"><div class="row"><span class="pill">${done}/${UNITS.length} units done</span><span class="pill">${md}/${nm} missions</span><span class="pill">Rank: ${rank()}</span></div></div>
+  <div class="grid">${UNITS.map((u) => `<a class="unit-card" href="#unit/${u.id}"><div class="ic">${u.icon}</div><h4>Unit ${u.num}: ${esc(u.title)}</h4><div class="meta">${esc(u.blurb)}</div><div style="margin-top:6px">${unitDone(u) ? `<span class="pill ok">✔ ${esc(u.badge.name)}</span>` : `<span class="pill">${(u.missions || []).filter((m) => S.missions[m]).length}/${(u.missions || []).length} missions</span>`}</div></a>`).join("")}</div>
+  <div class="card"><h3>🎮 Button Hunt</h3><p>Race the clock to find buttons on the ribbon. <a href="#hunt">Play →</a></p></div>`;
+}
+function viewUnit(id) {
+  const u = UNITS.find((x) => x.id === id); if (!u) return viewHome();
+  return `<section class="page-head"><div class="eyebrow">Unit ${u.num}</div><h2>${u.icon} ${esc(u.title)}</h2><p>${esc(u.blurb)}</p></section>
+  <div class="card prose">${u.lesson.map(block).join("")}</div>
+  ${u.hunt ? `<div class="card"><h3>🎮 Button Hunt: this unit's buttons</h3><p class="small">${u.hunt.length} buttons. 60 seconds.</p><div class="row"><button class="btn" data-act="hunt-unit" data-u="${u.id}">Play (names)</button><button class="btn" data-act="hunt-unit" data-u="${u.id}" data-hard="1">Play (descriptions)</button></div></div>` : ""}
+  ${u.quiz ? `<div class="card" id="quiz-${u.id}">${quizHTML(u)}</div>` : ""}
+  <div class="row">${UNITS[UNITS.indexOf(u) + 1] ? `<a class="btn primary" href="#unit/${UNITS[UNITS.indexOf(u) + 1].id}">Next unit →</a>` : `<a class="btn primary" href="#home">Back to all units</a>`}</div>`;
+}
+function viewHuntPage() {
+  return `<section class="page-head"><div class="eyebrow">Practice</div><h2>🎮 Button Hunt</h2><p>Every button in ${esc(APP.short)}'s ribbon is here. Find as many as you can in 60 seconds. Easy mode gives the name; hard mode only describes what the button does.</p></section>
+  <div class="card"><div class="row"><button class="btn primary" data-act="hunt-start" data-hard="0">Start (names)</button><button class="btn amber" data-act="hunt-start" data-hard="1">Start (descriptions)</button><span class="small muted">Best: ${S.hunt || 0} easy · ${S.huntHard || 0} hard</span></div></div><div id="hunt-host"></div>`;
+}
+function viewButtons() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>🧾 Every button</h2><p>All the buttons in this course, by tab and panel. Icons here are simple look-alikes, not ${esc(APP.short)}'s real icons.</p></section>
+  ${Object.entries(APP.tabs).map(([tid, t]) => `<div class="card"><h3>${esc(t.label)} tab${t.ctx ? " <span class='pill'>appears when needed</span>" : ""}</h3>${t.groups.map((g) => `<div class="tablewrap"><table><tr><th colspan="2">${esc(g.label)} panel</th></tr>${g.b.map(([id, l, ic]) => `<tr><td style="width:38%">${ic} <b>${esc(l)}</b></td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>`).join("")}</div>`).join("")}
+  ${APP.qat ? `<div class="card"><h3>Quick Access Toolbar</h3><table>${APP.qat.map(([id, l, ic]) => `<tr><td style="width:38%">${ic} <b>${esc(l)}</b></td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>` : ""}
+  ${APP.paneltools ? `<div class="card"><h3>${esc(APP.panelName)} toolbar</h3><table>${APP.paneltools.map(([id, l, ic]) => `<tr><td style="width:38%">${ic} <b>${esc(l)}</b></td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>` : ""}`;
+}
+function reportText() {
+  const lines = UNITS.map((u) => `Unit ${u.num} ${u.title}: missions ${(u.missions || []).filter((m) => S.missions[m]).length}/${(u.missions || []).length}, quiz ${Math.round((S.quiz[u.id] || 0) * 100)}%${unitDone(u) ? " ✔ " + u.badge.name : ""}`);
+  return `${APP.short.toUpperCase()} QUEST progress — ${S.name || "(no name)"}\nXP ${S.xp} · Rank ${rank()} · Button Hunt best ${S.hunt || 0}/${S.huntHard || 0}\n${lines.join("\n")}\n${new Date().toLocaleString()}`;
+}
+function viewProgress() {
+  return `<section class="page-head"><div class="eyebrow">You</div><h2>📈 My progress</h2></section>
+  <div class="card"><div class="row"><input id="name" type="text" placeholder="Your name" value="${esc(S.name)}"><button class="btn" data-act="save-name">Save name</button></div></div>
+  <div class="card"><h3>Badges</h3><div class="badges">${UNITS.map((u) => `<div class="badge ${unitDone(u) ? "got" : ""}"><div class="bi">${u.badge.icon}</div>${esc(u.badge.name)}</div>`).join("")}</div></div>
+  <div class="card"><h3>Send to your teacher</h3><pre class="static" id="report">${esc(reportText())}</pre><button class="btn primary" data-act="copy-report">Copy report</button> <button class="btn ghost sm" data-act="reset-all">Reset all progress</button></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section><div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2></section><div class="card prose">${APP.teacher}
+  <h3>Show all mission answers</h3><details><summary>Step-by-step answers for every mission</summary>${Object.entries(MISSIONS).map(([id, m]) => `<p><b>${esc(m.title)}</b></p><ol class="small">${m.steps.map((s) => `<li>${s.short || ""}: ${[].concat(s.expect).map((x) => esc(evLabel(x))).join(" or ")}</li>`).join("")}</ol>`).join("")}</details>
+  <h3>Change passcode</h3><p class="small">The passcode is stored as a scrambled code inside this file. To change it, make a new line and paste it into the file.</p><div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div><div id="pass-out"></div>
+  <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function nav() {
+  const h = location.hash.slice(1) || "home";
+  $("#nav").innerHTML = `<a href="#home" class="${h === "home" ? "on" : ""}">🏠 Home</a><div class="sec">Units</div>${UNITS.map((u) => `<a href="#unit/${u.id}" class="${h === "unit/" + u.id ? "on" : ""}">${u.icon} ${u.num}. ${esc(u.title)}${unitDone(u) ? '<span class="done">✔</span>' : ""}</a>`).join("")}<div class="sec">Practice</div><a href="#hunt" class="${h === "hunt" ? "on" : ""}">🎮 Button Hunt</a><a href="#buttons" class="${h === "buttons" ? "on" : ""}">🧾 Every button</a><div class="sec">More</div><a href="#progress" class="${h === "progress" ? "on" : ""}">📈 My progress</a><a href="#teacher" class="${h === "teacher" ? "on" : ""}">${TEACHER_OK ? "🍎" : "🔒"} Teacher guide</a>`;
+}
+function route() {
+  if (HUNT) { clearInterval(HUNT.timer); HUNT = null; }
+  SIM = null;
+  const h = location.hash.slice(1) || "home";
+  let html;
+  if (h.startsWith("unit/")) html = viewUnit(h.slice(5));
+  else html = ({ hunt: viewHuntPage, buttons: viewButtons, progress: viewProgress, teacher: viewTeacher }[h] || viewHome)();
+  $("#main").innerHTML = html; nav(); renderXP(); $("#nav").classList.remove("open"); window.scrollTo(0, 0);
+  const hosts = $$(".mission-host");
+  hosts.forEach((el, k) => { el.innerHTML = `<div class="card"><h4>🎯 ${esc(MISSIONS[el.dataset.mission].title)} ${S.missions[el.dataset.mission] ? '<span class="pill ok">✔ done</span>' : ""}</h4><p class="small muted">${MISSIONS[el.dataset.mission].brief || ""}</p><button class="btn primary" data-act="sim-start" data-m="${el.dataset.mission}">Start mission</button></div>`; });
+}
+
+// ---------- events ----------
+document.addEventListener("click", (e) => {
+  const mb = e.target.closest("[data-menu-btn]");
+  if (mb && SIM && SIM.host.contains(mb)) { e.stopPropagation(); openMenu(mb.dataset.menuBtn, mb); return; }
+  const evEl = e.target.closest("[data-ev]");
+  if (evEl && HUNT && $("#hunt-host") && $("#hunt-host").contains(evEl)) { huntClick(evEl.dataset.ev); return; }
+  if (evEl && SIM && SIM.host.contains(evEl) && evEl.dataset.ev === "dlg:menu" && SIM.st.dialog && SIM.st.dialog.menu) { e.stopPropagation(); openMenu(SIM.st.dialog.menu, evEl); return; }
+  if (evEl && SIM && SIM.host.contains(evEl)) { e.preventDefault(); if (SIM.st.menu && !evEl.dataset.ev.startsWith("menu:")) { SIM.st.menu = null; } fire(evEl.dataset.ev); return; }
+  if (SIM && SIM.st.menu && !e.target.closest(".cmenu")) { SIM.st.menu = null; drawSim(); }
+  const b = e.target.closest("[data-act]"); if (!b) return; const act = b.dataset.act;
+  if (act === "sim-start") { const host = b.closest(".mission-host"); startMission(b.dataset.m, host); host.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "sim-restart") startMission(SIM.mid, SIM.host);
+  else if (act === "sim-hint") { SIM.hint = true; SIM.fb = "💡 " + (stepOf().hint || expectHelp(stepOf().expect)); SIM.fbc = ""; drawSim(); }
+  else if (act === "hunt-start") startHunt(b.dataset.hard === "1", huntPool());
+  else if (act === "hunt-unit") { const u = UNITS.find((x) => x.id === b.dataset.u); location.hash = "#hunt"; setTimeout(() => startHunt(b.dataset.hard === "1", u.hunt), 50); }
+  else if (act === "qz") { const u = UNITS.find((x) => x.id === b.dataset.u), st = QZ[u.id]; st.picks[b.dataset.k] = +b.dataset.j;
+    if (Object.keys(st.picks).length === u.quiz.length) { const sc = Object.entries(st.picks).filter(([k, v]) => v === u.quiz[k].a).length / u.quiz.length; if (sc > (S.quiz[u.id] || 0)) { const gain = Math.round((sc - (S.quiz[u.id] || 0)) * u.quiz.length * 10); S.quiz[u.id] = sc; S.xp += gain; save(); if (gain) toast(`+${gain} XP`); } checkBadges(); nav(); }
+    $(`#quiz-${u.id}`).innerHTML = quizHTML(u); }
+  else if (act === "qz-reset") { delete QZ[b.dataset.u]; const u = UNITS.find((x) => x.id === b.dataset.u); $(`#quiz-${u.id}`).innerHTML = quizHTML(u); }
+  else if (act === "save-name") { S.name = $("#name").value.trim().slice(0, 40); save(); route(); toast("Saved."); }
+  else if (act === "copy-report") { try { navigator.clipboard.writeText(reportText()).then(() => toast("Copied. Paste it where your teacher asked.")); } catch (err) {} }
+  else if (act === "reset-all") { if (confirm("Erase all progress on this device?")) { S = load(); localStorage.removeItem(LS_KEY); S = load(); route(); } }
+  else if (act === "make-pass") { const p = $("#new-pass").value; if (!p.trim()) return; const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`; const out = $("#pass-out"); out.dataset.line = line;
+    out.innerHTML = `<p>Open <code>${esc(APP.file)}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="static">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`; }
+  else if (act === "copy-pass") { try { navigator.clipboard.writeText($("#pass-out").dataset.line).then(() => toast("Copied.")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+function openMenu(id, anchor) {
+  const g = $(".gfx", SIM.host) || SIM.host, r = anchor.getBoundingClientRect(), gr = (g.closest(".appwin") || g).getBoundingClientRect();
+  const gx = $(".gfx", SIM.host).getBoundingClientRect();
+  SIM.st.menu = { id, x: Math.max(4, Math.min(gx.width - 200, r.left - gx.left + 10)), y: Math.max(4, Math.min(gx.height - 120, r.top - gx.top + 10)) };
+  drawSim();
+}
+document.addEventListener("contextmenu", (e) => {
+  const el = e.target.closest("[data-menu]"); if (!el || !SIM || !SIM.host.contains(el)) return;
+  e.preventDefault(); openMenu(el.dataset.menu, el);
+});
+document.addEventListener("keydown", (e) => {
+  const inp = e.target.closest && e.target.closest("[data-in]");
+  if (inp && e.key === "Enter" && SIM) { e.preventDefault(); fire(`${inp.dataset.kind}:${inp.dataset.in}=${inp.value}`); }
+});
+document.addEventListener("change", (e) => {
+  const inp = e.target.closest && e.target.closest("[data-in]");
+  if (inp && SIM) fire(`${inp.dataset.kind}:${inp.dataset.in}=${inp.value}`);
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return; e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else $("#lock-msg").textContent = "That passcode isn't right.";
+});
+$("#menu-btn").addEventListener("click", () => $("#nav").classList.toggle("open"));
+window.addEventListener("hashchange", route);
+route();
+
+</script>
+</body>
+</html>
