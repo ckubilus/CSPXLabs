@@ -305,43 +305,51 @@ textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 
 // ============================================================
 //  MASTERCAM CAM GAP FINDER — settings for the shared engine
 // ============================================================
-const BEAVER_HERO = `<svg viewBox="0 0 300 300" class="lobster beaver" aria-hidden="true"><defs>
-<linearGradient id="bv-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6638"/><stop offset="1" stop-color="#5e3a1a"/></linearGradient></defs>
-<g stroke="#2a1606" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<ellipse cx="150" cy="276" rx="70" ry="18" fill="#3d2b1f"/><path d="M110 270 l80 0 M120 262 l60 28 M180 262 l-60 28" stroke="#5a4636" stroke-width="3"/>
-<g class="arm arm-l"><path d="M96 170 Q60 160 50 126 L70 118 Q78 142 104 150 Z" fill="url(#bv-f)"/><g transform="translate(58 112) rotate(-20)"><rect x="-8" y="-46" width="16" height="50" rx="3" fill="#9aa4ae"/><rect x="-14" y="-50" width="28" height="10" rx="3" fill="#6b7680"/><circle cx="0" cy="8" r="9" fill="#5e3a1a"/></g></g>
-<g class="arm arm-r"><path d="M204 170 Q240 160 250 126 L230 118 Q222 142 196 150 Z" fill="url(#bv-f)"/><circle cx="242" cy="118" r="10" fill="#5e3a1a"/></g>
-<path d="M150 120 Q222 120 226 196 Q228 262 150 268 Q72 262 74 196 Q78 120 150 120 Z" fill="url(#bv-f)"/>
-<path d="M150 160 Q190 164 190 210 Q186 250 150 254 Q114 250 110 210 Q110 164 150 160 Z" fill="#c8945e"/>
-<path d="M150 40 Q206 40 210 92 Q212 134 150 140 Q88 134 90 92 Q94 40 150 40 Z" fill="url(#bv-f)"/>
-<circle cx="102" cy="56" r="13" fill="url(#bv-f)"/><circle cx="198" cy="56" r="13" fill="url(#bv-f)"/>
-<ellipse cx="150" cy="104" rx="32" ry="22" fill="#c8945e"/><ellipse cx="150" cy="92" rx="11" ry="8" fill="#1a0c04"/>
-<rect x="138" y="116" width="11" height="16" rx="2" fill="#fff6e0"/><rect x="151" y="116" width="11" height="16" rx="2" fill="#fff6e0"/>
-<circle cx="126" cy="76" r="8" fill="#fff"/><circle cx="174" cy="76" r="8" fill="#fff"/><circle cx="127" cy="77" r="4" fill="#111" stroke="none"/><circle cx="173" cy="77" r="4" fill="#111" stroke="none"/>
-<path d="M112 64 L138 70 M188 64 L162 70" fill="none" stroke="#1a0c04" stroke-width="5"/>
-<path d="M110 40 Q150 22 190 40 L186 52 Q150 40 114 52 Z" fill="#f4c430"/><rect x="138" y="30" width="24" height="10" rx="2" fill="#f4c430"/></g></svg>`;
-const BEAVER_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#2a1606" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-<g class="claw"><path d="M36 64 Q12 62 6 78 Q14 90 40 80 Z" fill="#3d2b1f"/><path d="M14 72 l18 4 M12 80 l20 -2" stroke="#5a4636" stroke-width="2"/></g>
-<rect class="lg1" x="56" y="74" width="10" height="16" rx="4" fill="#5e3a1a"/><rect class="lg2" x="92" y="74" width="10" height="16" rx="4" fill="#5e3a1a"/>
-<path d="M34 64 Q38 36 80 34 Q118 34 122 58 Q122 82 80 84 Q40 84 34 64 Z" fill="#8a5a30"/>
-<path d="M110 40 Q130 26 146 40 Q154 52 146 62 Q136 70 120 66 Z" fill="#8a5a30"/>
-<circle cx="116" cy="34" r="6" fill="#8a5a30"/><circle cx="134" cy="42" r="3" fill="#111" stroke="none"/>
-<ellipse cx="148" cy="52" rx="4" ry="3" fill="#1a0c04"/><rect x="138" y="60" width="6" height="8" rx="1" fill="#fff6e0"/></g></svg>`;
+const BEAR_HERO = `<svg viewBox="0 0 300 300" class="lobster bear" aria-hidden="true"><defs>
+<radialGradient id="gb-f" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#7a5232"/><stop offset=".6" stop-color="#4f3320"/><stop offset="1" stop-color="#2c1c10"/></radialGradient>
+<linearGradient id="gb-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08458"/><stop offset="1" stop-color="#7d5934"/></linearGradient>
+<linearGradient id="gb-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dee3"/><stop offset="1" stop-color="#7b858f"/></linearGradient></defs>
+<g stroke="#120b05" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="150" cy="282" rx="96" ry="12" fill="#000" opacity=".35" stroke="none"/>
+<path d="M62 290 Q50 196 92 150 Q118 124 150 124 Q182 124 208 150 Q250 196 238 290 Z" fill="url(#gb-f)"/>
+<path d="M92 150 Q150 104 208 150 Q186 134 150 132 Q114 134 92 150 Z" fill="#6b4a2c" stroke="none"/>
+<path d="M120 170 l6 14 l6 -12 l6 14 l6 -12 l6 14 l6 -12 l6 14 l6 -12 l6 14 l6 -12 l6 14 l6 -14" fill="none" stroke="#2c1c10" stroke-width="2.5" opacity=".6"/><path d="M104 214 l8 10 M196 214 l-8 10 M100 246 l10 8 M200 246 l-10 8" stroke="#2c1c10" stroke-width="2.5" opacity=".6"/>
+<g class="arm arm-l"><path d="M96 168 Q58 150 44 106 Q42 92 56 88 L76 92 Q82 132 112 150 Z" fill="url(#gb-f)"/>
+<path d="M40 92 Q44 70 64 72 Q80 74 78 92 Z" fill="#3a2616"/><path d="M46 76 l-6 -12 M55 72 l-3 -13 M65 72 l1 -13 M74 76 l5 -11" stroke="#efe6d2" stroke-width="3.5"/></g>
+<g class="arm arm-r"><path d="M204 168 Q242 150 256 106 Q258 92 244 88 L224 92 Q218 132 188 150 Z" fill="url(#gb-f)"/>
+<g transform="translate(246 86) rotate(24)"><rect x="-7" y="-58" width="14" height="66" rx="4" fill="url(#gb-s)"/><path d="M-17 -58 Q-17 -82 0 -84 Q17 -82 17 -58 L8 -58 L8 -72 L-8 -72 L-8 -58 Z" fill="url(#gb-s)"/></g>
+<path d="M232 96 Q234 76 250 76 Q264 78 262 96 Z" fill="#3a2616"/></g>
+<path d="M150 34 Q212 34 220 92 Q224 138 150 146 Q76 138 80 92 Q88 34 150 34 Z" fill="url(#gb-f)"/>
+<path d="M92 66 Q82 40 104 36 Q118 36 120 52 Z" fill="#3a2616"/><path d="M208 66 Q218 40 196 36 Q182 36 180 52 Z" fill="#3a2616"/>
+<path d="M150 82 Q186 84 188 112 Q186 138 150 140 Q114 138 112 112 Q114 84 150 82 Z" fill="url(#gb-m)"/>
+<path d="M136 96 Q150 88 164 96 Q166 108 150 112 Q134 108 136 96 Z" fill="#0c0603"/><path d="M150 112 L150 118"/><path d="M132 120 Q150 114 168 120 Q164 136 150 137 Q136 136 132 120 Z" fill="#3b0d0d"/><path d="M137 121 L140 131 L143 120 M163 121 L160 131 L157 120" fill="#f3ead6" stroke-width="1.5"/>
+<path d="M108 78 L134 84 M192 78 L166 84" stroke="#120b05" stroke-width="6"/>
+<ellipse cx="124" cy="88" rx="6" ry="4.5" fill="#1a0f06" stroke="none"/><ellipse cx="176" cy="88" rx="6" ry="4.5" fill="#1a0f06" stroke="none"/>
+<circle cx="125.5" cy="87" r="1.6" fill="#e9c27a" stroke="none"/><circle cx="177.5" cy="87" r="1.6" fill="#e9c27a" stroke="none"/>
+<path d="M98 50 Q150 6 202 50 L206 64 Q150 52 94 64 Z" fill="#f4c430"/><path d="M90 64 Q150 54 210 64 L212 70 Q150 62 88 70 Z" fill="#d9a514"/><rect x="142" y="18" width="16" height="36" rx="3" fill="#d9a514"/></g></svg>`;
+const BEAR_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#120b05" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect class="lg1" x="40" y="66" width="15" height="24" rx="5" fill="#3a2616"/><rect class="lg2" x="92" y="66" width="15" height="24" rx="5" fill="#3a2616"/>
+<path d="M24 62 Q20 34 54 28 Q72 18 90 26 Q118 26 124 46 Q126 74 98 76 L46 76 Q26 76 24 62 Z" fill="#5a3b22"/>
+<path d="M56 30 Q72 18 90 26" fill="none" stroke="#7a5232" stroke-width="3"/>
+<g class="claw"><path d="M110 58 Q122 64 126 80 L114 84 Q110 72 102 68 Z" fill="#4a3019"/><path d="M114 84 l-2 6 M118 83 l0 6 M122 82 l2 6" stroke="#efe6d2" stroke-width="2"/></g>
+<path d="M108 42 Q112 20 134 20 Q150 22 152 36 L158 44 Q158 54 146 58 Q128 64 112 58 Z" fill="#5a3b22"/>
+<path d="M118 24 Q116 14 124 13 Q130 14 128 22 Z" fill="#3a2616"/><path d="M142 42 Q156 42 159 46 Q156 54 144 54 Z" fill="#9c7448"/>
+<ellipse cx="158" cy="45" rx="3.2" ry="2.6" fill="#0c0603"/><path d="M128 32 l9 3" stroke-width="3.2"/><circle cx="134" cy="36" r="2" fill="#0c0603" stroke="none"/><path d="M146 56 l2 5 l3 -5" fill="#f3ead6" stroke-width="1.2"/></g></svg>`;
 const CFG = {
   key: "camg", code: "MC1", file: "mastercam-cam-gapfinder.html",
   domWord: "Area", objWord: "skill", objWordCap: "Skill",
   domLabel: (d) => `Area ${d.n}`, domTag: (d) => d.tag,
   examLine: "Mastercam certifications (Core, 2D Mill, 3D Mill, Lathe) are taken online through Mastercam University. Each exam allows up to 120 minutes. This guide covers the skills those exams describe for mill and lathe, written for Mastercam 2024 and earlier.",
   allGreen: `<p>Take the matching Mastercam University course and its practice material, then schedule the certification. Redo the mastery check for any skill that slips.</p>`,
-  hero: BEAVER_HERO,
-  pet: { svg: BEAVER_PET, noun: "beaver", emoji: "🦫", he: "he", He: "He", him: "him",
-    stages: [[1, "Legend"], [0.8, "Master Machinist"], [0.55, "Dam Builder"], [0.35, "Apprentice"], [0.15, "Kit"], [0.0001, "Newborn"], [0, "Speck"]] },
+  hero: BEAR_HERO,
+  pet: { svg: BEAR_PET, noun: "grizzly", emoji: "🐻", hint: "That grizzly cub in the bottom corner is yours. Every skill you turn green grows him into a full-size, 800-pound shop grizzly.", he: "he", He: "He", him: "him",
+    stages: [[1, "Legend"], [0.8, "Master Machinist"], [0.55, "Journeyman"], [0.35, "Apprentice"], [0.15, "Yearling"], [0.0001, "Cub"], [0, "Sleeping"]] },
   winAll: ["MASTERCAM MAP: ALL GREEN", "Every Core, Mill and Lathe skill is known or mastered. Time for certification prep."],
   winDom: (d) => [`AREA ${d.n} CONQUERED`, `${d.name} is all green.`],
   winObj: "SKILL MASTERED",
-  css: `#pet .claw { transform-origin: 38px 70px; }
-.beaver .arm-l { transform-origin: 100px 160px; } .beaver .arm-r { transform-origin: 200px 160px; }
-.cele-lob:has(.beaver) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(244,196,48,.4)); }`,
+  css: `#pet .claw { transform-origin: 108px 62px; }
+.bear .arm-l { transform-origin: 100px 160px; } .bear .arm-r { transform-origin: 200px 160px; }
+.cele-lob:has(.bear) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(244,196,48,.4)); }`,
   teacherIntro: "Find out exactly which Mastercam skills each student is missing (Core, 2D Mill, 3D Mill and Lathe), then let them close those gaps one lesson at a time.",
   teacherBody: `
     <h3>How it works</h3><ol>
@@ -349,7 +357,7 @@ const CFG = {
       <li><b>Map:</b> each skill becomes <b>Gap</b>, <b>Shaky</b> or <b>Knows it</b>.</li>
       <li><b>Study path:</b> Core first, because every certification builds on it, then 2D Mill and Lathe, then 3D.</li>
       <li><b>Lessons:</b> where each command is, what its parameters mean, flip cards, traps and a mastery check.</li>
-      <li><b>The beaver:</b> grows in the corner as tiles turn green.</li></ol>
+      <li><b>The grizzly:</b> grows in the corner as tiles turn green.</li></ol>
     <h3>Pair it with Mastercam Quest</h3><p>This guide finds the gaps; Mastercam Quest drills the actual buttons, managers and dialog pages in order.</p>
     <h3>Accuracy notes</h3><ul>
       <li>Skills follow the topics Mastercam lists for its Core, 2D Mill, 3D Mill and Lathe certifications. All questions are original, not real exam items.</li>
@@ -1296,7 +1304,7 @@ function viewHome() {
   const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
   const hero = !anyDiag()
     ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
-       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.</p>` : ""}</section>`
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} ${CFG.pet.hint || `See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.`}</p>` : ""}</section>`
     : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
        <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
        <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
