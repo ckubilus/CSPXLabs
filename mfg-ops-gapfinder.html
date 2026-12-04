@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manufacturing Operations Gap Finder (WebXam 175003)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">Manufacturing <span>Operations</span> Gap Finder</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  WORKKEYS SHARED — medal art, level labels, figure builders
+// ============================================================
+const MEDAL_HERO = `<svg viewBox="0 0 300 300" class="medal" aria-hidden="true"><defs>
+<linearGradient id="md-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#f4c430"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+<linearGradient id="md-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c5282"/><stop offset="1" stop-color="#1f3a5f"/></linearGradient></defs>
+<path d="M92 10 L140 10 L170 120 L122 120 Z" fill="url(#md-r)"/><path d="M208 10 L160 10 L130 120 L178 120 Z" fill="#c2412d"/>
+<g class="md-spin"><circle cx="150" cy="190" r="92" fill="url(#md-g)" stroke="#8a6200" stroke-width="5"/>
+<circle cx="150" cy="190" r="72" fill="none" stroke="#8a6200" stroke-width="3" stroke-dasharray="6 6"/>
+<path d="M150 136 L164 172 L203 174 L172 198 L183 236 L150 214 L117 236 L128 198 L97 174 L136 172 Z" fill="#fff8d6" stroke="#8a6200" stroke-width="4" stroke-linejoin="round"/>
+<path d="M92 160 Q110 118 150 112" fill="none" stroke="#fffbe6" stroke-width="6" opacity=".7" stroke-linecap="round"/></g></svg>`;
+const WK_TAG = { 3: "Bronze level", 4: "Silver level", 5: "Gold level", 6: "Platinum level", 7: "Highest level" };
+const WK_CSS = `.medal { display: block; width: 100%; height: auto; overflow: visible; }
+.medal .md-spin { transform-box: fill-box; transform-origin: center; animation: md-wobble 1.6s ease-in-out infinite alternate 1s; }
+@keyframes md-wobble { from { transform: rotate(-6deg) scale(.98); } to { transform: rotate(6deg) scale(1.04); } }
+.cele-lob:has(.medal) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(244,196,48,.55)); }
+@media (prefers-reduced-motion: reduce) { .medal .md-spin { animation: none; } }`;
+const WK_TIPS_COMMON = [
+  ["The levels build on each other", "Questions run from Level 3 (easiest) to Level 7 (hardest). Each level includes the skills below it, so close the lowest gaps on your map first."],
+  ["Don't leave anything blank", "Your score counts right answers only. There's no penalty for guessing, so answer every question, even if you have to guess at the end."],
+  ["Watch the clock", "Each test is 55 minutes. If a question is taking too long, make your best guess, flag it if you can, and move on. Easier points may be waiting further on."],
+  ["Read the question before the material", "Know what you're looking for first. Then go back to the chart, document or problem and hunt for exactly that."],
+];
+// ---- figure builders: all original, made-up workplace data ----
+const fesc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function tbl(title, head, rows, note) {
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>${note ? `<div class="small muted" style="margin-top:6px">${note}</div>` : ""}</div>`;
+}
+const PAL = ["#2c5282", "#e8a33d", "#1f8a52", "#c2412d", "#7b5ea7", "#4a9fb5"];
+function axisFrame(W, H, L, T, R, B, ymax, step, unit, side, ymin) {
+  ymin = ymin || 0; let g = "";
+  for (let v = ymin; v <= ymax + 1e-9; v += step) {
+    const y = T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+    g += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#e3ded2"/><text x="${side === "r" ? W - R + 6 : L - 6}" y="${y + 4}" font-size="12" text-anchor="${side === "r" ? "start" : "end"}" fill="#4a5568">${+v.toFixed(2)}${unit || ""}</text>`;
+  }
+  return g;
+}
+function bar(title, labels, values, o) {
+  o = o || {}; const W = 540, H = 280, L = 56, T = 16, R = 12, B = 46, ymax = o.ymax || Math.max(...values) * 1.15, step = o.step || ymax / 5;
+  const bw = (W - L - R) / labels.length;
+  let g = axisFrame(W, H, L, T, R, B, ymax, step, o.unit);
+  labels.forEach((lab, i) => {
+    const v = values[i], h = (H - T - B) * v / ymax, x = L + i * bw + bw * 0.18, y = H - B - h;
+    g += `<rect x="${x}" y="${y}" width="${bw * 0.64}" height="${h}" fill="${(o.colors && o.colors[i]) || o.color || PAL[0]}" rx="2"/>`;
+    if (o.labels !== false) g += `<text x="${x + bw * 0.32}" y="${y - 5}" font-size="12" text-anchor="middle" fill="#1d2433">${o.fmt ? o.fmt(v) : v}</text>`;
+    g += `<text x="${x + bw * 0.32}" y="${H - B + 17}" font-size="12" text-anchor="middle" fill="#1d2433">${fesc(lab)}</text>`;
+  });
+  if (o.xtitle) g += `<text x="${(W + L) / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="#4a5568">${o.xtitle}</text>`;
+  if (o.ytitle) g += `<text x="14" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(-90 14 ${(H - B + T) / 2})">${o.ytitle}</text>`;
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "bar chart")}">${g}<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#4a5568"/></svg>${o.note ? `<div class="small muted">${o.note}</div>` : ""}</div>`;
+}
+function line(title, labels, series, o) {
+  o = o || {}; const W = 560, H = 290, L = 56, T = 16, R = o.y2 ? 56 : 30, B = 58;
+  const ymax = o.ymax, step = o.step || ymax / 5, n = labels.length, xAt = (i) => L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1));
+  const y0 = o.ymin || 0;
+  let g = axisFrame(W, H, L, T, R, B, ymax, step, o.unit, "", y0);
+  if (o.y2) g += axisFrame(W, H, L, T, R, B, o.y2.ymax, o.y2.step, o.y2.unit, "r").replace(/<line[^>]*\/>/g, "");
+  labels.forEach((lab, i) => { g += `<text x="${xAt(i)}" y="${H - B + 17}" font-size="12" text-anchor="middle" fill="#1d2433">${fesc(lab)}</text>`; });
+  series.forEach((s, k) => {
+    const c = s.color || PAL[k], mx = s.right ? o.y2.ymax : ymax, mn = s.right ? 0 : y0, yAt = (v) => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+    if (s.bars) { const bw = (W - L - R) / n * 0.5; s.vals.forEach((v, i) => { g += `<rect x="${xAt(i) - bw / 2}" y="${yAt(v)}" width="${bw}" height="${H - B - yAt(v)}" fill="${c}" opacity=".55"/>`; }); }
+    else { g += `<polyline fill="none" stroke="${c}" stroke-width="3" points="${s.vals.map((v, i) => `${xAt(i)},${yAt(v)}`).join(" ")}" ${s.dash ? 'stroke-dasharray="7 5"' : ""}/>`;
+      s.vals.forEach((v, i) => { g += `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="3.5" fill="${c}"/>`; if (o.points) g += `<text x="${xAt(i)}" y="${(() => { const ot = series.find((x, j) => j !== k && !x.bars && !x.right); const up = ot ? v >= ot.vals[i] : true; return up ? yAt(v) - 8 : yAt(v) + 17; })()}" font-size="11" text-anchor="middle" fill="${c}">${v}</text>`; }); }
+  });
+  const lg = series.map((s, k) => `<tspan fill="${s.color || PAL[k]}">■</tspan> ${fesc(s.name)}`).join("   ");
+  g += `<text x="${(W) / 2}" y="${H - 14}" font-size="12.5" text-anchor="middle" fill="#1d2433">${lg}</text>`;
+  if (o.ytitle) g += `<text x="14" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(-90 14 ${(H - B + T) / 2})">${o.ytitle}</text>`;
+  if (o.y2 && o.y2.title) g += `<text x="${W - 10}" y="${(H - B + T) / 2}" font-size="12" text-anchor="middle" fill="#4a5568" transform="rotate(90 ${W - 10} ${(H - B + T) / 2})">${o.y2.title}</text>`;
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "line chart")}">${g}<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#4a5568"/></svg>${o.note ? `<div class="small muted">${o.note}</div>` : ""}</div>`;
+}
+function pie(title, slices, o) {
+  o = o || {}; const W = 520, H = 240, cx = 120, cy = 120, r = 100, tot = slices.reduce((a, s) => a + s[1], 0);
+  let a = -Math.PI / 2, g = "";
+  slices.forEach(([lab, v], i) => {
+    const a2 = a + 2 * Math.PI * v / tot, big = a2 - a > Math.PI ? 1 : 0, c = PAL[i % PAL.length];
+    g += `<path d="M${cx},${cy} L${cx + r * Math.cos(a)},${cy + r * Math.sin(a)} A${r},${r} 0 ${big} 1 ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    g += `<rect x="250" y="${28 + i * 30}" width="16" height="16" fill="${c}"/><text x="274" y="${41 + i * 30}" font-size="14" fill="#1d2433">${fesc(lab)}: ${o.fmt ? o.fmt(v) : v}</text>`;
+    a = a2;
+  });
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "pie chart")}">${g}</svg></div>`;
+}
+function flow(title, steps) {
+  // steps: array of strings; "?" draws an empty box. Arrows between, wrapping in rows of 3.
+  const per = 3, bw = 150, bh = 56, gx = 34, gy = 34, W = per * bw + (per - 1) * gx + 20, rows = Math.ceil(steps.length / per), H = rows * bh + (rows - 1) * gy + 20;
+  let g = "";
+  steps.forEach((s, i) => {
+    const r = Math.floor(i / per), c = r % 2 ? per - 1 - (i % per) : i % per, x = 10 + c * (bw + gx), y = 10 + r * (bh + gy), miss = s === "?";
+    g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="9" fill="${miss ? "#fff7e6" : "#eef3fa"}" stroke="${miss ? "#e8a33d" : "#2c5282"}" stroke-width="2" ${miss ? 'stroke-dasharray="6 4"' : ""}/>`;
+    const words = (miss ? "?  ?  ?" : s).split(" "), lines = []; let cur = "";
+    words.forEach((w) => { if ((cur + " " + w).trim().length > 19) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }); lines.push(cur);
+    lines.forEach((ln, k) => { g += `<text x="${x + bw / 2}" y="${y + bh / 2 + 5 + (k - (lines.length - 1) / 2) * 16}" font-size="13" text-anchor="middle" fill="#1d2433" font-weight="${miss ? 700 : 400}">${fesc(ln)}</text>`; });
+    if (i < steps.length - 1) {
+      const r2 = Math.floor((i + 1) / per);
+      if (r2 === r) { const dir = r % 2 ? -1 : 1, x1 = dir > 0 ? x + bw : x, x2 = x1 + dir * gx; g += `<line x1="${x1}" y1="${y + bh / 2}" x2="${x2 - dir * 6}" y2="${y + bh / 2}" stroke="#4a5568" stroke-width="2"/><path d="M${x2},${y + bh / 2} l${-dir * 9},-5 v10 z" fill="#4a5568"/>`; }
+      else { g += `<line x1="${x + bw / 2}" y1="${y + bh}" x2="${x + bw / 2}" y2="${y + bh + gy - 6}" stroke="#4a5568" stroke-width="2"/><path d="M${x + bw / 2},${y + bh + gy} l-5,-9 h10 z" fill="#4a5568"/>`; }
+    }
+  });
+  return `<div class="fig">${title ? `<div class="ftitle">${title}</div>` : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${fesc(title || "flowchart")}">${g}</svg></div>`;
+}
+const doc = (html) => `<div class="fig doc">${html}</div>`;
+
+// ============================================================
+//  MANUFACTURING OPERATIONS GAP FINDER — settings for the shared engine
+// ============================================================
+const MOOSE_HERO = `<svg viewBox="0 0 300 300" class="lobster moose" aria-hidden="true"><defs>
+<linearGradient id="mo-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#4a2a16"/></linearGradient>
+<linearGradient id="mo-ant" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dfb8"/><stop offset="1" stop-color="#c9a66b"/></linearGradient>
+<linearGradient id="mo-snout" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f22"/><stop offset="1" stop-color="#3a2010"/></linearGradient></defs>
+<g stroke="#2a160a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g class="arm arm-l"><path d="M118 104 Q92 98 78 82 Q60 92 40 84 Q46 72 36 60 Q52 60 56 48 Q66 58 72 44 Q80 58 88 46 Q94 62 102 56 Q104 76 124 92 Z" fill="url(#mo-ant)"/></g>
+<g class="arm arm-r"><path d="M182 104 Q208 98 222 82 Q240 92 260 84 Q254 72 264 60 Q248 60 244 48 Q234 58 228 44 Q220 58 212 46 Q206 62 198 56 Q196 76 176 92 Z" fill="url(#mo-ant)"/></g>
+<path d="M60 300 L70 210 Q80 168 150 162 Q220 168 230 210 L240 300 Z" fill="url(#mo-fur)"/>
+<path d="M96 206 Q150 186 204 206" fill="none" stroke="#a87a55" stroke-width="5" opacity=".7"/>
+<path d="M110 238 Q150 252 190 238 M118 266 Q150 278 182 266" fill="none" stroke="#3a2010" stroke-width="4" opacity=".6"/>
+<path d="M112 96 Q96 104 100 118 Q108 128 118 124 Z" fill="url(#mo-fur)"/><path d="M188 96 Q204 104 200 118 Q192 128 182 124 Z" fill="url(#mo-fur)"/>
+<path d="M120 92 Q150 78 180 92 L186 150 Q190 196 168 214 Q150 224 132 214 Q110 196 114 150 Z" fill="url(#mo-fur)"/>
+<path d="M128 170 Q150 162 172 170 Q182 196 168 214 Q150 226 132 214 Q118 196 128 170 Z" fill="url(#mo-snout)"/>
+<ellipse cx="141" cy="200" rx="5" ry="7" fill="#1a0c04" stroke="none"/><ellipse cx="159" cy="200" rx="5" ry="7" fill="#1a0c04" stroke="none"/>
+<path d="M140 222 Q150 252 160 222" fill="url(#mo-fur)"/>
+<circle cx="134" cy="128" r="9" fill="#fff"/><circle cx="166" cy="128" r="9" fill="#fff"/>
+<circle cx="136" cy="130" r="4.5" fill="#111" stroke="none"/><circle cx="164" cy="130" r="4.5" fill="#111" stroke="none"/>
+<path d="M120 114 L144 120 M180 114 L156 120" fill="none" stroke="#1a0c04" stroke-width="5"/>
+<path d="M138 184 Q150 190 162 184" fill="none" stroke="#e8d0b0" stroke-width="3"/>
+<rect x="128" y="268" width="44" height="22" rx="4" fill="#f4c430" stroke="#2a160a"/><text x="150" y="284" font-size="13" font-weight="700" text-anchor="middle" fill="#2a160a" stroke="none">QC ✓</text></g></svg>`;
+const MOOSE_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#2a160a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<g fill="#4a2a16"><rect class="lg1" x="38" y="58" width="7" height="34" rx="2"/><rect class="lg2" x="50" y="58" width="7" height="34" rx="2"/><rect class="lg2" x="90" y="58" width="7" height="34" rx="2"/><rect class="lg1" x="102" y="58" width="7" height="34" rx="2"/></g>
+<path d="M30 44 Q34 28 62 28 L100 28 Q118 26 120 44 L118 62 Q110 68 70 66 Q36 66 30 56 Z" fill="#7a4a2a"/>
+<path d="M60 30 Q78 20 100 28" fill="none" stroke="#a87a55" stroke-width="3" opacity=".8"/>
+<path d="M28 44 L22 50" fill="none" stroke-width="3"/>
+<path d="M112 34 Q120 22 130 24 L148 40 Q156 48 150 54 Q142 58 134 52 L124 50 Q116 50 112 44 Z" fill="#7a4a2a"/>
+<path d="M126 50 Q128 64 122 66 Q118 58 120 50 Z" fill="#5a3418"/>
+<circle cx="132" cy="34" r="2.6" fill="#111" stroke="none"/><circle cx="148" cy="47" r="1.6" fill="#111" stroke="none"/>
+<path d="M120 26 L114 20" fill="none" stroke-width="3"/>
+<g class="claw"><path d="M124 24 Q112 18 108 6 Q114 8 116 2 Q120 8 124 4 Q126 12 132 8 Q132 18 128 24 Z" fill="#e8d4a8"/></g></g></svg>`;
+const CFG = {
+  key: "mfgo", code: "MO1", file: "mfg-ops-gapfinder.html", calc: true,
+  domWord: "Strand", objWord: "outcome", objWordCap: "Outcome",
+  domLabel: (d) => `Strand ${d.n}`, domTag: (d) => `about ${d.w}% of test`,
+  examLine: "The WebXam Manufacturing Operations test (course 175003, in the 28MC Manufacturing Operations pathway): 40 multiple-choice questions drawn from 16 outcomes. Weights below come from the public WebXam blueprint. Production and Process Design, Site Safety, Material Selection and Blueprint Interpretation carry the most questions.",
+  checkupNote: `<p class="small muted">The 🧮 calculator (bottom left) is there for unit conversions and quick math.</p>`,
+  allGreen: `<p>Take the WebXam practice test for Manufacturing Operations if your school has access, and redo the mastery check for any outcome that slips.</p>`,
+  hero: MOOSE_HERO,
+  pet: { svg: MOOSE_PET, noun: "moose", emoji: "🫎", he: "he", He: "He", him: "him",
+    stages: [[1, "Legend"], [0.8, "Bull Moose"], [0.55, "Bruiser"], [0.35, "Yearling"], [0.15, "Calf"], [0.0001, "Newborn"], [0, "Speck"]] },
+  winAll: ["MANUFACTURING OPS: ALL GREEN", "Every one of the 16 outcomes is mastered or known. Time for practice tests."],
+  winDom: (d) => [`STRAND ${d.n} CONQUERED`, `${d.name} is all green. That's about ${d.w}% of the test locked down.`],
+  winObj: "OUTCOME MASTERED",
+  css: `#pet .claw { transform-origin: 124px 24px; } #pet { width: 14px; }
+.moose .arm-l { transform-origin: 122px 96px; } .moose .arm-r { transform-origin: 178px 96px; }
+.cele-lob:has(.moose) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(244,196,48,.4)); }`,
+  teacherIntro: "Find out exactly which Manufacturing Operations outcomes each student is missing, then let them close those gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of the 16 outcomes on the WebXam blueprint (32 total), done one strand at a time. Every student gets the same questions, so results compare fairly. An "I don't know" button keeps students from guessing past gaps.</li>
+      <li><b>Map:</b> each outcome becomes <b>Gap</b> (0 of 2), <b>Shaky</b> (1 of 2) or <b>Knows it</b> (2 of 2).</li>
+      <li><b>Study path:</b> gaps first, weighted toward the strands worth the most on the test (Strand 5 Design and Development is about 43%, Strand 10 Maintenance and Safety about 31%).</li>
+      <li><b>Lessons:</b> plain-language teaching, flip cards, common traps, sorting games and a mastery check (80% turns the tile green).</li>
+      <li><b>The moose:</b> a pet in the corner grows as tiles turn green, with fireworks for each outcome and bigger ones for each strand.</li></ol>
+    <h3>Suggested plan</h3><ol>
+      <li>Day 1: everyone does the check-up for all five strands and sends you their code.</li>
+      <li>Paste the codes here. Teach the top rows of <b>Teach these first</b> to the whole class.</li>
+      <li>Students work their own study path. Collect new codes weekly.</li>
+      <li>When a student's map is all green, move them to the WebXam practice test.</li></ol>
+    <h3>Accuracy notes</h3><ul>
+      <li>Outcomes and weights come from the public WebXam test blueprint for Manufacturing Operations (175003) and Ohio's 2024 Engineering and Manufacturing Career Field Technical Content Standards. All questions are original. They are not real WebXam items.</li>
+      <li>Questions are written in the harder exam style: scenarios and four answer choices from the same topic, so process of elimination doesn't work.</li>
+      <li>Two questions per outcome is a quick screen, not a test score. Check webxam.org for the current blueprint before test season.</li>
+      <li>Codes are a light check-sum, not real security.</li></ul>`,
+};
+
+// ============================================================
+//  MANUFACTURING OPERATIONS — original drawings and charts
+// ============================================================
+const F_PART = `<div class="fig"><div class="ftitle">Drawing MB-210: Mounting block</div><svg viewBox="0 0 560 390" role="img" aria-label="Two-view drawing of a mounting block">
+<text x="20" y="22" font-size="12" fill="#4a5568">TOP VIEW</text>
+<rect x="80" y="40" width="320" height="100" fill="none" stroke="#111" stroke-width="3"/>
+<circle cx="160" cy="90" r="20" fill="none" stroke="#111" stroke-width="3"/><circle cx="320" cy="90" r="20" fill="none" stroke="#111" stroke-width="3"/>
+<g stroke="#111" stroke-width="1.2" stroke-dasharray="14 4 3 4"><line x1="160" y1="60" x2="160" y2="120"/><line x1="130" y1="90" x2="190" y2="90"/><line x1="320" y1="60" x2="320" y2="120"/><line x1="290" y1="90" x2="350" y2="90"/></g>
+<text x="20" y="182" font-size="12" fill="#4a5568">FRONT VIEW</text>
+<rect x="80" y="200" width="320" height="60" fill="none" stroke="#111" stroke-width="3"/>
+<g stroke="#111" stroke-width="1.6" stroke-dasharray="7 5"><line x1="140" y1="200" x2="140" y2="260"/><line x1="180" y1="200" x2="180" y2="260"/><line x1="300" y1="200" x2="300" y2="260"/><line x1="340" y1="200" x2="340" y2="260"/></g>
+<g stroke="#111" stroke-width="1.2" stroke-dasharray="14 4 3 4"><line x1="160" y1="192" x2="160" y2="268"/><line x1="320" y1="192" x2="320" y2="268"/></g>
+<g stroke="#2c5282" stroke-width="1.2" fill="#2c5282" font-size="13">
+<line x1="80" y1="290" x2="400" y2="290"/><path d="M80 290 l10 -4 v8 z M400 290 l-10 -4 v8 z"/><line x1="80" y1="264" x2="80" y2="296"/><line x1="400" y1="264" x2="400" y2="296"/><text x="240" y="285" text-anchor="middle" stroke="none">4.00</text>
+<line x1="430" y1="200" x2="430" y2="260"/><path d="M430 200 l-4 10 h8 z M430 260 l-4 -10 h8 z"/><line x1="404" y1="200" x2="436" y2="200"/><line x1="404" y1="260" x2="436" y2="260"/><text x="440" y="235" stroke="none">.750</text>
+<line x1="430" y1="40" x2="430" y2="140"/><path d="M430 40 l-4 10 h8 z M430 140 l-4 -10 h8 z"/><line x1="404" y1="40" x2="436" y2="40"/><line x1="404" y1="140" x2="436" y2="140"/><text x="440" y="95" stroke="none">1.25</text>
+<line x1="80" y1="160" x2="160" y2="160"/><path d="M80 160 l10 -4 v8 z M160 160 l-10 -4 v8 z"/><text x="120" y="155" text-anchor="middle" stroke="none">1.00</text>
+<line x1="160" y1="160" x2="320" y2="160"/><path d="M160 160 l10 -4 v8 z M320 160 l-10 -4 v8 z"/><text x="240" y="155" text-anchor="middle" stroke="none">2.00</text>
+<line x1="186" y1="76" x2="240" y2="30" /><text x="244" y="28" stroke="none">⌀.500 THRU, 2X</text></g>
+<rect x="20" y="310" width="520" height="70" fill="#f7f7f2" stroke="#111"/>
+<text x="30" y="330" font-size="12">MATERIAL: 6061-T6 ALUMINUM</text><text x="30" y="350" font-size="12">FINISH: DEBURR ALL EDGES</text><text x="30" y="370" font-size="12">SCALE: 1:2</text>
+<text x="290" y="330" font-size="12">UNLESS OTHERWISE SPECIFIED:</text><text x="290" y="348" font-size="12">.XX = ±.01   .XXX = ±.005</text><text x="290" y="366" font-size="12">DIMENSIONS IN INCHES</text>
+</svg></div>`;
+
+const F_LADDER = `<div class="fig"><div class="ftitle">Motor start/stop control circuit</div><svg viewBox="0 0 560 250" role="img" aria-label="Ladder diagram">
+<g stroke="#111" stroke-width="2.5" fill="none">
+<line x1="30" y1="20" x2="30" y2="230"/><line x1="530" y1="20" x2="530" y2="230"/>
+<line x1="30" y1="70" x2="90" y2="70"/><line x1="90" y1="58" x2="90" y2="70"/><line x1="130" y1="58" x2="130" y2="70"/><line x1="84" y1="58" x2="136" y2="58"/><line x1="110" y1="40" x2="110" y2="58"/>
+<line x1="130" y1="70" x2="190" y2="70"/>
+<line x1="190" y1="70" x2="210" y2="70"/><line x1="210" y1="58" x2="210" y2="70"/><line x1="250" y1="58" x2="250" y2="70"/><line x1="204" y1="46" x2="256" y2="46"/><line x1="230" y1="32" x2="230" y2="46"/>
+<line x1="250" y1="70" x2="290" y2="70"/>
+<line x1="190" y1="70" x2="190" y2="130"/><line x1="190" y1="130" x2="210" y2="130"/><line x1="210" y1="118" x2="210" y2="142"/><line x1="250" y1="118" x2="250" y2="142"/><line x1="250" y1="130" x2="290" y2="130"/><line x1="290" y1="70" x2="290" y2="130"/>
+<line x1="290" y1="70" x2="410" y2="70"/><circle cx="430" cy="70" r="20"/><line x1="450" y1="70" x2="470" y2="70"/>
+<line x1="470" y1="70" x2="530" y2="70"/>
+<line x1="30" y1="200" x2="210" y2="200"/><line x1="210" y1="188" x2="210" y2="212"/><line x1="250" y1="188" x2="250" y2="212"/><line x1="250" y1="200" x2="410" y2="200"/>
+<circle cx="430" cy="200" r="20"/><line x1="416" y1="186" x2="444" y2="214"/><line x1="444" y1="186" x2="416" y2="214"/><line x1="450" y1="200" x2="530" y2="200"/></g>
+<g font-size="13" fill="#111"><text x="110" y="100" text-anchor="middle">STOP</text><text x="230" y="100" text-anchor="middle">START</text><text x="230" y="160" text-anchor="middle">M1</text><text x="430" y="75" text-anchor="middle" font-weight="700">M</text><text x="430" y="105" text-anchor="middle">Motor starter coil</text>
+<text x="230" y="230" text-anchor="middle">M2</text><text x="430" y="238" text-anchor="middle">RUN light (green)</text><text x="22" y="16">L1</text><text x="522" y="16">L2</text>
+<text x="16" y="74">1</text><text x="16" y="204">2</text></g></svg>
+<div class="small muted">M1 and M2 are normally open contacts operated by coil M.</div></div>`;
+
+const F_CTRL = line("Shaft diameter control chart (thousandths of an inch away from the 0.500 target)", ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], [
+  { name: "Sample average", vals: [0, -1, 1, 0, 1, 2, 3, 3.5, 4, 4.5] },
+  { name: "Upper control limit (+5)", vals: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5], color: "#c2412d", dash: true },
+  { name: "Lower control limit (−5)", vals: [-5, -5, -5, -5, -5, -5, -5, -5, -5, -5], color: "#c2412d", dash: true }], { ymin: -6, ymax: 6, step: 2, note: "Samples are taken every 30 minutes. The drawing tolerance is ±0.008 in." });
+
+const F_PARETO = bar("Defects found at final inspection, last month", ["Scratches", "Burrs", "Wrong size", "Porosity", "Other"], [48, 30, 12, 6, 4], { ymax: 60, step: 10, ytitle: "Number of defects" });
+
+const F_PERT = tbl("Job plan for order 7731", ["Task", "Description", "Days", "Must follow"], [
+  ["A", "Finish design and drawing", "3", "—"], ["B", "Order and receive bar stock", "5", "A"], ["C", "Write and prove CNC program", "2", "A"], ["D", "Machine the parts", "4", "B and C"], ["E", "Inspect and pack", "1", "D"]]);
+
+// ============================================================
+//  MANUFACTURING OPERATIONS PRACTICE BANK — original questions written to
+//  the public WebXam blueprint (175003) and Ohio's content standards.
+//  Not actual WebXam items. Answer choices come from the same topic.
+//  q(outcome, question, [correct, wrong1, wrong2, wrong3], explanation, {fig})
+//  The first two questions of each outcome are the check-up questions.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "f" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+
+// ---------------- 1.1 Employability ----------------
+q("1.1", "An operator notices that the last 20 parts she ran are slightly oversize because she entered the wrong offset. Nobody else has noticed. What shows the BEST work ethic?",
+  ["Tag the parts and tell her supervisor right away", "Rework the parts herself after the shift", "Mix them in with good parts that are close", "Wait to see whether inspection catches them"],
+  "Accountability means owning the mistake and reporting it so bad parts don't ship. Quiet rework skips quality review.");
+q("1.1", "A student wants to become a CNC machinist in three years. Which item BEST belongs in a career plan?",
+  ["Earn NIMS credentials by spring, then apply", "Find any job that pays well in manufacturing", "Take whatever classes are offered next year", "Wait for a shop to post an opening, then decide"],
+  "A career plan sets specific, dated steps toward a goal, like credentials and an apprenticeship.");
+q("1.1", "A lead tells a new hire, \"Your setups are taking 40 minutes; the target is 25. Let's walk through one together.\" What makes this effective feedback?",
+  ["It is specific, measurable and offers help", "It compares him to the other new hires", "It is short and avoids any details", "It focuses on his attitude, not the work"],
+  "Good feedback is about the work, specific and paired with support.");
+q("1.1", "During a stressful rush order, a coworker snaps at you in front of the team. What is the MOST professional response?",
+  ["Stay calm and talk with him privately later", "Answer him firmly in front of the team", "Report him to HR before the shift ends", "Avoid speaking to him for the rest of the week"],
+  "Managing emotions and resolving conflict privately is professional behavior.");
+q("1.1", "Which is the BEST example of a soft skill an employer looks for in a production technician?",
+  ["Communicating clearly at shift handoff", "Reading geometric tolerances on a print", "Setting tool offsets on a CNC lathe", "Calibrating a micrometer"],
+  "Communication is a soft skill; the others are technical (hard) skills.");
+q("1.1", "A technician joins a professional manufacturing organization and attends its local chapter meetings. What is the MAIN career benefit?",
+  ["Networking, training and job leads", "A raise from the current employer", "Exemption from company safety training", "A license needed to run machines"],
+  "Professional organizations offer networking, training and job leads.");
+q("1.1", "Coworkers from several countries are on your team, and one prays during break. What does respecting cultural differences look like?",
+  ["Allowing reasonable practices, treating all fairly", "Asking everyone to follow one set of customs", "Grouping coworkers by background on teams", "Avoiding the topic so no one feels singled out"],
+  "Respect means fair treatment and reasonable accommodation.");
+
+// ---------------- 1.3 Ethics and law ----------------
+q("1.3", "A company's new logo and product name need legal protection so competitors can't use them. Which protection applies?",
+  ["Trademark", "Patent", "Copyright", "Trade secret"],
+  "Brand names and logos are protected by trademarks.");
+q("1.3", "A buyer is about to award a contract to a supplier owned by her brother-in-law. The supplier's price is the lowest. What should she do?",
+  ["Disclose it and let someone else approve", "Award it, since the price is lowest", "Award it, then disclose it next quarter", "Reject the supplier to avoid any question"],
+  "A conflict of interest must be disclosed, even if the decision would be the same.");
+q("1.3", "Which agency's rules cover how a plant disposes of used solvent and metal-cutting fluid?",
+  ["EPA", "OSHA", "NIOSH", "ANSI"],
+  "Hazardous waste disposal falls under the Environmental Protection Agency.");
+q("1.3", "A supervisor asks an inspector to sign off on parts that failed a dimension check because the customer needs them today. What is the ethical response?",
+  ["Refuse and escalate to quality management", "Sign off, since the supervisor is responsible", "Sign off but write a note in a personal file", "Ship them and fix the next batch"],
+  "Falsifying inspection records is unethical and may be illegal.");
+q("1.3", "A 16-year-old student worker is asked to operate a power press on a summer job. Which law most directly limits this?",
+  ["The FLSA's child labor rules", "The EPA's Clean Air Act", "OSHA's HazCom standard", "The Consumer Product Safety Act"],
+  "The FLSA restricts hazardous jobs, like power presses, for workers under 18.");
+q("1.3", "A company's unique heat-treating process isn't patented, and only a few engineers know it. How is it protected?",
+  ["As a trade secret", "As a registered copyright", "As a registered trademark", "As a utility patent"],
+  "Confidential processes kept secret are trade secrets.");
+q("1.3", "Advertising claims a bracket is rated for 500 lb, but testing shows it fails at 300 lb. What does this violate?",
+  ["Consumer protection laws", "Fair Labor Standards Act rules", "OSHA recordkeeping rules", "Copyright and trademark law"],
+  "False product claims are deceptive and violate consumer protection laws.");
+
+// ---------------- 1.8 Operations management ----------------
+q("1.8", "A plant uses two-part epoxy that expires six months after it's made. Which inventory method should the stockroom use?",
+  ["FIFO", "LIFO", "JIT", "Economic order quantity"],
+  "First in, first out uses older stock before it expires.");
+q("1.8", "A manufacturer switches to just-in-time delivery for steel. What is the BIGGEST new risk?",
+  ["A late shipment could stop the line", "Storage costs will rise sharply", "More steel will rust in storage", "Inventory counts will take longer"],
+  "JIT lowers carrying costs but leaves little buffer if a supplier is late.");
+q("1.8", "When a parts bin at the assembly line empties, the operator sends it back to the machining cell, which then makes exactly one bin of parts. What system is this?",
+  ["Kanban", "Push scheduling", "LIFO", "Forecast-based MRP"],
+  "Kanban uses cards or empty bins as pull signals.");
+q("1.8", "Which of these is a carrying cost of inventory?",
+  ["Insurance on stored inventory", "Overtime pay on the production line", "The purchase price of a new machine", "Freight to ship finished goods out"],
+  "Carrying costs come from holding inventory: storage, insurance, damage and tied-up money.");
+q("1.8", "Orders are 20% above the forecast for the next two months, and the plant is already running at capacity. Which response BEST reallocates resources to meet the goal?",
+  ["Add a temporary second shift or overtime", "Cut preventive maintenance to save time", "Ship partial orders without telling customers", "Wait for demand to drop"],
+  "Adding labor hours meets demand without cutting safety or quality corners.");
+q("1.8", "Under lean manufacturing, which is considered waste?",
+  ["Parts piled up between operations", "Inspecting a critical safety feature", "Training operators on new equipment", "Scheduled preventive maintenance"],
+  "Excess inventory and waiting are classic lean wastes.");
+q("1.8", "Why should routine facility and equipment maintenance be built into the operations budget?",
+  ["Unplanned breakdowns cost more and disrupt schedules", "Maintenance always pays for itself in one month", "It lets the plant skip safety inspections", "It replaces the need for spare parts"],
+  "Planned maintenance prevents costly, schedule-wrecking breakdowns.");
+
+// ---------------- 4.3 Non-arc joining ----------------
+q("4.3", "A technician joins copper tubing with a silver-alloy filler heated by a torch to about 1,200°F. The copper doesn't melt. What process is this?",
+  ["Brazing", "Soldering", "Oxy-fuel welding", "Resistance welding"],
+  "Filler above 840°F without melting the base metal is brazing.");
+q("4.3", "Car body panels are joined by two copper electrodes that squeeze the sheets and pass a large current for a fraction of a second. What process is this?",
+  ["Resistance spot welding", "Friction stir welding", "Ultrasonic welding", "Laser beam welding"],
+  "Pressure plus current through the sheets is resistance spot welding.");
+q("4.3", "Which process joins aluminum plates with a spinning, non-consumable tool that softens the metal without melting it?",
+  ["Friction stir welding", "Oxy-fuel welding", "Electron beam welding", "Brazing"],
+  "Friction stir welding is a solid-state process.");
+q("4.3", "Plastic housings for a phone charger must be sealed quickly without adhesives or screws. Which process is MOST suitable?",
+  ["Ultrasonic welding", "Resistance welding", "Brazing", "Oxy-fuel welding"],
+  "High-frequency vibration melts and joins thermoplastic parts in seconds.");
+q("4.3", "An engineer needs to join carbon fiber to aluminum without heat damage or galvanic contact. Which method fits BEST?",
+  ["Structural adhesive bonding", "Oxy-acetylene welding", "Resistance spot welding", "Silver brazing"],
+  "Adhesives join dissimilar materials without heat and can insulate them.");
+q("4.3", "A circuit board connection uses a tin-based filler that melts at about 430°F. What is this process?",
+  ["Soldering", "Brazing", "Spot welding", "Solid-state bonding"],
+  "Filler below 840°F is soldering.");
+q("4.3", "A medical device needs a deep, narrow weld with very little heat spread, done in a vacuum chamber. Which process is this?",
+  ["Electron beam welding", "Oxy-fuel welding", "Resistance seam welding", "Adhesive bonding"],
+  "Electron beam welding is high-energy-density, usually done in a vacuum.");
+
+// ---------------- 4.6 Fabrication ----------------
+q("4.6", "A steel cover must be removed for service every six months. Which fastening method is BEST?",
+  ["Bolts and nuts", "Solid rivets", "Fillet welds", "Structural epoxy"],
+  "Removable joints need threaded fasteners.");
+q("4.6", "Which tool cuts internal threads in a drilled hole?",
+  ["Tap", "Die", "Reamer", "Countersink"],
+  "A tap cuts internal threads; a die cuts external threads.");
+q("4.6", "Two thin aluminum sheets must be joined permanently without heat, and only one side of the joint can be reached. What should be used?",
+  ["Blind (pop) rivets", "Solid rivets", "Resistance spot welds", "Bolts and nuts"],
+  "Blind rivets install from one side, with no heat.");
+q("4.6", "Before welding a frame, the fabricator clamps all pieces in a jig and checks the diagonals are equal. Why?",
+  ["So it's square before welds lock it in", "To preheat the joints for better fusion", "To remove mill scale before welding", "To test the strength of each joint"],
+  "Fixturing and squaring before welding prevents built-in distortion.");
+q("4.6", "The sharp edge of a sheet-metal panel is folded back onto itself. What is this operation, and why is it done?",
+  ["Hemming, for a stiff, safe edge", "Beading, to add a raised stiffening rib", "Crimping, to fit one end into another", "Flanging, to make a mounting lip"],
+  "Hemming stiffens the edge and removes the cutting hazard.");
+q("4.6", "Which sequence is correct for making a threaded hole?",
+  ["Lay out, center punch, drill to tap size, tap", "Tap, drill to tap size, center punch, lay out", "Center punch, tap, drill to size, lay out", "Drill to final size, tap, center punch, lay out"],
+  "Layout and punch locate the hole, drilling makes it, tapping threads it.");
+q("4.6", "A fabricated part will sit outdoors near salt water. Which finishing step is MOST important?",
+  ["Applying a corrosion-resistant coating", "Polishing the surface to a mirror finish", "Stamping the part number", "Deburring only the inside edges"],
+  "Coatings protect steel from corrosion in harsh environments.");
+
+// ---------------- 5.4 Material selection ----------------
+q("5.4", "A bracket will be pulled from both ends by a hanging load. Which stress acts on it?",
+  ["Tension", "Compression", "Shear", "Torsion"],
+  "Pulling apart is tension.");
+q("5.4", "An inspector needs to find surface cracks in a welded aluminum part without damaging it. Which test fits BEST?",
+  ["Dye penetrant testing", "Magnetic particle testing", "Charpy impact testing", "Tensile testing"],
+  "Dye penetrant finds surface cracks on any non-porous metal. Magnetic particle only works on ferromagnetic metals.");
+q("5.4", "A drive shaft transmits power from a motor. Which force is the shaft MOST designed to resist?",
+  ["Torsion", "Tension", "Compression", "Shear from scissor-like loads"],
+  "A rotating shaft carrying torque is under torsion.");
+q("5.4", "A part must be lightweight, resist corrosion and be easy to machine, with moderate strength. Which material fits BEST?",
+  ["6061 aluminum", "Gray cast iron", "1018 low-carbon steel", "Tool steel"],
+  "Aluminum is light, corrosion resistant and machines easily.");
+q("5.4", "A material bends a long way before it breaks. Which property does it have?",
+  ["High ductility", "High brittleness", "High hardness", "Low toughness"],
+  "Ductile materials deform before fracture.");
+q("5.4", "Which test checks for internal voids deep inside a thick steel casting without cutting it?",
+  ["Ultrasonic testing", "Dye penetrant testing", "Visual inspection", "Rockwell hardness testing"],
+  "Ultrasonic waves reflect off internal flaws.");
+q("5.4", "Two plastics are being compared for a part that must be remelted and recycled after use. Which family should be chosen?",
+  ["Thermoplastic", "Thermoset", "Ceramic", "Composite with epoxy matrix"],
+  "Thermoplastics soften when reheated; thermosets don't.");
+q("5.4", "A cutting tool must stay sharp while machining hardened steel, even though it chips if dropped. Which property trade-off does this show?",
+  ["High hardness comes with lower toughness", "High ductility comes with high hardness", "Low hardness comes with high wear resistance", "High toughness comes with high brittleness"],
+  "Very hard materials tend to be brittle (less tough).");
+
+// ---------------- 5.5 Production and process design ----------------
+q("5.5", "Aluminum window frames have the same complex cross-section along their whole length. Which process MOST likely made them?",
+  ["Extrusion", "Forging", "Investment casting", "Stamping"],
+  "Pushing material through a shaped die gives a constant cross-section: extrusion.");
+q("5.5", "Using the job plan, what is the shortest time to complete order 7731?",
+  ["13 days", "10 days", "15 days", "11 days"],
+  "Critical path A→B→D→E = 3 + 5 + 4 + 1 = 13 days. The other path, A→C→D→E, is 10.", { fig: F_PERT });
+q("5.5", "In the same job plan, how many days can task C be delayed without delaying the whole order?",
+  ["3 days", "0 days", "2 days", "5 days"],
+  "C is on the 10-day path; the critical path is 13 days, so C has 3 days of slack.", { fig: F_PERT });
+q("5.5", "A team lists each step of a new assembly process, how each could fail, and rates severity, occurrence and detection to decide what to fix first. Which tool is this?",
+  ["PFMEA", "DFM review", "CPM schedule", "Pareto chart"],
+  "Process failure mode and effects analysis ranks process risks.");
+q("5.5", "Millions of identical plastic bottle caps with fine threads are needed. Which process fits BEST?",
+  ["Injection molding", "Blow molding", "Thermoforming", "Rotational molding"],
+  "High-volume, detailed solid parts are injection molded. Blow molding makes hollow parts.");
+q("5.5", "Molded parts keep sticking in the mold and getting scratched when ejected. Which mold design change would MOST likely help?",
+  ["Add draft angle to the vertical walls", "Make the walls perfectly vertical", "Increase the part's wall thickness", "Lower the number of cavities"],
+  "Draft (a slight taper) lets parts release from the mold.");
+q("5.5", "A wrench must be very strong with a continuous grain structure that follows its shape. Which process gives this?",
+  ["Forging", "Sand casting", "Extrusion", "Powder metallurgy"],
+  "Forging aligns grain flow with the part, making it strong.");
+q("5.5", "Engineers redesign a part to use standard hole sizes, fewer setups and one material instead of three. What practice is this?",
+  ["Design for manufacturability", "Process failure mode analysis", "Critical path scheduling", "Statistical process control"],
+  "DFM makes parts easier and cheaper to produce.");
+
+// ---------------- 5.6 Layout and planning ----------------
+q("5.6", "A part needs a flat bottom that all other features are measured from, two drilled and tapped holes and a finish-ground top. What should be machined FIRST?",
+  ["The flat bottom datum", "The drilled and tapped holes", "The finish-ground top surface", "The chamfers on the edges"],
+  "Establish the datum first so everything else can be located from it.");
+q("5.6", "A shaft must be heat treated to full hardness and then held to ±0.0002 in on the diameter. What is the correct order?",
+  ["Rough turn, heat treat, finish grind", "Finish grind, heat treat, rough turn", "Heat treat, finish grind, rough turn", "Rough turn, finish grind, heat treat"],
+  "Heat treating can distort and harden the part, so the final size is ground after it.");
+q("5.6", "A job requires 2,000 parts. The lathe takes 3 minutes per part and the mill takes 6 minutes per part on the same parts. Which machine limits how fast the order gets done?",
+  ["The mill, because it's the bottleneck", "The lathe, because it runs first", "Both equally, since they make the same parts", "Neither; output depends only on inspection"],
+  "The slowest operation sets the pace: the bottleneck.");
+q("5.6", "Which document lists the order of operations, machines, tools and inspection points for making a part?",
+  ["Process sheet (routing)", "Bill of materials", "Engineering change notice", "Work order traveler cover"],
+  "The routing or process sheet lays out the operations in order.");
+q("5.6", "A round part with a hex on one end and a cross-drilled hole is being planned. Which machine sequence makes the MOST sense?",
+  ["Lathe first, then mill the hex and hole", "Mill everything, then lathe to finish", "Mill the hex, then lathe, then drill", "Lathe everything, including the hex"],
+  "Turn the round features on a lathe; mill the flats and cross hole.");
+q("5.6", "Before planning a job, what should a machinist confirm from the print and specs?",
+  ["Material, quantity, tolerances and finish", "Overall dimensions and material only", "The tightest tolerance on the print only", "The machine's last maintenance date"],
+  "All requirements on the print drive the plan.");
+q("5.6", "Why should holes be drilled before they are tapped?",
+  ["Taps need a right-size hole to thread", "Drilling after tapping removes the burrs", "Tapping first keeps the drill centered", "Either order works if the tap is sharp"],
+  "Taps cut threads into an existing hole of the right size.");
+
+// ---------------- 5.7 Blueprint interpretation ----------------
+q("5.7", "On drawing MB-210, what do the dashed lines in the front view show?",
+  ["The two holes inside the block", "The center lines of each hole", "A section that has been cut away", "The outline of an adjacent part"],
+  "Short dashes are hidden lines: here, the holes passing through the block.", { fig: F_PART });
+q("5.7", "Using the title block, what are the acceptable limits for the .750 dimension?",
+  [".745 to .755", ".740 to .760", ".749 to .751", ".7499 to .7501"],
+  ".750 has three decimal places, so .XXX = ±.005 applies.", { fig: F_PART });
+q("5.7", "What does ⌀.500 THRU, 2X mean on drawing MB-210?",
+  ["Two 0.500 in diameter holes, all the way through", "One 0.500 in deep hole, located in two views", "Two 0.500 in radius holes, through the whole part", "Two 0.500 in counterbores on the top surface"],
+  "⌀ = diameter, THRU = all the way through, 2X = two places.", { fig: F_PART });
+q("5.7", "The drawing is marked SCALE 1:2. A student measures the printed block at 2.00 in long. How long should the real part be?",
+  ["4.00 in, as dimensioned", "2.00 in, as measured", "1.00 in, half the measurement", "8.00 in, double the dimension"],
+  "Always use the stated dimension (4.00). At 1:2 the drawing is half size.", { fig: F_PART });
+q("5.7", "What is the distance between the centers of the two holes, and what are its limits?",
+  ["2.00 in, from 1.99 to 2.01", "2.00 in, from 1.995 to 2.005", "1.00 in, from 0.99 to 1.01", "3.00 in, from 2.99 to 3.01"],
+  "The 2.00 dimension has two decimals, so ±.01 applies.", { fig: F_PART });
+q("5.7", "Which line type is drawn long-short-long through the middle of each hole?",
+  ["Center line", "Hidden line", "Phantom line", "Cutting-plane line"],
+  "Center lines mark the axis of round features.", { fig: F_PART });
+q("5.7", "In a standard three-view drawing, which view sits directly above the front view?",
+  ["Top view", "Right-side view", "Bottom view", "Isometric view"],
+  "In third-angle projection (US standard), the top view goes above the front view.");
+
+// ---------------- 5.8 Schematic interpretation ----------------
+q("5.8", "In the motor control circuit, what keeps coil M energized after the START button is released?",
+  ["Contact M1, in parallel with START", "Contact M2, on rung 2", "The STOP button, wired in series", "The RUN light, on rung 2"],
+  "M1 closes when M energizes and seals in around START.", { fig: F_LADDER });
+q("5.8", "What type of contact is the STOP button, and why?",
+  ["Normally closed, so pressing it breaks the circuit", "Normally open, so pressing it completes the circuit", "Normally closed, so pressing it starts the motor", "Normally open, so it seals in the coil"],
+  "A normally closed stop button opens when pressed, dropping out the coil.", { fig: F_LADDER });
+q("5.8", "The motor is running. A wire to the STOP button breaks. What happens?",
+  ["The motor stops, because the circuit opens", "The motor keeps running until START is pressed", "The RUN light turns on but the motor stops", "Nothing; STOP is not in the circuit"],
+  "STOP is in series. A break acts like pressing STOP: a fail-safe design.", { fig: F_LADDER });
+q("5.8", "When is the green RUN light on?",
+  ["Whenever coil M is energized", "Only while START is held down", "Only when STOP is pressed", "Whenever power is on, even with the motor off"],
+  "M2 closes whenever M is energized.", { fig: F_LADDER });
+q("5.8", "On a hydraulic schematic, a circle with a solid black triangle pointing outward represents what?",
+  ["A hydraulic pump", "A pneumatic compressor", "A hydraulic motor", "A pressure gauge"],
+  "Solid triangle = hydraulic; pointing out = pump (flow leaves). Hollow triangles are pneumatic; pointing in is a motor.");
+q("5.8", "A technician is troubleshooting a ladder diagram that uses symbols she doesn't recognize from a European machine. What should she check FIRST?",
+  ["The legend and symbol standard", "The machine's wiring color code", "The bill of materials for the panel", "The machine's maintenance log"],
+  "IEC and US (ANSI/JIC) symbols differ; the legend explains them.");
+q("5.8", "In a ladder diagram, what is a rung?",
+  ["One line between the two power rails", "One of the two vertical power rails", "A coil that controls several contacts", "The fuse that protects the circuit"],
+  "Rungs run between rails L1 and L2.", { fig: F_LADDER });
+
+// ---------------- 9.1 Physics of engineering ----------------
+q("9.1", "A print calls for a 2.75-inch dimension, but the shop's tools read in millimeters. What is the dimension in mm?",
+  ["69.85 mm", "108.27 mm", "27.94 mm", "6.99 mm"],
+  "2.75 × 25.4 = 69.85 mm.");
+q("9.1", "A part has a mass of 4 kg on Earth. If it were taken to the Moon, what would change?",
+  ["Its weight would drop, but its mass would stay 4 kg", "Its mass would drop, but its weight would stay the same", "Both mass and weight would drop", "Neither would change"],
+  "Mass is the amount of matter; weight depends on gravity.");
+q("9.1", "A process oven is set to 400°F. What is that in Celsius, to the nearest degree?",
+  ["204°C", "222°C", "752°C", "240°C"],
+  "(400 − 32) ÷ 1.8 = 204.4°C.");
+q("9.1", "What is 5/16 in as a decimal?",
+  ["0.3125 in", "0.516 in", "0.3200 in", "0.0625 in"],
+  "5 ÷ 16 = 0.3125.");
+q("9.1", "A vacuum chamber is pumped down from 760 Torr to 0.001 Torr. What happens to the mean free path of the gas molecules?",
+  ["It gets much longer", "It gets much shorter", "It stays the same", "It becomes zero"],
+  "Fewer molecules mean they travel farther between collisions.");
+q("9.1", "Which law explains why a heavier cart needs more force to accelerate at the same rate?",
+  ["Newton's second law (F = m × a)", "Newton's first law (inertia)", "Newton's third law (action-reaction)", "The law of conservation of energy"],
+  "Force equals mass times acceleration.");
+q("9.1", "Which is 0.00045 written in scientific notation?",
+  ["4.5 × 10⁻⁴", "4.5 × 10⁴", "45 × 10⁻³", "0.45 × 10⁻²"],
+  "Move the decimal four places right: 4.5 × 10⁻⁴.");
+
+// ---------------- 9.4 Measurement ----------------
+q("9.4", "An inch micrometer's sleeve shows the 3 line plus two small lines, and the thimble reads 18. What is the reading?",
+  ["0.368 in", "0.338 in", "0.3218 in", "0.318 in"],
+  "0.300 + 2 × 0.025 + 0.018 = 0.368 in.");
+q("9.4", "A diameter must be held to ±0.0005 in. Which tool is the BEST choice to check it?",
+  ["A 0.0001 in micrometer", "Dial calipers reading to 0.001 in", "A steel rule with 1/64 marks", "A tape measure"],
+  "Use a tool about 10 times finer than the tolerance.");
+q("9.4", "A part measures 0.0015 in oversize right after a heavy cut. After an hour it measures in tolerance. What is the MOST likely reason?",
+  ["The part was warm and had expanded", "The micrometer wasn't zeroed the second time", "The part shrank because coolant evaporated", "The gage expanded during the second check"],
+  "Heat expands metal. Final measurements are taken at about 68°F.");
+q("9.4", "Which tool is used to check how much a turning shaft wobbles (runout)?",
+  ["Dial indicator", "Outside micrometer", "Height gage", "Telescoping gage"],
+  "A dial indicator against the rotating shaft shows runout.");
+q("9.4", "Which tool gives a quick pass/fail check of a hole's size on a production line?",
+  ["Go/no-go plug gage", "Telescoping gage", "Small-hole gage", "Inside micrometer"],
+  "Go/no-go gages check limits quickly.");
+q("9.4", "Which system automatically probes many points on a complex part and compares them to the CAD model?",
+  ["Coordinate measuring machine", "Optical comparator", "Height gage on a surface plate", "Laser micrometer"],
+  "A CMM uses probing or scanning to measure complex parts.");
+q("9.4", "A dimension is 1.000 in ±0.002. Which measurement is out of tolerance?",
+  ["1.0025 in", "0.9985 in", "1.0015 in", "1.0020 in"],
+  "Limits are 0.998 to 1.002. Only 1.0025 is outside.");
+
+// ---------------- 10.1 Site safety ----------------
+q("10.1", "A maintenance tech has shut down a conveyor, turned off its disconnect and applied his lock and tag. What must he do BEFORE starting the repair?",
+  ["Release stored energy, then verify it won't start", "Notify the affected operators of the shutdown", "Remove the guard and begin the repair", "Hand his key to the supervisor for safekeeping"],
+  "After locking out, stored energy is released and zero energy is verified by trying to start it. Notification comes earlier.");
+q("10.1", "A fire starts in an electrical control panel. Which extinguisher should be used?",
+  ["Class C (CO₂ or dry chemical)", "Class A (pressurized water)", "Class D (dry powder for metals)", "Class K (wet chemical)"],
+  "Electrical fires need a non-conductive agent rated for Class C.");
+q("10.1", "Which SDS section should a worker check to find what gloves and respirator are required for a chemical?",
+  ["Section 8, exposure controls", "Section 2, hazard identification", "Section 4, first-aid measures", "Section 7, handling and storage"],
+  "Section 8 lists exposure limits and required PPE.");
+q("10.1", "A rigger finds a wire rope sling with several broken wires and a kink. What should he do?",
+  ["Remove it from service and tag it", "Use it only for lighter loads", "Double it up with a second sling", "Have a coworker inspect it again"],
+  "Damaged slings must be taken out of service.");
+q("10.1", "A worker gets a chemical splash in his eyes. What is the FIRST action?",
+  ["Flush at the eyewash for 15 minutes", "Find the SDS to learn what it was", "Report it to the supervisor first", "Rinse briefly, then go to first aid"],
+  "Flush immediately; information and reporting come after.");
+q("10.1", "Which storage arrangement is MOST dangerous?",
+  ["Oxidizers shelved with flammable solvents", "Flammables in a fire-rated cabinet", "Acids and bases in separate cabinets", "Gas cylinders chained upright with caps"],
+  "Oxidizers make flammables burn violently; keep them apart.");
+q("10.1", "An operator finds a light curtain on a press disabled with tape so production can run faster. What should happen?",
+  ["Stop the press and report the bypass", "Finish the order, then report it", "Run the press at reduced speed", "Fix the tape so it holds better"],
+  "Safety devices like light curtains and interlocks must never be bypassed.");
+
+// ---------------- 10.2 Personal safety ----------------
+q("10.2", "An operator is about to run a drill press. Which PPE choice is WRONG?",
+  ["Wearing cotton work gloves", "Wearing safety glasses with side shields", "Wearing safety-toe shoes", "Wearing earplugs in a noisy area"],
+  "Gloves can catch in rotating machinery and pull a hand in.");
+q("10.2", "A worker must lift a 45-lb box from the floor. Which technique is safest?",
+  ["Close to the load, knees bent, back straight", "Legs straight, bending at the waist", "Twisting to set it down in one motion", "Holding the box at arm's length"],
+  "Lifting with the legs and keeping the load close protects the back.");
+q("10.2", "A grinder operator is wearing a face shield. What else is required?",
+  ["Safety glasses under the face shield", "Nothing; the face shield is enough", "Leather welding gloves", "A hard hat only"],
+  "A face shield is secondary protection; safety glasses are still required.");
+q("10.2", "The average noise level in a work area is 92 dB over a shift. What should workers wear?",
+  ["Earplugs or earmuffs", "A face shield", "A respirator", "Nothing until it reaches 120 dB"],
+  "Hearing protection is required above about 85 dB averaged over 8 hours.");
+q("10.2", "Under the right-to-know (HazCom) rules, what can an employee ask for about a chemical used in her area?",
+  ["The SDS and hazard training", "The supplier's price and order history", "The chemical's manufacturing formula", "Air sampling results from other plants"],
+  "Workers have the right to SDSs, labels and training.");
+q("10.2", "An operator took a prescription medicine that causes drowsiness. Which action is MOST appropriate before running a forklift?",
+  ["Tell the supervisor and not drive it", "Operate it slowly and carefully", "Operate it only for short trips", "Ask a coworker to ride along"],
+  "Impairment raises accident risk; the operator shouldn't run equipment.");
+q("10.2", "Which order reflects the hierarchy of hazard controls, from MOST to LEAST effective?",
+  ["Elimination, substitution, engineering, administrative, PPE", "PPE, administrative, engineering, substitution, elimination", "Engineering, PPE, elimination, administrative, substitution", "Administrative, elimination, PPE, engineering, substitution"],
+  "PPE is the last line of defense; removing the hazard is best.");
+
+// ---------------- 10.5 Machine maintenance ----------------
+q("10.5", "Where should a technician find the correct lubricant and interval for a new CNC machine's way oil?",
+  ["The manufacturer's manual", "A coworker's memory", "The plant's safety poster", "The machine's purchase order"],
+  "Maintenance requirements come from the manufacturer's documentation.");
+q("10.5", "A plant measures vibration on motor bearings monthly and replaces bearings when readings start rising. What type of maintenance is this?",
+  ["Predictive", "Preventive", "Reactive", "Corrective"],
+  "Condition monitoring to time repairs is predictive maintenance.");
+q("10.5", "A micrometer fails its scheduled calibration check. What should happen to parts measured with it since the last good calibration?",
+  ["They should be identified and re-inspected", "Nothing; they already passed inspection", "They should all be scrapped automatically", "They should be shipped with a note"],
+  "Parts measured with a bad gage are suspect and must be re-checked.");
+q("10.5", "Machine operators clean, inspect and lubricate their own machines at the start of each shift. Which approach is this?",
+  ["Total productive maintenance", "Reliability-centered maintenance", "Predictive maintenance", "Run-to-failure maintenance"],
+  "TPM involves operators in daily maintenance.");
+q("10.5", "Which is a preventive maintenance task?",
+  ["Changing hydraulic oil every 2,000 hours", "Replacing a motor after it burns out", "Repairing a broken belt during production", "Calling a technician when a spindle seizes"],
+  "Scheduled tasks done before failure are preventive.");
+q("10.5", "A lathe starts making a new grinding noise and parts begin drifting out of size. What should the operator do FIRST?",
+  ["Stop it and report it for inspection", "Finish the order, then report the noise", "Slow the feed rate to reduce the noise", "Adjust the offsets to bring parts back"],
+  "Warning signs mean inspect before a failure causes damage or injury.");
+q("10.5", "Why are calibration records kept with the date and next due date for each gage?",
+  ["To prove the gages were accurate when used", "To track which operator owns each gage", "To schedule oil changes on the machines", "To count how many parts each gage checks"],
+  "Records show traceable, accurate measuring equipment.");
+
+// ---------------- 10.6 Quality ----------------
+q("10.6", "On the shaft control chart, every point is inside the control limits. What should the operator conclude?",
+  ["A rising trend signals a special cause to fix", "It's in control, so no action is needed", "It's out of tolerance, so all parts are bad", "The limits should be widened to the tolerance"],
+  "Points inside limits can still show a non-random pattern. A long rising trend signals a special cause.", { fig: F_CTRL });
+q("10.6", "Using the defect chart, which two defect types together make up about 78% of all defects?",
+  ["Scratches and burrs", "Burrs and wrong size", "Scratches and porosity", "Wrong size and porosity"],
+  "48 + 30 = 78 of 100 defects.", { fig: F_PARETO });
+q("10.6", "What type of chart is the defect chart, when the bars are sorted from largest to smallest?",
+  ["Pareto chart", "Control chart", "Histogram", "Scatter diagram"],
+  "Sorted bars showing the biggest contributors first is a Pareto chart.", { fig: F_PARETO });
+q("10.6", "An inspector finds 15 parts with cracked welds. What should be done with them FIRST?",
+  ["Tag them and move them to quarantine", "Grind out the cracks and reweld them", "Ship them with a deviation note", "Put them in the scrap bin right away"],
+  "Nonconforming parts are tagged and segregated until quality decides their fate.");
+q("10.6", "A team wants to brainstorm possible causes of porosity, grouped under materials, methods, machines, people and environment. Which tool fits?",
+  ["Fishbone diagram", "Pareto chart", "Control chart", "Scatter diagram"],
+  "The fishbone groups possible causes by category.");
+q("10.6", "An operator adjusts the machine after every single part based on small random differences, and variation gets worse. What is happening?",
+  ["Overcorrecting for common-cause noise", "Correcting a special cause properly", "Running a capable, stable process", "Reacting to a true out-of-control signal"],
+  "Adjusting a stable process for random noise adds variation.");
+q("10.6", "Which quality approach follows the steps define, measure, analyze, improve, control?",
+  ["Six Sigma (DMAIC)", "PDCA", "Lean 5S", "Total productive maintenance"],
+  "DMAIC is the Six Sigma improvement cycle.");
+
+// ============================================================
+//  MANUFACTURING OPERATIONS (WebXam 175003) — strands, outcomes, tips, games
+// ============================================================
+const DOMAINS = [
+  { n: 1, name: "Business Operations", w: 7 },
+  { n: 4, name: "Materials Joining", w: 7 },
+  { n: 5, name: "Design and Development", w: 43 },
+  { n: 9, name: "Technical Math and Science", w: 13 },
+  { n: 10, name: "Maintenance and Safety", w: 31 },
+];
+const OBJ = {
+  "1.1": "Employability skills", "1.3": "Business ethics and law", "1.8": "Operations management",
+  "4.3": "Non-arc joining processes", "4.6": "Fabrication",
+  "5.4": "Material selection", "5.5": "Production and process design", "5.6": "Layout and planning", "5.7": "Blueprint interpretation", "5.8": "Schematic interpretation",
+  "9.1": "Physics of engineering", "9.4": "Measurement and interpretation",
+  "10.1": "Site safety", "10.2": "Personal safety", "10.5": "Machine maintenance", "10.6": "Quality",
+};
+const TIPS = [
+  ["Know where the points are", "Strand 5 (Design and Development) is about 43% of the test and Strand 10 (Maintenance and Safety) about 31%. Production and process design, site safety, material selection and blueprint reading alone are nearly half the questions."],
+  ["Read the last sentence first", "Many questions are short shop-floor stories. Read what's being asked (\"What should the operator do FIRST?\") before the story, so you know which details matter."],
+  ["Safety answers have an order", "When a question asks what to do first around a hazard, the answer usually stops the hazard or protects people (stop the machine, lock out, evacuate) before fixing, reporting or cleaning up."],
+  ["Same-family choices", "Expect four answers from the same family, like four casting processes or four quality tools. Learn what makes each one different: that's what the questions test."],
+  ["Use the calculator for conversions", "Unit conversions, tolerances and averages come up. Write the units down so you can tell whether to multiply or divide."],
+  ["Don't leave anything blank", "There's no penalty for guessing on a 40-question test. Answer every one."],
+];
+const SORT = {
+  inventory: { title: "Which inventory method?", choices: ["FIFO", "LIFO", "JIT", "Kanban"],
+    items: [["Oldest resin is used first so it doesn't expire", 0], ["Newest gravel off the top of the pile is used first", 1], ["Parts arrive from the supplier hours before they're needed", 2], ["An empty bin sent back to the stockroom signals a refill", 3], ["Date-stamped adhesive rotated so older stock goes out first", 0], ["Card on a parts tote tells the previous station to make more", 3]] },
+  joining: { title: "Which joining process?", choices: ["Brazing", "Soldering", "Resistance spot welding", "Ultrasonic welding", "Adhesive bonding"],
+    items: [["Car body panels joined by two copper electrodes squeezing and passing current", 2], ["Filler melts above 840°F and the base metal doesn't melt", 0], ["Electronics joined with filler that melts below 840°F", 1], ["Plastic parts joined by high-frequency vibration", 3], ["Epoxy joins carbon fiber to aluminum", 4], ["Copper pipe joint with a silver alloy and a torch, base metal not melted", 0]] },
+  lines: { title: "Name the blueprint line", choices: ["Hidden line", "Center line", "Phantom line", "Cutting-plane line", "Object line"],
+    items: [["Short dashes: edge you can't see from this view", 0], ["Long-short-long: axis of a hole", 1], ["Long-short-short-long: alternate position of a moving part", 2], ["Thick line with arrows showing where a section is cut", 3], ["Thick solid line: visible edge", 4]] },
+  quality: { title: "Which quality tool?", choices: ["Pareto chart", "Fishbone diagram", "Control chart", "Check sheet", "Histogram"],
+    items: [["Shows the few defect types causing most of the problems", 0], ["Groups possible causes under man, machine, method, material", 1], ["Plots a dimension over time with upper and lower limits", 2], ["Tally marks counting defects as they're found", 3], ["Bars showing how measurements are spread around the target", 4]] },
+};
+const STEPS = {
+  loto: { title: "Put lockout/tagout in order", win: "That's the energy-control sequence: prepare, notify, shut down, isolate, lock and tag, release stored energy, verify.",
+    items: ["Prepare: identify every energy source", "Notify affected employees", "Shut down the machine normally", "Isolate the energy sources", "Apply your lock and tag", "Release or block stored energy", "Verify zero energy (try to start it)"] },
+};
+
+// ============================================================
+//  MANUFACTURING OPERATIONS LESSONS — strands 1, 4 and 5
+// ============================================================
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+
+L("1.1", {
+  big: "Employers hire for skills and keep people for work ethic. Know what a career plan includes, how to take feedback, and what professional behavior looks like on a shop floor.",
+  body: `
+<h4>What employers look for</h4>
+<ul><li><b>Hard skills:</b> reading prints, measuring, running machines, safety knowledge, certifications (like OSHA 10 or NIMS).</li>
+<li><b>Soft skills:</b> showing up on time, accountability, teamwork, communication, problem solving.</li>
+<li><b>Work ethic:</b> doing the job right when no one is watching, owning mistakes, finishing what you start.</li></ul>
+<h4>Career planning</h4>
+<p>A career plan sets a goal (like CNC machinist), lists the training and credentials needed, and sets short-term steps with dates. Professional organizations (like SME or a trade association) and networking help you find jobs, mentors and training.</p>
+<h4>Feedback and conflict</h4>
+<p>Take feedback without arguing, ask questions to understand it, then act on it. Give feedback about the work, not the person, and be specific. Stay calm under pressure; walk away and come back rather than react angrily.</p>
+<h4>Respect and health</h4>
+<p>Treat coworkers from every background with respect. Sleep, diet and staying drug-free affect safety and focus as much as productivity.</p>`,
+  terms: [["Work ethic", "Doing the job right, reliably"], ["Accountability", "Owning your results and mistakes"], ["Soft skills", "Communication, teamwork, attitude"], ["Hard skills", "Technical abilities"], ["Career plan", "Goal + steps + training + dates"], ["Networking", "Building professional contacts"], ["Constructive feedback", "Specific, about the work"], ["Professional organization", "Group for people in a field"]],
+  traps: ["\"Report the mistake to your supervisor\" usually beats \"fix it quietly\" in work-ethic questions.", "Good feedback is specific and about the work, not the person.", "A career plan needs steps and dates, not just a goal."],
+});
+L("1.3", {
+  big: "Manufacturers must follow laws on safety, labor, the environment and intellectual property, and employees must act ethically: no hiding defects, no conflicts of interest, no shortcuts on compliance.",
+  body: `
+<table><tr><th>Area</th><th>Who / what</th></tr>
+<tr><td>Workplace safety</td><td><b>OSHA</b> sets and enforces safety rules. Employers must provide a safe workplace, training and records.</td></tr>
+<tr><td>Hazard communication</td><td><b>SDS</b> (Safety Data Sheets) for every chemical, labels, and training (OSHA's HazCom standard).</td></tr>
+<tr><td>Environment</td><td><b>EPA</b> rules on air emissions, wastewater and hazardous waste disposal.</td></tr>
+<tr><td>Labor law</td><td>Minimum wage, overtime, child labor limits (Fair Labor Standards Act), anti-discrimination laws.</td></tr>
+<tr><td>Consumer protection</td><td>Products must be safe and honestly labeled; recalls when defects threaten safety.</td></tr>
+<tr><td>Intellectual property</td><td><b>Patents</b> (inventions), <b>trademarks</b> (brand names and logos), <b>copyrights</b> (written works and software), <b>trade secrets</b> (confidential processes).</td></tr></table>
+<h4>Ethics on the job</h4>
+<ul><li>Never ship parts you know are bad or change inspection records.</li>
+<li>A <b>conflict of interest</b> is when personal gain could affect a work decision, like buying from a relative's company. Disclose it.</li>
+<li>Deceptive practices (false claims, hidden defects) break the law and destroy trust.</li></ul>`,
+  terms: [["OSHA", "Federal workplace safety agency"], ["EPA", "Federal environmental agency"], ["SDS", "Chemical hazard and first aid sheet"], ["Patent", "Protects an invention"], ["Trademark", "Protects a brand name or logo"], ["Copyright", "Protects written work, software"], ["Trade secret", "Confidential process or formula"], ["Conflict of interest", "Personal gain could sway a decision"], ["FLSA", "Wage, overtime, child labor law"]],
+  traps: ["A company logo is a trademark, not a patent or copyright.", "SDS questions point to OSHA's Hazard Communication rules; disposal rules point to EPA.", "Disclosing a conflict of interest is required even if you'd choose the same vendor anyway."],
+});
+L("1.8", {
+  big: "Operations management means planning the people, materials, machines and money to make products on time and on budget. Inventory methods are the most tested piece.",
+  body: `
+<h4>Inventory methods</h4>
+<table><tr><th>Method</th><th>How it works</th><th>Best for</th></tr>
+<tr><td><b>FIFO</b> (first in, first out)</td><td>Use the oldest stock first</td><td>Anything that expires or degrades: adhesives, resins, coolant</td></tr>
+<tr><td><b>LIFO</b> (last in, first out)</td><td>Use the newest stock first</td><td>Bulk materials that don't spoil (gravel, sand piles)</td></tr>
+<tr><td><b>JIT</b> (just in time)</td><td>Materials arrive right when needed</td><td>Low storage cost, but risky if a shipment is late</td></tr>
+<tr><td><b>Lean / Kanban</b></td><td>Cut waste; cards or empty bins signal when to make or order more</td><td>Pull production based on actual use</td></tr></table>
+<h4>Costs and trade-offs</h4>
+<p><b>Carrying costs</b> are the costs of holding inventory: storage space, insurance, damage, money tied up. JIT lowers carrying costs but raises the risk of shutdowns if a supplier is late.</p>
+<h4>Planning</h4>
+<p>Forecast demand, budget for materials and labor, assign resources, and adjust when goals aren't met (overtime, a second shift, outsourcing). Schedule routine facility and equipment maintenance so breakdowns don't wreck the plan.</p>`,
+  terms: [["FIFO", "Oldest stock used first"], ["LIFO", "Newest stock used first"], ["JIT", "Arrives right when needed"], ["Kanban", "Card/bin signals to resupply"], ["Lean", "Eliminate waste"], ["Carrying cost", "Cost of holding inventory"], ["Forecast", "Prediction of demand"], ["Pull system", "Make only what's used"]],
+  traps: ["Materials with expiration dates call for FIFO.", "JIT's main risk is supply disruption, not storage cost.", "Kanban is a pull signal; it doesn't push parts based on a forecast."],
+  widget: "inventory",
+});
+
+// ---------------- STRAND 4 ----------------
+L("4.3", {
+  big: "Non-arc joining uses heat from a flame, electrical resistance, friction, vibration or a beam, or uses filler or glue without melting the base metal. Match the process to the material and the job.",
+  body: `
+<table><tr><th>Process</th><th>How it joins</th><th>Typical use</th></tr>
+<tr><td><b>Resistance (spot) welding</b></td><td>Electrodes squeeze the sheets and pass high current; resistance makes heat</td><td>Car bodies, sheet metal</td></tr>
+<tr><td><b>Oxy-fuel welding</b></td><td>Oxygen-acetylene flame melts the base metal and filler</td><td>Repairs, thin steel, field work</td></tr>
+<tr><td><b>Brazing</b></td><td>Filler melts <b>above 840°F (450°C)</b>; base metal does not melt; capillary action pulls filler in</td><td>Copper tubing, carbide tool tips</td></tr>
+<tr><td><b>Soldering</b></td><td>Filler melts <b>below 840°F</b>; base metal does not melt</td><td>Electronics, plumbing</td></tr>
+<tr><td><b>Friction / friction stir welding</b></td><td>Rotation or a spinning tool creates heat from friction; metal joins without melting (solid state)</td><td>Aluminum panels, shafts</td></tr>
+<tr><td><b>Ultrasonic welding</b></td><td>High-frequency vibration</td><td>Plastics, thin wires, battery tabs</td></tr>
+<tr><td><b>Laser / electron beam</b></td><td>High-energy-density beam; deep, narrow welds</td><td>Precision parts, medical devices</td></tr>
+<tr><td><b>Adhesive bonding</b></td><td>Glue (epoxy, cyanoacrylate)</td><td>Different materials, composites</td></tr>
+<tr><td><b>Plastic welding</b></td><td>Hot plate, hot air, ultrasonic or spin welding of thermoplastics</td><td>Tanks, pipes, housings</td></tr></table>
+<p>Only <b>thermoplastics</b> can be welded; thermosets can't be remelted.</p>`,
+  terms: [["Brazing", "Filler above 840°F, base not melted"], ["Soldering", "Filler below 840°F"], ["Resistance welding", "Current + pressure"], ["Oxy-fuel", "Oxygen-acetylene flame"], ["Friction stir", "Spinning tool, solid state"], ["Ultrasonic", "High-frequency vibration"], ["Capillary action", "Pulls filler into a tight joint"], ["Thermoplastic", "Can be remelted and welded"]],
+  traps: ["The brazing vs. soldering line is 840°F (450°C), and in both the base metal does not melt.", "Friction stir welding doesn't melt the metal.", "You can't weld a thermoset plastic; bond it instead."],
+  widget: "joining",
+});
+L("4.6", {
+  big: "Fabrication turns sheet, plate and bar into parts by laying out, cutting, bending, forming, fastening and finishing. Plan the order of operations and pick the right fastening method.",
+  body: `
+<h4>Typical order</h4><ol><li>Read the print and lay out the part (scribe, square, center punch).</li><li>Cut (shear, saw, plasma, laser).</li><li>Shape (bend on a press brake, roll, drill, file, deburr).</li><li>Fixture and square the pieces.</li><li>Join (weld, fasten, bond).</li><li>Finish (grind, coat, paint, powder coat).</li></ol>
+<h4>Fastening</h4>
+<table><tr><th>Method</th><th>When</th></tr>
+<tr><td>Bolts and nuts</td><td>Parts must come apart later; torque to spec</td></tr>
+<tr><td>Rivets</td><td>Permanent, no heat, joins thin sheet or different metals</td></tr>
+<tr><td>Self-tapping screws</td><td>Sheet metal without a nut</td></tr>
+<tr><td>Welding</td><td>Permanent, strong, same metal</td></tr>
+<tr><td>Adhesives</td><td>Spreads load, joins different materials</td></tr></table>
+<h4>Edges and threads</h4>
+<p>Hemming, beading and crimping stiffen edges and remove sharp burrs. A <b>tap</b> cuts internal threads; a <b>die</b> cuts external threads. Torque wrenches tighten fasteners to the specified value.</p>`,
+  terms: [["Layout", "Marking the part from the print"], ["Press brake", "Bends sheet and plate"], ["Fixture", "Holds parts square for joining"], ["Tap", "Cuts internal threads"], ["Die", "Cuts external threads"], ["Rivet", "Permanent, no heat"], ["Torque spec", "Required tightness"], ["Hem", "Folded edge for strength and safety"]],
+  traps: ["Tap = inside threads, die = outside threads.", "If the part must come apart for service, choose bolts, not rivets or welds.", "Fixture and square before welding, not after."],
+});
+
+// ---------------- STRAND 5 ----------------
+L("5.4", {
+  big: "Pick materials by properties (strength, hardness, weight, corrosion resistance, conductivity), by the forces they'll face, and by cost and manufacturability. Know the tests that prove a material is right.",
+  body: `
+<h4>Key properties</h4>
+<table><tr><th>Property</th><th>Means</th></tr>
+<tr><td>Tensile strength</td><td>Resists being pulled apart</td></tr><tr><td>Hardness</td><td>Resists scratching and denting</td></tr>
+<tr><td>Ductility</td><td>Can stretch or bend without breaking</td></tr><tr><td>Brittleness</td><td>Breaks without bending (glass, cast iron)</td></tr>
+<tr><td>Toughness</td><td>Absorbs energy and impact</td></tr><tr><td>Corrosion resistance</td><td>Resists rust and chemicals</td></tr></table>
+<h4>Forces</h4><p><b>Tension</b> (pulling), <b>compression</b> (pushing/squeezing), <b>shear</b> (sliding layers past each other, like scissors), <b>torsion</b> (twisting), <b>bending</b> (tension on one side, compression on the other).</p>
+<h4>Material families</h4><p>Ferrous metals (contain iron: steel, cast iron), nonferrous metals (aluminum, copper, brass), polymers (thermoplastics, thermosets), ceramics, composites (carbon fiber, fiberglass).</p>
+<h4>Testing</h4><p><b>Destructive</b> tests break a sample: tensile test, impact (Charpy), bend test. <b>Nondestructive</b> tests (NDT) don't harm the part: visual, dye penetrant, magnetic particle, ultrasonic, X-ray. Hardness testers like <b>Rockwell</b> leave only a tiny dent.</p>`,
+  terms: [["Tensile strength", "Resists pulling apart"], ["Ductility", "Stretches without breaking"], ["Hardness", "Resists denting"], ["Shear", "Sliding force"], ["Torsion", "Twisting force"], ["Ferrous", "Contains iron"], ["Dye penetrant", "NDT for surface cracks"], ["Ultrasonic testing", "NDT for internal flaws"], ["Charpy test", "Destructive impact test"]],
+  traps: ["Magnetic particle testing only works on ferromagnetic (iron-based) metals.", "Dye penetrant finds surface cracks, not internal voids.", "Hard materials are often brittle: hardness and toughness aren't the same."],
+});
+L("5.5", {
+  big: "This is the biggest outcome on the test. Know the main forming processes, plastics processes, planning tools (DFM, PFMEA), scheduling (CPM, PERT) and how to estimate and adjust production.",
+  body: `
+<h4>Forming metal</h4>
+<table><tr><th>Process</th><th>How</th><th>Example</th></tr>
+<tr><td><b>Casting</b></td><td>Pour molten metal into a mold (sand, die, investment)</td><td>Engine blocks, valve bodies</td></tr>
+<tr><td><b>Forging</b></td><td>Hammer or press hot metal into shape; strong grain flow</td><td>Wrenches, crankshafts</td></tr>
+<tr><td><b>Extrusion</b></td><td>Push material through a shaped die; constant cross-section</td><td>Aluminum window frames, tubing</td></tr>
+<tr><td><b>Stamping / forming</b></td><td>Press sheet metal with dies</td><td>Brackets, body panels</td></tr></table>
+<h4>Plastics</h4>
+<p><b>Injection molding</b> (melted plastic forced into a closed mold: high volume, complex parts), <b>blow molding</b> (hollow parts like bottles), <b>thermoforming</b> (heated sheet pulled over a mold), <b>extrusion</b> (pipe, film), <b>rotational molding</b> (large hollow tanks). Molds need <b>draft</b> (slight taper) so parts release.</p>
+<h4>Planning tools</h4>
+<ul><li><b>DFM</b> (design for manufacturability): design parts so they're easy and cheap to make.</li>
+<li><b>PFMEA</b> (process failure mode and effects analysis): list how each process step could fail, rate severity, occurrence and detection, and fix the highest risks first.</li>
+<li><b>Critical characteristics:</b> features that affect safety or function and get extra inspection.</li></ul>
+<h4>Scheduling</h4>
+<p><b>CPM</b> (critical path method) finds the longest chain of dependent tasks: it sets the shortest possible project time. Tasks off the critical path have <b>slack</b>. <b>PERT</b> uses optimistic, most likely and pessimistic time estimates.</p>
+${F_PERT}
+<p>Paths: A→B→D→E = 3 + 5 + 4 + 1 = <b>13 days</b> (critical). A→C→D→E = 10 days, so task C has 3 days of slack.</p>`,
+  terms: [["Casting", "Molten metal into a mold"], ["Forging", "Hammering/pressing hot metal"], ["Extrusion", "Pushed through a die"], ["Injection molding", "Plastic forced into a closed mold"], ["Blow molding", "Hollow plastic parts"], ["Draft", "Taper so the part releases"], ["DFM", "Design for manufacturability"], ["PFMEA", "Ranks process failure risks"], ["Critical path", "Longest dependent chain"], ["Slack", "Delay a task can take without delaying the project"]],
+  traps: ["A constant cross-section (like a window frame) means extrusion.", "The critical path is the longest path, not the shortest.", "Hollow bottles are blow molded, not injection molded."],
+});
+L("5.6", {
+  big: "Before making a part, plan it: read every requirement on the print, choose the process, put the operations in a sensible order and schedule the machines.",
+  body: `
+<h4>Planning steps</h4><ol><li>Read the drawing and specs: material, dimensions, tolerances, finish, quantity.</li><li>Choose the process and machines (lathe for round, mill for flat and pockets, press brake for bends).</li><li>Order the operations: rough before finish; establish a flat datum surface before features that are measured from it; drill before tapping; heat treat before final grinding.</li><li>Write it on a process sheet (routing) with tools, speeds and inspection points.</li><li>Schedule machines so jobs don't wait on each other.</li></ol>
+<h4>Why order matters</h4><p>Finishing first and roughing later can move or damage finished surfaces. Measuring from a surface that hasn't been machined yet adds error. Tapping before drilling is impossible.</p>`,
+  terms: [["Routing / process sheet", "Ordered list of operations"], ["Datum", "Reference surface for measurements"], ["Rough then finish", "Remove bulk first, final size last"], ["Drill then tap", "Hole before threads"], ["Setup", "Preparing a machine for a job"], ["Bottleneck", "Slowest step limits output"]],
+  traps: ["Machine the datum surface first.", "Heat treating can distort parts, so final grinding comes after it.", "Quantity changes the best process: one part vs. 10,000."],
+});
+L("5.7", {
+  big: "Blueprints use standard lines, views, dimensions and notes. Read the title block first: it tells you the material, the scale and the general tolerances for any dimension without its own.",
+  body: `
+<h4>Line types</h4>
+<table><tr><th>Line</th><th>Looks like</th><th>Shows</th></tr>
+<tr><td>Object (visible)</td><td>Thick solid</td><td>Edges you can see</td></tr>
+<tr><td>Hidden</td><td>Short dashes</td><td>Edges behind the surface</td></tr>
+<tr><td>Center</td><td>Long-short-long</td><td>Center of holes and round features</td></tr>
+<tr><td>Dimension / extension</td><td>Thin with arrows</td><td>Sizes</td></tr>
+<tr><td>Cutting plane</td><td>Thick with arrows at the ends</td><td>Where a section view is cut</td></tr>
+<tr><td>Phantom</td><td>Long-short-short-long</td><td>Alternate positions, adjacent parts</td></tr></table>
+<h4>Views</h4><p>Most prints are <b>multiview</b> (orthographic): front, top and right side, lined up with each other. The top view sits above the front view and shows width and depth.</p>
+<h4>Tolerances</h4>
+${F_PART}
+<p>The title block says <b>.XX = ±.01</b> and <b>.XXX = ±.005</b>. So 4.00 can be 3.99 to 4.01, and .750 can be .745 to .755. <b>⌀.500 THRU, 2X</b> means two holes, 0.500 in diameter, all the way through. <b>Scale 1:2</b> means the drawing is half size: always use the dimensions, never measure the paper.</p>`,
+  terms: [["Hidden line", "Short dashes, unseen edge"], ["Center line", "Long-short-long"], ["Title block", "Material, scale, tolerances"], ["⌀", "Diameter"], ["THRU", "All the way through"], ["2X", "Two places"], ["±.005", "Allowed variation"], ["Scale 1:2", "Drawing is half size"], ["Multiview", "Front, top, side views"]],
+  traps: ["Don't measure a scaled drawing; read the dimension.", "The number of decimal places decides which general tolerance applies.", "Hidden lines show features behind the surface, like holes in a front view."],
+  widget: "lines",
+});
+L("5.8", {
+  big: "Schematics show how a system works, not what it looks like: electrical ladder diagrams, hydraulic and pneumatic circuits. Learn the common symbols and trace the flow from source to load.",
+  body: `
+${F_LADDER}
+<h4>Reading this ladder</h4><ul><li>Power flows from L1 to L2 across each rung.</li><li><b>STOP</b> is a <b>normally closed</b> pushbutton (current flows until pressed). <b>START</b> is <b>normally open</b>.</li><li>Pressing START energizes coil <b>M</b>. Contact <b>M1</b> (in parallel with START) closes and <b>seals in</b> the circuit, so the motor keeps running after START is released.</li><li>Pressing STOP breaks the circuit; M drops out and M1 opens.</li><li>Rung 2: contact M2 lights the RUN light whenever M is energized.</li></ul>
+<h4>Fluid power symbols</h4><p>A circle with a solid triangle pointing out is a hydraulic pump (hollow triangle = pneumatic). Boxes side by side are a directional control valve; arrows inside show flow paths. Lines show pressure, return and pilot lines.</p>
+<p>US (ANSI/JIC) and international (IEC) symbols differ; check the legend.</p>`,
+  terms: [["Normally open (NO)", "Closed only when actuated"], ["Normally closed (NC)", "Open only when actuated"], ["Coil", "Electromagnet that moves contacts"], ["Seal-in contact", "Keeps the coil on after START is released"], ["Rung", "One line of a ladder diagram"], ["L1 / L2", "Power rails"], ["Directional control valve", "Routes fluid flow"], ["Legend", "Explains symbols"]],
+  traps: ["STOP buttons are normally closed so a broken wire stops the machine (fail-safe).", "The seal-in contact is in parallel with START, not in series.", "Schematics aren't drawn to scale or physical location."],
+});
+
+// ============================================================
+//  MANUFACTURING OPERATIONS LESSONS — strands 9 and 10
+// ============================================================
+L("9.1", {
+  big: "Technical math on the shop floor: unit conversions, fractions to decimals, scientific notation, significant digits, and basic physics like mass vs. weight and Newton's laws.",
+  body: `
+<h4>Conversions to know</h4>
+<table><tr><td>1 inch = 25.4 mm</td><td>1 mm ≈ 0.03937 in</td><td>1 ft = 12 in</td></tr><tr><td>°C = (°F − 32) ÷ 1.8</td><td>°F = °C × 1.8 + 32</td><td>1 kg ≈ 2.2 lb</td></tr><tr><td>1 atm = 14.7 psi = 760 Torr</td><td>1 thousandth = 0.001 in</td><td>1 micron = 0.001 mm</td></tr></table>
+<p>Big unit → small unit: multiply. Small → big: divide. 2.5 in × 25.4 = 63.5 mm.</p>
+<h4>Fractions and decimals</h4><p>Divide top by bottom: 3/8 = 0.375, 5/16 = 0.3125, 7/64 ≈ 0.109.</p>
+<h4>Scientific notation and significant digits</h4><p>0.00052 = 5.2 × 10<sup>−4</sup>. A measurement of 2.50 in has three significant digits; it says the value is known to the hundredth.</p>
+<h4>Physics</h4>
+<ul><li><b>Mass</b> is the amount of matter (kg) and stays the same anywhere. <b>Weight</b> is the force of gravity on that mass (pounds or newtons) and changes with gravity.</li>
+<li>Newton's laws: (1) objects stay at rest or in motion unless a force acts (inertia); (2) F = m × a; (3) every action has an equal and opposite reaction.</li>
+<li>Density = mass ÷ volume. Pressure = force ÷ area. In a vacuum chamber, lower pressure means a longer <b>mean free path</b> (molecules travel farther before colliding).</li></ul>`,
+  terms: [["1 inch", "25.4 mm"], ["°C", "(°F − 32) ÷ 1.8"], ["1 atm", "14.7 psi = 760 Torr"], ["Mass", "Amount of matter"], ["Weight", "Force of gravity"], ["F = m × a", "Newton's 2nd law"], ["Inertia", "Newton's 1st law"], ["Density", "Mass ÷ volume"], ["Pressure", "Force ÷ area"], ["5.2 × 10⁻⁴", "0.00052"]],
+  traps: ["Mass doesn't change on the moon; weight does.", "Inch to mm is × 25.4, not ÷.", "Lower pressure = longer mean free path."],
+});
+L("9.4", {
+  big: "Pick the measuring tool by the accuracy you need, read it correctly, and remember that temperature and dirt change measurements.",
+  body: `
+<table><tr><th>Tool</th><th>Typical resolution</th><th>Use</th></tr>
+<tr><td>Steel rule</td><td>1/64 in or 0.5 mm</td><td>Rough layout</td></tr>
+<tr><td>Calipers (dial/digital)</td><td>0.001 in</td><td>Inside, outside, depth and step</td></tr>
+<tr><td>Outside micrometer</td><td>0.001 in (0.0001 with a vernier)</td><td>Precise outside diameters</td></tr>
+<tr><td>Dial indicator</td><td>0.001 or 0.0005 in</td><td>Runout, flatness, alignment</td></tr>
+<tr><td>Height gage on a surface plate</td><td>0.001 in</td><td>Heights from a flat reference</td></tr>
+<tr><td>Gage blocks</td><td>Millionths</td><td>Calibrating other tools</td></tr>
+<tr><td>Go/no-go gage</td><td>Pass/fail</td><td>Fast checks of holes and threads</td></tr>
+<tr><td>CMM</td><td>Very high</td><td>Automated probing of complex parts</td></tr></table>
+<h4>Reading a micrometer (inch)</h4>
+<p>Add the sleeve and thimble: each numbered line on the sleeve = 0.100, each small line = 0.025, each thimble line = 0.001. Sleeve shows 0.200 + three small lines (0.075) and thimble reads 12: 0.200 + 0.075 + 0.012 = <b>0.287 in</b>.</p>
+<h4>Accuracy rules</h4><ul><li>Choose a tool about 10 times more precise than the tolerance (a ±0.001 tolerance needs a tool reading to 0.0001).</li><li>Parts and gages are calibrated at <b>68°F (20°C)</b>. A hot part straight off the machine measures large.</li><li>Clean the part and the tool; zero the tool before measuring.</li></ul>`,
+  terms: [["Micrometer", "Precise outside measurement"], ["Calipers", "Versatile, ±0.001"], ["Dial indicator", "Runout and alignment"], ["Gage blocks", "Calibration standards"], ["Go/no-go", "Pass/fail check"], ["CMM", "Coordinate measuring machine"], ["68°F", "Standard measuring temperature"], ["10:1 rule", "Tool 10× finer than tolerance"]],
+  traps: ["A hot part measures oversize; let it cool before final inspection.", "Calipers aren't precise enough for a ±0.0005 tolerance.", "Each sleeve small line on an inch mic is 0.025, not 0.010."],
+});
+L("10.1", {
+  big: "Site safety covers the whole plant: OSHA rules, hazard communication, lockout/tagout, rigging, emergency equipment, hazardous materials and machine safeguards.",
+  body: `
+<h4>Lockout/tagout (energy control)</h4><p>Before servicing a machine: prepare, notify affected workers, shut down, isolate every energy source (electrical, hydraulic, pneumatic, gravity, springs), apply <b>your own</b> lock and tag, release stored energy, then <b>verify</b> by trying to start it. Only the person who applied a lock removes it.</p>
+<h4>Hazard communication (HazCom)</h4><p>Every chemical needs a label and an <b>SDS</b>. Section 2 lists hazards; Section 4 first aid; Section 7 handling and storage; Section 8 exposure controls and PPE. Never store incompatible chemicals together (for example, oxidizers away from flammables, acids away from bases).</p>
+<h4>Rigging and lifting</h4><p>Inspect slings before each use; remove any with cuts, kinks, broken wires or missing tags. Never stand under a load. Use ANSI hand signals with one designated signal person.</p>
+<h4>Emergencies and equipment</h4><p>Know exits, eyewash stations (flush 15 minutes), fire extinguishers (PASS: Pull, Aim, Squeeze, Sweep; Class A ordinary, B flammable liquids, C electrical, D metals) and the emergency plan. Machine safeguards: guards, interlocks, light curtains and e-stops. Never bypass them.</p>
+<h4>Housekeeping and ergonomics</h4><p>Clean, uncluttered aisles prevent slips and trips. Arrange work to avoid reaching, twisting and awkward lifting. Look for third-party certification marks like UL on electrical equipment.</p>`,
+  terms: [["LOTO", "Lockout/tagout"], ["Verify zero energy", "Try to start it after locking"], ["SDS Section 8", "Exposure controls / PPE"], ["HazCom", "Right to know about chemicals"], ["Class C fire", "Electrical"], ["Class D fire", "Combustible metals"], ["PASS", "Pull, aim, squeeze, sweep"], ["Interlock", "Stops the machine when a guard opens"], ["Eyewash", "Flush at least 15 minutes"], ["UL mark", "Third-party safety certification"]],
+  traps: ["Verifying zero energy comes after locking out and before work begins.", "Never use water on a Class C (electrical) or Class D (metal) fire.", "Stored energy (springs, air, hydraulics, gravity) must be released or blocked too."],
+  widget: "loto",
+});
+L("10.2", {
+  big: "Personal safety means choosing and caring for the right PPE, lifting correctly, using tools safely, knowing your right to know about hazards, and never working impaired.",
+  body: `
+<h4>PPE</h4><table><tr><th>Hazard</th><th>PPE</th></tr>
+<tr><td>Flying chips</td><td>Safety glasses with side shields (face shield over them for grinding)</td></tr>
+<tr><td>Noise over 85 dB (8-hour average)</td><td>Earplugs or muffs</td></tr><tr><td>Falling objects</td><td>Safety-toe shoes, hard hat</td></tr>
+<tr><td>Chemicals</td><td>Gloves listed on the SDS, goggles</td></tr><tr><td>Welding</td><td>Proper shade helmet, leather gloves, FR clothing</td></tr></table>
+<p><b>No gloves near rotating machinery</b> (lathes, drill presses, mills): a glove can be caught and pull your hand in. Also no loose sleeves, jewelry or long loose hair.</p>
+<h4>Lifting</h4><p>Get close to the load, bend your knees, keep your back straight, lift with your legs, don't twist; turn with your feet. Get help or a hoist for heavy or awkward loads.</p>
+<h4>Your rights</h4><p>Under OSHA and the right-to-know (HazCom) rules, workers can see SDSs, get hazard training, report hazards without retaliation and refuse work that poses imminent danger.</p>
+<h4>Impairment</h4><p>Drugs, alcohol and some medications slow reaction time and judgment, raising accident risk and costs. Many employers test after accidents.</p>`,
+  terms: [["Side shields", "Required on safety glasses"], ["85 dB", "Hearing protection threshold"], ["No gloves", "Around rotating machines"], ["Lift with legs", "Back straight, no twisting"], ["Right to know", "Access to hazard info"], ["Face shield", "Worn over safety glasses"], ["FR clothing", "Flame-resistant"], ["Imminent danger", "Can refuse the work"]],
+  traps: ["A face shield doesn't replace safety glasses; wear both.", "Gloves are a hazard at a lathe or drill press.", "PPE is the last line of defense; guards and engineering controls come first."],
+});
+L("10.5", {
+  big: "Machine maintenance follows the manufacturer's manual: inspect, clean, lubricate, adjust and calibrate on a schedule so breakdowns don't happen, and record everything.",
+  body: `
+<table><tr><th>Type</th><th>What it is</th></tr>
+<tr><td><b>Preventive (PM)</b></td><td>Scheduled tasks by time or hours (change oil every 500 hours, grease weekly)</td></tr>
+<tr><td><b>Predictive</b></td><td>Monitor condition (vibration, temperature, oil analysis) and fix before failure</td></tr>
+<tr><td><b>Corrective / reactive</b></td><td>Fix after it breaks: most expensive and disruptive</td></tr>
+<tr><td><b>TPM</b> (total productive maintenance)</td><td>Operators do daily cleaning, inspection and lubrication</td></tr></table>
+<h4>Where the requirements come from</h4><p>The manufacturer's manual lists lubricants, intervals, torque values and adjustments. Follow the SOP and keep a maintenance log.</p>
+<h4>Calibration</h4><p>Measuring tools are checked against standards (like gage blocks) on a schedule and tagged with the date and next due date. A tool past due or failing calibration is pulled from use, and parts measured with it may need re-checking.</p>
+<h4>Warning signs</h4><p>New noises, vibration, heat, leaks, slow or rough motion and dimensions drifting all mean inspect before it fails.</p>`,
+  terms: [["Preventive maintenance", "Scheduled by time or hours"], ["Predictive maintenance", "Based on condition monitoring"], ["Reactive maintenance", "After failure"], ["TPM", "Operators share maintenance"], ["Maintenance log", "Record of work done"], ["Calibration tag", "Date and next due"], ["Vibration analysis", "Predictive technique"], ["Manufacturer's manual", "Source of intervals and specs"]],
+  traps: ["Vibration analysis and oil analysis are predictive, not preventive.", "If a gage fails calibration, parts it measured since the last good check are suspect.", "The manufacturer's manual beats habit or guesswork for intervals."],
+});
+L("10.6", {
+  big: "Quality means making parts right the first time: use SPC to watch a process, the seven basic quality tools to find causes, and tag and separate bad parts so they never ship.",
+  body: `
+<h4>Systems</h4><p><b>SPC</b> (statistical process control) uses data and control charts. <b>Six Sigma</b> reduces variation (DMAIC: define, measure, analyze, improve, control). <b>Lean</b> removes waste. <b>TQM</b> makes quality everyone's job. <b>PDCA</b>: plan, do, check, act.</p>
+<h4>Seven basic tools</h4><p>Check sheet, histogram, Pareto chart, cause-and-effect (fishbone) diagram, scatter diagram, control chart, and flowchart (or stratification).</p>
+<h4>Control charts</h4>
+${F_CTRL}
+<p>Control limits come from the process's own variation, not from the drawing tolerance. A process is <b>out of control</b> if a point falls outside the limits, or if there's a non-random pattern even inside them, like a <b>trend</b> (six or more points steadily rising or falling) or a <b>run</b> (many points on one side of the center line). The chart above shows a rising trend, like tool wear: adjust before parts go out of tolerance.</p>
+<h4>Variation</h4><p><b>Common cause</b> variation is normal, random noise built into the process. <b>Special cause</b> variation comes from something specific (a worn tool, a new batch of material) and should be found and fixed.</p>
+<h4>Nonconforming parts</h4><p>Tag them, move them to a quarantine (hold) area, record the problem, and let quality decide: rework, scrap or use as-is with approval.</p>`,
+  terms: [["SPC", "Statistical process control"], ["Control limits", "From process data"], ["Trend", "Points steadily rising or falling"], ["Special cause", "Assignable, fixable problem"], ["Common cause", "Normal random variation"], ["Pareto chart", "Few causes, most defects"], ["Fishbone", "Cause-and-effect diagram"], ["PDCA", "Plan, do, check, act"], ["Quarantine", "Hold area for bad parts"], ["DMAIC", "Six Sigma steps"]],
+  traps: ["Points inside the control limits can still signal a problem (a trend or run).", "Control limits are not the same as tolerance limits.", "Don't adjust a stable process for common-cause variation; that's overcorrecting."],
+  widget: "quality",
+});
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o.split(".")[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>
