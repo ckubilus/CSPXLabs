@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Router Quest: UcanCam + WR-48V + RichAuto A11E practice</title>
+<style>
+:root { --ink:#1d2433; --muted:#5b6474; --line:#d9dde5; --line2:#c7cdd8; --bg:#f4f5f8; --card:#fff; --navy:#1f3a5f; --accent:#b4501f; --ok:#1f8a52; --bad:#c2412d; --amber:#e8a33d;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.5; }
+a { color: var(--navy); }
+header.top { position: sticky; top: 0; z-index: 30; background: var(--navy); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+header.top .logo { color: #fff; text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: .2px; }
+header.top .logo span { color: var(--accent); }
+header.top .xp { margin-left: auto; font-size: 14px; background: rgba(255,255,255,.12); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+#menu-btn { background: rgba(255,255,255,.12); border: 0; color: #fff; font-size: 20px; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 52px); }
+nav.side { background: #fff; border-right: 1px solid var(--line); padding: 12px 8px; position: sticky; top: 52px; height: calc(100vh - 52px); overflow-y: auto; }
+nav.side a { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ink); font-size: 15px; }
+nav.side a:hover { background: var(--bg); } nav.side a.on { background: #e8eef7; font-weight: 700; }
+nav.side .sec { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 12px 10px 4px; }
+nav.side .done { margin-left: auto; color: var(--ok); }
+main { padding: 22px; max-width: 1180px; width: 100%; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav.side { position: fixed; left: 0; top: 52px; z-index: 40; width: 270px; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px rgba(0,0,0,.2); } nav.side.open { transform: none; } main { padding: 14px; } }
+@media (min-width: 861px) { #menu-btn { display: none; } }
+.page-head h2 { margin: 2px 0 6px; font-size: 28px; } .eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.prose h3 { margin: 18px 0 6px; } .prose p, .prose li { font-size: 16px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 15px; } th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; } th { background: #f0f3f8; }
+.tablewrap { overflow-x: auto; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line2); background: #fff; color: var(--ink); border-radius: 10px; padding: 8px 14px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; } .btn.amber { background: var(--amber); border-color: var(--amber); }
+.btn.sm { padding: 5px 10px; font-size: 14px; } .btn.ghost { background: transparent; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.unit-card { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.unit-card:hover { border-color: var(--navy); } .unit-card .ic { font-size: 28px; } .unit-card h4 { margin: 4px 0; } .unit-card .meta { font-size: 13px; color: var(--muted); }
+.pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #eef1f6; color: var(--muted); }
+.pill.ok { background: #e3f4ea; color: var(--ok); }
+.tip { border-left: 4px solid var(--navy); background: #f2f6fb; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.warn { border-left: 4px solid var(--bad); background: #fdf1ee; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.small { font-size: 14px; } .muted { color: var(--muted); }
+kbd { font-family: var(--mono); font-size: 13px; background: #eef1f6; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+/* ---------- the app simulator ---------- */
+.sim { display: grid; grid-template-columns: 300px 1fr; gap: 12px; margin: 14px 0; align-items: start; }
+@media (max-width: 1000px) { .sim { grid-template-columns: 1fr; } }
+.sim > *, .layout > main, .work > *, .appwin { min-width: 0; }
+@media (max-width: 640px) { .mission ol li:not(.cur) { display: none; } .mission ol { margin: 4px 0; } }
+.mission { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; position: sticky; top: 64px; }
+@media (max-width: 1000px) { .mission { position: static; } }
+.mission h4 { margin: 0 0 4px; } .mission .brief { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.mission ol { padding-left: 20px; margin: 8px 0; font-size: 14px; } .mission li { margin: 3px 0; color: var(--muted); }
+.mission li.cur { color: var(--ink); font-weight: 700; } .mission li.did { color: var(--ok); text-decoration: line-through; text-decoration-color: rgba(31,138,82,.35); }
+.mission .say { background: #fff8e8; border: 1px solid #f0d9a8; border-radius: 10px; padding: 9px 11px; font-size: 15px; margin: 8px 0; }
+.fb { font-size: 14px; min-height: 22px; margin: 6px 0; } .fb.ok { color: var(--ok); } .fb.bad { color: var(--bad); }
+.appwin { border: 1px solid #9aa3b2; border-radius: 10px; overflow: hidden; background: var(--app-bg, #e9ebef); box-shadow: 0 8px 24px rgba(20,30,50,.12); font-size: 13px; user-select: none; -webkit-user-select: none; }
+.titlebar { display: flex; align-items: center; gap: 8px; background: var(--app-title, #2b2f36); color: #fff; padding: 4px 10px; font-size: 12.5px; }
+.titlebar .qat { display: flex; gap: 2px; } .titlebar .qat button { background: transparent; border: 0; color: #fff; font-size: 14px; padding: 2px 5px; border-radius: 4px; cursor: pointer; }
+.titlebar .qat button:hover { background: rgba(255,255,255,.15); } .titlebar .tt { margin: 0 auto; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: flex; gap: 2px; background: var(--app-tabs, #d6dae1); padding: 3px 6px 0; overflow-x: auto; scrollbar-width: thin; }
+.tabs button { background: transparent; border: 0; border-radius: 6px 6px 0 0; padding: 5px 11px; font: 600 12.5px var(--sans); color: #333; cursor: pointer; white-space: nowrap; }
+.tabs button.on { background: var(--app-ribbon, #f6f7f9); color: #000; } .tabs button.ctx { color: var(--app-ctx, #1b6ac9); }
+.tabs button.filetab { background: var(--app-file, #1b6ac9); color: #fff; border-radius: 4px; margin-bottom: 3px; }
+.ribbon { display: flex; gap: 0; background: var(--app-ribbon, #f6f7f9); border-bottom: 1px solid #c8cdd5; overflow-x: auto; min-height: 92px; scrollbar-width: thin; }
+.grp { display: flex; flex-direction: column; border-right: 1px solid #d5d9e0; padding: 4px 4px 0; flex: 0 0 auto; }
+.grp .gb { display: flex; gap: 2px; align-items: flex-start; flex: 1; flex-wrap: wrap; max-height: 70px; flex-direction: column; align-content: flex-start; }
+.grp .gl { font-size: 10.5px; color: #555; text-align: center; padding: 2px 0 3px; white-space: nowrap; }
+.rb { display: flex; align-items: center; gap: 4px; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 1px 5px; font: 11.5px var(--sans); color: #222; cursor: pointer; white-space: nowrap; height: 22px; }
+.rb .ri { font-size: 14px; width: 18px; text-align: center; }
+.rb.big { flex-direction: column; height: 68px; width: auto; min-width: 54px; justify-content: center; gap: 2px; padding: 2px 5px; white-space: normal; text-align: center; line-height: 1.1; max-width: 76px; }
+.rb.big .ri { font-size: 24px; width: auto; }
+.rb:hover { background: #e3ecf8; border-color: #b9cde8; } .rb.flash { background: #ffe9b3; border-color: #e8a33d; }
+.rb.hint { outline: 3px solid var(--amber); outline-offset: 1px; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { outline-color: transparent; } }
+.work { display: grid; grid-template-columns: 210px 1fr; min-height: 340px; }
+@media (max-width: 640px) { .work { grid-template-columns: 1fr; } .work .panel { max-height: 170px; } }
+.panel { background: #fff; border-right: 1px solid #c8cdd5; display: flex; flex-direction: column; min-height: 0; }
+.ptabs { display: flex; border-bottom: 1px solid #d5d9e0; overflow-x: auto; } .ptabs button { flex: 1; background: #eef0f3; border: 0; border-right: 1px solid #d5d9e0; font: 600 11px var(--sans); padding: 5px 4px; cursor: pointer; white-space: nowrap; } .ptabs button.on { background: #fff; }
+.ptitle { font: 700 11.5px var(--sans); padding: 5px 8px; background: #eef0f3; border-bottom: 1px solid #d5d9e0; }
+.ptools { display: flex; gap: 1px; flex-wrap: wrap; padding: 3px; border-bottom: 1px solid #e3e6eb; } .ptools button { background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 1px 4px; font-size: 13px; cursor: pointer; min-width: 24px; } .ptools button:hover { background: #e3ecf8; border-color: #b9cde8; }
+.tree { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; flex: 1; }
+.tree li { display: flex; align-items: center; gap: 4px; padding: 2px 6px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.tree li:hover { background: #e3ecf8; } .tree li.sup { color: #999; text-decoration: line-through; } .tree li.hid { opacity: .55; } .tree li.dirty .tl::after { content: " ✖"; color: var(--bad); }
+.tree li .more { margin-left: auto; border: 0; background: transparent; cursor: pointer; font-size: 14px; padding: 0 4px; color: #666; }
+.gfx { position: relative; background: var(--app-gfx, linear-gradient(#fdfdfe, #dfe4ec)); min-height: 340px; overflow: hidden; }
+.gfx svg.view { width: 100%; height: 100%; min-height: 340px; display: block; }
+.gfx svg [data-ev] { pointer-events: all; } .gview { min-width: 0; display: flex; flex-direction: column; } .gfx [data-ev] { cursor: pointer; } .gfx [data-ev]:hover { filter: brightness(1.15) drop-shadow(0 0 3px #1b6ac9); }
+.vcube { position: absolute; right: 10px; top: 10px; width: 92px; } .vcube svg { width: 100%; }
+.vcube [data-ev]:hover { fill: #bcd5f5; }
+.gnomon { position: absolute; left: 10px; bottom: 34px; font: 700 11px var(--mono); }
+.status { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(40,46,56,.85); color: #fff; font-size: 11.5px; padding: 3px 8px; display: flex; gap: 14px; overflow: hidden; white-space: nowrap; }
+.dlg { position: absolute; left: 12px; top: 12px; width: min(330px, calc(100% - 24px)); max-height: calc(100% - 50px); overflow-y: auto; background: #fff; border: 1px solid #8a94a6; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 5; font-size: 12.5px; }
+.dlg.wide { width: min(540px, calc(100% - 24px)); }
+.gview > .dlg, .gview > .dlg.wide { position: static; width: auto; max-height: none; border-radius: 0; box-shadow: none; border-width: 0 0 2px; border-color: #8a94a6; }
+@media (max-width: 640px) { .dlg .dbody { flex-direction: column; } .dlg .pages { width: auto; display: flex; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #e3e6eb; } .dlg .pages button { width: auto; } }
+.dlg .dh { background: var(--app-title, #2b2f36); color: #fff; padding: 5px 9px; font-weight: 700; display: flex; justify-content: space-between; }
+.dlg .dbody { display: flex; } .dlg .pages { width: 140px; border-right: 1px solid #e3e6eb; background: #f6f7f9; flex: 0 0 auto; }
+.dlg .pages button { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 4px 8px; font: 12px var(--sans); cursor: pointer; } .dlg .pages button.on { background: #dbe7f7; font-weight: 700; }
+.dlg .fields { padding: 8px 10px; flex: 1; }
+.dlg .fr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; margin: 5px 0; }
+.dlg .fr.full { grid-template-columns: 1fr; }
+.dlg input, .dlg select { font: 12.5px var(--sans); padding: 3px 5px; border: 1px solid #aab3c2; border-radius: 3px; width: 100%; }
+.dlg .chips { display: flex; gap: 3px; flex-wrap: wrap; } .dlg .chips button { border: 1px solid #aab3c2; background: #fff; border-radius: 3px; padding: 2px 7px; font: 12px var(--sans); cursor: pointer; } .dlg .chips button.on { background: #1b6ac9; color: #fff; border-color: #1b6ac9; }
+.dlg .df { display: flex; justify-content: flex-end; gap: 6px; padding: 7px 9px; border-top: 1px solid #e3e6eb; }
+.dlg .df button { border: 1px solid #8a94a6; background: #f3f4f6; border-radius: 4px; padding: 3px 12px; font: 600 12px var(--sans); cursor: pointer; } .dlg .df button.okb { background: #1f8a52; color: #fff; border-color: #1f8a52; }
+.cmenu { position: absolute; z-index: 9; background: #fff; border: 1px solid #8a94a6; box-shadow: 0 6px 18px rgba(0,0,0,.2); border-radius: 4px; padding: 3px 0; min-width: 190px; }
+.cmenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 4px 12px; font: 12.5px var(--sans); cursor: pointer; } .cmenu button:hover { background: #e3ecf8; }
+.done-banner { background: #e3f4ea; border: 1px solid #a8dcbc; color: #145a36; border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+/* quiz */
+.q { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: #fff; }
+.q .opts { display: grid; gap: 6px; margin-top: 8px; } .q .opt { text-align: left; border: 1px solid var(--line2); background: #fff; border-radius: 9px; padding: 8px 12px; font: 15px var(--sans); cursor: pointer; }
+.q .opt.right { background: #e3f4ea; border-color: var(--ok); } .q .opt.wrong { background: #fdecea; border-color: var(--bad); }
+.q .why { font-size: 14px; color: var(--muted); margin-top: 6px; }
+/* hunt */
+.hunt-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .hunt-q { font-size: 18px; font-weight: 700; } .big-num { font-size: 26px; font-weight: 800; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(140px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 60; max-width: 90vw; }
+#toast.show { transform: translateX(-50%); }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; }
+.confetti i { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .7; } }
+pre.static { background: #f0f3f8; padding: 8px 10px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+input[type=text], input[type=password] { font: 15px var(--sans); padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; } .badge { text-align: center; width: 96px; font-size: 12.5px; } .badge .bi { font-size: 34px; filter: grayscale(1); opacity: .35; } .badge.got .bi { filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rb.hint { animation: none; } .confetti { display: none; } }
+@media print { header.top, nav.side { display: none; } .layout { display: block; } }
+
+.pendant-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; background: linear-gradient(#4b5563,#2b3038); border-radius: 12px; padding: 14px 10px 18px; }
+.machine-strip { color: #e8ecf1; font-size: 12.5px; text-align: center; } .machine-strip b.on { color: #6ee7a0; }
+.pendant { width: min(300px, 100%); background: linear-gradient(#f2f3f5,#d9dce1); border: 2px solid #8a929e; border-radius: 26px 26px 36px 36px; padding: 14px 16px 20px; box-shadow: 0 10px 24px rgba(0,0,0,.35), inset 0 2px 0 #fff; }
+.p-brand { font: 800 13px var(--sans, sans-serif); color: #1f3a5f; text-align: center; margin-bottom: 8px; letter-spacing: .5px; } .p-brand span { color: #c2412d; }
+.lcd { background: #9fbf6e; border: 3px solid #4a5560; border-radius: 6px; padding: 7px 9px; font: 700 14px/1.35 "IBM Plex Mono", Consolas, monospace; color: #1b2a10; min-height: 92px; box-shadow: inset 0 2px 6px rgba(0,0,0,.35); white-space: nowrap; overflow: hidden; }
+.usb { text-align: right; font-size: 10px; color: #6b7280; margin: 4px 2px 8px; }
+.pkeys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pkey { background: linear-gradient(#ffffff,#e3e6ea); border: 1px solid #8a929e; border-radius: 9px; padding: 7px 2px 5px; min-height: 52px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 11.5px var(--sans, sans-serif); color: #1d2433; box-shadow: 0 2px 0 #9aa3ad; touch-action: manipulation; }
+.pkey small { font-weight: 600; font-size: 10px; color: #5b6474; margin-top: 2px; }
+.pkey:active { transform: translateY(1px); box-shadow: 0 1px 0 #9aa3ad; }
+.pkey.pk-red { background: linear-gradient(#fde2dd,#f4b8ac); } .pkey.pk-blue { background: linear-gradient(#dde9fb,#b8cff2); }
+.pkey.held { outline: 3px solid #e8a33d; background: #ffe7b3; }
+.pkey.hint { outline: 3px solid #1b6ac9; animation: pulse 1s infinite; }
+.pkey.flash { background: #f6c9c1; }
+.legal { max-width: 900px; margin: 0 auto; padding: 14px 18px 28px; font-size: 11.5px; line-height: 1.5; color: #6b7280; text-align: center; border-top: 1px solid #e3e6eb; }
+@media (min-width: 861px) { .legal { margin-left: 240px; max-width: none; } }
+svg.ico { width: 1.25em; height: 1.25em; display: block; margin: 0 auto; overflow: visible; } .rb .ri svg.ico { width: 18px; height: 18px; } .rb.big .ri svg.ico { width: 30px; height: 30px; } .qat svg.ico, .ptools svg.ico { width: 16px; height: 16px; } td svg.ico { display: inline-block; vertical-align: -4px; margin-right: 4px; }
+.legal:empty { display: none; }
+</style>
+</head>
+<body>
+<header class="top"><button id="menu-btn" aria-label="Menu">☰</button><a class="logo" href="#home">🪵 Router <b>Quest</b></a><span class="xp" id="xp"></span></header>
+<div class="layout"><nav class="side" id="nav"></nav><main id="main"></main></div>
+<footer class="legal"></footer>
+<div id="toast" role="status"></div>
+<script>
+// ============================================================
+//  DRAWING HELPERS for the graphics window (simple look-alikes)
+// ============================================================
+const VB = (inner, bg) => `<svg class="view" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet">${bg || ""}${inner}</svg>`;
+const ISO = { cx: 300, cy: 190, s: 46 };
+function P(x, y, z, o) { o = o || ISO; return [o.cx + (x - y) * 0.866 * o.s, o.cy + (x + y) * 0.5 * o.s - z * o.s]; }
+const pts = (arr) => arr.map((p) => p.join(",")).join(" ");
+function box(x0, y0, z0, w, d, h, o) {
+  o = o || {}; const c = o.color || "#9fb3c8", ev = (n) => (o.ev && o.ev[n] ? ` data-ev="${o.ev[n]}"` : "");
+  const top = [P(x0, y0, z0 + h), P(x0 + w, y0, z0 + h), P(x0 + w, y0 + d, z0 + h), P(x0, y0 + d, z0 + h)];
+  const right = [P(x0 + w, y0, z0), P(x0 + w, y0 + d, z0), P(x0 + w, y0 + d, z0 + h), P(x0 + w, y0, z0 + h)];
+  const left = [P(x0, y0 + d, z0), P(x0 + w, y0 + d, z0), P(x0 + w, y0 + d, z0 + h), P(x0, y0 + d, z0 + h)];
+  return `<g stroke="#2a3340" stroke-width="1.5" stroke-linejoin="round"><polygon points="${pts(left)}" fill="${shade(c, -18)}"${ev("left")}/><polygon points="${pts(right)}" fill="${shade(c, -34)}"${ev("right")}/><polygon points="${pts(top)}" fill="${c}"${ev("top")}/></g>`;
+}
+function shade(hex, amt) { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, v + amt)); return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, "0")).join(""); }
+function isoHole(x, y, z, r, ev) { const [cx, cy] = P(x, y, z); return `<ellipse cx="${cx}" cy="${cy}" rx="${r * ISO.s * 1.22}" ry="${r * ISO.s * 0.7}" fill="#3b4652" stroke="#2a3340" stroke-width="1.5"${ev ? ` data-ev="${ev}"` : ""}/>`; }
+function isoEdge(a, b, ev, col) { const [x1, y1] = P(...a), [x2, y2] = P(...b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col || "#2a3340"}" stroke-width="${ev ? 7 : 2}" stroke-opacity="${ev ? 0.01 : 1}" stroke-linecap="round"${ev ? ` data-ev="${ev}"` : ""}/>`; }
+function hotEdge(a, b, ev) { return isoEdge(a, b, null, "#1b6ac9") + isoEdge(a, b, ev); }
+const ORIGIN = `<g stroke="#999" stroke-width="1" fill="none" opacity=".6"><line x1="300" y1="190" x2="400" y2="240"/><line x1="300" y1="190" x2="200" y2="240"/><line x1="300" y1="190" x2="300" y2="80"/></g><text x="404" y="246" font-size="11" fill="#c2412d">X</text><text x="190" y="246" font-size="11" fill="#1f8a52">Y</text><text x="304" y="82" font-size="11" fill="#2c5282">Z</text>`;
+function grid2d() { let g = ""; for (let x = 0; x <= 600; x += 30) g += `<line x1="${x}" y1="0" x2="${x}" y2="360" stroke="#d7dde6" stroke-width="1"/>`; for (let y = 0; y <= 360; y += 30) g += `<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="#d7dde6" stroke-width="1"/>`; return g + `<line x1="300" y1="0" x2="300" y2="360" stroke="#8fb0d8"/><line x1="0" y1="180" x2="600" y2="180" stroke="#e0a0a0"/>`; }
+const DIM = (x1, y1, x2, y2, t, off) => { off = off || 18; const horiz = Math.abs(y1 - y2) < 1; const dx = horiz ? 0 : off, dy = horiz ? -off : 0; return `<g stroke="#1b6ac9" fill="#1b6ac9" stroke-width="1.2"><line x1="${x1 + dx}" y1="${y1 + dy}" x2="${x2 + dx}" y2="${y2 + dy}"/><line x1="${x1}" y1="${y1}" x2="${x1 + dx}" y2="${y1 + dy}"/><line x1="${x2}" y1="${y2}" x2="${x2 + dx}" y2="${y2 + dy}"/><text x="${(x1 + x2) / 2 + dx + (horiz ? 0 : 6)}" y="${(y1 + y2) / 2 + dy - (horiz ? 4 : -4)}" font-size="13" text-anchor="${horiz ? "middle" : "start"}" stroke="none">${t}</text></g>`; };
+const HOT = (shape) => shape.replace("<", `<`).replace(/^<(\w+)/, `<$1 class="hot"`);
+const label = (x, y, t, c) => `<text x="${x}" y="${y}" font-size="12" fill="${c || "#555"}">${t}</text>`;
+
+// ============================================================
+//  ORIGINAL LINE ICONS for the practice windows.
+//  Each icon shows the tool's idea (a block with an up arrow = extrude) in
+//  this course's own style. They are not copies of any program's icons.
+// ============================================================
+const IC = (() => {
+  const B = "#2f7fd8", O = "#e8832a", G = "#2e9e57", R = "#d64545", Y = "#e9b824", K = "currentColor";
+  const s = (d, c, w) => `<path d="${d}" fill="none" stroke="${c || K}" stroke-width="${w || 1.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const f = (d, c, o) => `<path d="${d}" fill="${c}" ${o == null ? "" : `fill-opacity="${o}"`} stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  const cir = (x, y, r, c, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill || "none"}" stroke="${c || K}" stroke-width="1.6"/>`;
+  const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r || 1.6}" fill="${c || K}"/>`;
+  const txt = (x, y, t, sz, c, w) => `<text x="${x}" y="${y}" font-size="${sz || 10}" font-weight="${w || 800}" font-family="Arial, sans-serif" text-anchor="middle" fill="${c || K}">${t}</text>`;
+  const arrow = (x1, y1, x2, y2, c) => { const a = Math.atan2(y2 - y1, x2 - x1), h = 3.6; return s(`M${x1} ${y1} L${x2} ${y2} M${x2 - h * Math.cos(a - 0.5)} ${y2 - h * Math.sin(a - 0.5)} L${x2} ${y2} L${x2 - h * Math.cos(a + 0.5)} ${y2 - h * Math.sin(a + 0.5)}`, c || O, 1.8); };
+  const cubeAt = (x, y, k, c) => { k = k || 1; const p = (dx, dy) => `${x + dx * k} ${y + dy * k}`; return f(`M${p(0, -6)} L${p(7, -2.5)} L${p(0, 1)} L${p(-7, -2.5)} Z`, c || "#cfe0f5") + f(`M${p(-7, -2.5)} L${p(0, 1)} L${p(0, 9)} L${p(-7, 5.5)} Z`, "#9fb9d8") + f(`M${p(0, 1)} L${p(7, -2.5)} L${p(7, 5.5)} L${p(0, 9)} Z`, "#7f9ec4"); };
+  const page = (o) => f("M5 2.5 H15 L19 6.5 V21.5 H5 Z", "#fff") + s("M15 2.5 V6.5 H19") + (o || "");
+  const P = {
+    // files & general
+    new: () => page(s("M8 11 H16 M8 14 H16 M8 17 H13", "#9aa3ad")) + cir(17.5, 17.5, 4, G, "#fff") + s("M17.5 15.5 V19.5 M15.5 17.5 H19.5", G, 1.8),
+    open: () => f("M2.5 7 H9 L11 9 H21.5 V19.5 H2.5 Z", Y) + f("M2.5 19.5 L5.5 11.5 H22.5 L19.5 19.5 Z", "#f5d36b"),
+    save: () => f("M4 3.5 H17 L20.5 7 V20.5 H4 Z", B) + f("M7.5 3.5 H15.5 V9 H7.5 Z", "#dfe9f6") + f("M7 13.5 H17 V20.5 H7 Z", "#fff"),
+    saveas: () => P.save() + cir(18.5, 18.5, 3.6, O, "#fff") + s("M17 18.5 H20 M18.5 17 V20", O, 1.5),
+    undo: () => s("M8 8 H15 Q20 8 20 13 Q20 18 15 18 H9") + arrow(12, 8, 5, 8, O),
+    redo: () => s("M16 8 H9 Q4 8 4 13 Q4 18 9 18 H15") + arrow(12, 8, 19, 8, O),
+    print: () => f("M6 3.5 H18 V9 H6 Z", "#fff") + f("M3 9 H21 V17 H3 Z", "#9aa3ad") + f("M6 14 H18 V21 H6 Z", "#fff"),
+    import: () => page() + arrow(12, 6, 12, 18, B), export: () => page() + arrow(12, 18, 12, 6, G),
+    cut: () => cir(7, 17, 3) + cir(17, 17, 3) + s("M9 15 L17 4 M15 15 L7 4"), copy: () => f("M8 8 H19 V20 H8 Z", "#fff") + f("M4.5 4 H15.5 V8 H8 V16 H4.5 Z", "#dfe9f6"),
+    paste: () => f("M5 5 H19 V21.5 H5 Z", "#c9a26b") + f("M9 3 H15 V7 H9 Z", "#9aa3ad") + f("M8 9 H16 V19 H8 Z", "#fff"),
+    del: () => f("M6 7 H18 L17 21 H7 Z", "#fff") + s("M4 7 H20 M10 4 H14 M10 10.5 V17.5 M14 10.5 V17.5") + s("M10 4 L10 7 M14 4 L14 7"), selall: () => s("M3.5 3.5 H20.5 V20.5 H3.5 Z", K, 1.4) + s("M7 12 L11 16 L18 8", G, 2.2),
+    gear: () => cir(12, 12, 3.2) + s("M12 2.5 V5.5 M12 18.5 V21.5 M2.5 12 H5.5 M18.5 12 H21.5 M5.3 5.3 L7.4 7.4 M16.6 16.6 L18.7 18.7 M5.3 18.7 L7.4 16.6 M16.6 7.4 L18.7 5.3", K, 2.2) + cir(12, 12, 6.5),
+    wrench: () => f("M14.5 3.5 A5 5 0 0 0 9.5 10 L3.5 16 L8 20.5 L14 14.5 A5 5 0 0 0 20.5 9.5 L17 11 L13 7 Z", "#9aa3ad"),
+    folder: () => f("M2.5 6 H9 L11 8 H21.5 V19.5 H2.5 Z", Y), home: () => f("M3 12 L12 3.5 L21 12 V20.5 H3 Z", "#fff") + f("M9.5 14 H14.5 V20.5 H9.5 Z", B),
+    eye: () => s("M2.5 12 Q12 3 21.5 12 Q12 21 2.5 12 Z") + cir(12, 12, 3.2, K, B), lock: () => f("M5.5 11 H18.5 V21 H5.5 Z", Y) + s("M8.5 11 V7.5 Q8.5 3.5 12 3.5 Q15.5 3.5 15.5 7.5 V11"),
+    hand: () => f("M8 21 Q5 17 5 13 V9 Q5 7.5 6.5 7.5 Q8 7.5 8 9 V11 V5 Q8 3.5 9.5 3.5 Q11 3.5 11 5 V10 V4 Q11 2.5 12.5 2.5 Q14 2.5 14 4 V10 V5.5 Q14 4 15.5 4 Q17 4 17 5.5 V14 Q17 18 15 21 Z", "#f6d6b8"),
+    zoom: () => cir(10, 10, 6, K, "#eaf2fb") + s("M14.5 14.5 L20.5 20.5", K, 2.6), zoomall: () => P.zoom() + s("M7 10 H13 M10 7 V13", B, 1.6) + s("M2.5 2.5 H6 M2.5 2.5 V6 M21.5 2.5 H18 M21.5 2.5 V6", O),
+    zin: () => P.zoom() + s("M7 10 H13 M10 7 V13", G, 1.8), zout: () => P.zoom() + s("M7 10 H13", R, 1.8), zsel: () => P.zoom() + s("M7.5 7.5 H12.5 V12.5 H7.5 Z", O, 1.4),
+    grid: () => s("M4 4 H20 V20 H4 Z M9.3 4 V20 M14.7 4 V20 M4 9.3 H20 M4 14.7 H20", K, 1.1), table: () => f("M3 4 H21 V20 H3 Z", "#fff") + s("M3 8.5 H21 M3 12.5 H21 M3 16.5 H21 M8 4 V20", K, 1.1) + f("M3 4 H21 V8.5 H3 Z", "#dfe9f6"),
+    window: () => f("M3 4.5 H21 V19.5 H3 Z", "#fff") + f("M3 4.5 H21 V8 H3 Z", B) + f("M3 8 H8 V19.5 H3 Z", "#dfe9f6"), clean: () => s("M3 4.5 H21 V19.5 H3 Z", K, 1.4) + s("M7 9 L17 15 M17 9 L7 15", "#9aa3ad"),
+    check: () => s("M4 12.5 L10 18.5 L20.5 6", G, 3), play: () => f("M7 4 L19 12 L7 20 Z", G), stop: () => f("M6 6 H18 V18 H6 Z", R),
+    camera: () => f("M3 8 H8 L9.5 5.5 H14.5 L16 8 H21 V19 H3 Z", "#9aa3ad") + cir(12, 13.5, 3.6, K, "#dfe9f6"), film: () => f("M3 5 H21 V19 H3 Z", "#3d4652") + s("M3 8 H21 M3 16 H21", "#fff", 1) + f("M7 9.5 H17 V14.5 H7 Z", "#9fb9d8"),
+    video: () => f("M3 6.5 H15 V17.5 H3 Z", "#9aa3ad") + f("M15 10 L21 7 V17 L15 14 Z", O), image: () => f("M3 5 H21 V19 H3 Z", "#fff") + f("M3 19 L9 11 L13 16 L16 13 L21 19 Z", G) + dot(16, 8.5, 1.8, Y),
+    palette: () => f("M12 3 Q21 3 21 11 Q21 15 17 15 H15 Q13 15 14 17.5 Q15 21 12 21 Q3 21 3 12 Q3 3 12 3 Z", "#f3e3c3") + dot(8, 9, 1.6, R) + dot(12, 7, 1.6, B) + dot(16, 9, 1.6, G) + dot(7.5, 14, 1.6, Y),
+    fx: () => txt(12, 16.5, "ƒx", 12, K, 700), ruler: () => f("M2.5 15 L15 2.5 L21.5 9 L9 21.5 Z", Y) + s("M6 12.5 L8 14.5 M8.5 10 L10.5 12 M11 7.5 L13 9.5 M13.5 5 L15.5 7", K, 1.2),
+    flask: () => f("M9 3 H15 M10 3 V9 L4.5 19 Q4 21 6 21 H18 Q20 21 19.5 19 L14 9 V3", "#eaf2fb") + f("M6.5 16 H17.5 L19.5 19 Q20 21 18 21 H6 Q4 21 4.5 19 Z", G),
+    code: () => page(s("M8 10 H16 M8 13 H13 M8 16 H15", B, 1.4)) + txt(12, 8.6, "G", 5, R),
+    tool: () => f("M10 2.5 H14 V9 H10 Z", "#9aa3ad") + f("M9.5 9 H14.5 V18 L12 21.5 L9.5 18 Z", "#cfd6de") + s("M9.5 11 L14.5 13 M9.5 14 L14.5 16", K, 1.1),
+    drillbit: () => f("M10.5 2.5 H13.5 V8 H10.5 Z", "#9aa3ad") + f("M10 8 H14 V17 L12 21.5 L10 17 Z", "#cfd6de") + s("M10 10 L14 12.5 M10 13.5 L14 16", K, 1.1),
+    vbit: () => f("M10.5 2.5 H13.5 V9 H10.5 Z", "#9aa3ad") + f("M8 9 H16 L12 20 Z", "#cfd6de"), ball: () => f("M10.5 2.5 H13.5 V9 H10.5 Z", "#9aa3ad") + f("M9.5 9 H14.5 V16 A2.5 2.5 0 0 1 9.5 16 Z", "#cfd6de"),
+    // 3D modeling
+    cube: () => cubeAt(12, 11.5), cubeS: () => cubeAt(10, 13.5, 0.75),
+    extrude: () => f("M5 17 L12 20 L19 17 L12 14 Z", "#cfe0f5") + s("M5 17 V12 L12 9 L19 12 V17 M12 14 V9", K, 1.3) + arrow(12, 13, 12, 3, O),
+    revolve: () => s("M12 3 V21", K, 1.2) + f("M12 6 H17 V10 H15 V18 H12 Z", "#cfe0f5") + s("M6 17 Q2 12 6 7", O, 1.8) + s("M6 7 L8.5 7.5 M6 7 L6.5 9.5", O, 1.8),
+    loft: () => f("M4 18 L10 20 L16 18 L10 16 Z", "#cfe0f5") + cir(13, 6, 3.5, K, "#cfe0f5") + s("M4 18 L9.5 6 M16 18 L16.5 6", O, 1.4),
+    sweep: () => s("M4 19 Q6 6 20 5", O, 1.8) + f("M2 17 H6 V21 H2 Z", "#cfe0f5"), rib: () => s("M3 20 H21 M3 20 V4", K, 2) + f("M3 20 L3 9 L14 20 Z", "#cfe0f5"),
+    coil: () => s("M7 4 Q17 5 17 7 Q17 9 7 9 Q7 11 17 11 Q17 13 7 13 Q7 15 17 15 Q17 17 7 17 Q7 19 17 20", B, 1.6),
+    emboss: () => f("M3 15 L12 19 L21 15 L12 11 Z", "#cfe0f5") + txt(12, 13, "A", 11, O),
+    hole: () => f("M3 14 L12 18.5 L21 14 L12 9.5 Z", "#cfe0f5") + `<ellipse cx="12" cy="14" rx="4" ry="2" fill="#3d4652" stroke="${O}" stroke-width="1.5"/>` + s("M12 3 V9", O, 1.6),
+    fillet: () => s("M4 20 V10 Q4 4 10 4 H20", K, 1.6) + s("M4 10 Q4 4 10 4", O, 2.8), chamfer: () => s("M4 20 V10 L10 4 H20", K, 1.6) + s("M4 10 L10 4", O, 2.8),
+    shell: () => f("M4 9 L12 13 L20 9 V17 L12 21 L4 17 Z", "#9fb9d8") + f("M7 9.5 L12 12 L17 9.5 L12 7 Z", "#3d4652") + s("M4 9 L12 5 L20 9", K, 1.3),
+    draft: () => f("M5 20 H19 L16 5 H8 Z", "#cfe0f5") + s("M8 5 L5 20", O, 2.2), thread: () => f("M8 3 H16 V21 H8 Z", "#cfd6de") + s("M8 6 L16 8 M8 9 L16 11 M8 12 L16 14 M8 15 L16 17 M8 18 L16 20", K, 1.1),
+    split: () => cubeAt(12, 11.5) + s("M3 16 L21 7", R, 2), combine: () => cubeAt(9.5, 13, 0.8) + cubeAt(14.5, 9.5, 0.8, "#f5d6b0"),
+    plane: () => f("M2.5 16 L8 7 H21.5 L16 16 Z", Y, 0.7), axis: () => s("M4 20 L20 4", O, 2) + dot(4, 20, 2.2, O) + dot(20, 4, 2.2, O), wpoint: () => s("M12 4 V20 M4 12 H20", K, 1) + dot(12, 12, 3.2, O),
+    ucs: () => arrow(6, 18, 20, 18, R) + arrow(6, 18, 6, 4, G) + arrow(6, 18, 14, 10, B),
+    rectpat: () => [5, 12, 19].map((x) => [6, 13].map((y) => `<rect x="${x - 2.5}" y="${y - 2.5}" width="5" height="5" fill="${x === 5 && y === 6 ? O : "#cfe0f5"}" stroke="${K}" stroke-width="1.2"/>`).join("")).join("") + s("M3 19.5 H21", K, 1),
+    circpat: () => cir(12, 12, 7, "#9aa3ad") + [0, 60, 120, 180, 240, 300].map((a, i) => dot(12 + 7 * Math.cos(a * Math.PI / 180), 12 + 7 * Math.sin(a * Math.PI / 180), 2.3, i ? B : O)).join(""),
+    mirror: () => s("M12 2.5 V21.5", K, 1.2) + `<path d="M12 2.5 V21.5" stroke="#fff" stroke-dasharray="2 2" stroke-width="1.2"/>` + f("M10 6 V18 L3 18 Z", "#cfe0f5") + f("M14 6 V18 L21 18 Z", O, 0.6),
+    // sketch
+    sketch: () => s("M4 19 L8 7 L16 5 L20 15", K, 1.4) + f("M14 3 L19 8 L9 18 L5 19 L6 15 Z", Y), sketch3d: () => P.sketch() + txt(7, 9, "3D", 6, B),
+    line: () => s("M4 19 L20 5", K, 1.8) + dot(4, 19, 2, O) + dot(20, 5, 2, O), pline: () => s("M3 18 L8 7 L14 15 L21 5", K, 1.8) + dot(3, 18, 1.8, O) + dot(21, 5, 1.8, O),
+    arc: () => s("M4 18 Q12 0 20 18", K, 1.8) + dot(4, 18, 2, O) + dot(20, 18, 2, O), circle: () => cir(12, 12, 8) + dot(12, 12, 1.8, O), ellipse: () => `<ellipse cx="12" cy="12" rx="9" ry="5.5" fill="none" stroke="${K}" stroke-width="1.6"/>`,
+    rect: () => s("M4 6 H20 V18 H4 Z") + dot(4, 18, 1.8, O) + dot(20, 6, 1.8, O), rrect: () => `<rect x="3.5" y="6" width="17" height="12" rx="3.5" fill="none" stroke="${K}" stroke-width="1.6"/>`,
+    poly: () => s("M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z"), star: () => s("M12 3 L14.6 9 L21 9.5 L16 13.6 L17.6 20 L12 16.5 L6.4 20 L8 13.6 L3 9.5 L9.4 9 Z"),
+    spline: () => s("M3 17 Q7 3 12 12 T21 7", K, 1.8) + dot(3, 17, 1.8, O) + dot(21, 7, 1.8, O), slot: () => `<rect x="3" y="8" width="18" height="8" rx="4" fill="none" stroke="${K}" stroke-width="1.6"/>` + dot(7, 12, 1.4, O) + dot(17, 12, 1.4, O),
+    text: () => txt(12, 18, "A", 17, K, 900), textcurve: () => s("M3 19 Q12 5 21 19", "#9aa3ad", 1.2) + txt(12, 15, "A", 10), text2c: () => txt(11, 18, "A", 17, "none") + `<text x="11" y="18" font-size="17" font-weight="900" font-family="Arial" text-anchor="middle" fill="none" stroke="${K}" stroke-width="1">A</text>` + dot(4, 18, 1.4, O) + dot(18, 18, 1.4, O) + dot(11, 4, 1.4, O),
+    spoint: () => s("M12 5 V19 M5 12 H19", K, 1.4) + dot(12, 12, 2.4, O), project: () => cubeAt(12, 8, 0.7) + s("M3 20 H21", O, 2) + arrow(12, 13, 12, 19, O),
+    move: () => arrow(12, 12, 12, 3) + arrow(12, 12, 12, 21) + arrow(12, 12, 3, 12) + arrow(12, 12, 21, 12), copyg: () => s("M4 4 H13 V13 H4 Z", K, 1.4) + s("M10 10 H20 V20 H10 Z", O, 1.6),
+    rotate: () => s("M18 8 A7 7 0 1 0 19 13", K, 1.6) + s("M18 3.5 V8 H13.5", O, 1.8) + dot(12, 12, 1.6), trim: () => s("M4 12 H20", K, 1.6) + s("M12 3 V21", K, 1.6) + s("M14 12 H20", R, 2.4) + cir(17, 18, 2, R) + s("M16 16.5 L21 11", R, 1.2),
+    extend: () => s("M3 12 H12", K, 1.8) + s("M12 12 H18", O, 1.8) + s("M7 12 L12 12") + s("M19.5 4 V20", K, 2.2) + arrow(12, 12, 18, 12), offset: () => s("M4 18 Q4 5 18 5", K, 1.6) + s("M9 19 Q9 10 19 10", O, 1.8),
+    scale: () => s("M4 10 H14 V20 H4 Z", K, 1.4) + s("M4 4 H20 V20", "#9aa3ad", 1.2) + arrow(10, 14, 19, 5), array: () => P.rectpat(),
+    dim: () => s("M4 6 V18 M20 6 V18", K, 1.2) + arrow(12, 12, 4.5, 12, B) + arrow(12, 12, 19.5, 12, B) + txt(12, 9.5, "10", 6, B),
+    coinc: () => s("M3 18 L12 10 M12 10 L21 15", K, 1.6) + dot(12, 10, 3, O), colin: () => s("M3 17 L10 13 M14 11 L21 7", K, 1.8) + s("M10 13 L14 11", O, 1.4), conc: () => cir(12, 12, 8) + cir(12, 12, 4, O) + dot(12, 12, 1.4),
+    fix: () => P.lock(), par: () => s("M7 20 L13 4 M12 20 L18 4", K, 2), perp: () => s("M5 19 H19 M12 19 V5", K, 2) + s("M12 15 H16 V19", O, 1.3),
+    horiz: () => s("M3 12 H21", K, 2.4) + txt(12, 8, "H", 6, O), vert: () => s("M12 3 V21", K, 2.4) + txt(17, 9, "V", 6, O), tan: () => cir(9, 13, 6) + s("M3 7 H21", O, 1.8),
+    equal: () => s("M5 9 H19 M5 15 H19", K, 2.4), sym: () => s("M12 3 V21", O, 1.2) + s("M3 8 L8 16 M21 8 L16 16", K, 1.8), smooth: () => s("M3 18 Q8 6 12 12 T21 6", K, 1.8),
+    construction: () => `<path d="M3 19 L21 5" stroke="${O}" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round"/>`, cline: () => `<path d="M2 12 H22" stroke="${K}" stroke-width="1.8" stroke-dasharray="6 2 1.5 2"/>`,
+    drivendim: () => txt(12, 15, "(10)", 9, B), finish: () => f("M3 4 H21 V20 H3 Z", "#fff") + s("M6 12.5 L10.5 17 L18.5 7", G, 2.6), showcons: () => s("M3 18 H21", K, 1.6) + s("M12 18 V4", K, 1.6) + txt(7, 12, "⊥", 8, O),
+    // assembly & presentation
+    place: () => cubeAt(10, 12) + cir(18, 6, 4, G, "#fff") + s("M18 4 V8 M16 6 H20", G, 1.6), acreate: () => cubeAt(10, 12, 1, "#fff") + s("M15 3 L21 9 M17 3 L21 3 L21 7", O, 1.6),
+    freemove: () => cubeAt(12, 12, 0.7) + arrow(17, 12, 22, 12) + arrow(7, 12, 2, 12), freerot: () => cubeAt(12, 12, 0.7) + s("M4 6 Q12 0 20 6", O, 1.6) + s("M20 6 L17 6 M20 6 L20 3", O, 1.6),
+    constrain: () => cubeAt(7, 13, 0.6) + cubeAt(17, 11, 0.6, "#f5d6b0") + s("M10 12 H14", G, 2.2) + dot(10, 12, 1.4, G) + dot(14, 12, 1.4, G), joint: () => cir(12, 12, 3, K, "#fff") + s("M4 18 L10 13 M14 11 L20 6", K, 3.2) + dot(12, 12, 1.2, O),
+    assemble: () => cubeAt(8, 15, 0.6) + cubeAt(16, 8, 0.6, "#f5d6b0") + arrow(14, 11, 10, 14, G), showrel: () => P.eye() + s("M3 21 H21", G, 1.6),
+    dof: () => cubeAt(12, 12, 0.55) + arrow(12, 12, 21, 12, R) + arrow(12, 12, 12, 3, G) + s("M5 18 Q3 14 6 11", B, 1.6),
+    insertmodel: () => cubeAt(12, 13, 0.8) + arrow(19, 3, 15, 8, G), tweak: () => cubeAt(8, 14, 0.6) + `<path d="M12 12 L18 7" stroke="${K}" stroke-dasharray="2 2"/>` + cubeAt(18, 7, 0.45, "#f5d6b0"),
+    opacity: () => cir(12, 12, 8, K, "#cfe0f5") + `<path d="M12 4 A8 8 0 0 1 12 20 Z" fill="#fff"/>` + cir(12, 12, 8),
+    // drawings
+    sheet: (o) => f("M3 4 H21 V20 H3 Z", "#fff") + s("M14 16 H21 M14 16 V20", K, 1) + (o || ""),
+    base: () => P.sheet(s("M6 8 H12 V13 H6 Z", B, 1.5)), projected: () => P.sheet(s("M6 12 H11 V16 H6 Z M6 6 H11 V9 H6 Z", B, 1.4)) + arrow(8.5, 11.5, 8.5, 9.5, O),
+    auxiliary: () => P.sheet(s("M5 14 H10 V18 H5 Z M12 6 L16 4 L18 8 L14 10 Z", B, 1.4)), section: () => P.sheet(s("M5 10 H13", R, 1.6) + txt(4.5, 9, "A", 5, R) + `<path d="M7 12 H12 V16 H7 Z" fill="url(#none)" stroke="${B}" stroke-width="1.4"/>` + s("M7 16 L12 12 M7 14 L10 12", B, 0.8)),
+    detail: () => P.sheet(cir(9, 11, 4, B)) + cir(16, 9, 4.5, O, "#fff") + s("M12.5 10.5 L11.5 11", O), brk: () => P.sheet(s("M5 8 H18 M5 13 H18 M10 6 Q12 10.5 10 15 M13 6 Q15 10.5 13 15", B, 1.3)),
+    breakout: () => P.sheet(s("M5 7 H16 V15 H5 Z", B, 1.3) + s("M9 9 Q12 7 13 10 Q14 13 10 13 Q8 12 9 9 Z", O, 1.3)), slice: () => P.sheet(s("M5 7 H16 V15 H5 Z", B, 1.3) + s("M4 13 L17 8", R, 1.6)),
+    crop: () => s("M6 3 V18 H21 M3 6 H18 V21", K, 2), newsheet: () => P.sheet() + cir(17.5, 7, 3.6, G, "#fff") + s("M17.5 5.2 V8.8 M15.7 7 H19.3", G, 1.5), overlay: () => P.sheet(s("M6 8 H12 V13 H6 Z", B, 1.4) + `<path d="M9 6 H15 V11 H9 Z" fill="none" stroke="${O}" stroke-dasharray="2 1.5"/>`),
+    ddim: () => P.dim(), baseline: () => s("M4 4 V20", K, 2) + arrow(4, 8, 12, 8, B) + arrow(4, 12, 16, 12, B) + arrow(4, 16, 20, 16, B), ordinate: () => s("M4 20 H20 M4 20 V4", K, 1.6) + s("M9 20 V14 M15 20 V10 M4 9 H10", B, 1.2) + txt(9, 12.5, "0", 5, B),
+    chain: () => s("M3 7 V17 M10 7 V17 M16 7 V17 M21 7 V17", K, 1) + arrow(6.5, 12, 3.5, 12, B) + arrow(6.5, 12, 9.5, 12, B) + arrow(13, 12, 15.5, 12, B), retrieve: () => cubeAt(9, 12, 0.6) + P.dim().replace(/(stroke-width="1.2")/, "$1") ,
+    holenote: () => cir(8, 15, 4) + s("M11 12 L18 5 H22", K, 1.2) + txt(17, 9, "⌀", 7, B), chamnote: () => s("M4 20 V10 L10 4 H20", K, 1.4) + s("M7 7 L13 13 H21", B, 1.2),
+    dtext: () => txt(12, 17, "T", 15, K, 900) + s("M4 20 H20", B, 1.2), leadertext: () => arrow(14, 10, 4, 18, B) + txt(17, 10, "A", 10),
+    centermark: () => cir(12, 12, 6, "#9aa3ad") + s("M12 3 V21 M3 12 H21 M10 12 H14 M12 10 V14", B, 1.4), dcline: () => `<path d="M2 12 H22" stroke="${B}" stroke-width="1.6" stroke-dasharray="6 2 1.5 2"/>` + s("M4 6 H20 M4 18 H20", K, 1.2),
+    surface: () => s("M3 14 L7 20 L14 4 H21", K, 1.8), fcf: () => f("M2.5 8 H21.5 V16 H2.5 Z", "#fff") + s("M8.5 8 V16 M15 8 V16", K, 1.2) + cir(5.5, 12, 1.8, B) + txt(11.8, 14.5, ".1", 5.5, B) + txt(18.3, 14.5, "A", 6),
+    datum: () => f("M8 4 H16 V12 H8 Z", "#fff") + txt(12, 10.5, "A", 7) + s("M12 12 V16") + f("M8 20 L12 16 L16 20 Z", K), partslist: () => P.table(), balloon: () => cir(15, 9, 5.5, K, "#fff") + txt(15, 11.6, "1", 7) + arrow(11, 13, 4, 20, K),
+    autoballoon: () => [[7, 7], [17, 8], [11, 17]].map(([x, y], i) => cir(x, y, 4, K, "#fff") + txt(x, y + 2.3, String(i + 1), 6)).join(""), revtable: () => P.table() + txt(16, 19, "B", 5, R),
+    holetable: () => P.table() + cir(6, 18, 1.4, B),
+    // inspect / manage / view
+    measure: () => P.ruler(), cog: () => cir(12, 12, 8) + `<path d="M12 4 A8 8 0 0 1 20 12 H12 Z M12 20 A8 8 0 0 1 4 12 H12 Z" fill="${K}"/>`, zebra: () => `<rect x="3" y="4" width="18" height="16" fill="#fff" stroke="${K}" stroke-width="1.4"/>` + s("M3 8 Q12 5 21 8 M3 12 Q12 9 21 12 M3 16 Q12 13 21 16", K, 2),
+    curvature: () => s("M3 18 Q12 4 21 18", K, 1.8) + s("M6 13 L4 9 M9 9.5 L8 5 M12 8 V3.5 M15 9.5 L16 5 M18 13 L20 9", O, 1.1), interference: () => cubeAt(9, 13, 0.75) + cubeAt(15, 10, 0.75, "#f5d6b0") + s("M12 7 L13 10 L16 9 L13.5 12 L15 15 L12 13.5", R, 1.6),
+    imate: () => cubeAt(12, 12, 0.7) + dot(12, 7, 2.4, G) + s("M12 7 V2", G, 1.4), vstyle: () => cir(12, 12, 8, K, "#cfe0f5") + `<path d="M12 4 A8 8 0 0 1 20 12 A8 8 0 0 1 12 20 Q16 12 12 4 Z" fill="#7f9ec4"/>`, shadows: () => cubeAt(10, 10, 0.7) + `<ellipse cx="14" cy="19" rx="7" ry="2.2" fill="#9aa3ad"/>`,
+    orbit: () => `<ellipse cx="12" cy="12" rx="9" ry="4" fill="none" stroke="${B}" stroke-width="1.6"/>` + cir(12, 12, 4, K, "#cfe0f5") + arrow(18, 15.5, 21, 12.5, B), lookat: () => P.eye() + arrow(19, 20, 15, 16, O),
+    vtop: () => cubeAt(12, 12).replace("#cfe0f5", O), vfront: () => cubeAt(12, 12).replace("#9fb9d8", O), vright: () => cubeAt(12, 12).replace("#7f9ec4", O), viso: () => cubeAt(12, 12) + dot(12, 13, 1.8, O),
+    wire: () => s("M12 5.5 L19 9 L12 12.5 L5 9 Z M5 9 V17 L12 20.5 V12.5 M19 9 V17 L12 20.5", K, 1.2), shaded: () => cubeAt(12, 12), transl: () => cubeAt(12, 12).replace(/fill="#/g, 'fill-opacity=".45" fill="#'),
+    // CAM: 2D toolpaths (top-view part with toolpath)
+    face: () => s("M4 5 H20 V19 H4 Z", K, 1.2) + s("M3 8 H21 M21 8 V11 M21 11 H3 M3 11 V14 M3 14 H21 M21 14 V17 M21 17 H3", B, 1.3),
+    contour: () => `<rect x="6" y="6" width="12" height="12" rx="2" fill="#dfe9f6" stroke="${K}" stroke-width="1.3"/><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="${B}" stroke-width="1.6"/>` + dot(20.5, 12, 1.8, O),
+    drill: () => [7, 17].map((x) => [7, 17].map((y) => cir(x, y, 2.6, K, "#3d4652")).join("")).join("") + arrow(12, 3, 12, 11, O), pocket: () => `<rect x="3.5" y="4" width="17" height="16" rx="3" fill="#dfe9f6" stroke="${K}" stroke-width="1.3"/>` + s("M7 8 H17 V16 H7 Z M9.5 10.5 H14.5 V13.5 H9.5 Z", B, 1.2),
+    dynmill: () => `<rect x="3.5" y="4" width="17" height="16" rx="3" fill="#dfe9f6" stroke="${K}" stroke-width="1.3"/>` + s("M6 12 c2 -4 4 4 6 0 c2 -4 4 4 6 0", B, 1.4) + s("M6 15 c2 -4 4 4 6 0 c2 -4 4 4 6 0", B, 1),
+    areamill: () => `<rect x="3.5" y="4" width="17" height="16" fill="#dfe9f6" stroke="${K}" stroke-width="1.3"/>` + s("M6 7 H18 V9 H6 V11 H18 V13 H6 V15 H18 V17 H6", B, 1.1),
+    dyncontour: () => P.contour() + s("M4 8 c1 -2 2 2 3 0", O, 1.2), peel: () => s("M4 6 H20 M4 18 H20", K, 1.6) + s("M4 12 c2 -5 3 5 5 0 c2 -5 3 5 5 0 c2 -5 3 5 5 0", B, 1.4),
+    circmill: () => cir(12, 12, 8, K, "#dfe9f6") + cir(12, 12, 5, B) + cir(12, 12, 2.5, B), helix: () => cir(12, 12, 8, K, "#dfe9f6") + s("M6 8 Q12 5 18 8 Q12 11 6 11 Q12 14 18 14 Q12 17 6 17", B, 1.3),
+    threadmill: () => cir(12, 12, 8, K, "#dfe9f6") + s("M5 9 L19 7 M5 12 L19 10 M5 15 L19 13 M5 18 L19 16", B, 1.1), slotmill: () => `<rect x="3" y="8" width="18" height="8" rx="4" fill="#dfe9f6" stroke="${K}" stroke-width="1.3"/>` + s("M7 12 H17", B, 1.6),
+    engrave: () => txt(12, 17, "A", 15, "none") + `<text x="12" y="17" font-size="15" font-weight="900" font-family="Arial" text-anchor="middle" fill="none" stroke="${B}" stroke-width="1.2">A</text>`, mchamfer: () => s("M4 20 V10 L10 4 H20", K, 1.6) + s("M5.5 11 L11 5.5", B, 2) + P.vbit().replace(/<path/g, '<path transform="translate(9 -2) scale(.55)"'),
+    blendmill: () => s("M3 6 Q12 3 21 6", K, 1.4) + s("M3 18 Q12 21 21 18", K, 1.4) + s("M4 9 Q12 7 20 9 M4 12 H20 M4 15 Q12 17 20 15", B, 1.1),
+    optirough: () => f("M3 20 Q6 8 12 9 Q18 10 21 20 Z", "#dfe9f6") + s("M4 18 H20 M5 15 H19 M7 12 H17", B, 1.3), arearough: () => P.optirough(), pocket3d: () => P.optirough() + s("M9 9.5 H15", O, 1.2), plunge: () => f("M3 20 Q6 8 12 9 Q18 10 21 20 Z", "#dfe9f6") + arrow(8, 3, 8, 12, B) + arrow(14, 3, 14, 12, B),
+    project3: () => f("M3 20 Q12 6 21 20 Z", "#dfe9f6") + s("M5 4 H19", B, 1.2) + s("M8 4 V12 M12 4 V9 M16 4 V12", "#9aa3ad", 1) , raster: () => f("M3 20 Q12 6 21 20 Z", "#dfe9f6") + s("M6 20 V15 M9 20 V11 M12 20 V9 M15 20 V11 M18 20 V15", B, 1.2),
+    waterline: () => f("M3 20 Q12 4 21 20 Z", "#dfe9f6") + s("M5 17 H19 M7 13.5 H17 M9.5 10 H14.5", B, 1.4), scallop: () => f("M3 20 Q12 6 21 20 Z", "#dfe9f6") + s("M6 18 Q12 10 18 18 M9 18 Q12 13 15 18", B, 1.2),
+    pencil: () => s("M3 20 L10 9 L14 14 L21 4", K, 1.5) + s("M10 9 L14 14", O, 2.2), hybrid: () => P.waterline() + s("M10 16 H14", O, 1.4), eqscallop: () => P.scallop(), horizarea: () => s("M3 18 H21", K, 1.4) + f("M7 18 V11 H17 V18", "#dfe9f6") + s("M8 11 H16", B, 2),
+    radial: () => cir(12, 12, 8, K, "#dfe9f6") + s("M12 12 L12 4 M12 12 L19 8 M12 12 L19 16 M12 12 L12 20 M12 12 L5 16 M12 12 L5 8", B, 1.1), spiral: () => cir(12, 12, 8, K, "#dfe9f6") + s("M12 12 m0 -1 a1 1 0 1 1 -1 1 a3 3 0 1 1 3 3 a5 5 0 1 1 -5 -5", B, 1.2),
+    toolmgr: () => P.tool() + P.table().replace(/<path/g, '<path transform="translate(9 9) scale(.55)"'), tpxform: () => s("M4 5 H10 V11 H4 Z", B, 1.4) + s("M14 13 H20 V19 H14 Z", B, 1.4) + arrow(10, 11, 15, 14, O),
+    stock: () => cubeAt(12, 12, 1, "#f2d19c").replace("#9fb9d8", "#d9b37a").replace("#7f9ec4", "#c39a5e"), stockbox: () => `<path d="M4 8 L12 4 L20 8 V16 L12 20 L4 16 Z" fill="none" stroke="${O}" stroke-dasharray="2.5 2" stroke-width="1.4"/>` + cubeAt(12, 12.5, 0.6),
+    // lathe (side view: part profile above centerline)
+    lface: () => s("M2 19 H22", K, 1) + f("M4 19 V8 H17 V19", "#cfd6de") + s("M19 6 V19", B, 2), lrough: () => s("M2 19 H22", K, 1) + f("M4 19 V7 H20 V19", "#cfd6de") + s("M20 9 H6 M20 12 H6 M20 15 H6", B, 1.2),
+    lfinish: () => s("M2 19 H22", K, 1) + f("M4 19 V12 H11 L14 8 H20 V19", "#cfd6de") + s("M4 11 H10.5 L13.5 7 H21", B, 1.6), lgroove: () => s("M2 19 H22", K, 1) + f("M4 19 V8 H10 V13 H14 V8 H20 V19", "#cfd6de") + s("M10 8 V13 H14 V8", B, 1.8),
+    lthread: () => s("M2 19 H22", K, 1) + f("M4 19 V9 H20 V19", "#cfd6de") + s("M7 9 L8.5 12 L10 9 L11.5 12 L13 9 L14.5 12 L16 9 L17.5 12 L19 9", B, 1.2), lcutoff: () => s("M2 19 H22", K, 1) + f("M4 19 V9 H20 V19", "#cfd6de") + s("M8 4 V19", R, 2.4),
+    ldrill: () => s("M2 19 H22", K, 1) + f("M4 19 V7 H20 V19", "#cfd6de") + s("M20 16 H10", B, 2.2), ldynrough: () => P.lrough() + s("M17 9 c-1 2 -2 -2 -3 0", O, 1.2), canned: () => P.lrough() + txt(8, 6, "G71", 5, O),
+    stockflip: () => f("M5 9 H19 V15 H5 Z", "#cfd6de") + s("M7 6 Q12 1 17 6", O, 1.6) + s("M17 6 L14 6 M17 6 L17 3", O, 1.6) + s("M7 18 Q12 23 17 18", O, 1.6), stockadv: () => f("M3 9 H15 V15 H3 Z", "#cfd6de") + arrow(15, 12, 22, 12),
+    chuck: () => f("M3 4 H9 V20 H3 Z", "#9aa3ad") + f("M9 6 H13 V10 H9 Z M9 14 H13 V18 H9 Z", "#cfd6de") + f("M13 10 H21 V14 H13 Z", "#cfd6de"), tailstock: () => f("M13 7 H21 V17 H13 Z", "#9aa3ad") + f("M5 12 L13 9.5 V14.5 Z", "#cfd6de"),
+    // Mastercam-style managers & machine
+    regen: () => s("M18 8 A7 7 0 1 0 19 14", B, 1.8) + s("M18 3.5 V8 H13.5", B, 1.8) + s("M9 10 L13 14 M13 10 L9 14", R, 1.8), backplot: () => s("M4 18 Q8 6 12 12 T20 6", B, 1.6) + f("M14 14 L21 18 L14 22 Z", G),
+    verify: () => P.stock() + s("M15 4 L20 9", R, 2) + dot(20, 9, 2, R), posting: () => P.code() + s("M4 20 L20 4", R, 2.2), postg1: () => f("M3 5 H21 V19 H3 Z", "#3d4652") + txt(12, 15.5, "G1", 9, "#fff"),
+    insert: () => f("M4 8 H12 V4 L20 12 L12 20 V16 H4 Z", G), machmill: () => f("M4 3 H20 V7 H4 Z", "#9aa3ad") + f("M10 7 H14 V12 H10 Z", "#cfd6de") + P.tool().replace(/<path/g, '<path transform="translate(6 9) scale(.5)"') + f("M3 19 H21 V21 H3 Z", "#9aa3ad"),
+    machlathe: () => f("M2 7 H8 V17 H2 Z", "#9aa3ad") + f("M8 10 H19 V14 H8 Z", "#cfd6de") + f("M14 15 L18 15 L16 20 Z", O), machrouter: () => f("M2 4 H22 V8 H2 Z", "#9aa3ad") + f("M10 8 H14 V15 H10 Z", "#cfd6de") + f("M2 18 H22 V21 H2 Z", "#c9a26b"),
+    machwire: () => s("M12 3 V21", O, 1.4) + f("M3 3 H21 V6 H3 Z M3 18 H21 V21 H3 Z", "#9aa3ad") + s("M9 10 L12 13 L15 10", Y, 1.6), design: () => P.sketch(), readout: () => f("M3 5 H21 V19 H3 Z", "#3d4652") + txt(12, 11.5, "X 1.25", 5, "#6ee7a0", 700) + txt(12, 17, "Z -.10", 5, "#6ee7a0", 700),
+    levels: () => f("M3 15 L12 19 L21 15 L12 11 Z", "#dfe9f6") + f("M3 11 L12 15 L21 11 L12 7 Z", "#bcd2ec") + f("M3 7 L12 11 L21 7 L12 3 Z", B), planes: () => P.plane() + arrow(12, 12, 12, 3, B),
+    solidsmgr: () => P.cube() + s("M3 21 H10", G, 1.6), tpmgr: () => P.table().replace(/#dfe9f6/, "#bfe3c8"), gnomon: () => P.ucs(), unzoom: () => P.zout(), zwin: () => P.zsel(),
+    point: () => s("M12 6 V18 M6 12 H18", K, 1.2) + dot(12, 12, 2.6, O), pointdyn: () => s("M3 18 Q12 2 21 18", K, 1.4) + dot(8, 10, 2, O) + dot(12, 7.5, 2, O) + dot(16, 10, 2, O),
+    lclose: () => cir(6, 7, 3) + cir(18, 17, 3) + s("M8 9 L16 15", O, 1.8), lbisect: () => s("M4 20 L12 6 L20 20", K, 1.6) + s("M12 6 V21", O, 1.8), lperp: () => P.perp(), lpar: () => P.par(),
+    circep: () => cir(12, 12, 8) + dot(4, 12, 1.8, O) + dot(20, 12, 1.8, O), arc3: () => s("M4 17 Q12 1 20 17", K, 1.8) + dot(4, 17, 1.8, O) + dot(12, 9, 1.8, O) + dot(20, 17, 1.8, O), arcpolar: () => s("M19 12 A7 7 0 0 0 12 5", K, 1.8) + s("M12 12 L19 12 M12 12 L12 5", "#9aa3ad", 1) + dot(12, 12, 1.6, O),
+    arctan: () => s("M3 19 H13", K, 1.6) + s("M13 19 Q21 19 21 11", O, 1.8), rectshapes: () => `<rect x="3" y="7" width="18" height="10" rx="5" fill="none" stroke="${K}" stroke-width="1.6"/>`, letters: () => txt(12, 17, "Ab", 12), bbox: () => `<rect x="3" y="3" width="18" height="18" fill="none" stroke="${O}" stroke-dasharray="3 2" stroke-width="1.4"/>` + P.star().replace(/stroke-width="1.6"/, 'stroke-width="1.2" transform="translate(4 4) scale(.66)"'),
+    trimtoent: () => P.trim(), trimbreak: () => P.extend(), divide: () => s("M3 12 H8 M16 12 H21", K, 1.8) + s("M8 12 H16", R, 1.8) + `<path d="M8 12 H16" stroke="#fff" stroke-dasharray="1.5 1.5" stroke-width="1.8"/>` + s("M8 4 V20 M16 4 V20", K, 1.2),
+    join: () => s("M3 12 H11 M13 12 H21", K, 1.8) + dot(12, 12, 2.4, G), filletchain: () => `<rect x="4" y="5" width="16" height="14" rx="4" fill="none" stroke="${O}" stroke-width="2"/>`, offchain: () => `<rect x="7" y="8" width="10" height="8" rx="1" fill="none" stroke="${K}" stroke-width="1.4"/><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="${O}" stroke-width="1.6"/>`,
+    srfruled: () => s("M3 7 Q12 3 21 7 M3 18 Q12 14 21 18", K, 1.4) + s("M5 6 L5 17 M9 5 L9 16 M13 5 L13 16 M17 5 L17 16", B, 1), srfrev: () => P.revolve(), srfsweep: () => P.sweep(), srfflat: () => f("M3 16 L8 6 H21 L16 16 Z", "#dfe9f6"), srfnet: () => s("M3 7 Q12 2 21 7 M3 13 Q12 8 21 13 M3 19 Q12 14 21 19 M6 6 V19 M12 4.5 V17.5 M18 6 V19", B, 1),
+    srffromsolid: () => P.cube() + s("M5 9 L12 5 L19 9", O, 2), srftrim: () => P.srfflat() + s("M5 12 L18 9", R, 1.6), srffillet: () => s("M3 20 V12 Q3 4 11 4 H21", B, 2.2),
+    boolean: () => cir(9, 12, 6, K, "#cfe0f5") + cir(15, 12, 6, K, "#f5d6b0") + `<path d="M12 6.8 A6 6 0 0 1 12 17.2 A6 6 0 0 1 12 6.8 Z" fill="${O}"/>`, primbox: () => P.cube(), primcyl: () => `<ellipse cx="12" cy="6.5" rx="7" ry="3" fill="#cfe0f5" stroke="${K}" stroke-width="1.3"/>` + f("M5 6.5 V17.5 A7 3 0 0 0 19 17.5 V6.5 A7 3 0 0 1 5 6.5 Z", "#9fb9d8"),
+    pushpull: () => cubeAt(12, 13, 0.85) + arrow(12, 9, 12, 2, O) + arrow(12, 9, 12, 16, B), moveface: () => cubeAt(10, 13, 0.8) + arrow(15, 9, 21, 6), removefeat: () => P.fillet() + s("M14 14 L20 20 M20 14 L14 20", R, 1.8), color: () => P.palette(),
+    smartdim: () => P.dim(), horizdim: () => P.dim(), vertdim: () => s("M6 4 H18 M6 20 H18", K, 1.2) + arrow(12, 12, 12, 4.5, B) + arrow(12, 12, 12, 19.5, B), note: () => P.dtext(), leader: () => arrow(18, 6, 5, 18, B), hatch: () => s("M4 4 H20 V20 H4 Z", K, 1.4) + s("M4 10 L10 4 M4 16 L16 4 M6 20 L20 6 M12 20 L20 12", B, 1),
+    dynamic: () => P.ucs() + dot(6, 18, 2.2, O), translate: () => s("M3 13 H10 V20 H3 Z", K, 1.3) + s("M14 4 H21 V11 H14 Z", O, 1.6) + arrow(9, 14, 15, 9), move2origin: () => s("M3 20 H21 M3 20 V4", K, 1.2) + s("M12 6 H18 V12 H12 Z", O, 1.4) + arrow(12, 12, 5, 18, G),
+    simulator: () => P.stock() + P.play().replace(/<path/, '<path transform="translate(10 10) scale(.5)"'), fit: () => P.zoomall(),
+    // router / UcanCam
+    pagesetup: () => f("M3 5 H21 V19 H3 Z", "#f7e3c0") + s("M3 9 H21", "#9aa3ad", 1) + txt(12, 16.5, "W×H", 5.5, K), alignL: () => s("M4 3 V21", O, 2) + f("M4 6 H17 V10 H4 Z M4 14 H12 V18 H4 Z", "#cfe0f5"),
+    alignR: () => s("M20 3 V21", O, 2) + f("M7 6 H20 V10 H7 Z M12 14 H20 V18 H12 Z", "#cfe0f5"), alignT: () => s("M3 4 H21", O, 2) + f("M6 4 H10 V17 H6 Z M14 4 H18 V12 H14 Z", "#cfe0f5"), alignB: () => s("M3 20 H21", O, 2) + f("M6 7 H10 V20 H6 Z M14 12 H18 V20 H14 Z", "#cfe0f5"),
+    alignCH: () => s("M12 3 V21", O, 1.6) + f("M5 6 H19 V10 H5 Z M8 14 H16 V18 H8 Z", "#cfe0f5"), alignCV: () => s("M3 12 H21", O, 1.6) + f("M6 5 H10 V19 H6 Z M14 8 H18 V16 H14 Z", "#cfe0f5"), alignPage: () => f("M3 4 H21 V20 H3 Z", "#f7e3c0") + f("M8 9 H16 V15 H8 Z", "#cfe0f5") + dot(12, 12, 1.4, O),
+    nodeedit: () => s("M3 17 Q8 4 13 12 T21 7", K, 1.4) + [[3, 17], [13, 12], [21, 7]].map(([x, y]) => `<rect x="${x - 2}" y="${y - 2}" width="4" height="4" fill="#fff" stroke="${B}" stroke-width="1.4"/>`).join(""),
+    nodeadd: () => P.nodeedit() + s("M17 17 H21 M19 15 V19", G, 1.6), nodedel: () => P.nodeedit() + s("M17 17 H21", R, 1.8), nodejoin: () => s("M3 16 Q8 6 11 12 M13 12 Q16 6 21 16", K, 1.6) + dot(12, 12, 2.4, G), nodebreak: () => s("M3 16 Q8 6 11 11 M13 13 Q16 6 21 16", K, 1.6) + s("M10 14 L14 10", R, 1.6),
+    weld: () => cir(9, 12, 6, K, "#cfe0f5") + cir(15, 12, 6, K, "#cfe0f5") + `<path d="M12 6.8 A6 6 0 0 1 12 17.2 A6 6 0 0 1 12 6.8 Z" fill="#cfe0f5" stroke="none"/>`, breakapart: () => s("M3 7 H11 V17 H3 Z", K, 1.4) + s("M13 7 H21 V17 H13 Z", O, 1.4) + s("M12 3 V21", R, 1) ,
+    closecurve: () => `<path d="M14 5 A8 8 0 1 0 19 9" fill="none" stroke="${K}" stroke-width="1.6"/>` + s("M14 5 L19 9", G, 2.2), profile: () => P.contour(), area: () => P.pocket(), vcarve: () => P.vbit() + s("M3 21 L8 16 L13 21 L18 16", O, 1.4),
+    midline: () => txt(12, 18, "S", 16, "#dfe9f6") + s("M16 6 Q8 3 8 8 Q8 12 13 12 Q17 13 16 17 Q14 21 7 18", B, 1.4), regiondrill: () => [6, 12, 18].map((x) => [6, 12, 18].map((y) => dot(x, y, 1.9, "#3d4652")).join("")).join(""), inlay: () => s("M4 4 H11 V11 H4 Z", K, 1.4) + f("M13 13 H20 V20 H13 Z", O),
+    prism: () => f("M3 18 L12 5 L21 18 Z", "#cfe0f5") + s("M12 5 V18 M3 18 L12 13 L21 18", B, 1.2), sequence: () => txt(7, 9, "1", 7, O) + txt(7, 17, "2", 7, O) + s("M11 7 H20 M11 15 H20", K, 1.6) + s("M20 17 L22 19 M20 17 L18 19", B, 1.4),
+    pathedit: () => P.contour() + f("M15 3 L20 8 L12 16 L9 17 L10 14 Z", Y), walksim: () => s("M4 18 Q8 6 12 12 T20 6", G, 1.6) + s("M4 18 L8 22", R, 1.2) + dot(12, 12, 2.6, O), shadesim: () => P.stock() + txt(12, 16, "A", 7, "#6b4a22"), output: () => P.code() + arrow(20, 14, 20, 22, G), postset: () => P.code() + P.gear().replace(/<(path|circle)/g, '<$1 transform="translate(11 11) scale(.5)"'),
+  };
+  return (spec) => { const parts = String(spec).split(" ").map((k) => (P[k] ? P[k]() : "")).join(""); return parts ? `<svg viewBox="0 0 24 24" class="ico" aria-hidden="true">${parts}</svg>` : ""; };
+})();
+function ICONIFY(app, map) {
+  const fix = (arr) => { if (map[arr[0]]) arr[2] = IC(map[arr[0]]); };
+  Object.values(app.tabs).forEach((t) => t.groups.forEach((g) => g.b.forEach(fix)));
+  (app.qat || []).forEach(fix); (app.paneltools || []).forEach(fix);
+  if (app.fileTab && map[app.fileTab.id]) app.fileTab.icon = IC(map[app.fileTab.id]);
+}
+
+// id → icon spec (see icons.js)
+const ICONMAP_CAD = { file: "folder", qnew: "new", qopen: "open", qsave: "save", qundo: "undo", qredo: "redo", qreturn: "finish", qupdate: "regen",
+  new: "new", open: "open", projects: "folder", home: "home", start2d: "sketch", start3d: "sketch3d", extrude: "extrude", revolve: "revolve", loft: "loft", sweep: "sweep", rib: "rib", coil: "coil", emboss: "emboss",
+  hole: "hole", fillet: "fillet", chamfer: "chamfer", shell: "shell", draft: "draft", thread: "thread", split: "split", combine: "combine", wplane: "plane", waxis: "axis", wpoint: "wpoint", ucs: "ucs", rectpat: "rectpat", circpat: "circpat", mirror: "mirror",
+  line: "line", circle: "circle", arc: "arc", rect: "rect", sfillet: "fillet", polygon: "poly", slot: "slot", text: "text", spoint: "spoint", projgeo: "project", move: "move", copy: "copyg", rotate: "rotate", trim: "trim", extend: "extend", offset: "offset", scale: "scale",
+  srect: "rectpat", scirc: "circpat", smirror: "mirror", dim: "dim", coincident: "coinc", collinear: "colin", concentric: "conc", fix: "fix", parallel: "par", perpendicular: "perp", horizontal: "horiz", vertical: "vert", tangent: "tan", equal: "equal", symmetric: "sym",
+  construction: "construction", centerline: "cline", drivendim: "drivendim", finish: "finish", place: "place", acreate: "acreate", apattern: "rectpat", amirror: "mirror", acopy: "copyg", freemove: "freemove", freerotate: "freerot", constrain: "constrain", joint: "joint", assemble: "assemble", showrel: "showrel",
+  base: "base", projected: "projected", auxiliary: "auxiliary", section: "section", detail: "detail", overlay: "overlay", brk: "brk", breakout: "breakout", slice: "slice", crop: "crop", newsheet: "newsheet",
+  ddim: "ddim", baseline: "baseline", ordinate: "ordinate", chain: "chain", retrieve: "retrieve", holethread: "holenote", chamfernote: "chamnote", dtext: "dtext", leadertext: "leadertext", centermark: "centermark", dcenterline: "dcline", surface: "surface", fcf: "fcf", datum: "datum",
+  partslist: "partslist", balloon: "balloon", autoballoon: "autoballoon", revtable: "revtable", holetable: "holetable", insertmodel: "insertmodel", tweak: "tweak", fadecomp: "opacity", snapshot: "camera", storyboard: "film", pubvideo: "video", pubraster: "image",
+  measure: "measure", cog: "cog", zebra: "zebra", curvature: "curvature", interference: "interference", params: "fx", styles: "palette", imate: "imate", objvis: "eye", dof: "dof", vstyle: "vstyle", shadows: "shadows", ui: "window", clean: "clean", zoomall: "zoomall", orbit: "orbit", pan: "hand", lookat: "lookat",
+  appopt: "gear", docset: "postset", customize: "wrench" };
+const ICONMAP_MC = { file: "folder", qnew: "new", qopen: "open", qsave: "save", qundo: "undo", qredo: "redo", qprint: "print",
+  tpselall: "selall", tpregen: "regen", tpbackplot: "backplot", tpverify: "verify", tplock: "lock", tpdisplay: "eye", tpposting: "posting", tppost: "postg1", tpinsert: "insert",
+  paste: "paste", cut: "cut", copyc: "copy", attrcolor: "palette", linestyle: "construction", setmain: "gear", chlevel: "levels", hide: "eye", delete: "del", undelete: "undo", analyzeent: "zoom", analyzedist: "ruler", analyzechain: "nodeedit", runaddin: "wrench",
+  pointpos: "point", pointdyn: "pointdyn", lineend: "line", lineclose: "lclose", linebisect: "lbisect", lineperp: "lperp", linepar: "lpar", circcp: "circle", circep: "circep", arcend: "arc", arc3: "arc3", arcpolar: "arcpolar", arctan: "arctan", splinemanual: "spline",
+  rectangle: "rect", rectshapes: "rectshapes", polygon: "poly", ellipse: "ellipse", letters: "letters", bbox: "bbox", trimtoent: "trimtoent", trimbreak: "trimbreak", divide: "divide", join: "join", filletent: "fillet", filletchain: "filletchain", chament: "chamfer", offent: "offset", offchain: "offchain",
+  srfruled: "srfruled", srfrev: "srfrev", srfsweep: "srfsweep", srfflat: "srfflat", srfnet: "srfnet", srffromsolid: "srffromsolid", srftrim: "srftrim", srffillet: "srffillet",
+  extrude: "extrude", revolve: "revolve", sweep: "sweep", loft: "loft", boolean: "boolean", primbox: "primbox", primcyl: "primcyl", sfillet: "fillet", schamfer: "chamfer", shell: "shell", shole: "hole", draftface: "draft", pushpull: "pushpull", moveface: "moveface", removefeat: "removefeat", sweepcolor: "color",
+  smartdim: "smartdim", horizdim: "horizdim", vertdim: "vertdim", ordinatedim: "ordinate", note: "note", leader: "leader", hatch: "hatch", dynamic: "dynamic", translate: "translate", rotate: "rotate", mirror: "mirror", move2origin: "move2origin", xoffset: "offchain", rectarray: "rectpat", scale: "scale",
+  mmill: "machmill", mlathe: "machlathe", mrouter: "machrouter", mwire: "machwire", mdesign: "design", simulator: "simulator", mreadout: "readout", codeexpert: "code", fit: "fit", zoomwin: "zwin", unzoom: "unzoom", vtop: "vtop", vfront: "vfront", vright: "vright", viso: "viso",
+  wireframe: "wire", shaded: "shaded", translucent: "transl", mtoolpaths: "tpmgr", msolids: "solidsmgr", mplanes: "planes", mlevels: "levels", gnomon: "gnomon", grid: "grid",
+  face: "face", contour: "contour", drill: "drill", pocket: "pocket", dynmill: "dynmill", areamill: "areamill", dyncontour: "dyncontour", peelmill: "peel", circmill: "circmill", helixbore: "helix", threadmill: "threadmill", slotmill: "slotmill", engrave: "engrave", modelchamfer: "mchamfer", blendmill: "blendmill",
+  optirough: "optirough", arearough: "arearough", pocket3d: "pocket3d", plunge: "plunge", project: "project3", raster: "raster", waterline: "waterline", scallop: "scallop", pencil: "pencil", blend3d: "blendmill", hybrid: "hybrid", eqscallop: "eqscallop", horizarea: "horizarea", radial: "radial", spiral: "spiral",
+  toolmgr: "toolmgr", tpxform: "tpxform", stockmodel: "stock", lface: "lface", lrough: "lrough", lfinish: "lfinish", ldrill: "ldrill", lgroove: "lgroove", lthread: "lthread", lcutoff: "lcutoff", ldynrough: "ldynrough", lcanrough: "canned", lcanfinish: "canned", lcangroove: "lgroove",
+  stockflip: "stockflip", stockadv: "stockadv", chuck: "chuck", tailstock: "tailstock", ltoolmgr: "toolmgr" };
+const ICONMAP_RT = { qnew: "new", qopen: "open", qsave: "save", qundo: "undo", qredo: "redo", new: "new", open: "open", save: "save", saveas: "saveas", import: "import", export: "export", pagesetup: "pagesetup",
+  undo: "undo", redo: "redo", cut: "cut", copy: "copy", paste: "paste", delete: "del", selectall: "selall", zoomall: "zoomall", zoomsel: "zsel", zoomin: "zin", zoomout: "zout", pan: "hand", grid: "grid", showpath: "walksim",
+  line: "line", polyline: "pline", arc: "arc", circle: "circle", ellipse: "ellipse", rect: "rrect", polygon: "poly", star: "star", spline: "spline", text: "text", textcurve: "textcurve", text2curves: "text2c",
+  offset: "offset", weld: "weld", trim: "trim", fillet: "fillet", breakapart: "breakapart", closecurve: "closecurve", move: "move", rotate: "rotate", mirror: "mirror", scale: "scale", array: "array",
+  alignl: "alignL", alignr: "alignR", alignt: "alignT", alignb: "alignB", alignch: "alignCH", aligncv: "alignCV", alignpage: "alignPage", nodeedit: "nodeedit", nodeadd: "nodeadd", nodedel: "nodedel", nodejoin: "nodejoin", nodebreak: "nodebreak",
+  profile: "profile", area: "area", engrave3d: "vcarve", midline: "midline", drill: "drill", regiondrill: "regiondrill", inlay: "inlay", prism: "prism", toolmgr: "toolmgr", sequence: "sequence", pathedit: "pathedit", walksim: "walksim", shadesim: "shadesim", output: "output", postset: "postset" };
+
+// ============================================================
+//  ROUTER QUEST — UcanCam + Baileigh WR-48V + RichAuto A11E handheld
+//  Look-alike screens with simple stand-in icons, not the real artwork.
+// ============================================================
+const APP = {
+  key: "routerquest", name: "UcanCam", winName: "Router Quest practice window", short: "UcanCam", file: "router-quest.html", defaultFile: "Untitled",
+  tagline: "Practice for UcanCam and the RichAuto A11E on a Baileigh WR-48V",
+  logoHTML: "Router <span style='color:var(--accent)'>Quest</span>",
+  intro: "Design a part in UcanCam, make the toolpaths, save the G-code, then run it on the WR-48V with the RichAuto A11E handheld controller. Every mission happens in a look-alike screen or a look-alike handheld, and wrong clicks tell you what that button really does.",
+  style: "--app-title:#2d3440;--app-tabs:#e9ebee;--app-ribbon:#f7f8f9;--app-file:#2a6fc9;--app-ctx:#b4501f;--app-gfx:#ffffff",
+  panelTabs: [["obj", "Objects"], ["path", "Paths"]],
+  panelName: "Object / path list",
+  status: "Units: mm · Page 300 × 200 · Ready",
+  pendantName: "A11E handheld",
+  ranks: [[0, "Trainee"], [150, "Operator"], [400, "Setup Tech"], [800, "Router Pro"], [1300, "Lead Operator"], [2000, "Shop Boss"]],
+  qat: [["qnew", "New", "📄"], ["qopen", "Open", "📂"], ["qsave", "Save", "💾"], ["qundo", "Undo", "↶"], ["qredo", "Redo", "↷"]],
+  tabs: {
+    file: { label: "File", groups: [
+      { label: "File", b: [["new", "New", "📄", 1], ["open", "Open", "📂"], ["save", "Save", "💾"], ["saveas", "Save As", "🗂"]] },
+      { label: "Exchange", b: [["import", "Import", "📥", 1], ["export", "Export", "📤"]] },
+      { label: "Page", b: [["pagesetup", "Page Setup", "📐"]] }] },
+    edit: { label: "Edit", groups: [
+      { label: "Edit", b: [["undo", "Undo", "↶"], ["redo", "Redo", "↷"], ["cut", "Cut", "✂"], ["copy", "Copy", "⧉"], ["paste", "Paste", "📋"], ["delete", "Delete", "🗑"], ["selectall", "Select All", "☑"]] }] },
+    view: { label: "View", groups: [
+      { label: "Zoom", b: [["zoomall", "Zoom All", "⛶", 1], ["zoomsel", "Zoom Selected", "🔍"], ["zoomin", "Zoom In", "➕"], ["zoomout", "Zoom Out", "➖"], ["pan", "Pan", "✋"]] },
+      { label: "Show", b: [["grid", "Grid", "⌗"], ["showpath", "Show Toolpaths", "〰"]] }] },
+    draw: { label: "Draw", groups: [
+      { label: "Shapes", b: [["line", "Line", "╱"], ["polyline", "Polyline", "〽"], ["arc", "Arc", "◠"], ["circle", "Circle", "◯", 1], ["ellipse", "Ellipse", "⬭"], ["rect", "Rectangle", "▭", 1], ["polygon", "Polygon", "⬡"], ["star", "Star", "★"], ["spline", "Spline", "〰"]] }] },
+    text: { label: "Text", groups: [
+      { label: "Text", b: [["text", "Text", "A", 1], ["textcurve", "Text on Curve", "⌒A"], ["text2curves", "Convert to Curves", "Ⓐ"]] }] },
+    modify: { label: "Modify", groups: [
+      { label: "Modify", b: [["offset", "Offset", "⫽", 1], ["weld", "Weld", "⊕"], ["trim", "Trim", "✂"], ["fillet", "Fillet", "◜"], ["breakapart", "Break Apart", "⛓"], ["closecurve", "Close Curve", "◯"]] }] },
+    transform: { label: "Transform", groups: [
+      { label: "Transform", b: [["move", "Move", "✥"], ["rotate", "Rotate", "⟳"], ["mirror", "Mirror", "⇋"], ["scale", "Scale", "⤢"], ["array", "Array", "▦"]] }] },
+    align: { label: "Align", groups: [
+      { label: "Align", b: [["alignl", "Align Left", "⇤"], ["alignr", "Align Right", "⇥"], ["alignt", "Align Top", "⤒"], ["alignb", "Align Bottom", "⤓"], ["alignch", "Center Horizontal", "↔"], ["aligncv", "Center Vertical", "↕"], ["alignpage", "Center on Page", "⊡", 1]] }] },
+    node: { label: "Node", groups: [
+      { label: "Node", b: [["nodeedit", "Edit Nodes", "✎", 1], ["nodeadd", "Add Node", "➕"], ["nodedel", "Delete Node", "➖"], ["nodejoin", "Join Nodes", "⊷"], ["nodebreak", "Break Node", "⊶"]] }] },
+    path: { label: "Tool Path", groups: [
+      { label: "Machining", b: [["profile", "Profile machining", "◰", 1], ["area", "Area clearance", "▤", 1], ["engrave3d", "3D engraving", "V", 1], ["midline", "Midline machining", "⟋"], ["drill", "Simple drilling", "⊙"], ["regiondrill", "Region drilling", "⁘"], ["inlay", "Insert and inlay", "⧉"], ["prism", "Prism machining", "◇"]] },
+      { label: "Manage", b: [["toolmgr", "Tool management", "🧰"], ["sequence", "Tool path sequence", "🔢"], ["pathedit", "Tool path edit", "✎"]] },
+      { label: "Check & save", b: [["walksim", "Tool path walk simulation", "▶", 1], ["shadesim", "Toolpath shaded simulation", "🧪", 1], ["output", "Tool path output", "💾", 1], ["postset", "Post Set", "⚙"]] }] },
+  },
+  tips: {
+    qnew: "Starts a new drawing.", qopen: "Opens a saved drawing.", qsave: "Saves the drawing.", qundo: "Undoes the last change.", qredo: "Redoes a change.",
+    new: "Starts a new drawing and asks for the page (material) size.", open: "Opens a saved UcanCam drawing.", save: "Saves the drawing (the design and its toolpaths).", saveas: "Saves under a new name.",
+    import: "Brings in artwork from other programs: DXF, AI, PLT and similar vector files.", export: "Saves the vectors for another program.", pagesetup: "Changes the page (material) size and units.",
+    undo: "Undoes the last change.", redo: "Redoes a change.", cut: "Cuts the selection.", copy: "Copies the selection.", paste: "Pastes.", delete: "Deletes the selection.", selectall: "Selects every object.",
+    zoomall: "Fits the whole page and drawing on the screen.", zoomsel: "Zooms to the selected objects.", zoomin: "Zooms in.", zoomout: "Zooms out.", pan: "Slides the view.", grid: "Shows the grid for lining things up.", showpath: "Shows or hides toolpaths on the drawing.",
+    line: "Draws straight lines.", polyline: "Draws connected lines and arcs.", arc: "Draws an arc.", circle: "Draws a circle by center and radius, or by typing a diameter.", ellipse: "Draws an ellipse.", rect: "Draws a rectangle; type exact width and height.", polygon: "Draws a polygon with equal sides.", star: "Draws a star.", spline: "Draws a smooth curve through points.",
+    text: "Types text with any installed font and a set height.", textcurve: "Lays text along a curve.", text2curves: "Turns text into plain vector outlines, so it can't change if the font is missing on another computer.",
+    offset: "Makes a bigger or smaller copy of a shape at a set distance (great for borders).", weld: "Joins overlapping shapes into one outline.", trim: "Cuts curves where they cross.", fillet: "Rounds corners.", breakapart: "Splits a combined object into separate pieces.", closecurve: "Closes an open shape so it can be pocketed or cut inside/outside.",
+    move: "Moves objects by a set distance.", rotate: "Rotates objects.", mirror: "Flips objects.", scale: "Resizes objects.", array: "Copies objects in rows and columns (nesting several parts).",
+    alignl: "Lines up left edges.", alignr: "Lines up right edges.", alignt: "Lines up top edges.", alignb: "Lines up bottom edges.", alignch: "Centers objects left-right on each other.", aligncv: "Centers objects up-down on each other.", alignpage: "Centers the selection on the page (material).",
+    nodeedit: "Shows and drags the points (nodes) that make up a curve.", nodeadd: "Adds a node.", nodedel: "Deletes a node.", nodejoin: "Joins two end nodes so an open curve becomes closed.", nodebreak: "Breaks a curve at a node.",
+    profile: "Cuts along a shape: On the line, Outside or Inside. Used to cut parts out, with bridges (tabs) to hold them.", area: "Clears all the material inside a closed shape to a depth (a pocket), with raster or offset passes.", engrave3d: "V-bit engraving: the cone shape makes sharp letters, deeper where the shape is wider.", midline: "Cuts along the center line of a shape (good for single-line lettering).", drill: "Drills straight down at points, curve points or object centers.", regiondrill: "Fills an area with a grid of holes.", inlay: "Makes matching insert and inlay pieces.", prism: "Cuts a peaked, chiseled look into a shape.",
+    toolmgr: "Opens the tool library: add or edit End Mill, Ball Nose, Conical (V-bit) and Bull Mill tools.", sequence: "Changes the order toolpaths run in.", pathedit: "Edits a toolpath's settings and feeds (spindle rate, tool feed, fast speed, plunge speed).",
+    walksim: "Animates the tool moving along the toolpaths: green is cutting, red is lifting.", shadesim: "Shows a shaded 3D preview of the finished cut in virtual material.", output: "Saves the toolpaths as a G-code file for the machine, using a post processor such as General CNC.", postset: "Edits post processor settings: program head and tail, tool change, units, number format.",
+    XP: "Moves X+ (right). In menus: up. Number 1.", YP: "Moves Y+ (away). During a job: speeds the feed up. Number 2.", ZP: "Moves Z+ (up). During a job: raises spindle grade. Number 3.", XY0: "Sets the work origin for X and Y at the current spot. Number 4.",
+    XM: "Moves X− (left). In menus: down. Number 5.", YM: "Moves Y− (toward you). During a job: slows the feed. Number 6.", ZM: "Moves Z− (down). During a job: lowers spindle grade. Number 7.", Z0: "Sets the work origin for Z at the current spot. Number 8.",
+    HOME: "Sends the machine to its home switches (machine zero). Number 9.", HL: "Switches manual speed between high and low. Number 0.", ONOFF: "Turns the spindle on or off in manual mode. Decimal point.", MENU: "Opens the settings menus. Minus sign. Held with other keys for combo functions.",
+    OK: "ORIGIN: goes to the work origin. Also OK: confirms a choice or input.", MODE: "Switches manual moving between Continuous, Step and Distance.", RUN: "RUN/PAUSE: starts a job, pauses it, and resumes it. Also deletes typed input.", STOP: "STOP/CANCEL: stops a job, backs out of a menu, cancels input.",
+  },
+  menus: { editpath: "Edit tool path", delpath: "Delete tool path", props: "Properties" },
+  keys: [["XP", "X+\n1"], ["YP", "Y+\n2"], ["ZP", "Z+\n3"], ["XY0", "XY→0\n4"], ["XM", "X−\n5"], ["YM", "Y−\n6"], ["ZM", "Z−\n7"], ["Z0", "Z→0\n8"], ["HOME", "HOME\n9"], ["HL", "HIGH/LOW\n0"], ["ONOFF", "ON/OFF\n."], ["MENU", "MENU\n−"], ["OK", "ORIGIN\nOK"], ["MODE", "MODE"], ["RUN", "RUN/PAUSE\nDELETE"], ["STOP", "STOP\nCANCEL"]],
+};
+// ---------- UcanCam drawing views (page 300 × 200 mm) ----------
+const PG = (inner, lab) => VB(`<rect x="0" y="0" width="600" height="360" fill="#f3f4f6"/><rect x="60" y="30" width="480" height="320" fill="#fff" stroke="#9aa3ad" stroke-dasharray="6 4"/><circle cx="60" cy="350" r="5" fill="#d63a3a"/><text x="66" y="346" font-size="10" fill="#d63a3a">0,0</text>${inner}${lab ? `<text x="70" y="24" font-size="12" fill="#444">${lab}</text>` : ""}`);
+const RECT = (o) => `<rect x="90" y="60" width="420" height="260" rx="22" fill="none" stroke="${o.sel ? "#e8541e" : "#1d2433"}" stroke-width="${o.sel ? 3 : 2}" ${o.pick ? 'data-ev="geo:rect"' : 'pointer-events="none"'}/>`;
+const TXT = (o) => `<text x="300" y="${o.curves ? 222 : 222}" font-size="110" font-family="Arial Black, Arial" font-weight="900" text-anchor="middle" fill="none" stroke="${o.sel ? "#e8541e" : "#1d2433"}" stroke-width="2" ${o.pick ? 'data-ev="geo:text"' : 'pointer-events="none"'}>MAKE</text>`;
+const PROF = `<g pointer-events="none"><rect x="83" y="53" width="434" height="274" rx="28" fill="none" stroke="#1fa34a" stroke-width="2"/>${[[300, 53], [300, 327], [83, 190], [517, 190]].map(([x, y]) => `<rect x="${x - 7}" y="${y - 4}" width="14" height="8" fill="#e8a33d"/>`).join("")}</g>`;
+const ENG = `<text pointer-events="none" x="300" y="222" font-size="110" font-family="Arial Black, Arial" font-weight="900" text-anchor="middle" fill="#1fa34a" fill-opacity=".18" stroke="#1fa34a" stroke-width="1"/>`;
+APP.views = {
+  empty: VB(`<rect width="600" height="360" fill="#f3f4f6"/><text x="300" y="185" text-anchor="middle" font-size="14" fill="#888">No drawing open</text>`),
+  page: PG("", "New page: 300 × 200 mm"),
+  rect0: PG(`<circle cx="60" cy="350" r="10" fill="none" stroke="#e8541e" stroke-width="2" data-ev="geo:origin"/>`, "Rectangle: click the first corner (or type the size in the dialog)"),
+  rect: PG(RECT({}), "Rectangle 280 × 170 mm"),
+  rectsel: PG(RECT({ sel: true }), "Rectangle selected"),
+  textpick: PG(RECT({}) + `<rect x="200" y="140" width="200" height="100" fill="#e8541e" fill-opacity=".06" stroke="#e8541e" stroke-dasharray="4 3" data-ev="geo:textspot"/>`, "Click where the text goes"),
+  text: PG(RECT({}) + TXT({}), "Text added"),
+  textsel: PG(RECT({}) + TXT({ sel: true }), "Text selected"),
+  all: PG(RECT({}) + TXT({ curves: true }), "Plaque: border and lettering (curves)"),
+  pickrect: PG(RECT({ pick: true }) + TXT({ curves: true }), "Click the border rectangle to select it"),
+  pickedrect: PG(RECT({ sel: true }) + TXT({ curves: true }), "Border selected"),
+  prof: PG(RECT({}) + TXT({ curves: true }) + PROF, "Profile machining (outside) with 4 bridges"),
+  picktext: PG(RECT({}) + TXT({ curves: true, pick: true }) + PROF, "Click the lettering to select it"),
+  pickedtext: PG(RECT({}) + TXT({ curves: true, sel: true }) + PROF, "Lettering selected"),
+  eng: PG(RECT({}) + TXT({ curves: true }) + PROF + ENG, "3D engraving on the lettering + profile cut-out"),
+  walk: PG(RECT({}) + TXT({ curves: true }) + PROF + ENG + `<circle cx="300" cy="53" r="8" fill="#e8541e"/><path d="M60 350 L300 53" stroke="#d63a3a" stroke-dasharray="6 4"/>`, "Walk simulation: green = cutting, red = lifting"),
+  shade: VB(`<rect width="600" height="360" fill="#3a3f47"/><rect x="83" y="53" width="434" height="274" rx="28" fill="#c9a26b" stroke="#7a5a30" stroke-width="3"/><text x="300" y="222" font-size="110" font-family="Arial Black, Arial" font-weight="900" text-anchor="middle" fill="#6b4a22" stroke="#4a3216" stroke-width="2">MAKE</text><text x="70" y="24" font-size="12" fill="#eee">Shaded simulation: finished plaque</text>`),
+};
+APP.huntTree = [{ id: "o1", label: "Rectangle", icon: "▭", p: "obj" }];
+const T_OBJ = (o) => [...(o.rect ? [{ id: "o1", label: "Rectangle 280 × 170", icon: "▭", p: "obj" }] : []), ...(o.text ? [{ id: "o2", label: o.curves ? "Curves: MAKE" : "Text: MAKE", icon: "A", p: "obj" }] : []),
+  ...(o.prof ? [{ id: "p1", label: "1 Profile machining (outside)", icon: "◰", p: "path", menu: ["editpath", "delpath"] }] : []), ...(o.eng ? [{ id: "p2", label: (o.prof ? "2" : "1") + " 3D engraving (V-bit)", icon: "V", p: "path", menu: ["editpath", "delpath"] }] : [])];
+const SEQ = [{ id: "o1", label: "Rectangle 280 × 170", icon: "▭", p: "obj" }, { id: "o2", label: "Curves: MAKE", icon: "A", p: "obj" }, { id: "p2", label: "1 3D engraving (V-bit)", icon: "V", p: "path" }, { id: "p1", label: "2 Profile machining (outside)", icon: "◰", p: "path" }];
+const TOOLS = ["End Mill D6.35 (1/4 in)", "End Mill D3.175 (1/8 in)", "Conical 90° V-bit D12.7", "Ball Nose D6.35"];
+
+// ---------- RichAuto A11E handheld ----------
+APP.devices = {
+  pendant: (st, hint) => {
+    const lcd = (st.lcd || ["", "", "", ""]).slice(0, 4).map((l) => `<div>${esc(l).replace(/ /g, "&nbsp;") || "&nbsp;"}</div>`).join("");
+    const keys = APP.keys.map(([id, l]) => { const [a, b] = l.split("\n"); const on = hint.some((x) => x === "key:" + id || x.startsWith("combo:" + id + "+") || (st.held && x === "combo:" + st.held + "+" + id)); return `<button class="pkey ${on ? "hint" : ""} ${st.held === id ? "held" : ""} ${["RUN", "STOP"].includes(id) ? "pk-red" : ["OK", "MENU"].includes(id) ? "pk-blue" : ""}" data-ev="key:${id}" data-b="${id}" title="${esc(BTN[id].tip)}"><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ""}</button>`; }).join("");
+    return `<div class="pendant-wrap"><div class="machine-strip">🏭 Baileigh WR-48V · spindle ${st.spin ? `<b class="on">ON ${st.spin}</b>` : "<b>OFF</b>"} · ${st.mstat || "idle"}</div>
+    <div class="pendant"><div class="p-brand">RichAuto <span>A11E</span></div><div class="lcd">${lcd}</div><div class="usb">USB ▭</div><div class="pkeys">${keys}</div></div></div>`;
+  },
+};
+const LCD = {
+  boot: ["  RichAuto A11E", "Back home?", "OK:All  ZOnly", "STOP:None"],
+  homing: ["Homing...", "X: homing", "Y: homing", "Z: homing"],
+  coord: (x, y, z, m) => [`#1 ${m || "CONT"} LOW`, `X ${x.padStart(9)}`, `Y ${y.padStart(9)}`, `Z ${z.padStart(9)}`],
+  sel: ["SelectWorkFile", ">UDisk File", " Inner File", " Last File"],
+  files: ["UDisk File", ">PLAQUE.NC", " MEDAL1.NC", " MEDAL2.NC"],
+  params: ["SetWorkParam", "WorkSpd: 40.00", "FastSpd: 70.00", "SpdScale: 1.0"],
+  run: (r, s) => ["MAUN   " + (s || "S1"), "Line: 128", `Speed: ${r || "1.0"}`, "X 112.4 Y 60.2"],
+  pause: ["PAUZ", "Line: 641", "Spindle still on", "STOP: end job"],
+  stopped: ["Save break?", "1-8: slot", "OK: save", "STOP: no"],
+  tool: ["Tool setting...", "Z moving down", "to the sensor", ""],
+};
+const MISSIONS = {
+  ucnew: { title: "Set up the page", brief: "Start a new drawing the size of the material and fit it on screen.",
+    start: { tabs: Object.keys(APP.tabs), active: "file", tree: [], view: "empty", ptab: "obj", file: "(no drawing)" },
+    steps: [
+      { short: "File → New", say: "Start a new drawing from the <b>File</b> menu.", expect: "btn:new", set: { dialog: { title: "Page Setup", rows: [{ id: "units", label: "Units", type: "chips", options: ["mm", "inch"], value: "mm" }, { id: "w", label: "Width", type: "in", value: "600" }, { id: "h", label: "Height", type: "in", value: "400" }] } } },
+      { short: "Width 300", say: "Your board is 300 × 200 mm. Set <b>Width</b> to <b>300</b>, Enter.", expect: "in:w=300" },
+      { short: "Height 200", say: "Set <b>Height</b> to <b>200</b>, Enter.", expect: "in:h=200" },
+      { short: "OK", say: "Units stay mm (the A11E works in mm). Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "page", file: "PLAQUE" } },
+      { short: "Zoom All", say: "Fit the whole page on screen. <b>View</b> menu.", expect: "btn:zoomall" },
+      { short: "Grid", say: "Turn on the grid to line things up.", expect: "btn:grid" },
+      { short: "Save", say: "Save the drawing now and often. <b>File → Save</b>.", expect: ["btn:save", "btn:qsave"] },
+    ] },
+  ucdraw: { title: "Draw a plaque", brief: "Draw a 280 × 170 border, center it, add the word MAKE and turn it into curves.",
+    start: { tabs: Object.keys(APP.tabs), active: "draw", tree: [], view: "page", ptab: "obj", file: "PLAQUE" },
+    steps: [
+      { short: "Rectangle", say: "Draw the border. <b>Draw</b> menu.", expect: "btn:rect", set: { view: "rect0", dialog: { title: "Rectangle", rows: [{ id: "w", label: "Width", type: "in", value: "0" }, { id: "h", label: "Height", type: "in", value: "0" }, { id: "r", label: "Corner radius", type: "in", value: "0" }] } } },
+      { short: "Width 280", say: "Width <b>280</b>, Enter.", expect: "in:w=280" },
+      { short: "Height 170", say: "Height <b>170</b>, Enter.", expect: "in:h=170" },
+      { short: "Radius 10", say: "Round the corners: radius <b>10</b>, Enter.", expect: "in:r=10" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "rectsel", tree: T_OBJ({ rect: 1 }) } },
+      { short: "Center on Page", say: "It's selected. Center it on the board. <b>Align</b> menu.", expect: "btn:alignpage", set: { view: "rect" } },
+      { short: "Text", say: "Add the lettering. <b>Text</b> menu.", expect: "btn:text", set: { view: "textpick" } },
+      { short: "Click a spot", say: "Click inside the border where the text goes.", expect: "geo:textspot", set: { dialog: { title: "Text", rows: [{ id: "txt", label: "Text", type: "in", value: "" }, { id: "font", label: "Font", type: "sel", options: ["Arial", "Arial Black", "Times New Roman"], value: "Arial" }, { id: "ht", label: "Height", type: "in", value: "20" }] } } },
+      { short: "Type MAKE", say: "Type <b>MAKE</b> in the Text box, Enter.", expect: "in:txt=MAKE" },
+      { short: "Arial Black", say: "Pick a bold font so the V-bit has room: <b>Arial Black</b>.", expect: "sel:font=Arial Black" },
+      { short: "Height 80", say: "Make the letters <b>80</b> mm tall, Enter.", expect: "in:ht=80" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "textsel", tree: T_OBJ({ rect: 1, text: 1 }) } },
+      { short: "Align centers", say: "Center the text on the border: with both selected, center them on the page again.", expect: "btn:alignpage", set: { view: "text" } },
+      { short: "Convert to Curves", say: "Lock the letter shapes in, so the file works on any computer. <b>Text</b> menu.", expect: "btn:text2curves", set: { view: "all", tree: T_OBJ({ rect: 1, text: 1, curves: 1 }) } },
+    ] },
+  ucprofile: { title: "Cut it out: Profile machining", brief: "Cut around the outside of the border with a 1/4 in end mill, in passes, with bridges.",
+    start: { tabs: Object.keys(APP.tabs), active: "path", tree: T_OBJ({ rect: 1, text: 1, curves: 1 }), view: "pickrect", ptab: "obj", file: "PLAQUE" },
+    steps: [
+      { short: "Select the border", say: "Select the border rectangle first: click it.", expect: "geo:rect", set: { view: "pickedrect" } },
+      { short: "Profile machining", say: "Cut along a shape to free the part. <b>Tool Path</b> menu.", expect: "btn:profile", set: { dialog: { title: "Profile machining", rows: [{ id: "pos", label: "Cut position", type: "chips", options: ["On", "Outside", "Inside"], value: "On" }, { id: "tool", label: "Tool", type: "chips", options: TOOLS, value: "" }, { id: "depth", label: "Total depth", type: "in", value: "0" }, { id: "layer", label: "Multi layer: depth per layer", type: "in", value: "0" }, { id: "plunge", label: "Plunge", type: "chips", options: ["Ramp", "Pecking", "Lead in/out"], value: "Pecking" }, { id: "bridge", label: "Bridge", type: "chips", options: ["Off", "On"], value: "Off" }] } } },
+      { short: "Outside", say: "The tool must stay outside the line, or the part comes out too small.", expect: "sel:pos=Outside" },
+      { short: "1/4 in end mill", say: "Pick the <b>End Mill D6.35 (1/4 in)</b>.", expect: "sel:tool=End Mill D6.35 (1/4 in)" },
+      { short: "Depth 19.5", say: "The board is 19 mm thick. Cut <b>19.5</b> so it goes just into the spoilboard. Enter.", expect: "in:depth=19.5" },
+      { short: "6 per layer", say: "Don't cut it all in one pass: <b>6</b> mm per layer. Enter.", expect: "in:layer=6" },
+      { short: "Ramp", say: "Ease into the wood instead of plunging straight down.", expect: "sel:plunge=Ramp" },
+      { short: "Bridges on", say: "Leave small tabs so the part can't break loose and fly at the end.", expect: "sel:bridge=On" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "prof", tree: T_OBJ({ rect: 1, text: 1, curves: 1, prof: 1 }) } },
+    ] },
+  ucengrave: { title: "Engrave the letters", brief: "V-bit engrave the lettering with 3D engraving.",
+    start: { tabs: Object.keys(APP.tabs), active: "path", tree: T_OBJ({ rect: 1, text: 1, curves: 1, prof: 1 }), view: "picktext", ptab: "obj", file: "PLAQUE" },
+    steps: [
+      { short: "Select the letters", say: "Click the lettering to select it.", expect: "geo:text", set: { view: "pickedtext" } },
+      { short: "3D engraving", say: "Sharp V-carved letters come from which toolpath?", expect: "btn:engrave3d", set: { dialog: { title: "3D engraving", rows: [{ id: "type", label: "Engraving", type: "chips", options: ["Top", "Bottom"], value: "Bottom" }, { id: "tool", label: "Tool", type: "chips", options: TOOLS, value: "" }, { id: "depth", label: "Total depth", type: "in", value: "0" }] } } },
+      { short: "V-bit", say: "Engraving needs the cone-shaped tool.", expect: "sel:tool=Conical 90° V-bit D12.7" },
+      { short: "Top", say: "Engrave from the top surface down.", expect: "sel:type=Top" },
+      { short: "Depth 6", say: "Limit the depth to <b>6</b> mm, Enter.", expect: "in:depth=6" },
+      { short: "OK", say: "Click <b>OK</b>.", expect: "dlg:ok", set: { dialog: null, view: "eng", tree: T_OBJ({ rect: 1, text: 1, curves: 1, prof: 1, eng: 1 }) } },
+      { short: "Tool management", say: "Check the V-bit's settings in the tool library. <b>Tool Path</b> menu.", expect: "btn:toolmgr" },
+    ] },
+  ucoutput: { title: "Check it and save the G-code", brief: "Fix the order, simulate, then save G-code for the A11E.",
+    start: { tabs: Object.keys(APP.tabs), active: "path", tree: T_OBJ({ rect: 1, text: 1, curves: 1, prof: 1, eng: 1 }), view: "eng", ptab: "path", file: "PLAQUE" },
+    steps: [
+      { short: "Tool path sequence", say: "The cut-out runs first, then the engraving, so the part would be loose while it's engraved. Change the order. <b>Tool Path</b> menu.", expect: "btn:sequence", set: { tree: SEQ } },
+      { short: "Walk simulation", say: "Watch the tool's path to check it.", expect: "btn:walksim", set: { view: "walk" } },
+      { short: "Shaded simulation", say: "Now see the finished piece in virtual wood.", expect: "btn:shadesim", set: { view: "shade" } },
+      { short: "Tool path output", say: "Looks right. Save the G-code.", expect: "btn:output", set: { view: "eng", dialog: { title: "Tool path output", rows: [{ id: "post", label: "Post processor", type: "sel", options: ["General CNC", "Fanuc", "Mach3"], value: "Fanuc" }, { id: "origin", label: "Origin point", type: "chips", options: ["Custom", "Save as before", "Based on feature points"], value: "Custom" }, { id: "safez", label: "Safe Z height", type: "in", value: "5" }, { id: "fname", label: "File name", type: "in", value: "" }], buttons: [["ok", "Save"], ["cancel", "Cancel"]] } } },
+      { short: "General CNC", say: "Choose the post the RichAuto reads: <b>General CNC</b>.", expect: "sel:post=General CNC" },
+      { short: "Feature points", say: "Put X0 Y0 at the lower-left corner of the board: use <b>Based on feature points</b>.", expect: "sel:origin=Based on feature points" },
+      { short: "Safe Z 10", say: "Clear the clamps when moving between cuts: Safe Z <b>10</b>, Enter.", expect: "in:safez=10" },
+      { short: "PLAQUE.NC", say: "Name it <b>PLAQUE.NC</b>, Enter. Short names read best on the handheld.", expect: "in:fname=PLAQUE.NC" },
+      { short: "Save", say: "Click <b>Save</b>, then copy it to the USB drive.", expect: "dlg:ok", set: { dialog: null } },
+    ] },
+  a11home: { title: "Power up and home", brief: "Home the machine, start the water pump habit, and jog with the handheld.", device: "pendant",
+    start: { lcd: LCD.boot, mstat: "just powered on" },
+    steps: [
+      { short: "Home all axes", say: "The handheld asks <b>Back home?</b> after power-on. Home every axis so the machine knows where it is.", expect: "key:OK", set: { lcd: LCD.coord("0.000", "0.000", "0.000"), mstat: "homed" }, ok: "All axes homed." },
+      { short: "MODE", say: "You want to jog in small, exact steps. Change the manual moving mode.", expect: "key:MODE", set: { lcd: LCD.coord("0.000", "0.000", "0.000", "STEP") } },
+      { short: "HIGH/LOW", say: "Switch between fast and slow manual speed.", expect: "key:HL", set: { lcd: ["#1 STEP HIGH", "X     0.000", "Y     0.000", "Z     0.000"] } },
+      { short: "Jog X+", say: "Move the gantry to the <b>right</b>.", expect: "key:XP", set: { lcd: ["#1 STEP HIGH", "X    10.000", "Y     0.000", "Z     0.000"] } },
+      { short: "Jog Y+", say: "Move it <b>away from you</b>.", expect: "key:YP", set: { lcd: ["#1 STEP HIGH", "X    10.000", "Y    10.000", "Z     0.000"] } },
+      { short: "Spindle on", say: "Water pump is running (always before the spindle). Now spin up the spindle by hand to warm it up.", expect: "key:ONOFF", set: { spin: "S1" } },
+      { short: "Spindle off", say: "Warm-up done. Turn the spindle off.", expect: "key:ONOFF", set: { spin: null } },
+      { short: "HOME", say: "Send the machine back to its home switches.", expect: "key:HOME", set: { lcd: LCD.coord("0.000", "0.000", "0.000") } },
+    ] },
+  a11origin: { title: "Set the work origin and Z", brief: "Zero X and Y at the board's corner, then set Z with the touch plate.", device: "pendant",
+    start: { lcd: LCD.coord("0.000", "0.000", "0.000"), mstat: "board clamped, lower-left corner at about X300 Y150" },
+    steps: [
+      { short: "Jog X+", say: "Jog right toward the board's lower-left corner.", expect: "key:XP", set: { lcd: LCD.coord("300.000", "0.000", "0.000"), mstat: "over the board in X" } },
+      { short: "Jog Y+", say: "Jog away from you to the corner.", expect: "key:YP", set: { lcd: LCD.coord("300.000", "150.000", "0.000"), mstat: "bit over the corner" } },
+      { short: "XY→0", say: "The bit is right over the corner. Make this spot X0 Y0.", expect: "key:XY0", set: { lcd: LCD.coord("0.000", "0.000", "0.000") } },
+      { short: "Auto tool setting", say: "Touch plate is on the board, under the bit, clip attached. Start automatic Z tool setting: <b>hold MENU and press ON/OFF</b>.", expect: "combo:MENU+ONOFF", set: { lcd: LCD.tool, mstat: "bit lowering to the plate" } },
+      { short: "Done: OK", say: "The bit touched the plate and lifted. Z0 is now the top of the board (the plate's thickness is subtracted). Confirm with <b>OK</b>.", expect: "key:OK", set: { lcd: LCD.coord("0.000", "0.000", "5.000"), mstat: "Z0 set, plate removed" } },
+      { short: "Coordinate #2", say: "A second board sits on the other end of the table. Switch to work coordinate system <b>2</b>: hold <b>MENU</b> and press <b>2</b> (Y+).", expect: "combo:MENU+YP", set: { lcd: ["#2 CONT LOW", "X   812.000", "Y   150.000", "Z    25.000"] } },
+      { short: "Back to #1", say: "Switch back to coordinate system <b>1</b>: hold MENU and press <b>1</b> (X+).", expect: "combo:MENU+XP", set: { lcd: LCD.coord("0.000", "0.000", "5.000") } },
+      { short: "ORIGIN", say: "Check your origin: send the bit to the work origin.", expect: "key:OK", set: { mstat: "bit at X0 Y0, above Z0" } },
+    ] },
+  a11run: { title: "Run the job", brief: "Load PLAQUE.NC from the USB drive, adjust speeds while it runs, pause and stop safely.", device: "pendant",
+    start: { lcd: LCD.coord("0.000", "0.000", "5.000"), mstat: "origin set, V-bit in, USB inserted" },
+    steps: [
+      { short: "RUN/PAUSE", say: "Start a job.", expect: "key:RUN", set: { lcd: LCD.sel } },
+      { short: "UDisk File: OK", say: "<b>UDisk File</b> is highlighted (the USB drive). Choose it.", expect: "key:OK", set: { lcd: LCD.files } },
+      { short: "OK", say: "<b>PLAQUE.NC</b> is highlighted. Pick it.", expect: "key:OK", set: { lcd: LCD.params } },
+      { short: "Confirm parameters", say: "WorkSpd and FastSpd are in mm per second. These are fine. Confirm.", expect: "key:OK", set: { lcd: LCD.run("1.0", "S1"), spin: "S1", mstat: "engraving" } },
+      { short: "Slow down", say: "It sounds rough on a knot. Slow the feed down while it runs.", expect: "key:YM", set: { lcd: LCD.run("0.9", "S1") } },
+      { short: "Spindle up", say: "Raise the spindle speed one grade.", expect: "key:ZP", set: { lcd: LCD.run("0.9", "S2"), spin: "S2" } },
+      { short: "Pause", say: "Chips are piling up on the dust shoe. Pause.", expect: "key:RUN", set: { lcd: LCD.pause, mstat: "paused, spindle still turning" } },
+      { short: "Resume", say: "Cleared (the bit kept spinning, so hands stayed away). Resume.", expect: "key:RUN", set: { lcd: LCD.run("0.9", "S2"), mstat: "engraving" } },
+      { short: "STOP", say: "The board shifted! Stop the job.", expect: "key:STOP", set: { lcd: LCD.stopped, spin: null, mstat: "stopped" } },
+      { short: "Save break: 1", say: "Save where it stopped in breakpoint slot <b>1</b> (X+ key).", expect: "key:XP", set: { lcd: ["Break saved: 1", "", "", ""] } },
+      { short: "OK", say: "Confirm with <b>OK</b>.", expect: "key:OK", set: { lcd: LCD.coord("0.000", "0.000", "5.000"), mstat: "re-clamp the board" } },
+      { short: "Resume breakpoint 1", say: "Board re-clamped in the same spot. Resume from breakpoint 1: <b>hold RUN/PAUSE and press 1</b> (X+).", expect: "combo:RUN+XP", set: { lcd: LCD.run("0.9", "S2"), spin: "S2", mstat: "engraving from line 641" } },
+    ] },
+};
+const UNITS = [
+  { id: "r1", num: 1, icon: "🏭", title: "Meet the WR-48V", blurb: "Machine parts, safety, startup and shutdown.", badge: { icon: "🏭", name: "Shop Hand" }, missions: ["a11home"],
+    hunt: null,
+    lesson: [["p", "The Baileigh <b>WR-48V</b> is a 4 × 8 ft CNC router: a steel table, a <b>gantry</b> that moves in X and Y, and a <b>water-cooled spindle</b> on the Z axis that spins the bit up to 24,000 RPM. It's run by a <b>RichAuto A11E</b> handheld controller that reads G-code from a USB drive. UcanCam on a computer makes that G-code."],
+      ["table", { head: ["Part", "Job"], rows: [["Gantry", "The bridge that carries the spindle; moves in Y, and the spindle carriage moves along it in X"], ["Spindle", "The motor that spins the bit; water-cooled on this machine"], ["Collet and nut", "Grips the bit's shank; match the collet to the shank size"], ["Spoilboard", "Sacrificial top layer; cutting slightly into it lets you cut all the way through the part"], ["Vacuum zones / T-slots / clamps", "Hold the material down"], ["Dust shoe and collector", "Pull chips away from the bit"], ["Water pump", "Cools the spindle; must run any time the spindle runs"], ["RichAuto A11E", "Handheld controller: homing, jogging, origin, running files"]] }],
+      ["warn", "<b>Safety, every time:</b> safety glasses and hearing protection; no gloves, loose sleeves or long loose hair near the spindle; hands off the table while it runs; know where E-stop is; never reach under a spinning bit; stay at the machine for the whole job."],
+      ["h", "Startup and shutdown"], ["p", "<b>Start:</b> main power → water pump → controller → home all axes → dust collector and vacuum. <b>Finish:</b> spindle off and stopped → vacuum and dust off → clean up → pump off last (after the spindle has stopped)."],
+      ["mission", "a11home"]],
+    quiz: [
+      { q: "What has to be running whenever the WR-48V's spindle runs?", opts: ["The water pump", "The vacuum pump", "Only the dust collector", "The tool sensor"], a: 0, why: "The spindle is water-cooled; running it dry overheats it." },
+      { q: "Why does the profile cut go slightly into the spoilboard?", opts: ["So the part is cut all the way through", "To flatten the spoilboard", "To cool the bit", "To set Z0"], a: 0, why: "A little extra depth makes sure the part is free." },
+      { q: "Right after power-on, the handheld asks <b>Back home?</b>. What's the normal answer?", opts: ["Home all axes (OK)", "None (STOP)", "Z only", "Turn it off and on"], a: 0, why: "Homing tells the machine exactly where it is." },
+      { q: "Which belongs near a running router?", opts: ["Safety glasses and hearing protection", "Gloves", "Loose sleeves", "A hand on the table to steady the board"], a: 0, why: "Gloves and sleeves can be grabbed by the bit." },
+      { q: "Which key switches manual moving between Continuous, Step and Distance?", opts: ["MODE", "HIGH/LOW", "MENU", "ORIGIN/OK"], a: 0, why: "MODE changes how jog keys move the machine." }] },
+  { id: "r2", num: 2, icon: "📐", title: "UcanCam: Page and Drawing", blurb: "Page setup, shapes, text, alignment and curves.", badge: { icon: "📐", name: "Designer" }, missions: ["ucnew", "ucdraw"],
+    hunt: ["new", "open", "save", "import", "pagesetup", "zoomall", "grid", "line", "circle", "rect", "polygon", "text", "text2curves", "offset", "weld", "closecurve", "move", "mirror", "array", "alignpage", "alignch", "nodeedit", "nodejoin"],
+    lesson: [["p", "UcanCam uses menus across the top (<b>File, Edit, View, Draw, Text, Modify, Transform, Align, Node, Tool Path, Help</b>) with matching toolbars. In this course each menu opens as a row of buttons."],
+      ["btns", ["new", "import", "pagesetup", "zoomall", "rect", "circle", "text", "text2curves", "offset", "weld", "closecurve", "alignpage", "nodejoin", "array"]],
+      ["tip", "<b>Closed shapes matter.</b> Area clearance and Inside/Outside profiles need closed outlines. Imported art often has tiny gaps: use Join Nodes or Close Curve."],
+      ["mission", "ucnew"], ["mission", "ucdraw"]],
+    quiz: [
+      { q: "Imported art won't pocket because the outline has a gap. Fix it with…", opts: ["Join Nodes or Close Curve", "Weld", "Mirror", "Zoom All"], a: 0, why: "Pockets need closed shapes." },
+      { q: "Why convert text to curves before toolpathing?", opts: ["So it can't change if the font is missing", "To make it bolder", "To make it engrave deeper", "To change the units"], a: 0, why: "Curves keep the exact shape." },
+      { q: "Which centers the design on the material?", opts: ["Center on Page", "Align Left", "Zoom Selected", "Array"], a: 0, why: "Align → Center on Page." },
+      { q: "A border 10 mm inside the edge of a shape is quickest with…", opts: ["Offset", "Scale", "Move", "Polygon"], a: 0, why: "Offset makes a parallel copy at a distance." },
+      { q: "Which file types does Import bring in?", opts: ["Vector files like DXF, AI and PLT", "G-code from the handheld", "Photos only", "Spreadsheets"], a: 0, why: "Import is for vector artwork." }] },
+  { id: "r3", num: 3, icon: "🛠", title: "UcanCam: Toolpaths", blurb: "Profile machining, area clearance, 3D engraving and tools.", badge: { icon: "🛠", name: "Toolpather" }, missions: ["ucprofile", "ucengrave"],
+    hunt: ["profile", "area", "engrave3d", "midline", "drill", "regiondrill", "inlay", "prism", "toolmgr", "pathedit"],
+    lesson: [["table", { head: ["Toolpath", "Use it for", "Key settings"], rows: [["Profile machining", "Cutting parts out or along lines", "On / Outside / Inside, total depth, multi layer, ramp, bridges (tabs)"], ["Area clearance", "Pockets: flat-bottom recesses", "Raster or offset, overlap ratio, total depth, allowance"], ["3D engraving", "V-carved letters and art", "Conical tool, Top/Bottom, total depth"], ["Midline machining", "Single-line lettering", "Follows the center of the shape"], ["Simple / Region drilling", "Holes at points, or a grid of holes", "Total depth, point spacing"]] }],
+      ["tip", "<b>Inside, Outside or On?</b> Cutting out a part: Outside. Cutting a hole or opening: Inside. Following a decorative line: On."],
+      ["warn", "Tool library: <b>End Mill</b> (D, H), <b>Ball Nose</b>, <b>Conical</b> (V-bit: tip, angle), <b>Bull Mill</b>. Feeds are set in Tool path edit → Feed: spindle rate, tool feed, fast speed, plunge speed."],
+      ["mission", "ucprofile"], ["mission", "ucengrave"]],
+    quiz: [
+      { q: "Cutting a sign blank out of a sheet: which cut position?", opts: ["Outside", "Inside", "On", "Midline"], a: 0, why: "Outside keeps the part full size." },
+      { q: "Small tabs that keep a cut-out part attached are called…", opts: ["Bridges", "Ramps", "Layers", "Nodes"], a: 0, why: "Bridges (tabs) hold the part until you cut them free." },
+      { q: "A flat-bottom recess inside a shape uses…", opts: ["Area clearance", "Profile machining On", "3D engraving", "Simple drilling"], a: 0, why: "Area clearance clears the inside." },
+      { q: "Which tool type is a V-bit in UcanCam's library?", opts: ["Conical", "Bull Mill", "Ball Nose", "End Mill"], a: 0, why: "V-bits are conical tools." },
+      { q: "Why cut a 19 mm board in several layers?", opts: ["Less load on the bit and machine", "To make more chips", "Because UcanCam requires it", "To save time"], a: 0, why: "Smaller passes are easier on the tool." }] },
+  { id: "r4", num: 4, icon: "💾", title: "UcanCam: Check and Output", blurb: "Order, simulation and saving G-code for the A11E.", badge: { icon: "💾", name: "Post Master" }, missions: ["ucoutput"],
+    hunt: ["sequence", "walksim", "shadesim", "output", "postset", "showpath"],
+    lesson: [["p", "Before you save G-code: put toolpaths in a safe <b>order</b> (inside work and engraving first, cut-outs last), <b>simulate</b>, then use <b>Tool path output</b>."],
+      ["table", { head: ["Output setting", "What to choose"], rows: [["Post processor", "General CNC (what the RichAuto reads)"], ["Units in the post", "mm by default; the manual says to change UNITS to inch in the post file for inches"], ["Origin point", "Custom, Save as before, or Based on feature points (corners/center)"], ["Safe Z height", "High enough to clear clamps"], ["File name", "Short name ending in .NC"]] }],
+      ["warn", "Separate tools usually mean separate files: one for the V-bit, one for the end mill, with a Z re-zero between."],
+      ["mission", "ucoutput"]],
+    quiz: [
+      { q: "Engraving and cut-out: which runs first?", opts: ["Engraving", "Cut-out", "Either", "Run both at once"], a: 0, why: "Cut out last, while the part is still held by the sheet." },
+      { q: "Which shows a shaded 3D preview of the finished part?", opts: ["Toolpath shaded simulation", "Tool path walk simulation", "Tool path sequence", "Post Set"], a: 0, why: "Shaded simulation shows the result." },
+      { q: "Which post processor matches the RichAuto in this course?", opts: ["General CNC", "Fanuc", "Mach3", "None"], a: 0, why: "UcanCam's manual names General CNC as the normal post." },
+      { q: "Where do you change the order of toolpaths?", opts: ["Tool path sequence", "Tool path output", "Align", "Node"], a: 0, why: "Tool path sequence." },
+      { q: "Safe Z height in output controls…", opts: ["How high the bit travels between cuts", "Cut depth", "Spindle speed", "Material thickness"], a: 0, why: "It's the clearance height for moves." }] },
+  { id: "r5", num: 5, icon: "🎮", title: "A11E: Origin and Tool Setting", blurb: "Jogging, XY→0, auto Z with the touch plate, coordinate systems.", badge: { icon: "🎮", name: "Zero Hero" }, missions: ["a11origin"], hunt: null,
+    lesson: [["p", "The A11E has <b>16 keys</b>. Most have two jobs: a machine job and a number for typing. Combination keys mean <b>hold the first key and press the second</b> (in this course: tap the first, then the second)."],
+      ["html", `<div class="tablewrap"><table><tr><th>Key</th><th>Main job</th></tr>${[["X+ / X−, Y+ / Y−, Z+ / Z−", "Jog the axes (numbers 1, 5, 2, 6, 3, 7)"], ["XY→0", "Set X and Y work origin here (4)"], ["Z→0", "Set Z work origin here (8)"], ["HOME", "Go to machine home (9)"], ["HIGH/LOW", "Fast/slow jog (0)"], ["ON/OFF", "Spindle on/off by hand (decimal point)"], ["MENU", "Settings menus (minus sign)"], ["ORIGIN/OK", "Go to work origin; confirm"], ["MODE", "Continuous / Step / Distance jogging"], ["RUN/PAUSE", "Start, pause, resume a file"], ["STOP/CANCEL", "Stop a job; back out of menus"]].map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join("")}</table></div>`],
+      ["table", { head: ["Combination", "Does"], rows: [["MENU + ON/OFF", "Automatic Z tool setting with the touch plate"], ["MENU + 0–9", "Switch coordinate system (0 = machine, 1–9 = work)"], ["RUN/PAUSE + 1–8", "Resume from a saved breakpoint"]] }],
+      ["tip", "Z tool setting subtracts the plate's thickness (the C.A.D. Thickness setting in Machine Setup), so Z0 lands on the top of the material."],
+      ["mission", "a11origin"]],
+    quiz: [
+      { q: "Which key makes the current spot X0 Y0?", opts: ["XY→0", "ORIGIN/OK", "HOME", "Z→0"], a: 0, why: "XY→0 sets X and Y work origin." },
+      { q: "Automatic Z tool setting with the touch plate is…", opts: ["MENU + ON/OFF", "RUN/PAUSE + 1", "HOME + Z→0", "MENU + HOME"], a: 0, why: "Hold MENU, press ON/OFF." },
+      { q: "ORIGIN does what in manual mode?", opts: ["Sends the bit to the work origin", "Sets a new origin", "Homes the machine", "Starts the spindle"], a: 0, why: "ORIGIN goes to the work origin; HOME goes to machine home." },
+      { q: "If the touch plate's thickness setting is wrong, what happens?", opts: ["Every cut is too deep or too shallow", "Nothing", "X and Y shift", "The spindle won't start"], a: 0, why: "Z0 lands off the surface by the error." },
+      { q: "MENU + 2 does what?", opts: ["Switches to work coordinate system 2", "Speeds up the job", "Saves breakpoint 2", "Sets Z to 2 mm"], a: 0, why: "MENU + number switches coordinate systems." }] },
+  { id: "r6", num: 6, icon: "▶️", title: "A11E: Running the Job", blurb: "Loading from USB, speed and spindle changes, pause, stop and breakpoints.", badge: { icon: "▶️", name: "Run Boss" }, missions: ["a11run"], hunt: null,
+    lesson: [["p", "<b>RUN/PAUSE</b> → <b>UDisk File</b> → pick the file → check <b>SetWorkParam</b> (WorkSpd and FastSpd in mm per second, SpdScale, FallDown) → OK. The screen shows the running line."],
+      ["table", { head: ["While running", "Key"], rows: [["Feed faster / slower (ratio 0.1–1.0)", "Y+ / Y−"], ["Spindle grade up / down (S1–S8)", "Z+ / Z−"], ["Pause (spindle keeps running)", "RUN/PAUSE"], ["Stop the job", "STOP/CANCEL"], ["Resume from breakpoint", "RUN/PAUSE + 1–8"]] }],
+      ["warn", "Paused means motion stopped, <b>not</b> safe: the spindle is still turning. Stop the spindle before reaching in."],
+      ["mission", "a11run"]],
+    quiz: [
+      { q: "During a job, Y− does what?", opts: ["Slows the feed", "Moves the gantry toward you", "Lowers the spindle speed", "Stops the job"], a: 0, why: "Y+/Y− change the feed ratio while running." },
+      { q: "During a job, Z+ does what?", opts: ["Raises spindle grade", "Lifts the bit", "Speeds the feed", "Pauses"], a: 0, why: "Z+/Z− change spindle grade." },
+      { q: "When paused with RUN/PAUSE, the spindle is…", opts: ["Still turning", "Stopped", "Retracted to home", "Off and locked out"], a: 0, why: "Pause stops motion only." },
+      { q: "Resume from breakpoint 3:", opts: ["RUN/PAUSE + 3", "MENU + 3", "OK + 3", "STOP + 3"], a: 0, why: "RUN/PAUSE + number." },
+      { q: "WorkSpd on the SetWorkParam screen is measured in…", opts: ["mm per second", "inches per minute", "RPM", "mm per minute"], a: 0, why: "RichAuto shows feeds in mm/s." }] },
+];
+APP.teacher = `<p>Router Quest teaches the whole path from design to cut: UcanCam (page, drawing, toolpaths, simulation, G-code output) and the Baileigh WR-48V with its RichAuto A11E handheld (homing, jogging, origin, Z tool setting, running files, speed changes, pause, stop and breakpoints).</p>
+<h3>How it fits</h3><ul><li>Units 2–4 are UcanCam in a look-alike window. Real UcanCam uses drop-down menus and toolbars; here each menu opens as a row of buttons with the same names.</li><li>Units 1, 5 and 6 use a look-alike A11E handheld. Combination keys are "hold the first, press the second"; on screen students tap the first key, then the second.</li><li>Pair it with the Router Gap Finder (code RT1) to find what each student still misses.</li></ul>
+<h3>Accuracy notes</h3><ul><li>Key functions follow RichAuto's A11/A11E manuals (16 keys, combination keys MENU + ON/OFF for tool setting, MENU + number for coordinates, RUN/PAUSE + number for breakpoints). Your handheld's firmware and machine setup may differ slightly.</li><li>UcanCam names follow the UcanCam user manual (Profile machining, Area clearance, 3D engraving, Tool path output, General CNC post). Menu names can differ slightly between UcanCam versions.</li><li>Feeds, speeds and depths in missions are examples for 3/4 in (19 mm) plywood; use your shop's numbers.</li><li>Icons are simple stand-ins, not the real artwork.</li></ul>`;
+
+ICONIFY(APP, ICONMAP_RT);
+
+// ============================================================
+//  QUEST SIM ENGINE — practice clicking a real program's buttons
+//  Data comes from APP, UNITS and MISSIONS (see the data file).
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna"; // passcode lock for the Teacher Guide (change it from inside the guide)
+const LS_KEY = APP.key + ".v1", T_KEY = APP.key + ".teacher";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function toast(msg) { const t = $("#toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+function confetti() { const c = document.createElement("div"); c.className = "confetti"; const cols = ["#e8a33d", "#1f8a52", "#2c5282", "#c2412d", "#7b5ea7"]; for (let i = 0; i < 60; i++) { const s = document.createElement("i"); s.style.left = Math.random() * 100 + "%"; s.style.background = cols[i % 5]; s.style.animationDelay = Math.random() * .6 + "s"; c.appendChild(s); } document.body.appendChild(c); setTimeout(() => c.remove(), 2800); }
+
+// ---------- button catalog ----------
+const BTN = {};
+Object.entries(APP.tabs).forEach(([tid, t]) => t.groups.forEach((g) => g.b.forEach(([id, label, icon, big]) => { BTN[id] = { id, label, icon, big, tab: tid, tabLabel: t.label, group: g.label, tip: (APP.tips && APP.tips[id]) || "" }; })));
+if (APP.fileTab) BTN[APP.fileTab.id] = { id: APP.fileTab.id, label: APP.fileTab.label, icon: "🗂", tab: "qat", tabLabel: "File tab", group: "File", tip: (APP.tips && APP.tips[APP.fileTab.id]) || "" };
+(APP.qat || []).forEach(([id, label, icon]) => { if (!BTN[id]) BTN[id] = { id, label, icon, tab: "qat", tabLabel: "Quick Access Toolbar", group: "Quick Access", tip: (APP.tips && APP.tips[id]) || "" }; });
+(APP.paneltools || []).forEach(([id, label, icon]) => { if (!BTN[id]) BTN[id] = { id, label, icon, tab: "panel", tabLabel: APP.panelName || "Manager", group: "toolbar", tip: (APP.tips && APP.tips[id]) || "" }; });
+(APP.extraBtns || []).forEach(([id, label, icon]) => { BTN[id] = { id, label, icon, tab: "dlg", tabLabel: "dialog", group: "dialog", tip: (APP.tips && APP.tips[id]) || "" }; });
+(APP.keys || []).forEach(([id, label, sub2]) => { BTN[id] = { id, label: label.split("\n")[0], icon: "⌨", tab: "pendant", tabLabel: APP.pendantName || "handheld", group: "keys", tip: (APP.tips && APP.tips[id]) || "" }; });
+const where = (id) => { const b = BTN[id]; if (!b) return ""; if (id === (APP.fileTab || {}).id) return "the blue File tab at the far left"; if (b.tab === "qat") return "on the Quick Access Toolbar"; if (b.tab === "dlg") return "in the open dialog"; if (b.tab === "pendant") return `on the ${b.tabLabel}`; if (b.tab === "panel") return `on the ${b.tabLabel} toolbar`; return `on the <b>${b.tabLabel}</b> tab, <b>${b.group}</b> panel`; };
+
+// ---------- saved progress ----------
+function load() { try { return Object.assign({ name: "", xp: 0, missions: {}, quiz: {}, hunt: 0, huntHard: 0 }, JSON.parse(localStorage.getItem(LS_KEY) || "{}")); } catch (e) { return { name: "", xp: 0, missions: {}, quiz: {}, hunt: 0, huntHard: 0 }; } }
+let S = load();
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} renderXP(); }
+const RANKS = APP.ranks || [[0, "Trainee"], [150, "Operator"], [400, "Technician"], [800, "Programmer"], [1300, "Lead"], [2000, "Expert"]];
+const rank = () => RANKS.filter(([x]) => S.xp >= x).pop()[1];
+function renderXP() { $("#xp").textContent = `⭐ ${S.xp} XP · ${rank()}`; }
+const unitDone = (u) => (u.missions || []).every((m) => S.missions[m]) && (!u.quiz || (S.quiz[u.id] || 0) >= 0.8);
+
+// ---------- simulator ----------
+let SIM = null; // current mission state
+const clone = (o) => JSON.parse(JSON.stringify(o));
+function startMission(mid, host) {
+  const m = MISSIONS[mid];
+  SIM = { mid, host, i: 0, wrong: 0, stepWrong: 0, st: Object.assign({ tabs: Object.keys(APP.tabs).filter((t) => !APP.tabs[t].ctx), active: Object.keys(APP.tabs)[0], tree: [], view: "empty", dialog: null, menu: null, ptab: null, status: "" }, clone(m.start || {})), done: false, fb: "", fbc: "", hint: false };
+  drawSim();
+}
+function stepOf() { return MISSIONS[SIM.mid].steps[SIM.i]; }
+function matches(exp, ev) {
+  const list = Array.isArray(exp) ? exp : [exp];
+  return list.some((x) => {
+    if (x === ev) return true;
+    const m1 = /^(in|sel):([\w-]+)=(.*)$/.exec(x), m2 = /^(in|sel):([\w-]+)=(.*)$/.exec(ev);
+    if (m1 && m2 && m1[1] === m2[1] && m1[2] === m2[2]) { const a = m1[3].trim() === "" ? NaN : Number(m1[3]), b = m2[3].trim() === "" ? NaN : Number(m2[3]); if (!isNaN(a) && !isNaN(b)) return Math.abs(a - b) < 1e-6; return m1[3].trim().toLowerCase() === m2[3].trim().toLowerCase(); }
+    return false;
+  });
+}
+function evLabel(ev) {
+  const [k, rest] = [ev.split(":")[0], ev.slice(ev.indexOf(":") + 1)];
+  if (k === "btn" || k === "key") return BTN[rest] ? BTN[rest].label : rest;
+  if (k === "combo") return rest.split("+").map((x) => (BTN[x] ? BTN[x].label : x)).join(" + ");
+  if (k === "menu") return (APP.menus && APP.menus[rest]) || rest;
+  if (k === "tab") return (APP.tabs[rest] || {}).label + " tab";
+  if (k === "dlg") return rest.toUpperCase();
+  if (k === "page") return `the ${rest} page`;
+  if (k === "vc") return `ViewCube ${rest}`;
+  return rest.replace(/[-_]/g, " ");
+}
+function expectHelp(exp) {
+  const x = Array.isArray(exp) ? exp[0] : exp, [k, rest] = [x.split(":")[0], x.slice(x.indexOf(":") + 1)];
+  if (k === "btn") return `You need <b>${esc(BTN[rest].label)}</b>, ${where(rest)}.`;
+  if (k === "key") return `Press the <b>${esc(BTN[rest].label)}</b> key on the handheld.`;
+  if (k === "combo") { const [a, b] = rest.split("+"); return `Hold <b>${esc(BTN[a].label)}</b> and press <b>${esc(BTN[b].label)}</b>: tap ${esc(BTN[a].label)} first, then ${esc(BTN[b].label)}.`; }
+  if (k === "menu") return `Right-click the item (or tap its ⋯ button) and choose <b>${esc(APP.menus[rest] || rest)}</b>.`;
+  if (k === "tab") return `Click the <b>${esc(APP.tabs[rest].label)}</b> tab.`;
+  if (k === "in" || k === "sel") return `Set <b>${esc(rest.split("=")[0])}</b> to <b>${esc(rest.split("=")[1])}</b> in the panel, then press Enter.`;
+  return "Read the instruction again and look closely at the screen.";
+}
+function fire(ev) {
+  if (!SIM) return;
+  if (ev.startsWith("tab:")) { SIM.st.active = ev.slice(4); SIM.st.menu = null; }
+  if (ev.startsWith("ptab:")) { SIM.st.ptab = ev.slice(5); }
+  if (SIM.done) { drawSim(); return; }
+  const step = stepOf();
+  if (ev.startsWith("key:")) {
+    const k = ev.slice(4);
+    if (SIM.st.held) { ev = "combo:" + SIM.st.held + "+" + k; SIM.st.held = null; }
+    else if ([].concat(step.expect).some((x) => x.startsWith("combo:" + k + "+"))) { SIM.st.held = k; SIM.fb = `Holding <b>${esc(BTN[k].label)}</b>… now press the second key.`; SIM.fbc = ""; drawSim(); return; }
+  }
+  if (matches(step.expect, ev)) {
+    if (step.set) Object.entries(clone(step.set)).forEach(([k, v]) => { SIM.st[k] = v; });
+    SIM.st.menu = null; SIM.i++; SIM.stepWrong = 0; SIM.hint = false;
+    SIM.fb = "✔ " + (step.ok || "Right."); SIM.fbc = "ok";
+    if (SIM.i >= MISSIONS[SIM.mid].steps.length) finishMission();
+    drawSim(); return;
+  }
+  if (ev.startsWith("tab:") || ev.startsWith("ptab:") || ev.startsWith("tree:") || ev === "noop") { drawSim(); return; }
+  if (ev.startsWith("in:") || ev.startsWith("sel:")) { const expIn = [].concat(step.expect).some((x) => x.startsWith(ev.split("=")[0])); if (!expIn) { drawSim(); return; } }
+  SIM.wrong++; SIM.stepWrong++; SIM.st.menu = null;
+  const b = ev.startsWith("btn:") || ev.startsWith("key:") ? BTN[ev.slice(4)] : null;
+  SIM.fb = `✖ That was <b>${esc(evLabel(ev))}</b>${b && b.tip ? ": " + esc(b.tip.replace(/\.$/, "")) : ""}.` + (SIM.stepWrong >= 2 ? " " + expectHelp(step.expect) : " Try again.");
+  SIM.fbc = "bad";
+  if (b) flash(ev.slice(4));
+  drawSim();
+}
+function flash(id) { setTimeout(() => { const el = $(`[data-b="${id}"]`, SIM && SIM.host); if (el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 600); } }, 0); }
+function finishMission() {
+  SIM.done = true; const first = !S.missions[SIM.mid];
+  if (first) { S.missions[SIM.mid] = true; S.xp += 40; save(); }
+  SIM.fb = first ? "Mission complete! +40 XP" : "Mission complete (again)."; SIM.fbc = "ok";
+  confetti(); checkBadges();
+}
+function checkBadges() { UNITS.forEach((u) => { if (unitDone(u) && !S["badge_" + u.id]) { S["badge_" + u.id] = 1; S.xp += 60; save(); setTimeout(() => toast(`${u.badge.icon} Badge earned: <b>${esc(u.badge.name)}</b> (+60 XP)`), 900); } }); }
+
+function ribbonHTML(st, huntMode) {
+  const tabs = huntMode ? Object.keys(APP.tabs).filter((t) => !APP.tabs[t].hideInHunt) : st.tabs;
+  const act = APP.tabs[st.active] && tabs.includes(st.active) ? st.active : tabs[0];
+  return `<div class="tabs" role="tablist">${APP.fileTab ? `<button class="filetab" data-ev="btn:${APP.fileTab.id}">${esc(APP.fileTab.label)}</button>` : ""}${tabs.map((t) => `<button class="${t === act ? "on" : ""} ${APP.tabs[t].ctx ? "ctx" : ""}" data-ev="tab:${t}" role="tab">${esc(APP.tabs[t].label)}</button>`).join("")}</div>
+  <div class="ribbon">${APP.tabs[act].groups.map((g) => `<div class="grp"><div class="gb">${g.b.map(([id, label, icon, big]) => `<button class="rb ${big ? "big" : ""} ${SIM && SIM.hint && [].concat(stepOf() ? stepOf().expect : []).includes("btn:" + id) ? "hint" : ""}" data-ev="btn:${id}" data-b="${id}" title="${esc(label)}${BTN[id].tip ? " — " + esc(BTN[id].tip) : ""}"><span class="ri">${icon}</span><span>${esc(label)}</span></button>`).join("")}</div><div class="gl">${esc(g.label)}</div></div>`).join("")}</div>`;
+}
+function dialogHTML(d) {
+  if (!d) return "";
+  const fields = (d.rows || []).map((r) => {
+    if (r.type === "sel") return `<div class="fr"><label>${esc(r.label)}</label><select data-in="${r.id}" data-kind="sel">${r.options.map((o) => `<option ${o === r.value ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+    if (r.type === "chips") return `<div class="fr full"><label>${esc(r.label)}</label><div class="chips">${r.options.map((o) => `<button data-ev="sel:${r.id}=${esc(o)}" class="${o === r.value ? "on" : ""}">${esc(o)}</button>`).join("")}</div></div>`;
+    if (r.type === "note") return `<div class="fr full small muted">${r.label}</div>`;
+    if (r.type === "pick") return `<div class="fr"><label>${esc(r.label)}</label><button class="btn sm" data-ev="${r.ev}">${esc(r.value || "Select")}</button></div>`;
+    return `<div class="fr"><label>${esc(r.label)}</label><input data-in="${r.id}" data-kind="in" value="${esc(r.value == null ? "" : r.value)}" inputmode="decimal"></div>`;
+  }).join("");
+  return `<div class="dlg ${d.pages ? "wide" : ""}"><div class="dh"><span>${esc(d.title)}</span><span>✕</span></div><div class="dbody">${d.pages ? `<div class="pages">${d.pages.map((p) => `<button data-ev="page:${p.replace(/\W+/g, "_").toLowerCase()}" class="${p === d.page ? "on" : ""}">${esc(p)}</button>`).join("")}</div>` : ""}<div class="fields">${fields || ""}</div></div><div class="df">${(d.buttons || [["ok", "OK"], ["cancel", "Cancel"]]).map(([id, l]) => `<button data-ev="dlg:${id}" class="${id === "ok" ? "okb" : ""}">${esc(l)}</button>`).join("")}</div></div>`;
+}
+function panelHTML(st) {
+  const ptabs = APP.panelTabs ? `<div class="ptabs">${APP.panelTabs.map(([id, l]) => `<button data-ev="ptab:${id}" class="${(st.ptab || APP.panelTabs[0][0]) === id ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : `<div class="ptitle">${esc(APP.panelName || "Browser")}</div>`;
+  const pt = st.ptab || (APP.panelTabs ? APP.panelTabs[0][0] : null);
+  const tools = APP.paneltools && (!APP.panelToolsOn || APP.panelToolsOn === pt) ? `<div class="ptools">${APP.paneltools.map(([id, l, ic]) => `<button data-ev="btn:${id}" data-b="${id}" title="${esc(l)}">${ic}</button>`).join("")}</div>` : "";
+  const items = (st.tree || []).filter((t) => !APP.panelTabs || (t.p || APP.panelTabs[0][0]) === pt);
+  return `<div class="panel">${ptabs}${tools}<ul class="tree">${items.map((t) => `<li class="${t.cls || ""}" style="padding-left:${6 + (t.d || 0) * 14}px" data-ev="tree:${t.id}" ${t.menu ? `data-menu="${t.id}"` : ""}><span>${t.icon || "▫"}</span><span class="tl">${esc(t.label)}</span>${t.menu ? `<button class="more" data-menu-btn="${t.id}" aria-label="More">⋯</button>` : ""}</li>`).join("")}</ul></div>`;
+}
+function menuHTML(st) {
+  if (!st.menu) return "";
+  const t = (st.tree || []).find((x) => x.id === st.menu.id) || (APP.extraMenus || {})[st.menu.id];
+  const ids = t ? t.menu : [];
+  return `<div class="cmenu" style="left:${st.menu.x}px;top:${st.menu.y}px">${ids.map((m) => `<button data-ev="menu:${m}">${esc(APP.menus[m] || m)}</button>`).join("")}</div>`;
+}
+function viewHTML(st) {
+  const v = APP.views[st.view] || APP.views.empty; const svg = typeof v === "function" ? v(st) : v;
+  return `<div class="gview">${dialogHTML(st.dialog)}<div class="gfx">${svg}${APP.viewcube ? APP.viewcube : ""}${APP.gnomon ? APP.gnomon : ""}${menuHTML(st)}<div class="status">${st.status || APP.status || ""}</div></div></div>`;
+}
+function appHTML(st, huntMode) {
+  return `<div class="appwin" style="${APP.style || ""}"><div class="titlebar"><span class="qat">${(APP.qat || []).map(([id, l, ic]) => `<button data-ev="btn:${id}" data-b="${id}" title="${esc(l)}">${ic}</button>`).join("")}</span><span class="tt">${esc(APP.winName || APP.name)} — ${esc(st.file || APP.defaultFile || "Untitled")}</span></div>${ribbonHTML(st, huntMode)}<div class="work">${panelHTML(st)}${viewHTML(st)}</div></div>`;
+}
+function drawSim() {
+  if (!SIM || !document.body.contains(SIM.host)) return;
+  const m = MISSIONS[SIM.mid], step = stepOf();
+  SIM.host.innerHTML = `<div class="sim"><div class="mission"><h4>🎯 ${esc(m.title)}</h4><p class="brief">${m.brief || ""}</p>
+    ${SIM.done ? `<div class="done-banner">✔ ${esc(SIM.fb)}</div><p class="small">Mistakes: ${SIM.wrong}. ${SIM.wrong === 0 ? "Perfect run!" : "Run it again for a clean run."}</p><div class="row"><button class="btn sm" data-act="sim-restart">Run again</button></div>` : `<div class="say">${step.say}</div>`}
+    <div class="fb ${SIM.fbc}">${SIM.done ? "" : SIM.fb}</div>
+    <ol>${m.steps.map((s, k) => `<li value="${k + 1}" class="${k < SIM.i ? "did" : k === SIM.i && !SIM.done ? "cur" : ""}">${s.short || "Step " + (k + 1)}</li>`).join("")}</ol>
+    ${SIM.done ? "" : `<div class="row"><button class="btn sm" data-act="sim-hint">💡 Hint</button><button class="btn sm ghost" data-act="sim-restart">Restart</button></div>`}</div>
+    <div>${m.device && APP.devices ? APP.devices[m.device](SIM.st, SIM.hint && stepOf() ? [].concat(stepOf().expect) : []) : appHTML(SIM.st)}</div></div>`;
+}
+
+// ---------- button hunt ----------
+let HUNT = null;
+function huntPool(unit) { return (unit ? unit.hunt : Object.keys(BTN).filter((id) => BTN[id].tab !== "panel" && BTN[id].tab !== "dlg" && BTN[id].tab !== "pendant" && BTN[id].tip)); }
+function startHunt(hard, pool) {
+  HUNT = { hard, pool: shuffle(pool), k: 0, score: 0, miss: 0, t0: Date.now(), left: 60, st: { active: Object.keys(APP.tabs)[0], tree: APP.huntTree || [], view: "empty" } };
+  HUNT.timer = setInterval(() => { if (!HUNT) return; HUNT.left = 60 - Math.floor((Date.now() - HUNT.t0) / 1000); const el = $("#hunt-left"); if (el) el.textContent = Math.max(0, HUNT.left); if (HUNT.left <= 0) endHunt(); }, 250);
+  drawHunt();
+}
+function huntTarget() { return HUNT.pool[HUNT.k % HUNT.pool.length]; }
+function drawHunt(msg) {
+  const host = $("#hunt-host"); if (!host || !HUNT) return; const t = BTN[huntTarget()];
+  host.innerHTML = `<div class="card"><div class="hunt-top"><div>⏱ <span class="big-num" id="hunt-left">${Math.max(0, HUNT.left)}</span>s</div><div>✔ <span class="big-num">${HUNT.score}</span></div><div>✖ ${HUNT.miss}</div><div class="hunt-q">${HUNT.hard ? `Find the button that does this: <i>${esc(t.tip)}</i>` : `Find: <b>${esc(t.label)}</b>`}</div></div><div class="fb ${msg ? msg[0] : ""}">${msg ? msg[1] : "Switch tabs as needed. Hover a button to see its name."}</div></div>${appHTML(Object.assign({ tabs: [] }, HUNT.st), true)}`;
+}
+function huntClick(ev) {
+  if (ev.startsWith("tab:")) { HUNT.st.active = ev.slice(4); drawHunt(); return; }
+  if (!ev.startsWith("btn:")) return;
+  const id = ev.slice(4), want = huntTarget();
+  if (id === want) { HUNT.score++; HUNT.k++; drawHunt(["ok", `✔ ${esc(BTN[id].label)}, ${where(id)}.`]); }
+  else { HUNT.miss++; drawHunt(["bad", `✖ That's ${esc(BTN[id].label)}${BTN[id].tip ? ": " + esc(BTN[id].tip.replace(/\.$/, "")) : ""}.`]); }
+}
+function endHunt() {
+  clearInterval(HUNT.timer); const h = HUNT, key = h.hard ? "huntHard" : "hunt"; HUNT = null;
+  const best = h.score > (S[key] || 0); if (best) S[key] = h.score; const xp = Math.min(30, h.score * 2); S.xp += xp; save();
+  const host = $("#hunt-host"); if (host) host.innerHTML = `<div class="card"><h3>Time!</h3><p>You found <b>${h.score}</b> buttons with ${h.miss} misses. ${best ? "🏆 New best!" : `Best: ${S[key]}.`} +${xp} XP</p><div class="row"><button class="btn primary" data-act="hunt-start" data-hard="${h.hard ? 1 : 0}">Play again</button></div></div>`;
+}
+
+// ---------- quiz ----------
+let QZ = {};
+function quizHTML(u) {
+  const st = QZ[u.id] || (QZ[u.id] = { order: u.quiz.map((q) => shuffle(q.opts.map((_, i) => i))), picks: {} });
+  const answered = Object.keys(st.picks).length, right = Object.entries(st.picks).filter(([k, v]) => v === u.quiz[k].a).length;
+  return `<h3>✅ Check your knowledge</h3>${u.quiz.map((q, k) => { const p = st.picks[k]; return `<div class="q"><div><b>${k + 1}.</b> ${q.q}</div><div class="opts">${st.order[k].map((j) => `<button class="opt ${p != null ? (j === q.a ? "right" : j === p ? "wrong" : "") : ""}" data-act="qz" data-u="${u.id}" data-k="${k}" data-j="${j}" ${p != null ? "disabled" : ""}>${q.opts[j]}</button>`).join("")}</div>${p != null ? `<div class="why">${p === q.a ? "✔" : "✖"} ${q.why}</div>` : ""}</div>`; }).join("")}
+  ${answered === u.quiz.length ? `<div class="card"><b>${right}/${u.quiz.length}</b> right. ${right / u.quiz.length >= 0.8 ? "Passed! " : "You need 80% to pass. "}<button class="btn sm" data-act="qz-reset" data-u="${u.id}">Try again</button></div>` : ""}`;
+}
+
+// ---------- views ----------
+function block(b) {
+  const [t, ...a] = b;
+  if (t === "h") return `<h3>${a[0]}</h3>`; if (t === "p") return `<p>${a[0]}</p>`;
+  if (t === "tip") return `<div class="tip">${a[0]}</div>`; if (t === "warn") return `<div class="warn">${a[0]}</div>`;
+  if (t === "table") return `<div class="tablewrap"><table><tr>${a[0].head.map((h) => `<th>${h}</th>`).join("")}</tr>${a[0].rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  if (t === "btns") return `<div class="tablewrap"><table><tr><th>Button</th><th>Where</th><th>What it does</th></tr>${a[0].map((id) => `<tr><td>${BTN[id].icon} <b>${esc(BTN[id].label)}</b></td><td class="small">${where(id)}</td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>`;
+  if (t === "mission") return `<div class="mission-host" data-mission="${a[0]}"></div>`;
+  if (t === "html") return a[0];
+  return "";
+}
+function viewHome() {
+  const done = UNITS.filter(unitDone).length, nm = Object.keys(MISSIONS).length, md = Object.keys(S.missions).length;
+  return `<section class="page-head"><div class="eyebrow">${esc(APP.tagline)}</div><h2>${APP.logoHTML}</h2><p>${APP.intro}</p></section>
+  <div class="card"><div class="row"><span class="pill">${done}/${UNITS.length} units done</span><span class="pill">${md}/${nm} missions</span><span class="pill">Rank: ${rank()}</span></div></div>
+  <div class="grid">${UNITS.map((u) => `<a class="unit-card" href="#unit/${u.id}"><div class="ic">${u.icon}</div><h4>Unit ${u.num}: ${esc(u.title)}</h4><div class="meta">${esc(u.blurb)}</div><div style="margin-top:6px">${unitDone(u) ? `<span class="pill ok">✔ ${esc(u.badge.name)}</span>` : `<span class="pill">${(u.missions || []).filter((m) => S.missions[m]).length}/${(u.missions || []).length} missions</span>`}</div></a>`).join("")}</div>
+  <div class="card"><h3>🎮 Button Hunt</h3><p>Race the clock to find buttons on the ribbon. <a href="#hunt">Play →</a></p></div>`;
+}
+function viewUnit(id) {
+  const u = UNITS.find((x) => x.id === id); if (!u) return viewHome();
+  return `<section class="page-head"><div class="eyebrow">Unit ${u.num}</div><h2>${u.icon} ${esc(u.title)}</h2><p>${esc(u.blurb)}</p></section>
+  <div class="card prose">${u.lesson.map(block).join("")}</div>
+  ${u.hunt ? `<div class="card"><h3>🎮 Button Hunt: this unit's buttons</h3><p class="small">${u.hunt.length} buttons. 60 seconds.</p><div class="row"><button class="btn" data-act="hunt-unit" data-u="${u.id}">Play (names)</button><button class="btn" data-act="hunt-unit" data-u="${u.id}" data-hard="1">Play (descriptions)</button></div></div>` : ""}
+  ${u.quiz ? `<div class="card" id="quiz-${u.id}">${quizHTML(u)}</div>` : ""}
+  <div class="row">${UNITS[UNITS.indexOf(u) + 1] ? `<a class="btn primary" href="#unit/${UNITS[UNITS.indexOf(u) + 1].id}">Next unit →</a>` : `<a class="btn primary" href="#home">Back to all units</a>`}</div>`;
+}
+function viewHuntPage() {
+  return `<section class="page-head"><div class="eyebrow">Practice</div><h2>🎮 Button Hunt</h2><p>Every button in ${esc(APP.short)}'s ribbon is here. Find as many as you can in 60 seconds. Easy mode gives the name; hard mode only describes what the button does.</p></section>
+  <div class="card"><div class="row"><button class="btn primary" data-act="hunt-start" data-hard="0">Start (names)</button><button class="btn amber" data-act="hunt-start" data-hard="1">Start (descriptions)</button><span class="small muted">Best: ${S.hunt || 0} easy · ${S.huntHard || 0} hard</span></div></div><div id="hunt-host"></div>`;
+}
+function viewButtons() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>🧾 Every button</h2><p>All the buttons in this course, by tab and panel. Each icon is drawn for this course to show what the tool does.</p></section>
+  ${Object.entries(APP.tabs).map(([tid, t]) => `<div class="card"><h3>${esc(t.label)} tab${t.ctx ? " <span class='pill'>appears when needed</span>" : ""}</h3>${t.groups.map((g) => `<div class="tablewrap"><table><tr><th colspan="2">${esc(g.label)} panel</th></tr>${g.b.map(([id, l, ic]) => `<tr><td style="width:38%">${ic} <b>${esc(l)}</b></td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>`).join("")}</div>`).join("")}
+  ${APP.qat ? `<div class="card"><h3>Quick Access Toolbar</h3><table>${APP.qat.map(([id, l, ic]) => `<tr><td style="width:38%">${ic} <b>${esc(l)}</b></td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>` : ""}
+  ${APP.keys ? `<div class="card"><h3>${esc(APP.pendantName)} keys</h3><table>${APP.keys.map(([id, l]) => `<tr><td style="width:38%"><b>${esc(l.replace(/\n/g, " / "))}</b></td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>` : ""}
+  ${APP.paneltools ? `<div class="card"><h3>${esc(APP.panelName)} toolbar</h3><table>${APP.paneltools.map(([id, l, ic]) => `<tr><td style="width:38%">${ic} <b>${esc(l)}</b></td><td>${esc(BTN[id].tip)}</td></tr>`).join("")}</table></div>` : ""}`;
+}
+function reportText() {
+  const lines = UNITS.map((u) => `Unit ${u.num} ${u.title}: missions ${(u.missions || []).filter((m) => S.missions[m]).length}/${(u.missions || []).length}, quiz ${Math.round((S.quiz[u.id] || 0) * 100)}%${unitDone(u) ? " ✔ " + u.badge.name : ""}`);
+  return `${APP.short.toUpperCase()} QUEST progress — ${S.name || "(no name)"}\nXP ${S.xp} · Rank ${rank()} · Button Hunt best ${S.hunt || 0}/${S.huntHard || 0}\n${lines.join("\n")}\n${new Date().toLocaleString()}`;
+}
+function viewProgress() {
+  return `<section class="page-head"><div class="eyebrow">You</div><h2>📈 My progress</h2></section>
+  <div class="card"><div class="row"><input id="name" type="text" placeholder="Your name" value="${esc(S.name)}"><button class="btn" data-act="save-name">Save name</button></div></div>
+  <div class="card"><h3>Badges</h3><div class="badges">${UNITS.map((u) => `<div class="badge ${unitDone(u) ? "got" : ""}"><div class="bi">${u.badge.icon}</div>${esc(u.badge.name)}</div>`).join("")}</div></div>
+  <div class="card"><h3>Send to your teacher</h3><pre class="static" id="report">${esc(reportText())}</pre><button class="btn primary" data-act="copy-report">Copy report</button> <button class="btn ghost sm" data-act="reset-all">Reset all progress</button></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section><div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2></section><div class="card prose">${APP.teacher}
+  <h3>Show all mission answers</h3><details><summary>Step-by-step answers for every mission</summary>${Object.entries(MISSIONS).map(([id, m]) => `<p><b>${esc(m.title)}</b></p><ol class="small">${m.steps.map((s) => `<li>${s.short || ""}: ${[].concat(s.expect).map((x) => esc(evLabel(x))).join(" or ")}</li>`).join("")}</ol>`).join("")}</details>
+  <h3>Change passcode</h3><p class="small">The passcode is stored as a scrambled code inside this file. To change it, make a new line and paste it into the file.</p><div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div><div id="pass-out"></div>
+  <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function nav() {
+  const h = location.hash.slice(1) || "home";
+  $("#nav").innerHTML = `<a href="#home" class="${h === "home" ? "on" : ""}">🏠 Home</a><div class="sec">Units</div>${UNITS.map((u) => `<a href="#unit/${u.id}" class="${h === "unit/" + u.id ? "on" : ""}">${u.icon} ${u.num}. ${esc(u.title)}${unitDone(u) ? '<span class="done">✔</span>' : ""}</a>`).join("")}<div class="sec">Practice</div><a href="#hunt" class="${h === "hunt" ? "on" : ""}">🎮 Button Hunt</a><a href="#buttons" class="${h === "buttons" ? "on" : ""}">🧾 Every button</a><div class="sec">More</div><a href="#progress" class="${h === "progress" ? "on" : ""}">📈 My progress</a><a href="#teacher" class="${h === "teacher" ? "on" : ""}">${TEACHER_OK ? "🍎" : "🔒"} Teacher guide</a>`;
+}
+function route() {
+  if (HUNT) { clearInterval(HUNT.timer); HUNT = null; }
+  SIM = null;
+  const h = location.hash.slice(1) || "home";
+  let html;
+  if (h.startsWith("unit/")) html = viewUnit(h.slice(5));
+  else html = ({ hunt: viewHuntPage, buttons: viewButtons, progress: viewProgress, teacher: viewTeacher }[h] || viewHome)();
+  $("#main").innerHTML = html; nav(); renderXP(); $("#nav").classList.remove("open"); window.scrollTo(0, 0);
+  const hosts = $$(".mission-host");
+  hosts.forEach((el, k) => { el.innerHTML = `<div class="card"><h4>🎯 ${esc(MISSIONS[el.dataset.mission].title)} ${S.missions[el.dataset.mission] ? '<span class="pill ok">✔ done</span>' : ""}</h4><p class="small muted">${MISSIONS[el.dataset.mission].brief || ""}</p><button class="btn primary" data-act="sim-start" data-m="${el.dataset.mission}">Start mission</button></div>`; });
+}
+
+// ---------- events ----------
+document.addEventListener("click", (e) => {
+  const mb = e.target.closest("[data-menu-btn]");
+  if (mb && SIM && SIM.host.contains(mb)) { e.stopPropagation(); openMenu(mb.dataset.menuBtn, mb); return; }
+  const evEl = e.target.closest("[data-ev]");
+  if (evEl && HUNT && $("#hunt-host") && $("#hunt-host").contains(evEl)) { huntClick(evEl.dataset.ev); return; }
+  if (evEl && SIM && SIM.host.contains(evEl) && evEl.dataset.ev === "dlg:menu" && SIM.st.dialog && SIM.st.dialog.menu) { e.stopPropagation(); openMenu(SIM.st.dialog.menu, evEl); return; }
+  if (evEl && SIM && SIM.host.contains(evEl)) { e.preventDefault(); if (SIM.st.menu && !evEl.dataset.ev.startsWith("menu:")) { SIM.st.menu = null; } fire(evEl.dataset.ev); return; }
+  if (SIM && SIM.st.menu && !e.target.closest(".cmenu")) { SIM.st.menu = null; drawSim(); }
+  const b = e.target.closest("[data-act]"); if (!b) return; const act = b.dataset.act;
+  if (act === "sim-start") { const host = b.closest(".mission-host"); startMission(b.dataset.m, host); host.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "sim-restart") startMission(SIM.mid, SIM.host);
+  else if (act === "sim-hint") { SIM.hint = true; SIM.fb = "💡 " + (stepOf().hint || expectHelp(stepOf().expect)); SIM.fbc = ""; drawSim(); }
+  else if (act === "hunt-start") startHunt(b.dataset.hard === "1", huntPool());
+  else if (act === "hunt-unit") { const u = UNITS.find((x) => x.id === b.dataset.u); location.hash = "#hunt"; setTimeout(() => startHunt(b.dataset.hard === "1", u.hunt), 50); }
+  else if (act === "qz") { const u = UNITS.find((x) => x.id === b.dataset.u), st = QZ[u.id]; st.picks[b.dataset.k] = +b.dataset.j;
+    if (Object.keys(st.picks).length === u.quiz.length) { const sc = Object.entries(st.picks).filter(([k, v]) => v === u.quiz[k].a).length / u.quiz.length; if (sc > (S.quiz[u.id] || 0)) { const gain = Math.round((sc - (S.quiz[u.id] || 0)) * u.quiz.length * 10); S.quiz[u.id] = sc; S.xp += gain; save(); if (gain) toast(`+${gain} XP`); } checkBadges(); nav(); }
+    $(`#quiz-${u.id}`).innerHTML = quizHTML(u); }
+  else if (act === "qz-reset") { delete QZ[b.dataset.u]; const u = UNITS.find((x) => x.id === b.dataset.u); $(`#quiz-${u.id}`).innerHTML = quizHTML(u); }
+  else if (act === "save-name") { S.name = $("#name").value.trim().slice(0, 40); save(); route(); toast("Saved."); }
+  else if (act === "copy-report") { try { navigator.clipboard.writeText(reportText()).then(() => toast("Copied. Paste it where your teacher asked.")); } catch (err) {} }
+  else if (act === "reset-all") { if (confirm("Erase all progress on this device?")) { S = load(); localStorage.removeItem(LS_KEY); S = load(); route(); } }
+  else if (act === "make-pass") { const p = $("#new-pass").value; if (!p.trim()) return; const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`; const out = $("#pass-out"); out.dataset.line = line;
+    out.innerHTML = `<p>Open <code>${esc(APP.file)}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="static">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`; }
+  else if (act === "copy-pass") { try { navigator.clipboard.writeText($("#pass-out").dataset.line).then(() => toast("Copied.")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+function openMenu(id, anchor) {
+  const g = $(".gfx", SIM.host) || SIM.host, r = anchor.getBoundingClientRect(), gr = (g.closest(".appwin") || g).getBoundingClientRect();
+  const gx = $(".gfx", SIM.host).getBoundingClientRect();
+  SIM.st.menu = { id, x: Math.max(4, Math.min(gx.width - 200, r.left - gx.left + 10)), y: Math.max(4, Math.min(gx.height - 120, r.top - gx.top + 10)) };
+  drawSim();
+}
+document.addEventListener("contextmenu", (e) => {
+  const el = e.target.closest("[data-menu]"); if (!el || !SIM || !SIM.host.contains(el)) return;
+  e.preventDefault(); openMenu(el.dataset.menu, el);
+});
+document.addEventListener("keydown", (e) => {
+  const inp = e.target.closest && e.target.closest("[data-in]");
+  if (inp && e.key === "Enter" && SIM) { e.preventDefault(); fire(`${inp.dataset.kind}:${inp.dataset.in}=${inp.value}`); }
+});
+document.addEventListener("change", (e) => {
+  const inp = e.target.closest && e.target.closest("[data-in]");
+  if (inp && SIM) fire(`${inp.dataset.kind}:${inp.dataset.in}=${inp.value}`);
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return; e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else $("#lock-msg").textContent = "That passcode isn't right.";
+});
+$("#menu-btn").addEventListener("click", () => $("#nav").classList.toggle("open"));
+window.addEventListener("hashchange", route);
+route();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD Gap Finder: Inventor (for the Autodesk® Certified User exam)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+.legal { max-width: 1180px; margin: 0 auto; padding: 14px 18px 28px; font-size: 11.5px; line-height: 1.5; color: #6b7280; text-align: center; border-top: 1px solid rgba(127,127,127,.25); }
+.legal:empty { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">CAD <span>Gap</span> Finder</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<footer class="legal"></footer>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  INVENTOR CAD GAP FINDER — settings for the shared engine
+// ============================================================
+const OWL_HERO = `<svg viewBox="0 0 300 300" class="lobster owl" aria-hidden="true"><defs>
+<linearGradient id="ow-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a4a"/><stop offset="1" stop-color="#5a4028"/></linearGradient>
+<linearGradient id="ow-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c3"/><stop offset="1" stop-color="#d9bf8f"/></linearGradient></defs>
+<g stroke="#2a1a0a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g class="arm arm-l"><path d="M86 150 Q40 150 24 110 Q50 116 60 104 Q62 126 92 128 Z" fill="url(#ow-b)"/><path d="M40 118 Q52 122 60 112" fill="none" stroke="#c9a876" stroke-width="3"/></g>
+<g class="arm arm-r"><path d="M214 150 Q260 150 276 110 Q250 116 240 104 Q238 126 208 128 Z" fill="url(#ow-b)"/><path d="M260 118 Q248 122 240 112" fill="none" stroke="#c9a876" stroke-width="3"/></g>
+<path d="M150 64 Q228 64 232 150 Q236 236 150 262 Q64 236 68 150 Q72 64 150 64 Z" fill="url(#ow-b)"/>
+<path d="M150 150 Q200 156 196 214 Q186 246 150 252 Q114 246 104 214 Q100 156 150 150 Z" fill="url(#ow-f)"/>
+<path d="M124 190 q8 6 16 0 M160 190 q8 6 16 0 M138 214 q8 6 16 0 M120 232 q8 6 16 0 M156 232 q8 6 16 0" fill="none" stroke="#b08a5a" stroke-width="3"/>
+<path d="M92 76 L80 44 L118 66 Z M208 76 L220 44 L182 66 Z" fill="url(#ow-b)"/>
+<circle cx="118" cy="118" r="30" fill="#fff"/><circle cx="182" cy="118" r="30" fill="#fff"/>
+<circle cx="120" cy="120" r="13" fill="#f4a020" stroke="none"/><circle cx="180" cy="120" r="13" fill="#f4a020" stroke="none"/>
+<circle cx="121" cy="121" r="7" fill="#111" stroke="none"/><circle cx="179" cy="121" r="7" fill="#111" stroke="none"/>
+<path d="M90 94 L144 104 M210 94 L156 104" fill="none" stroke="#1a0c04" stroke-width="6"/>
+<path d="M150 134 L140 150 L150 162 L160 150 Z" fill="#f4a020"/>
+<path d="M88 118 h-6 M218 118 h6" fill="none"/>
+<path d="M126 262 l-6 16 M140 264 l0 16 M174 262 l6 16 M160 264 l0 16" fill="none" stroke="#f4a020" stroke-width="6"/>
+<g transform="translate(200 196) rotate(-30)"><rect x="-6" y="-40" width="12" height="80" rx="2" fill="#f4c430"/><path d="M-6 40 L0 54 L6 40 Z" fill="#e8d0b0"/><rect x="-6" y="-40" width="12" height="10" fill="#e88"/></g></g></svg>`;
+const OWL_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#2a1a0a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path class="lg1" d="M70 86 l-4 8 M74 86 l0 9" fill="none" stroke="#f4a020" stroke-width="3"/><path class="lg2" d="M88 86 l4 8 M84 86 l0 9" fill="none" stroke="#f4a020" stroke-width="3"/>
+<g class="claw"><path d="M58 50 Q40 52 36 70 Q48 66 56 70 Z" fill="#6a4c30"/></g>
+<path d="M80 18 Q110 18 112 52 Q114 84 80 88 Q46 84 48 52 Q50 18 80 18 Z" fill="#8a6a4a"/>
+<path d="M80 52 Q98 54 96 74 Q92 84 80 86 Q68 84 64 74 Q62 54 80 52 Z" fill="#f0dcb6"/>
+<path d="M56 24 L52 10 L66 20 Z M104 24 L108 10 L94 20 Z" fill="#8a6a4a"/>
+<circle cx="70" cy="40" r="11" fill="#fff"/><circle cx="90" cy="40" r="11" fill="#fff"/>
+<circle cx="70" cy="41" r="5" fill="#f4a020" stroke="none"/><circle cx="90" cy="41" r="5" fill="#f4a020" stroke="none"/>
+<circle cx="70" cy="41" r="2.6" fill="#111" stroke="none"/><circle cx="90" cy="41" r="2.6" fill="#111" stroke="none"/>
+<path d="M80 46 L76 52 L80 56 L84 52 Z" fill="#f4a020"/></g></svg>`;
+const CFG = {
+  key: "cadg", code: "IV1", file: "cad-gapfinder.html",
+  domWord: "Domain", objWord: "exam objective", objWordCap: "Objective",
+  domLabel: (d) => `Domain ${d.n}`, domTag: (d) => `${d.k} objectives`,
+  examLine: "The Autodesk Certified User: Inventor exam is delivered by Certiport. You work inside the real Inventor software to answer tasks and questions. Preparation materials describe about 30 questions in 50 minutes with 70% needed to pass; check Certiport for the current version.",
+  allGreen: `<p>Practice the hands-on tasks in Inventor itself, then take a Certiport practice test (GMetrix) if your school has it. Redo the mastery check for any objective that slips.</p>`,
+  hero: OWL_HERO,
+  pet: { svg: OWL_PET, noun: "owl", emoji: "🦉", he: "she", He: "She", him: "her",
+    stages: [[1, "Legend"], [0.8, "Great Horned"], [0.55, "Hunter"], [0.35, "Fledgling"], [0.15, "Owlet"], [0.0001, "Hatchling"], [0, "Egg"]] },
+  winAll: ["CAD MAP: ALL GREEN", "Every one of the 30 objectives is mastered or known. Time for timed practice tests in Inventor."],
+  winDom: (d) => [`DOMAIN ${d.n} CONQUERED`, `${d.name} is all green.`],
+  winObj: "OBJECTIVE MASTERED",
+  css: `#pet .claw { transform-origin: 58px 52px; }
+.owl .arm-l { transform-origin: 90px 140px; } .owl .arm-r { transform-origin: 210px 140px; }
+.cele-lob:has(.owl) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(244,160,32,.45)); }`,
+  teacherIntro: "Find out exactly which Autodesk Inventor Certified User objectives each student is missing, then let them close those gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of the 30 objectives (60 total), done one domain at a time. Every student gets the same questions. An "I don't know" button keeps students from guessing past gaps.</li>
+      <li><b>Map:</b> each objective becomes <b>Gap</b>, <b>Shaky</b> or <b>Knows it</b>.</li>
+      <li><b>Study path:</b> gaps first, then shaky topics.</li>
+      <li><b>Lessons:</b> where each tool is in the ribbon, how its dialog works, flip cards, traps and a mastery check (80% turns the tile green).</li>
+      <li><b>The owl:</b> a pet in the corner grows as tiles turn green, with fireworks for each objective and domain.</li></ol>
+    <h3>Pair it with CAD Quest</h3><p>This guide finds the gaps and teaches the ideas. CAD Quest lets students practice clicking the actual Inventor buttons in order. The real exam is hands-on in Inventor, so finish with real modeling practice.</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>Objectives follow the published Autodesk Certified User: Inventor objective domains (User Interface and Navigation, Sketching, Part Modeling, Browser Editing, Assembly Modeling, Drawing). All questions are original, not real exam items.</li>
+      <li>Button locations follow recent Inventor releases; minor layout differences exist between versions.</li>
+      <li>Two questions per objective is a quick screen, not a score. Check Certiport for the current exam version.</li>
+      <li>Codes are a light check-sum, not real security.</li></ul>`,
+};
+
+// ============================================================
+//  INVENTOR ACU PRACTICE BANK — original questions written to the public
+//  Autodesk Certified User: Inventor objective domains. Not actual exam items.
+//  q(objective, question, [correct, wrong1, wrong2, wrong3], explanation)
+//  The first two questions of each objective are the check-up questions.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "i" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+
+// ---------------- 1.1 ----------------
+q("1.1", "You're looking straight at the Front face of a part. Which ViewCube action gives a view showing the front, top and right faces at once?",
+  ["Click the top-front-right corner", "Click the Top face", "Click the edge between Front and Top", "Click the curved rotate arrow"],
+  "Corners give a three-face isometric-style view. An edge shows only two faces.");
+q("1.1", "After orbiting around for a while, a student wants to return to the model's saved default orientation. What should she click?",
+  ["The Home icon on the ViewCube", "Zoom All on the navigation bar", "The Front face of the ViewCube", "Look At on the View tab"],
+  "Home returns to the saved home view. Zoom All only refits the model without changing orientation.");
+q("1.1", "While viewing the Top face straight on, which ViewCube control rotates the view 90° in the plane of the screen?",
+  ["The curved arrows near the cube", "The triangle arrows on each side", "The Home icon", "The drop-down menu arrow"],
+  "Curved arrows spin the view in-plane. Triangle arrows roll to the neighboring face.");
+q("1.1", "Which navigation tool fits the entire model in the graphics window without changing its orientation?",
+  ["Zoom All", "Orbit", "Pan", "Look At"],
+  "Zoom All fits everything on screen. Look At turns the view toward a selected face.");
+q("1.1", "A student clicks the edge between the Front and Right faces of the ViewCube. What view results?",
+  ["A view halfway between Front and Right", "The Right view, straight on", "An isometric view of three faces", "The Front view, rotated 90°"],
+  "An edge gives a view between its two faces.");
+
+// ---------------- 1.2 ----------------
+q("1.2", "A part was modeled lying on its side, so the ViewCube's Front shows its top. How do you make the current view become Front without changing the part?",
+  ["ViewCube menu → Set Current View as Front", "Rotate the part's base sketch 90°", "Click the Top face, then drag it down", "Edit the part's origin planes"],
+  "Set Current View as Front redefines the cube's orientation only.");
+q("1.2", "The ViewCube is too faint when the mouse isn't over it. Where do you change that?",
+  ["ViewCube menu → Options", "View tab → Visual Style menu", "Application Options → Colors tab", "Browser menu → Visibility"],
+  "ViewCube Options control size, inactive opacity and position.");
+q("1.2", "A teacher wants to hide the ViewCube completely for a screenshot. Where is that setting?",
+  ["View tab → Windows → User Interface", "Right-click ViewCube → Reset Front", "Tools tab → Customize", "Manage tab → Styles Editor"],
+  "The User Interface drop-down shows or hides the ViewCube, navigation bar and browser.");
+q("1.2", "Which ViewCube setting prevents the model from flipping upside down while orbiting?",
+  ["Keep scene upright", "Fit-to-view on change", "Use animated transitions", "Show compass"],
+  "Keep scene upright keeps the model from being turned upside down.");
+q("1.2", "After using Set Current View as Front, a student wants the default orientation back. Which command does this?",
+  ["Reset Front", "Go Home", "Zoom All", "Set Current View as Home"],
+  "Reset Front restores the default Front definition.");
+
+// ---------------- 1.3 ----------------
+q("1.3", "A student creates a gearbox made of 14 modeled parts positioned together. Which file type is the gearbox?",
+  [".iam", ".ipt", ".ipn", ".idw"],
+  "Assemblies are .iam files that link to the .ipt part files.");
+q("1.3", "A part measures 63.5 when the print says 2.5 in. What MOST likely happened?",
+  ["It was started from an mm template", "The sketch wasn't fully constrained", "The extrude was set to Symmetric", "The drawing scale was set to 1:2"],
+  "2.5 in = 63.5 mm. The template set mm units.");
+q("1.3", "Which file creates the exploded view with trail lines used for assembly instructions?",
+  [".ipn", ".iam", ".ipj", ".dwg"],
+  "Presentation files (.ipn) hold tweaks and exploded snapshots.");
+q("1.3", "Inventor can't find several parts when an assembly opens. Which file defines the folders Inventor searches?",
+  [".ipj", ".iam", ".ipt", ".idw"],
+  "The project file sets search paths for referenced files.");
+q("1.3", "A student copies only the .iam file to a flash drive and opens it at home. What happens?",
+  ["Parts are missing; the .iam only links to them", "Everything opens; parts are stored inside it", "It opens, but every part is suppressed", "Inventor rebuilds the parts from the drawing"],
+  "Assemblies store references to separate part files.");
+
+// ---------------- 2.1 ----------------
+q("2.1", "With the Dimension tool active, a student clicks a circle once and places the dimension. What does it measure by default?",
+  ["The diameter", "The radius", "The circumference", "The distance to the origin"],
+  "Clicking a circle gives a diameter; clicking an arc gives a radius.");
+q("2.1", "A dimension appears in parentheses, like (2.500). What does that mean?",
+  ["It's driven: it only reports the value", "It's waiting for a value to be typed", "It controls the sketch more strongly", "It's tied to a projected edge"],
+  "Driven (reference) dimensions show in parentheses and can't change geometry.");
+q("2.1", "How do you dimension the angle between two lines in a sketch?",
+  ["Start Dimension and click both lines", "Click each endpoint, then type the angle", "Use the Angle constraint from Constrain", "Select one line and type a degree sign"],
+  "Selecting two non-parallel lines gives an angular dimension.");
+q("2.1", "A slot's width should always be half its length (d0). What should you type for the width dimension?",
+  ["d0/2", "half d0", "=length/2", "0.5 × length"],
+  "Dimensions accept equations using parameter names.");
+q("2.1", "Adding a dimension makes Inventor warn that the sketch would be over-constrained. What will it offer?",
+  ["Place it as a driven dimension", "Delete the conflicting geometric constraints", "Convert the sketch to construction lines", "Fix every point in the sketch"],
+  "Inventor offers a driven dimension instead of over-constraining.");
+
+// ---------------- 2.2 ----------------
+q("2.2", "Four circles in a sketch must always stay the same size when one is changed. Which constraint does this with the fewest steps?",
+  ["Equal", "Concentric", "Fix", "Symmetric"],
+  "Equal makes selected circles share one size.");
+q("2.2", "A hole circle must stay centered on a rounded corner arc of the part. Which constraint applies?",
+  ["Concentric", "Coincident", "Tangent", "Collinear"],
+  "Concentric makes arcs and circles share a center.");
+q("2.2", "Which key shows all constraints in the active sketch at once?",
+  ["F8", "F9", "F6", "F5"],
+  "F8 shows all constraints; F9 hides them.");
+q("2.2", "A line must stay level no matter how the sketch changes. Which constraint should be used?",
+  ["Horizontal", "Parallel", "Fix", "Perpendicular"],
+  "Horizontal aligns a line with the sketch X axis. Parallel needs another line to reference.");
+q("2.2", "Two holes must stay mirrored about a vertical centerline. Which constraint applies?",
+  ["Symmetric", "Equal", "Collinear", "Concentric"],
+  "Symmetric mirrors geometry about a selected line.");
+
+// ---------------- 2.3 ----------------
+q("2.3", "A new sketch on a face needs a line that always matches an existing edge of the part, even if the part changes. What should you use?",
+  ["Project Geometry on that edge", "Draw a line over the edge and add Coincident", "Offset the edge in the sketch", "Copy and paste the edge"],
+  "Projected geometry stays associative to the source edge.");
+q("2.3", "A sketch plane cuts through the middle of a part, and you need the outline where it slices. Which command?",
+  ["Project Cut Edges", "Project Geometry", "Project Flat Pattern", "Slice Graphics"],
+  "Project Cut Edges projects the outline where the plane intersects the part.");
+q("2.3", "After a part's width is increased, a projected line in a later sketch also moves. Why?",
+  ["Projected geometry is linked to the original edge", "The sketch was fully constrained", "The sketch used a driven dimension", "Inventor rebuilds every sketch from scratch"],
+  "Projection is associative.");
+q("2.3", "Where is the Project Geometry command?",
+  ["Sketch tab → Create panel", "3D Model tab → Modify panel", "Assemble tab → Position panel", "View tab → Visibility panel"],
+  "Project Geometry lives in the Sketch tab's Create panel.");
+q("2.3", "Which geometry is usually projected automatically into a new sketch?",
+  ["The origin center point", "Every edge of the face", "All work planes", "The previous sketch"],
+  "The origin point is projected by default so you can constrain to it.");
+
+// ---------------- 2.4 ----------------
+q("2.4", "Which rectangle option draws a rectangle centered on a point you pick?",
+  ["Two Point Center", "Two Point", "Three Point", "Three Point Rectangle at angle"],
+  "Center options draw from the middle out.");
+q("2.4", "A sketch line overhangs past where it crosses another line. Which command removes the extra piece?",
+  ["Trim", "Extend", "Split", "Offset"],
+  "Trim removes a segment to the nearest intersection.");
+q("2.4", "Which sketch format makes a line dashed reference geometry that won't be used as part of a profile?",
+  ["Construction", "Centerline", "Driven Dimension", "Center Point"],
+  "Construction geometry is reference only.");
+q("2.4", "A hexagon must fit inside a 1 in circle with its corners touching the circle. Which polygon option?",
+  ["Inscribed", "Circumscribed", "Edge", "Center-to-flat"],
+  "Inscribed polygons have corners on the circle.");
+q("2.4", "Which command makes a copy of a closed profile 0.125 in away all around it?",
+  ["Offset", "Mirror", "Rectangular Pattern", "Copy"],
+  "Offset creates a parallel copy at a set distance.");
+
+// ---------------- 2.5 ----------------
+q("2.5", "A block's base sketch is 4 in wide and needs to become 5 in. What's the right way to change it?",
+  ["Browser → right-click the sketch → Edit Sketch, then change the dimension", "Right-click the extrude → Edit Feature, then change the distance", "Delete the extrude and draw it again", "Use Scale on the 3D Model tab"],
+  "Width comes from the sketch; edit the sketch dimension.");
+q("2.5", "An extrude should be 1.5 in deep instead of 1 in. What should you edit?",
+  ["The extrude feature", "The extrude's sketch", "The template", "The ViewCube Front"],
+  "Depth is a feature setting.");
+q("2.5", "Which tool lists every model dimension in one table so you can change them?",
+  ["Parameters (fx) on the Manage tab", "iProperties on the File menu", "Measure on the Inspect tab", "Project Geometry"],
+  "Parameters list d0, d1… and user parameters.");
+q("2.5", "After changing a sketch, a fillet later in the browser shows an error. Why?",
+  ["The edge it was placed on changed or disappeared", "Fillets must always be redone after any edit", "The sketch is now over-constrained", "The template units changed"],
+  "Later features depend on earlier geometry.");
+q("2.5", "Dragging the End of Part marker above the last three features does what?",
+  ["Rolls back the model without deleting them", "Deletes the three features permanently", "Suppresses the three features permanently", "Hides the three features' sketches"],
+  "The marker rolls back history so you can insert features earlier.");
+
+// ---------------- 3.1 ----------------
+q("3.1", "A sketch on the XY plane must make a 2 in thick plate centered on that plane. Which extrude settings?",
+  ["Distance 2 in, Symmetric direction", "Distance 1 in, Symmetric direction", "Distance 2 in, Default direction", "Distance 1 in, Flipped direction"],
+  "Symmetric splits the total distance: 1 in each side.");
+q("3.1", "You need a slot cut all the way through a part regardless of its thickness. Which extent?",
+  ["Through All with Cut", "Distance with Join", "To Next with Join", "Between with Intersect"],
+  "Through All cuts completely through and updates if thickness changes.");
+q("3.1", "Which operation keeps only the material where the new extrude and the existing solid overlap?",
+  ["Intersect", "Cut", "Join", "New Solid"],
+  "Intersect leaves only the shared volume.");
+q("3.1", "An extrude should stop at the first face it meets, even if the part changes later. Which extent fits?",
+  ["To Next", "Distance", "Through All", "Symmetric"],
+  "To Next ends at the next face in the extrude direction.");
+q("3.1", "A sketch has a rectangle with a circle inside it. You want a block with a hole. What should you select as the profile?",
+  ["The area between rectangle and circle", "Only the area inside the circle", "Both the rectangle and circle areas", "The four rectangle lines only"],
+  "Pick the area inside the rectangle but outside the circle.");
+
+// ---------------- 3.2 ----------------
+q("3.2", "Six bolt holes must be evenly spaced around a flange. Which command and settings?",
+  ["Circular Pattern, count 6, angle 360°", "Rectangular Pattern, count 6", "Circular Pattern, count 5, angle 360°", "Mirror, across the center plane"],
+  "Count includes the original: 6 holes over 360°.");
+q("3.2", "Which item can serve as the axis for a circular pattern?",
+  ["A cylindrical face", "A flat end face", "A sketch center point", "An origin plane"],
+  "Cylindrical faces, straight edges or work axes define the rotation axis.");
+q("3.2", "Holes are needed in 3 rows and 4 columns, 1 in apart. Which settings?",
+  ["Rectangular: 4 × 3, spacing 1 in", "Circular: count 12, angle 360°", "Rectangular: 12 in one direction, 1 in", "Rectangular: 3 × 4, spacing 0.5 in"],
+  "Use two directions with their counts.");
+q("3.2", "A design must be identical on both sides of the YZ plane. Which tool copies the features?",
+  ["Mirror", "Circular Pattern", "Sketch Driven Pattern", "Copy Object"],
+  "Mirror reflects features across a plane.");
+q("3.2", "One hole in a 10-hole pattern must be skipped for a cable. What's the best approach?",
+  ["Suppress that one occurrence", "Delete the pattern and redraw it", "Change the count to 9", "Hide the hole with Visibility"],
+  "Individual occurrences can be suppressed.");
+
+// ---------------- 3.3 ----------------
+q("3.3", "A solid block must become an open-top box with 0.1 in walls and the same outside size. Which Shell settings?",
+  ["Remove the top face, thickness 0.1, Inside", "Remove the top face, thickness 0.1, Outside", "No faces removed, thickness 0.1, Inside", "Remove the bottom face, thickness 0.2, Both"],
+  "Inside keeps the outer dimensions.");
+q("3.3", "Shell is applied without selecting any faces to remove. What results?",
+  ["A closed, hollow solid", "An error, and no shell", "An open box with no top", "A solid block with no change"],
+  "Without removed faces the inside is sealed.");
+q("3.3", "The inside corners of a shelled box should be rounded. What order works BEST?",
+  ["Fillet the outside edges first, then shell", "Shell first, then fillet the outside edges", "Shell, then sketch arcs inside", "Fillet after shelling with zero radius"],
+  "Shelling after filleting carries the rounds inside.");
+q("3.3", "Which option lets the bottom wall of a shelled part be 0.25 in while the others stay 0.1 in?",
+  ["Unique face thickness", "Remove Faces", "Shell direction Both", "Automatic face chain"],
+  "Unique face thickness overrides chosen faces.");
+q("3.3", "Where is the Shell command?",
+  ["3D Model tab → Modify panel", "Sketch tab → Create panel", "3D Model tab → Create panel", "Annotate tab → Feature Notes"],
+  "Shell is in Modify with Fillet, Chamfer and Hole.");
+
+// ---------------- 3.4 ----------------
+q("3.4", "A chamfer must be 0.125 in on one face and 0.25 in on the other. Which option?",
+  ["Two Distances", "Distance", "Distance and Angle", "Fillet with setback"],
+  "Unequal legs need Two Distances.");
+q("3.4", "Which fillet option rounds across three faces, like the end of a rib, with no radius to type?",
+  ["Full Round", "Face fillet", "Variable", "Setback"],
+  "Full Round fits a radius tangent to three faces.");
+q("3.4", "Twelve edges need the same 0.1 in radius. What's the cleanest approach?",
+  ["Select all twelve in one fillet feature", "Make twelve separate fillet features", "Sketch arcs on each edge", "Use a chamfer and a fillet together"],
+  "One feature with many edges keeps the browser simple.");
+q("3.4", "A Distance chamfer of 0.1 in is applied to a square edge. What angle results?",
+  ["45°", "30°", "60°", "90°"],
+  "Equal distances on both faces make a 45° bevel.");
+q("3.4", "Which statement about fillet and chamfer features is true?",
+  ["They go on existing edges, no sketch", "They need a closed sketch profile first", "They only work inside assemblies", "They must be added before any extrude"],
+  "They're placed features.");
+
+// ---------------- 3.5 ----------------
+q("3.5", "A socket head cap screw must sit below the surface. Which hole seat type?",
+  ["Counterbore", "Countersink", "Spotface", "Drilled"],
+  "Counterbores make a flat-bottom step for cylindrical heads.");
+q("3.5", "A flat-head screw needs to sit flush with the surface. Which seat type?",
+  ["Countersink", "Counterbore", "Spotface", "Simple"],
+  "Countersinks make a cone for angled screw heads.");
+q("3.5", "A 1/4-20 threaded hole is needed in a block. Which Hole type?",
+  ["Tapped hole", "Clearance hole", "Simple hole", "Taper tapped hole"],
+  "Tapped holes add threads to the hole.");
+q("3.5", "Which Hole placement uses existing center points from a sketch?",
+  ["From sketch", "Linear (two edges)", "Concentric", "On point"],
+  "Holes from a sketch use its center points.");
+q("3.5", "A blind drilled hole's bottom should match a standard drill. Which setting controls that?",
+  ["Drill point angle (118°)", "Seat type", "Thread class", "Termination: Through All"],
+  "The drill point angle shapes the bottom of blind holes.");
+
+// ---------------- 3.6 ----------------
+q("3.6", "A shaft with several diameters is BEST modeled with which method?",
+  ["Half profile beside a centerline, then Revolve", "Extrude a circle, then extrude more circles", "Loft between two sketched circles", "Sweep a circle along a straight path"],
+  "Revolve makes stepped round parts from one profile.");
+q("3.6", "Why sketch the axis as a centerline when preparing a revolve?",
+  ["It gives diameter dimensions and is the axis", "It turns the profile into construction lines", "It fully constrains the sketch automatically", "It sets the revolve angle to 360°"],
+  "Dimensioning from a centerline shows diameters.");
+q("3.6", "A revolve fails with an error. The profile crosses the axis line. What's wrong?",
+  ["A revolve profile can't cross its axis", "The angle must be under 180°", "Revolves need open profiles", "The sketch must be on the XZ plane"],
+  "Crossing the axis creates self-intersecting geometry.");
+q("3.6", "A pulley groove must be removed from a round part. Which revolve operation?",
+  ["Cut", "Join", "Intersect", "New Solid"],
+  "Revolve with Cut removes material.");
+q("3.6", "Which revolve extent makes half of a round part (like a split housing)?",
+  ["Angle, 180°", "Full", "To Next", "Symmetric distance"],
+  "Angle extent sets a partial revolve.");
+
+// ---------------- 3.7 ----------------
+q("3.7", "A modeled 0.5 in diameter shaft end needs 1/2-13 UNC threads for 1 in of its length. Which command?",
+  ["Thread, with a 1 in length", "Hole, tapped, 1 in deep", "Coil along the shaft", "Emboss text"],
+  "Thread applies threads to an existing cylindrical face.");
+q("3.7", "After adding a thread feature, the part's mass doesn't change. Why?",
+  ["Threads are cosmetic, not modeled geometry", "Threads only change mass after saving", "The material isn't set", "Threads add and remove equal volume"],
+  "Thread features are displayed, not cut.");
+q("3.7", "In 1/2-13 UNC, what does the 13 mean?",
+  ["13 threads per inch", "13 mm pitch", "Class 13 fit", "13 degree thread angle"],
+  "Unified thread designations list threads per inch.");
+q("3.7", "What must exist before using the Thread command?",
+  ["A cylindrical face", "A closed sketch profile", "A work axis", "A sketch center point"],
+  "Thread needs a round face.");
+q("3.7", "A clamp screw must tighten counterclockwise. Which thread setting?",
+  ["Left hand", "Right hand", "Class 2B", "Full length"],
+  "Left-hand threads tighten counterclockwise.");
+
+// ---------------- 4.1 ----------------
+q("4.1", "A student suppresses an extrude that has a fillet on one of its edges. What happens to the fillet?",
+  ["It's suppressed too, as a dependent", "It stays visible, floating in space", "It's deleted permanently", "It moves to the next available edge"],
+  "Dependent (child) features are suppressed with their parent.");
+q("4.1", "A task asks for the part's volume without the chamfers. What's the fastest correct approach?",
+  ["Suppress the chamfer features, then check iProperties", "Hide the chamfers with Visibility, then measure", "Delete the chamfers and measure", "Set the chamfer distance to 0"],
+  "Suppressing removes them from the geometry; visibility doesn't.");
+q("4.1", "How does a suppressed feature look in the browser?",
+  ["Grayed out", "Bold with a pushpin", "Red with an error symbol", "Hidden from the list"],
+  "Suppressed features show gray.");
+q("4.1", "Which command brings a suppressed feature back with its original settings?",
+  ["Unsuppress Features", "Visibility", "Edit Feature", "Rebuild All"],
+  "Unsuppress restores it.");
+q("4.1", "Where do you suppress a feature?",
+  ["Browser right-click → Suppress Features", "3D Model tab → Modify → Suppress", "View tab → Object Visibility", "Manage tab → Parameters"],
+  "Suppress is in the feature's right-click menu.");
+
+// ---------------- 4.2 ----------------
+q("4.2", "A sketch used by an extrude has disappeared from view. How do you show it again?",
+  ["Browser right-click → Visibility", "Unsuppress the extrude feature", "Edit the extrude feature", "Project the sketch into a new one"],
+  "Consumed sketches are hidden automatically; Visibility shows them.");
+q("4.2", "Which change affects the part's mass?",
+  ["Suppressing a feature", "Hiding a sketch", "Hiding a work plane", "Turning off origin planes"],
+  "Visibility only changes the display.");
+q("4.2", "All the work planes in a part are cluttering the screen. What's the fastest way to hide them all?",
+  ["View tab → Object Visibility", "Right-click each plane → Visibility", "Suppress each work plane", "Delete the work planes"],
+  "Object Visibility controls whole categories.");
+q("4.2", "In an assembly, a cover hides the parts inside. How can you see inside without changing the design?",
+  ["Turn off the cover's Visibility", "Suppress the cover", "Delete the cover", "Unground the cover"],
+  "Visibility hides it on screen only.");
+q("4.2", "A hidden component in an assembly:",
+  ["Still appears in the parts list", "Is removed from the BOM", "Loses all its constraints", "Is unloaded from memory"],
+  "Hidden components are still part of the assembly.");
+
+// ---------------- 5.1 ----------------
+q("5.1", "A bolt must go into a hole with its head seated on the top face in one step. Which constraint?",
+  ["Insert", "Mate (axis to axis)", "Flush", "Tangent"],
+  "Insert aligns the axes and seats the edges together.");
+q("5.1", "Two parts' top faces must be level and facing the same direction. Which constraint solution?",
+  ["Flush", "Mate", "Angle", "Insert"],
+  "Flush aligns faces pointing the same way.");
+q("5.1", "A lid must open exactly 75° from a box, always measured in the same direction. Which constraint?",
+  ["Angle, directed", "Angle, undirected", "Mate with offset", "Tangent"],
+  "Directed angle always measures in one rotation direction.");
+q("5.1", "A roller must stay touching a curved cam surface. Which constraint?",
+  ["Tangent", "Mate", "Insert", "Flush"],
+  "Tangent keeps a curved face in contact.");
+q("5.1", "Where is the Constrain command in an assembly?",
+  ["Assemble tab → Relationships", "3D Model tab → Modify", "Sketch tab → Constrain", "Inspect tab → Measure"],
+  "Assembly constraints are on the Assemble tab.");
+
+// ---------------- 5.2 ----------------
+q("5.2", "A student places a base plate as the first component. How should it be placed so it can't move?",
+  ["Right-click → Place Grounded at Origin", "Place it, then apply a Flush constraint", "Place it and suppress it", "Place it and hide it"],
+  "Place Grounded at Origin places and locks it.");
+q("5.2", "Which icon in the browser shows a component is grounded?",
+  ["A pushpin", "A padlock with a key", "A red X", "A green check"],
+  "Grounded components show a pushpin.");
+q("5.2", "A crank arm won't rotate even though constraints allow it. What's the likely cause?",
+  ["The crank arm itself is grounded", "The base plate is grounded", "The constraints have offsets", "The arm's sketch is hidden"],
+  "A grounded moving part is locked.");
+q("5.2", "How many degrees of freedom does a grounded component have?",
+  ["0", "3", "6", "1"],
+  "Grounded means fully fixed.");
+q("5.2", "How do you unground a component?",
+  ["Browser right-click → uncheck Grounded", "Delete all of its constraints", "Suppress the component", "Change its iProperties"],
+  "Grounded is a toggle in the right-click menu.");
+
+// ---------------- 5.3 ----------------
+q("5.3", "Two plates must be mated with a 0.25 in gap. What do you set?",
+  ["Mate with Offset 0.25", "Flush with Offset 0.25", "Insert with Offset 0.25", "Tangent with Offset 0.25"],
+  "Faces facing each other with a gap: Mate + offset.");
+q("5.3", "After entering an offset, the part moves into the other part instead of away. What's the fix?",
+  ["Make the offset negative (or positive)", "Delete the part and place it again", "Ground the moving part", "Change Mate to Insert"],
+  "The sign controls direction.");
+q("5.3", "How do you change an existing constraint's offset later?",
+  ["Edit the constraint in the browser", "Drag the part to the new position", "Edit the part's base sketch", "Use Free Move on the part"],
+  "Edit the constraint directly.");
+q("5.3", "Which value would you type in an Angle constraint to tilt a part 30°?",
+  ["30 in the Angle box", "30 in the Offset box", "0.30 in the Offset box", "-30 in the Mate box"],
+  "Angle constraints use the Angle field.");
+q("5.3", "Why use a parameter (like gap = 0.25) for a constraint offset?",
+  ["So the gap can be changed in one place", "So the constraint can't be edited", "So the part becomes grounded", "So the gap shows in the drawing title block"],
+  "Parameters make values easy to change.");
+
+// ---------------- 5.4 ----------------
+q("5.4", "How many degrees of freedom does a component have before any constraints are applied (not grounded)?",
+  ["6", "3", "4", "12"],
+  "3 translations + 3 rotations.");
+q("5.4", "A pin is constrained into a hole with Insert. Which freedom remains?",
+  ["Rotation around its axis", "Sliding along its axis", "None", "Sliding sideways"],
+  "Insert removes 5, leaving spin.");
+q("5.4", "Where do you turn on the Degrees of Freedom display in an assembly?",
+  ["View tab → Degrees of Freedom", "Assemble tab → Constrain", "Inspect tab → Analyze", "Tools tab → Application Options"],
+  "It's a View tab visibility option.");
+q("5.4", "A shaft is mated axis-to-axis with a bore. Which freedoms remain?",
+  ["Slide along and spin around the axis", "Only spin around the axis", "None; it's fully constrained", "Slide sideways in any direction"],
+  "An axis mate removes 4.");
+q("5.4", "Which tool lets you drag a part to test the motion allowed by its constraints?",
+  ["Free Move", "Ground", "Project Geometry", "Suppress"],
+  "Dragging shows remaining motion.");
+
+// ---------------- 5.5 ----------------
+q("5.5", "Which file do you create to show an assembly exploded with trail lines?",
+  ["A presentation (.ipn)", "A drawing (.idw)", "A project (.ipj)", "An assembly (.iam)"],
+  "Presentations hold tweaks and trails.");
+q("5.5", "In a presentation, which command moves a component to explode it?",
+  ["Tweak Components", "Free Move", "Constrain", "Pattern Component"],
+  "Tweaks move parts in the presentation only.");
+q("5.5", "What is a snapshot view in a presentation?",
+  ["A saved exploded state for drawings", "A screenshot saved as an image", "A separate drawing sheet", "A grounded component position"],
+  "Snapshot views capture tweaked states.");
+q("5.5", "Tweaking a bolt in a presentation does what to the original assembly?",
+  ["Nothing; the assembly is unchanged", "Moves the bolt in the assembly too", "Deletes the bolt's constraints", "Suppresses the bolt"],
+  "Presentations don't change the assembly.");
+q("5.5", "Which presentation feature turns tweaks into an animation?",
+  ["Storyboard", "Snapshot view", "Trail", "Parts list"],
+  "The storyboard timeline animates tweaks.");
+
+// ---------------- 6.1 ----------------
+q("6.1", "A drawing must change from size B to size C. Where do you do this?",
+  ["Browser → right-click the sheet → Edit Sheet", "Annotate tab → Format", "Place Views → Base → Scale", "Tools tab → Document Settings → Units"],
+  "Edit Sheet changes size and orientation.");
+q("6.1", "Where are title blocks stored in a drawing?",
+  ["Drawing Resources in the browser", "The part's iProperties", "The Annotate tab's Format panel", "The project file"],
+  "Drawing Resources holds title blocks and borders.");
+q("6.1", "The title block shows the wrong part number. Where should it be corrected?",
+  ["The part's iProperties", "The sheet's Edit Sheet dialog", "The border definition", "The drawing view label"],
+  "Title block fields read iProperties.");
+q("6.1", "A new title block must replace the current one. What should you do first?",
+  ["Delete the current title block", "Change the sheet size", "Suppress the drawing views", "Add a new sheet"],
+  "A sheet has one title block.");
+q("6.1", "Which is a valid ANSI drawing sheet size?",
+  ["C (17 × 22 in)", "A4 (8.3 × 11.7 in)", "Letter-plus", "B5"],
+  "ANSI sizes are A, B, C, D, E; A4 is ISO.");
+
+// ---------------- 6.2 ----------------
+q("6.2", "Which command places the first view of a model in a drawing?",
+  ["Base", "Projected", "Detail", "Section"],
+  "The base view starts a drawing.");
+q("6.2", "In the Base View dialog, where do you choose the part to show?",
+  ["The File field", "The Scale box", "The Style buttons", "The Label box"],
+  "File selects the source model.");
+q("6.2", "A base view should be half size. What scale do you set?",
+  ["1:2", "2:1", "1:1", "0.2"],
+  "1:2 is half size.");
+q("6.2", "After placing the base view, a student keeps moving the mouse up and clicks. What happens?",
+  ["A projected top view is placed", "A second base view is placed", "A detail view is created", "Nothing until you restart"],
+  "Base continues into projected views.");
+q("6.2", "Which style setting shows edges hidden behind surfaces as dashed lines?",
+  ["Hidden Line", "Shaded", "Hidden Line Removed", "Wireframe off"],
+  "Hidden Line style shows dashed hidden edges.");
+
+// ---------------- 6.3 ----------------
+q("6.3", "An enlarged view of a small groove is needed. Which command?",
+  ["Detail", "Section", "Auxiliary", "Break"],
+  "Detail views enlarge an area.");
+q("6.3", "The inside of a hollow part must be shown cut in half with hatching. Which command?",
+  ["Section", "Detail", "Projected", "Break Out"],
+  "Section views cut along a line and hatch the cut.");
+q("6.3", "A face is angled at 30°, so it looks distorted in the top view. Which view shows its true size?",
+  ["Auxiliary", "Projected", "Detail", "Base"],
+  "Auxiliary views project perpendicular to a slanted face.");
+q("6.3", "A projected view placed diagonally from the base view becomes what?",
+  ["An isometric view", "A detail view", "A section view", "A second base view"],
+  "Diagonal projection gives an isometric.");
+q("6.3", "Which view type requires drawing a cut line on the parent view first?",
+  ["Section", "Projected", "Base", "Auxiliary"],
+  "You sketch the section line on the parent.");
+
+// ---------------- 6.4 ----------------
+q("6.4", "Which annotation adds a callout such as ⌀.250 THRU or 1/4-20 UNC to a hole?",
+  ["Hole and Thread note", "Leader Text", "Center Mark", "Ordinate Dimension"],
+  "Feature Notes → Hole and Thread reads the hole feature.");
+q("6.4", "How do you bring the model's own sketch dimensions into a drawing view?",
+  ["Right-click the view → Retrieve Dimensions", "Annotate → Dimension, then type values", "Place Views → Projected", "Copy them from the part"],
+  "Retrieve Dimensions imports model dimensions.");
+q("6.4", "Several features must all be dimensioned from the left edge. Which tool is best?",
+  ["Baseline", "Chain", "Leader Text", "Center Mark"],
+  "Baseline dimensions share one starting edge.");
+q("6.4", "Which symbol marks the center of a circular hole in a view?",
+  ["Center Mark", "Datum Identifier", "Surface Texture", "Balloon"],
+  "Center marks show hole centers.");
+q("6.4", "Which tool adds a note with an arrow pointing to a feature?",
+  ["Leader Text", "Text", "General Dimension", "Revision Table"],
+  "Leader Text has an arrow; Text doesn't.");
+
+// ---------------- 6.5 ----------------
+q("6.5", "A drawing needs a second page for a detail. Which command?",
+  ["New Sheet", "Edit Sheet", "Base View", "Insert Title Block"],
+  "New Sheet adds a page.");
+q("6.5", "How do you make Sheet:2 the active sheet?",
+  ["Double-click it in the browser", "Right-click → Suppress", "Click Edit Sheet on Sheet:1", "Use the ViewCube"],
+  "Double-clicking activates a sheet.");
+q("6.5", "Sheet 2 must be size D while Sheet 1 stays size B. Is that possible?",
+  ["Yes, edit each sheet's size separately", "No, all sheets must match", "Only if they use different templates", "Only in .dwg files"],
+  "Each sheet has its own size.");
+q("6.5", "Where is New Sheet found besides the browser right-click menu?",
+  ["Place Views tab → Sheets", "Annotate tab → Table", "View tab → Windows", "Manage tab → Styles"],
+  "The Sheets panel on Place Views.");
+q("6.5", "How can a view be moved from Sheet:1 to Sheet:2?",
+  ["Drag it to Sheet:2 in the browser", "Cut and paste the title block", "Change the view's scale", "Re-place it as a projected view"],
+  "Views can be dragged between sheets in the browser.");
+
+// ---------------- 6.6 ----------------
+q("6.6", "A drawing must show an assembly exploded for instructions. Which file should the base view use?",
+  ["The presentation (.ipn)", "The assembly (.iam)", "One of the parts (.ipt)", "The project file (.ipj)"],
+  "Exploded states come from the presentation.");
+q("6.6", "Which option in the Base View dialog chooses which saved exploded state to show?",
+  ["Snapshot view", "Positional representation", "Style", "Scale"],
+  "Pick the snapshot from the presentation.");
+q("6.6", "Which drawing views can have balloons and a parts list?",
+  ["Assembly or presentation views", "Views of a single part", "Only detail views", "Only section views"],
+  "BOM tools need assembly-based views.");
+q("6.6", "An assembly drawing should show a mechanism in its open position. Which representation helps?",
+  ["Positional representation", "Level of detail representation", "View style override", "Sheet format"],
+  "Positional representations save positions.");
+q("6.6", "A base view of an assembly is placed. What file type is the source?",
+  [".iam", ".ipt", ".ipj", ".dwg"],
+  "Assembly files are .iam.");
+
+// ---------------- 6.7 ----------------
+q("6.7", "Which command places balloons on many components at once?",
+  ["Auto Balloon", "Balloon", "Leader Text", "Parts List"],
+  "Auto Balloon labels many components in one step.");
+q("6.7", "A balloon's number comes from where?",
+  ["The item number in the BOM / parts list", "The order in which you click parts", "The part file name", "The sheet number"],
+  "Balloons show BOM item numbers.");
+q("6.7", "After renumbering items in the parts list, what happens to the balloons?",
+  ["They update to the new numbers", "They keep the old numbers", "They are deleted", "They turn into leaders"],
+  "Balloons are linked to the BOM.");
+q("6.7", "Where are Balloon and Auto Balloon found?",
+  ["Annotate tab → Table panel", "Place Views tab → Create", "Assemble tab → Component", "Tools tab → Options"],
+  "They're in the Table panel with Parts List.");
+q("6.7", "Which should be selected when placing a single balloon?",
+  ["An edge of the component", "The sheet border", "The title block", "A dimension line"],
+  "Click the component, then place the balloon.");
+
+// ---------------- 6.8 ----------------
+q("6.8", "Which command adds a table listing each component, quantity and part number?",
+  ["Parts List", "Revision Table", "Hole Table", "General Table"],
+  "Parts List shows BOM data.");
+q("6.8", "A Description column is missing from the parts list. How do you add it?",
+  ["Parts list editor → Column Chooser", "Edit Sheet dialog", "Retrieve Dimensions", "Annotate → Text"],
+  "Column Chooser adds columns.");
+q("6.8", "A subassembly should show as one row, not every part inside it. Which setting?",
+  ["Structured", "Parts Only", "Merge rows", "Hide subassembly"],
+  "Structured lists subassemblies as single items.");
+q("6.8", "A part's description is wrong in the parts list. Where is the best place to fix it?",
+  ["The part's iProperties", "The balloon", "The title block", "The sheet's Edit Sheet dialog"],
+  "Parts list data comes from iProperties.");
+q("6.8", "Item numbers in the parts list are out of order. How can they be fixed?",
+  ["Renumber or Sort in the editor", "Move the balloons around", "Edit the title block", "Change the sheet size"],
+  "The editor sorts and renumbers.");
+
+// ============================================================
+//  INVENTOR ACU — domains, objectives, tips, games
+// ============================================================
+const DOMAINS = [
+  { n: 1, name: "User Interface and Navigation", k: 3 },
+  { n: 2, name: "Sketching", k: 5 },
+  { n: 3, name: "Part Modeling", k: 7 },
+  { n: 4, name: "Browser Editing", k: 2 },
+  { n: 5, name: "Assembly Modeling", k: 5 },
+  { n: 6, name: "Drawing", k: 8 },
+];
+DOMAINS.forEach((d) => { d.w = d.k; });
+const OBJ = {
+  "1.1": "Change the view with the ViewCube", "1.2": "ViewCube settings", "1.3": "File types and templates",
+  "2.1": "Dimension a sketch", "2.2": "Geometric constraints", "2.3": "Project geometry", "2.4": "Create and modify sketch shapes", "2.5": "Modify a model by editing its sketch",
+  "3.1": "Extrude", "3.2": "Patterns", "3.3": "Shell", "3.4": "Fillets and chamfers", "3.5": "Holes", "3.6": "Revolve", "3.7": "Threads",
+  "4.1": "Suppress and unsuppress features", "4.2": "Visibility of features and sketches",
+  "5.1": "Assembly constraints", "5.2": "Ground the base component", "5.3": "Constraint offsets", "5.4": "Degrees of freedom", "5.5": "Presentations",
+  "6.1": "Sheet size and title block", "6.2": "Place a base (front) view", "6.3": "Views from existing views", "6.4": "Dimensions and annotations", "6.5": "Add sheets", "6.6": "Assembly and presentation views", "6.7": "Balloons", "6.8": "Parts lists",
+};
+const TIPS = [
+  ["It's hands-on", "The real exam runs inside Inventor. Many questions give you a file and ask you to build or change something, then type a value Inventor reports (like a mass, volume or distance). Practice doing, not just reading."],
+  ["Know where every button lives", "Most mistakes come from hunting for a tool. Know which tab and panel holds each command: Sketch tab for sketch tools, 3D Model tab for features, Assemble tab for constraints, Place Views and Annotate tabs in drawings. CAD Quest drills exactly this."],
+  ["Check units and templates", "If a value comes out 25.4 times too big or small, you used a millimeter template for an inch part (or the reverse). Read which template the task asks for."],
+  ["Fully constrain sketches", "A fully constrained sketch turns a different color and shows \"Fully Constrained\" in the status bar. Unconstrained sketches can shift and change your answer."],
+  ["Use the browser", "The model browser shows every feature in order. Expand features, edit sketches, suppress or hide from there. It's faster than hunting in the graphics window."],
+  ["Watch the clock", "Hands-on tasks take time. If one is fighting you, mark it and move on; come back if there's time."],
+];
+const SORT = {
+  files: { title: "Match the file extension", choices: [".ipt", ".iam", ".idw / .dwg", ".ipn", ".ipj"],
+    items: [["A single part model", 0], ["An assembly of parts", 1], ["A 2D drawing with views and dimensions", 2], ["An exploded presentation or animation", 3], ["The project file that sets search paths", 4], ["A bracket you modeled with extrudes", 0], ["A gearbox with 12 components", 1]] },
+  constraints: { title: "Which constraint?", choices: ["Mate", "Flush", "Insert", "Angle", "Tangent"],
+    items: [["Two faces pressed together, facing each other", 0], ["Two faces side by side, pointing the same way and level", 1], ["A bolt goes into a hole: axes aligned and the head on the face", 2], ["A lid opens 30° from the box", 3], ["A cylinder rolls along a flat face", 4], ["Axis of a pin lined up with the axis of a hole (with a face too)", 2]] },
+  sketch: { title: "Which sketch constraint?", choices: ["Coincident", "Concentric", "Horizontal", "Perpendicular", "Equal", "Tangent"],
+    items: [["Two circles share the same center", 1], ["A line's endpoint sits on another line", 0], ["A line must be level with the X axis", 2], ["Two lines meet at 90°", 3], ["Four holes must all be the same size", 4], ["A line touches an arc without crossing it", 5]] },
+  views: { title: "Which drawing view?", choices: ["Base view", "Projected view", "Section view", "Detail view", "Auxiliary view"],
+    items: [["The first view placed from the model", 0], ["Top and side views lined up with the first view", 1], ["Shows the inside of a part cut along a line", 2], ["An enlarged circle around small features", 3], ["Shows the true size of a slanted face", 4]] },
+};
+
+// ============================================================
+//  INVENTOR LESSONS — domains 1, 2 and 3
+// ============================================================
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+const WHERE = (path) => `<p class="small"><b>Where:</b> ${path}</p>`;
+
+L("1.1", {
+  big: "The ViewCube in the upper-right corner of the graphics window rotates the model. Click a face, edge or corner to snap to that view, drag it to orbit, and click the house icon to go to the Home view.",
+  body: `<ul><li><b>Face</b> (Front, Top, Right…): a straight-on orthographic view of that side.</li><li><b>Edge</b>: a view halfway between two faces.</li><li><b>Corner</b>: an isometric-style view showing three faces.</li><li><b>Home</b> (house icon): returns to the saved home view. Right-click the ViewCube → <b>Set Current View as Home</b> to change it.</li><li>When looking straight at a face, the small curved arrows rotate the view 90° in the screen plane, and the triangle arrows roll to the neighboring face.</li><li>Drag the cube to orbit freely. The navigation bar also has <b>Orbit</b>, <b>Pan</b>, <b>Zoom</b> and <b>Zoom All</b>; the mouse wheel zooms and holding the wheel pans.</li></ul>${WHERE("upper-right of the graphics window; navigation bar on the right edge")}`,
+  terms: [["ViewCube face", "Straight-on view"], ["ViewCube corner", "Three-face isometric view"], ["Home icon", "Return to home view"], ["Set Current View as Home", "Right-click ViewCube"], ["Orbit", "Rotate freely"], ["Pan", "Slide the view (hold the wheel)"], ["Zoom All", "Fit the whole model (Home key)"], ["F6", "Go to the Home view"]],
+  traps: ["Clicking a corner gives an isometric-style view, not the front view.", "Changing the view never changes the model geometry.", "To make a new Home view, right-click the ViewCube."],
+});
+L("1.2", {
+  big: "ViewCube settings live in its right-click menu (Options). You can change its size, opacity, location, when it shows, whether it keeps the scene upright, and what Front means.",
+  body: `<ul><li>Right-click the ViewCube → <b>Options…</b> opens ViewCube settings: display (size, inactive opacity, on-screen position), behavior when clicked (fit to view, transitions, keep scene upright), and orientation.</li><li><b>Set Current View as Front</b> redefines which side is Front (and changes the face labels to match).</li><li><b>Reset Front</b> puts Front back to default.</li><li>You can show or hide the ViewCube from <b>View tab → Windows → User Interface</b>.</li><li>Choose <b>Orthographic</b> or <b>Perspective</b> projection from the same menu or the View tab.</li></ul>${WHERE("right-click the ViewCube; View tab → User Interface")}`,
+  terms: [["Options…", "ViewCube settings dialog"], ["Set Current View as Front", "Redefines Front"], ["Reset Front", "Back to default Front"], ["Inactive opacity", "How faded the cube is when not hovered"], ["Keep scene upright", "Prevents upside-down orbiting"], ["Orthographic", "No perspective distortion"], ["Perspective", "Realistic depth"]],
+  traps: ["Setting a new Front changes the cube labels, not the part geometry.", "Hiding the ViewCube is in View → User Interface, not in the cube's Options.", "Opacity changes only how visible it is when inactive."],
+});
+L("1.3", {
+  big: "Each Inventor file type holds a different kind of document. Start from the right template, because the template sets the units (inch or mm) and standards.",
+  body: `<table><tr><th>Extension</th><th>File</th></tr><tr><td>.ipt</td><td>Part (single component, sketches and features)</td></tr><tr><td>.iam</td><td>Assembly (references the part files)</td></tr><tr><td>.idw or .dwg</td><td>Drawing (2D views, dimensions, title block)</td></tr><tr><td>.ipn</td><td>Presentation (exploded views, animations)</td></tr><tr><td>.ipj</td><td>Project (tells Inventor where files are stored)</td></tr></table>
+<p><b>Templates:</b> File → New shows templates such as <b>Standard (in).ipt</b> or <b>Standard (mm).ipt</b>, <b>Sheet Metal</b>, assembly, drawing and presentation templates. A part made from an mm template measures in millimeters.</p><p>An assembly stores links to part files, not copies of them. Moving or renaming parts outside Inventor breaks those links; the project file helps Inventor find them.</p>${WHERE("File → New (or Get Started → New)")}`,
+  terms: [[".ipt", "Part"], [".iam", "Assembly"], [".idw / .dwg", "Drawing"], [".ipn", "Presentation"], [".ipj", "Project"], ["Template", "Starting file with units and standards"], ["Standard (mm).ipt", "Metric part template"]],
+  traps: ["An assembly doesn't contain its parts' geometry; it links to .ipt files.", "Wrong template = wrong units in every measurement.", "The project file (.ipj) isn't a model; it sets where Inventor looks for files."],
+  widget: "files",
+});
+L("2.1", {
+  big: "Dimensions set exact sizes. Use the single Dimension tool for everything: click one object for its length or diameter, two objects for a distance or angle.",
+  body: `<ul><li><b>Sketch tab → Constrain → Dimension</b> (shortcut D).</li><li>Click a line → length. Click a circle → diameter (an arc gives radius). Click two lines → distance (if parallel) or angle. Click a line and a point → distance.</li><li>Type a value or an equation (like <code>d0/2</code>). Each dimension gets a parameter name (d0, d1…).</li><li>Adding a dimension that's already controlled by others creates a <b>driven</b> (reference) dimension, shown in parentheses.</li><li>Double-click a dimension to edit it.</li></ul>${WHERE("Sketch tab → Constrain → Dimension")}`,
+  terms: [["Dimension (D)", "One tool for all sketch dimensions"], ["Click a circle", "Diameter"], ["Click an arc", "Radius"], ["Two lines", "Distance or angle"], ["d0, d1", "Parameter names"], ["Driven dimension", "Reference only, in parentheses"], ["Fully constrained", "Nothing can move"]],
+  traps: ["A dimension in parentheses is driven: it reports a value but can't change the sketch.", "To dimension the angle between two lines, click both lines, not their endpoints.", "Equations can reference other dimensions by their parameter names."],
+});
+L("2.2", {
+  big: "Geometric constraints control shape and relationships (parallel, perpendicular, coincident, tangent, equal…). Dimensions control size. A fully constrained sketch has both.",
+  body: `<table><tr><th>Constraint</th><th>Effect</th></tr><tr><td>Coincident</td><td>Point sits on a point or curve</td></tr><tr><td>Collinear</td><td>Lines on the same infinite line</td></tr><tr><td>Concentric</td><td>Arcs/circles share a center</td></tr><tr><td>Fix</td><td>Locks position</td></tr><tr><td>Parallel / Perpendicular</td><td>Line orientation to another line</td></tr><tr><td>Horizontal / Vertical</td><td>Aligned with sketch axes</td></tr><tr><td>Tangent / Smooth (G2)</td><td>Curves meet without a corner</td></tr><tr><td>Symmetric</td><td>Mirror about a line</td></tr><tr><td>Equal</td><td>Same length or radius</td></tr></table>
+<p>Inventor adds some constraints automatically as you draw (glyphs appear). <b>Show Constraints</b> (F8) displays them; F9 hides them. Delete a constraint by selecting its glyph and pressing Delete.</p>${WHERE("Sketch tab → Constrain panel")}`,
+  terms: [["Coincident", "Point on point/curve"], ["Concentric", "Same center"], ["Equal", "Same size"], ["Fix", "Locks in place"], ["Symmetric", "Mirror about a line"], ["F8 / F9", "Show / hide all constraints"], ["Tangent", "Smooth touching"]],
+  traps: ["Equal makes sizes match; it doesn't place things.", "Concentric affects centers only; the circles can still be different sizes.", "Over-constraining causes a warning; Inventor offers a driven dimension instead."],
+  widget: "sketch",
+});
+L("2.3", {
+  big: "Project Geometry copies edges or features from the model into the current sketch as linked reference geometry, so the sketch stays tied to the part when it changes.",
+  body: `<ul><li><b>Sketch tab → Create → Project Geometry</b>. Click edges, vertices, work features or other sketches to project them.</li><li>Projected geometry is <b>associative</b>: if the model edge moves, the projected line moves too.</li><li>Related tools under the same button: <b>Project Cut Edges</b> (edges where the sketch plane cuts through the part) and <b>Project Flat Pattern</b> (sheet metal).</li><li>The <b>origin center point</b> is projected automatically in new sketches (an application option) so you can constrain to it.</li></ul>${WHERE("Sketch tab → Create → Project Geometry")}`,
+  terms: [["Project Geometry", "Brings model edges into the sketch"], ["Associative", "Updates when the source changes"], ["Project Cut Edges", "Where the sketch plane cuts the part"], ["Origin point", "Usually projected automatically"], ["Reference geometry", "Used to constrain, not redrawn"]],
+  traps: ["Drawing a new line on top of an edge isn't linked; projecting is.", "Projected geometry follows changes to the original feature.", "Use Project Cut Edges when the sketch plane slices through the part."],
+});
+L("2.4", {
+  big: "Sketch shapes come from the Create panel (Line, Circle, Arc, Rectangle, Slot, Polygon, Spline, Fillet) and are changed with the Modify panel (Trim, Extend, Offset, Mirror, Move, Copy, Rotate, Scale).",
+  body: `<ul><li><b>Line</b> can also draw tangent arcs by dragging from an endpoint.</li><li><b>Rectangle</b>: Two Point, Three Point, Two Point Center, Three Point Center.</li><li><b>Circle</b>: Center Point, Tangent, Ellipse. <b>Arc</b>: Three Point, Tangent, Center Point.</li><li><b>Slot</b>, <b>Polygon</b> (set the number of sides, inscribed or circumscribed), <b>Fillet</b> (rounds a sketch corner), <b>Text</b>.</li><li><b>Trim</b> removes a segment up to the nearest intersection; <b>Extend</b> lengthens to the next curve; <b>Offset</b> makes a parallel copy at a distance; <b>Mirror</b> copies across a line.</li><li><b>Construction</b> (Format panel) turns geometry into dashed reference lines that won't become profile edges.</li><li><b>Finish Sketch</b> exits the sketch.</li></ul>${WHERE("Sketch tab → Create, Modify, Pattern, Format; Exit → Finish Sketch")}`,
+  terms: [["Two Point Center rectangle", "Drawn from its center"], ["Trim", "Cut to nearest intersection"], ["Offset", "Parallel copy"], ["Mirror", "Copy across a line"], ["Construction", "Reference-only geometry"], ["Polygon inscribed", "Corners touch the circle"], ["Finish Sketch", "Exit the sketch"]],
+  traps: ["Construction lines can't form an extrude profile.", "Inscribed polygons have corners on the circle; circumscribed have flats touching it.", "Trim works to the nearest intersection; check what you click."],
+});
+L("2.5", {
+  big: "To change a model, edit the sketch or feature that created it. The model rebuilds from the browser history, so changing one sketch dimension updates every feature built on it.",
+  body: `<ul><li>In the browser, expand a feature, right-click its sketch → <b>Edit Sketch</b>. Change dimensions or geometry, then <b>Finish Sketch</b>.</li><li>Right-click a feature → <b>Edit Feature</b> to change its settings (depth, direction, operation).</li><li>Double-click a dimension in the graphics window while editing to change it.</li><li>If a change breaks a later feature, Inventor marks it with an error so you can fix it.</li><li><b>Parameters</b> (fx on the Manage tab) list every dimension so you can change them in one table.</li></ul>${WHERE("Browser → right-click → Edit Sketch / Edit Feature; Manage tab → Parameters")}`,
+  terms: [["Edit Sketch", "Change the profile"], ["Edit Feature", "Change depth, direction, etc."], ["Parameters (fx)", "Table of all dimensions"], ["Rebuild", "Model updates after edits"], ["Browser", "Feature history"], ["End of Part marker", "Roll back the history"]],
+  traps: ["Edit the sketch to change a profile size; edit the feature to change extrude depth.", "Later features depend on earlier ones; big sketch changes can break them.", "The End of Part marker hides features below it without deleting them."],
+});
+L("3.1", {
+  big: "Extrude adds or removes material by pushing a closed sketch profile a distance. Its dialog sets the profile, the direction, the distance or extent, and whether it joins, cuts or intersects.",
+  body: `<ul><li><b>3D Model tab → Create → Extrude</b> (E).</li><li><b>Operation:</b> Join (add), Cut (remove), Intersect (keep only the overlap), New Solid.</li><li><b>Extents:</b> Distance, To Next, To (a face/point), Between, Through All (cuts).</li><li><b>Direction:</b> Default, Flipped, Symmetric (half each way), Asymmetric (two different distances).</li><li><b>Taper</b> angle adds draft.</li><li>A sketch can contain several profiles; click each region you want to extrude.</li></ul>${WHERE("3D Model tab → Create → Extrude")}`,
+  terms: [["Join", "Adds material"], ["Cut", "Removes material"], ["Intersect", "Keeps only the overlap"], ["Symmetric", "Equal both ways"], ["Through All", "Cuts all the way through"], ["To Next", "Stops at the next face"], ["Taper", "Draft angle"]],
+  traps: ["A symmetric 2 in extrude goes 1 in each way.", "Through All only works with Cut (and Intersect).", "Open profiles can't make a solid extrude."],
+});
+L("3.2", {
+  big: "Patterns copy features or bodies: Rectangular (rows and columns), Circular (around an axis), Sketch Driven (at sketch points) and Mirror (across a plane).",
+  body: `<ul><li><b>3D Model tab → Pattern → Rectangular, Circular, Sketch Driven, Mirror.</b></li><li><b>Rectangular:</b> pick features, then direction 1 (and 2), count and spacing (or distance or curve length).</li><li><b>Circular:</b> pick features, a rotation axis (a cylindrical face, edge or work axis), count and angle (360° for a full circle).</li><li><b>Mirror:</b> pick features and a mirror plane (origin plane, work plane or flat face).</li><li>Patterns stay linked: change the original feature and every copy updates. Individual occurrences can be suppressed.</li></ul>${WHERE("3D Model tab → Pattern")}`,
+  terms: [["Rectangular pattern", "Rows and columns"], ["Circular pattern", "Around an axis"], ["Mirror", "Across a plane"], ["Count", "Number of occurrences, including the original"], ["Spacing", "Distance between copies"], ["Suppress occurrence", "Skip one copy"]],
+  traps: ["Pattern count includes the original feature.", "A circular pattern needs an axis: a cylinder face, edge or work axis.", "Mirror needs a plane, not a line."],
+});
+L("3.3", {
+  big: "Shell hollows a solid to a set wall thickness, usually removing one or more faces to leave it open, like a box or a housing.",
+  body: `<ul><li><b>3D Model tab → Modify → Shell.</b></li><li><b>Remove Faces:</b> click the faces to open (for example, the top of a box).</li><li><b>Thickness:</b> wall thickness. Direction: Inside, Outside or Both.</li><li><b>Unique face thickness</b> (More tab) lets some walls be thicker.</li><li>Order matters: fillets before shell give rounded inside corners too.</li></ul>${WHERE("3D Model tab → Modify → Shell")}`,
+  terms: [["Shell", "Hollows to a wall thickness"], ["Remove Faces", "Openings"], ["Inside", "Keeps outside size"], ["Outside", "Adds thickness outward"], ["Unique face thickness", "Different wall on chosen faces"]],
+  traps: ["Shell Inside keeps the outer dimensions the same.", "Without removing a face, you get a closed hollow solid.", "Fillet before shelling to round the inside corners too."],
+});
+L("3.4", {
+  big: "Fillets round edges and chamfers bevel them. Both are placed features (no sketch) applied to selected edges.",
+  body: `<ul><li><b>3D Model tab → Modify → Fillet</b>: constant radius, variable radius, setbacks; also Face and Full Round fillets. Select edges and set the radius. Select mode can pick an edge, a loop or a whole feature.</li><li><b>Chamfer:</b> <b>Distance</b> (equal both sides), <b>Distance and Angle</b>, or <b>Two Distances</b>.</li><li>Group edges with the same radius in one fillet feature to keep the browser clean.</li><li>Order matters: fillet vertical edges before horizontal ones for cleaner corners.</li></ul>${WHERE("3D Model tab → Modify → Fillet / Chamfer")}`,
+  terms: [["Fillet", "Rounded edge"], ["Chamfer", "Beveled edge"], ["Distance chamfer", "Equal both sides (45°)"], ["Distance and Angle", "Chamfer by length and angle"], ["Two Distances", "Unequal sides"], ["Full Round", "Rounds across three faces"], ["Variable radius", "Changes along the edge"]],
+  traps: ["A 0.1 in distance chamfer is 0.1 on both faces.", "Two Distances needs you to watch which face gets which distance.", "Fillets and chamfers don't need a sketch."],
+});
+L("3.5", {
+  big: "The Hole feature makes standard holes (simple, clearance, tapped, taper tapped) with drilled, counterbore, countersink or spotface shapes, placed from sketch points or by references.",
+  body: `<ul><li><b>3D Model tab → Modify → Hole</b> (H).</li><li><b>Placement:</b> from sketch center points, or on a face with linear (two edge distances) or concentric references.</li><li><b>Type:</b> Simple hole, Clearance hole (for a fastener size), Tapped hole (threads), Taper tapped hole (pipe threads).</li><li><b>Seat:</b> None (drilled), Counterbore, Countersink, Spotface.</li><li><b>Termination:</b> Distance, Through All, To.</li><li><b>Drill point</b> angle (118° by default) for blind holes.</li></ul>${WHERE("3D Model tab → Modify → Hole")}`,
+  terms: [["Clearance hole", "Fastener passes through"], ["Tapped hole", "Threaded hole"], ["Counterbore", "Flat-bottomed step for a bolt head"], ["Countersink", "Cone for a flat-head screw"], ["Spotface", "Shallow flat seat"], ["Through All", "Goes all the way"], ["118°", "Default drill point"]],
+  traps: ["Socket head cap screws sit in counterbores; flat-head screws need countersinks.", "Tapped holes model the thread; Thread feature is for existing cylinders.", "Center points in a sketch are used by Hole automatically."],
+});
+L("3.6", {
+  big: "Revolve spins a closed sketch profile around an axis to make round parts like shafts, knobs and pulleys.",
+  body: `<ul><li>Sketch half of the cross section next to a centerline (Format → Centerline) or use an axis.</li><li><b>3D Model tab → Create → Revolve</b> (R). Pick the profile and axis.</li><li><b>Extents:</b> Full (360°) or Angle; Join, Cut, Intersect.</li><li>A centerline in the sketch makes diameter dimensions automatic: dimension from the centerline to an edge and it shows the diameter.</li></ul>${WHERE("3D Model tab → Create → Revolve")}`,
+  terms: [["Revolve", "Spin a profile around an axis"], ["Centerline", "Axis line in a sketch"], ["Full", "360°"], ["Angle", "Partial revolve"], ["Diameter dimension", "From centerline to edge"]],
+  traps: ["The profile can't cross the axis.", "Sketch only half the cross section.", "Using a centerline gives diameter dimensions automatically."],
+});
+L("3.7", {
+  big: "The Thread feature adds threads to an existing cylindrical face (outside like a bolt, or inside like a hole). They show as a cosmetic texture, not modeled geometry, but drawings and parts lists understand them.",
+  body: `<ul><li><b>3D Model tab → Modify → Thread.</b> Click a cylindrical face.</li><li>Set full length or a specific length and offset, thread type (ANSI Unified Inch, ISO Metric…), size, designation (like 1/2-13 UNC) and class, and direction (right or left hand).</li><li>Threads are cosmetic: they don't change the solid's volume or mass.</li><li>Holes that should be threaded from the start are better made with the Hole feature's Tapped option.</li></ul>${WHERE("3D Model tab → Modify → Thread")}`,
+  terms: [["Thread feature", "Adds threads to a cylinder face"], ["Cosmetic", "Shown as a texture"], ["1/2-13 UNC", "Diameter–threads per inch, coarse"], ["Right hand", "Standard tightening direction"], ["Full Length", "Thread the whole face"]],
+  traps: ["Thread doesn't change mass or volume.", "It needs an existing cylindrical face.", "For a new threaded hole, use Hole → Tapped instead."],
+});
+
+// ============================================================
+//  INVENTOR LESSONS — domains 4, 5 and 6
+// ============================================================
+L("4.1", {
+  big: "Suppressing a feature turns it off temporarily: the model rebuilds as if it weren't there, and any features that depend on it are suppressed too. Unsuppress brings it back.",
+  body: `<ul><li>In the browser, right-click a feature → <b>Suppress Features</b>. It turns gray with a strike-through look.</li><li>Right-click again → <b>Unsuppress Features</b>.</li><li>Suppressing changes the geometry, so mass, volume and measurements change.</li><li>Dependent features (for example, a fillet on the edge of a suppressed extrude) are suppressed automatically.</li><li>Suppressing is not deleting: settings are kept.</li></ul><p class="small"><b>Where:</b> Browser → right-click a feature</p>`,
+  terms: [["Suppress Features", "Turn a feature off"], ["Unsuppress Features", "Turn it back on"], ["Dependent feature", "Built on another feature"], ["Gray in browser", "Suppressed"], ["Not deleted", "Settings are kept"]],
+  traps: ["Suppressing changes mass and volume; hiding doesn't.", "Child features get suppressed with their parent.", "Suppressing a pattern's original affects all its copies."],
+});
+L("4.2", {
+  big: "Visibility only hides or shows things on screen; it never changes geometry. Use it to hide sketches after use, or to show a sketch you need to reference.",
+  body: `<ul><li>Right-click a sketch, work plane or work axis in the browser → <b>Visibility</b> toggles it.</li><li>Consumed sketches (used by a feature) are hidden automatically; right-click → Visibility to show them.</li><li>In assemblies, Visibility hides whole components.</li><li><b>View tab → Object Visibility</b> turns whole categories (all work planes, all sketches, origin planes) on or off.</li></ul><p class="small"><b>Where:</b> Browser → right-click → Visibility; View tab → Object Visibility</p>`,
+  terms: [["Visibility", "Show/hide only"], ["Consumed sketch", "Used by a feature, hidden automatically"], ["Object Visibility", "Hide whole categories"], ["Work plane", "Reference plane"], ["Hidden ≠ suppressed", "Geometry is unchanged"]],
+  traps: ["Hiding a feature's sketch doesn't remove the feature.", "Use Object Visibility to hide all work features at once.", "Hidden components in an assembly still count in the parts list."],
+});
+L("5.1", {
+  big: "Assembly constraints position parts relative to each other by removing degrees of freedom. Mate faces them together, Flush lines them up side by side, Insert drops a fastener into a hole, Angle sets a rotation.",
+  body: `<ul><li><b>Assemble tab → Relationships → Constrain</b> (C).</li><li><b>Mate:</b> two faces facing each other (normals opposite), or axes aligned. The <b>Flush</b> solution inside Mate makes faces point the same way and level.</li><li><b>Angle:</b> Directed angle (always counterclockwise from the first selection), Undirected angle, Explicit reference vector.</li><li><b>Tangent:</b> curved face touching a face or another curve (inside or outside).</li><li><b>Insert:</b> mates a circular edge to another and aligns the axes in one step: bolts into holes.</li><li><b>Symmetry:</b> two parts mirror about a plane.</li><li>The Motion and Transitional tabs add gear ratios and cam-style sliding.</li></ul><p class="small"><b>Where:</b> Assemble tab → Relationships → Constrain</p>`,
+  terms: [["Mate", "Faces together or axes aligned"], ["Flush", "Faces level, same direction"], ["Insert", "Circular edge + axis in one step"], ["Directed angle", "Measured one way only"], ["Tangent", "Curved face touching"], ["Symmetry", "Mirror about a plane"], ["Constrain (C)", "Assemble tab"]],
+  traps: ["Flush is a solution inside the Mate constraint in recent versions; in older ones it's a separate option.", "Insert is the fastest way to place a bolt: one step aligns the axis and seats the head.", "A directed angle flips direction depending on selection order."],
+  widget: "constraints",
+});
+L("5.2", {
+  big: "The first component should be grounded: locked in place so everything else is constrained to it. A grounded part has zero degrees of freedom and a pushpin icon in the browser.",
+  body: `<ul><li>Place the first part with <b>Place → right-click → Place Grounded at Origin</b> so its origin lines up with the assembly origin.</li><li>Or right-click any component in the browser → <b>Grounded</b>.</li><li>A pushpin icon shows a grounded component.</li><li>Ground the base part (frame, housing, base plate), not a moving part.</li></ul><p class="small"><b>Where:</b> Browser → right-click → Grounded; Place → right-click → Place Grounded at Origin</p>`,
+  terms: [["Grounded", "Locked in place"], ["Pushpin icon", "Shows grounding"], ["Place Grounded at Origin", "Places and grounds at 0,0,0"], ["Base component", "What everything is built on"]],
+  traps: ["Grounding a moving part makes the mechanism impossible to move.", "A grounded part ignores constraints that would move it.", "Ground the base before adding constraints to other parts."],
+});
+L("5.3", {
+  big: "An offset in a constraint leaves a set gap (or an angle) instead of contact: for example, Mate two faces with 0.25 in offset to leave a gap.",
+  body: `<ul><li>In the Constrain dialog, type the value in the <b>Offset</b> box (or Angle for angle constraints).</li><li>Positive and negative values move the part in opposite directions; flip the sign if it goes the wrong way.</li><li>Edit later: double-click the constraint in the browser (under the part) or right-click → Edit, and change the offset.</li><li>Offsets can be driven by parameters for adjustable designs.</li></ul><p class="small"><b>Where:</b> Constrain dialog → Offset / Angle box</p>`,
+  terms: [["Offset", "Gap value in a constraint"], ["Negative offset", "Opposite direction"], ["Edit constraint", "Browser → right-click → Edit"], ["Angle value", "For Angle constraints"]],
+  traps: ["If the part moves the wrong way, flip the offset's sign or pick the other solution.", "Offset is measured between the selected faces.", "Change offsets by editing the constraint, not by dragging."],
+});
+L("5.4", {
+  big: "Each unconstrained part has 6 degrees of freedom: 3 translations (slide along X, Y, Z) and 3 rotations. Constraints remove them. Show them with the Degrees of Freedom display.",
+  body: `<ul><li><b>View tab → Visibility → Degrees of Freedom</b> shows arrows on each component for the remaining freedoms.</li><li>Mate face-to-face removes 3 (one slide, two tilts). Mate axis-to-axis removes 4 (two slides, two tilts), leaving slide and spin along the axis. Insert removes 5, leaving spin around the axis.</li><li><b>Free Move</b> and <b>Free Rotate</b> let you drag a part within its remaining freedoms (and Ctrl drag tests them).</li><li>A grounded part has 0.</li></ul><p class="small"><b>Where:</b> View tab → Visibility → Degrees of Freedom</p>`,
+  terms: [["6 DOF", "3 translations + 3 rotations"], ["Face Mate", "Removes 3"], ["Axis Mate", "Removes 4"], ["Insert", "Removes 5 (spin left)"], ["Grounded", "0 DOF"], ["Degrees of Freedom display", "View tab"]],
+  traps: ["A bolt inserted in a hole can still spin: that's 1 remaining DOF.", "Under-constrained parts can be dragged out of place.", "The DOF display is on the View tab in assemblies."],
+});
+L("5.5", {
+  big: "A presentation (.ipn) shows how an assembly comes apart: tweaks move or rotate parts with trail lines, snapshot views capture exploded states for drawings, and storyboards animate them.",
+  body: `<ul><li>File → New → Standard presentation template (.ipn), then <b>Insert Model</b> (choose the assembly).</li><li><b>Tweak Components:</b> select parts, then drag the 3D move/rotate triad. Trails show the path.</li><li><b>New Snapshot View</b> saves an exploded view; snapshots can be used for drawing views.</li><li><b>Storyboard</b> timeline plays tweaks as an animation; <b>Publish to Video</b> or Raster exports.</li></ul><p class="small"><b>Where:</b> Presentation tab → Insert Model, Tweak Components, New Snapshot View</p>`,
+  terms: [[".ipn", "Presentation file"], ["Tweak", "Moves or rotates a part"], ["Trail", "Path line of a tweak"], ["Snapshot View", "Saved exploded state"], ["Storyboard", "Animation timeline"], ["Publish to Video", "Export animation"]],
+  traps: ["Tweaks don't move parts in the original assembly.", "Drawing views of exploded assemblies come from presentation snapshots.", "The model must be inserted before tweaking."],
+});
+L("6.1", {
+  big: "A drawing's sheet size and title block are set when you start, and can be changed later. Right-click the sheet in the browser → Edit Sheet to change size and orientation.",
+  body: `<ul><li>Start from a drawing template (.idw or .dwg).</li><li>Browser → right-click Sheet → <b>Edit Sheet</b>: name, size (A, B, C… or A4, A3…), orientation, revision.</li><li>Title blocks and borders are in the browser under <b>Drawing Resources → Title Blocks / Borders</b>. Right-click one → <b>Insert</b>, or delete the current one first.</li><li>Title block fields fill from iProperties (part number, author, date).</li></ul><p class="small"><b>Where:</b> Browser → Sheet → Edit Sheet; Drawing Resources → Title Blocks</p>`,
+  terms: [["Edit Sheet", "Size, orientation, name"], ["Drawing Resources", "Title blocks, borders, sketched symbols"], ["Title block", "Part info box"], ["iProperties", "Fill title block fields"], ["Sheet size", "A, B, C… or A4, A3…"]],
+  traps: ["Delete the existing title block before inserting another.", "Sheet size changes don't scale the views automatically.", "Title block text comes from iProperties."],
+});
+L("6.2", {
+  big: "The base view is the first view placed from a model. Choose the file, the orientation (usually Front), the scale and the style, then click to place it.",
+  body: `<ul><li><b>Place Views tab → Create → Base</b>.</li><li>Pick the model file (part, assembly or presentation), the orientation (Front, Top… or use the ViewCube in the dialog), scale, style (hidden lines, shaded) and a label.</li><li>After placing the base, keep moving the cursor to place projected views in the same command, then right-click → Create (or OK).</li></ul><p class="small"><b>Where:</b> Place Views tab → Create → Base</p>`,
+  terms: [["Base view", "First view from the model"], ["Orientation", "Front, Top, etc."], ["Scale", "Like 1:2"], ["Style", "Hidden lines, shaded"], ["Representation", "Design view / positional"]],
+  traps: ["Choose the orientation in the dialog before placing.", "Changing the base scale changes projected views linked to it.", "Base views can come from parts, assemblies or presentations."],
+});
+L("6.3", {
+  big: "Other views come from an existing view: Projected (aligned orthographic and isometric), Auxiliary (true size of slanted faces), Section (cut through) and Detail (enlarged area).",
+  body: `<ul><li><b>Projected:</b> pick a parent view, move up/down/sideways/diagonally, click, then Create. Diagonal gives an isometric view.</li><li><b>Section:</b> draw the cut line across the parent view, then place the section view (with hatching).</li><li><b>Detail:</b> draw a circle or rectangle around an area and place an enlarged view.</li><li><b>Auxiliary:</b> pick an edge on a slanted face to project a view perpendicular to it.</li><li>Child views stay aligned with and scaled from the parent unless you change that.</li></ul><p class="small"><b>Where:</b> Place Views tab → Create → Projected, Auxiliary, Section, Detail</p>`,
+  terms: [["Projected view", "Aligned orthographic/iso"], ["Section view", "Cut through the part"], ["Detail view", "Enlarged area"], ["Auxiliary view", "True size of slanted face"], ["Parent view", "View it comes from"]],
+  traps: ["A diagonal projected view is isometric and isn't aligned.", "Section views need a cut line drawn on the parent.", "Detail views usually have a larger scale than the parent."],
+  widget: "views",
+});
+L("6.4", {
+  big: "The Annotate tab holds dimensions and notes. Retrieve model dimensions or add new ones, and add hole notes, center marks, text and symbols.",
+  body: `<ul><li><b>Annotate tab → Dimension</b> (general), <b>Baseline</b>, <b>Ordinate</b>, <b>Chain</b>.</li><li><b>Retrieve Dimensions:</b> right-click a view → Retrieve Dimensions to bring in model sketch and feature dimensions.</li><li><b>Feature Notes → Hole and Thread</b> adds a note like ⌀.250 THRU or 1/4-20 UNC.</li><li><b>Symbols:</b> Center Mark, Centerline, Centerline Bisector, Surface Texture, Feature Control Frame, Datum.</li><li><b>Text</b> and <b>Leader Text</b> for notes.</li></ul><p class="small"><b>Where:</b> Annotate tab</p>`,
+  terms: [["Dimension", "General drawing dimension"], ["Baseline", "All from one edge"], ["Ordinate", "Coordinates from a zero point"], ["Retrieve Dimensions", "Bring in model dimensions"], ["Hole and Thread note", "Callout for holes"], ["Center Mark", "Cross at a hole center"], ["Leader Text", "Note with an arrow"]],
+  traps: ["Changing a drawing dimension created with Dimension doesn't change the model; retrieved model dimensions can.", "Use Hole and Thread notes instead of typing hole sizes.", "Baseline dimensions all start from the same edge."],
+});
+L("6.5", {
+  big: "Drawings can have many sheets. Add one with New Sheet; each sheet has its own size, views and title block.",
+  body: `<ul><li><b>Place Views tab → Sheets → New Sheet</b>, or right-click in the browser → New Sheet.</li><li>Each sheet appears in the browser; double-click to make it active.</li><li>Edit Sheet changes each sheet's size independently.</li><li>Drag views between sheets in the browser.</li></ul><p class="small"><b>Where:</b> Place Views tab → Sheets → New Sheet; browser right-click</p>`,
+  terms: [["New Sheet", "Adds a sheet"], ["Active sheet", "Double-click in browser"], ["Edit Sheet", "Per-sheet size"], ["Move views", "Drag between sheets in browser"]],
+  traps: ["New sheets use the default format; change size with Edit Sheet.", "Only the active sheet is shown in the graphics window.", "Each sheet can have different title block info."],
+});
+L("6.6", {
+  big: "Drawing views can show assemblies or exploded presentations. Choose the .iam or .ipn file in the Base View dialog; with a presentation, choose the snapshot view.",
+  body: `<ul><li>Base View → File: pick the assembly (.iam) or the presentation (.ipn).</li><li>For assemblies, choose design view and positional representations.</li><li>For presentations, choose the <b>snapshot view</b> to show the exploded state with trails.</li><li>Exploded isometric views with balloons and a parts list are standard assembly drawings.</li></ul><p class="small"><b>Where:</b> Place Views tab → Base → File / Representation</p>`,
+  terms: [["Assembly view", "Base view from .iam"], ["Exploded view", "Base view from .ipn snapshot"], ["Design view representation", "Saved visibility/colors"], ["Positional representation", "Saved positions"], ["Trails", "Show assembly paths"]],
+  traps: ["To show an exploded view, base the view on the presentation, not the assembly.", "Pick the right snapshot view in the dialog.", "Balloons and parts lists need an assembly-based view."],
+});
+L("6.7", {
+  big: "Balloons label each component with its item number from the bill of materials. Place one at a time with Balloon or all at once with Auto Balloon.",
+  body: `<ul><li><b>Annotate tab → Table → Balloon</b>: click a component edge, then place the balloon.</li><li><b>Auto Balloon</b>: select a view and components; Inventor places balloons around or in a line.</li><li>Item numbers match the parts list and BOM; renumbering in the parts list updates balloons.</li><li>Balloon style (circle, hexagon) and whether quantity shows can be changed.</li></ul><p class="small"><b>Where:</b> Annotate tab → Table → Balloon / Auto Balloon</p>`,
+  terms: [["Balloon", "Item number label"], ["Auto Balloon", "Many balloons at once"], ["Item number", "From the BOM"], ["BOM", "Bill of materials"], ["Leader", "Arrow to the part"]],
+  traps: ["Balloon numbers come from the BOM, not from the order you click.", "Auto Balloon works on one view at a time.", "Renumbering in the parts list updates balloons."],
+});
+L("6.8", {
+  big: "A parts list is a table of the assembly's components: item, quantity, part number, description. Insert it from the Annotate tab and edit columns, sorting and numbering by double-clicking it.",
+  body: `<ul><li><b>Annotate tab → Table → Parts List</b>: pick a view, choose Structured or Parts Only, then place the table.</li><li>Double-click the parts list to open the editor: add or remove columns (Column Chooser), sort, renumber, group, change row order.</li><li>Values like Part Number and Description come from each part's iProperties; edit those in the part, or override in the list.</li><li>Structured shows subassemblies as items; Parts Only lists every part flat.</li></ul><p class="small"><b>Where:</b> Annotate tab → Table → Parts List</p>`,
+  terms: [["Parts List", "Table of components"], ["Column Chooser", "Add/remove columns"], ["Structured", "Subassemblies as items"], ["Parts Only", "Flat list"], ["iProperties", "Part number, description"], ["Renumber", "Reorder item numbers"]],
+  traps: ["Part Number and Description come from iProperties.", "Structured vs Parts Only changes whether subassemblies appear as one row.", "Renumbering the list renumbers balloons too."],
+});
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o.split(".")[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} ${CFG.pet.hint || `See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.`}</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>

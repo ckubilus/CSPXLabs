@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNC Router Gap Finder (WR-48V · UcanCam · RichAuto A11E)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+.legal { max-width: 1180px; margin: 0 auto; padding: 14px 18px 28px; font-size: 11.5px; line-height: 1.5; color: #6b7280; text-align: center; border-top: 1px solid rgba(127,127,127,.25); }
+.legal:empty { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">Router <span>Gap</span> Finder</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<footer class="legal"></footer>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  CNC ROUTER GAP FINDER — WR-48V, UcanCam, RichAuto A11E (shop skills check)
+// ============================================================
+const WOLF_HERO = `<svg viewBox="0 0 300 300" class="lobster wolf" aria-hidden="true"><defs>
+<linearGradient id="wf-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d939b"/><stop offset=".55" stop-color="#5d636b"/><stop offset="1" stop-color="#33373d"/></linearGradient>
+<linearGradient id="wf-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e2da"/><stop offset="1" stop-color="#b9b3a8"/></linearGradient></defs>
+<g stroke="#121417" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="150" cy="284" rx="100" ry="11" fill="#000" opacity=".35" stroke="none"/>
+<path d="M52 292 Q46 214 84 178 L118 196 L150 186 L182 196 L216 178 Q254 214 248 292 Z" fill="url(#wf-f)"/>
+<path d="M98 292 L112 232 L132 262 L150 222 L168 262 L188 232 L202 292 Z" fill="url(#wf-l)"/>
+<g class="arm arm-l"><path d="M86 112 L66 26 L122 78 Z" fill="url(#wf-f)"/><path d="M84 96 L74 48 L106 80 Z" fill="#2a2c30"/></g>
+<g class="arm arm-r"><path d="M214 112 L234 26 L178 78 Z" fill="url(#wf-f)"/><path d="M216 96 L226 48 L194 80 Z" fill="#2a2c30"/></g>
+<path d="M150 56 Q196 56 214 94 L234 134 L220 146 L240 166 L210 184 L186 214 L150 262 L114 214 L90 184 L60 166 L80 146 L66 134 L86 94 Q104 56 150 56 Z" fill="url(#wf-f)"/>
+<path d="M150 106 Q172 110 180 146 L176 204 L150 246 L124 204 L120 146 Q128 110 150 106 Z" fill="url(#wf-l)"/><path d="M96 184 L120 196 L110 206 Z M204 184 L180 196 L190 206 Z" fill="#e6e2da"/>
+<path d="M98 120 L132 136 L106 140 Z" fill="#f2a516"/><path d="M202 120 L168 136 L194 140 Z" fill="#f2a516"/>
+<path d="M112 132 L120 134 L112 138 Z M188 132 L180 134 L188 138 Z" fill="#111" stroke="none"/>
+<path d="M90 110 L136 128 M210 110 L164 128" stroke="#121417" stroke-width="6"/>
+<path d="M136 172 Q150 164 164 172 Q164 186 150 188 Q136 186 136 172 Z" fill="#111"/>
+<path d="M150 188 L150 198"/>
+<path d="M122 204 Q150 196 178 204 L170 226 Q150 238 130 226 Z" fill="#4a0f12"/>
+<path d="M129 206 L134 222 L139 204 M171 206 L166 222 L161 204 M142 203 L145 211 L148 202 M158 203 L155 211 L152 202" fill="#f4efe4" stroke-width="1.6"/>
+<path d="M124 176 l-14 -4 M124 184 l-16 2 M176 176 l14 -4 M176 184 l16 2" stroke="#2a2c30" stroke-width="1.6"/></g></svg>`;
+const WOLF_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#121417" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<g class="claw"><path d="M30 44 Q10 40 4 58 Q16 56 30 54 Z" fill="#6b7178"/></g>
+<rect class="lg2" x="48" y="60" width="8" height="28" rx="4" fill="#3a3e44"/><rect class="lg1" x="108" y="60" width="8" height="28" rx="4" fill="#3a3e44"/><rect class="lg1" x="38" y="60" width="9" height="30" rx="4" fill="#4b5057"/><rect class="lg2" x="98" y="60" width="9" height="30" rx="4" fill="#4b5057"/>
+<path d="M28 50 Q30 32 58 30 L104 28 Q124 28 126 46 Q126 64 104 66 L46 66 Q28 66 28 50 Z" fill="#767c84"/>
+<path d="M46 66 Q70 72 104 66" fill="none" stroke="#d9d4ca" stroke-width="3"/>
+<path d="M112 34 L120 10 L130 30 Z" fill="#5d636b"/><path d="M122 30 L134 12 L140 34 Z" fill="#5d636b"/>
+<path d="M110 40 Q118 24 138 28 L158 44 Q156 54 140 56 L120 56 Q108 52 110 40 Z" fill="#767c84"/>
+<path d="M138 50 L158 48 Q156 56 140 57 Z" fill="#d9d4ca"/><ellipse cx="157" cy="44.5" rx="3" ry="2.4" fill="#111"/>
+<path d="M124 37 l9 3" stroke-width="3"/><circle cx="131" cy="40" r="2" fill="#f2a516" stroke="#111" stroke-width="1"/>
+<path d="M144 55 l2 4 l2 -4" fill="#f4efe4" stroke-width="1.1"/></g></svg>`;
+const CFG = {
+  key: "rtg", code: "RT1", file: "router-gapfinder.html",
+  domWord: "Area", objWord: "skill", objWordCap: "Skill",
+  domLabel: (d) => `Area ${d.n}`, domTag: (d) => d.tag,
+  examLine: "There's no national certification for this router setup, so this is a shop skills check. It covers what an operator needs to run the Baileigh WR-48V safely: the machine, bits and materials, UcanCam drawing and toolpaths, and the RichAuto A11E handheld. Many shops use a check like this before signing a student off to run the router alone.",
+  allGreen: `<p>Every skill is green. Ask your teacher for a supervised sign-off run: set up, cut a part from start to finish, and shut down while the teacher watches.</p>`,
+  hero: WOLF_HERO,
+  pet: { svg: WOLF_PET, noun: "timber wolf", emoji: "🐺", he: "he", He: "He", him: "him",
+    hint: "That timber wolf pup in the bottom corner runs with you. Every skill you turn green grows him into the pack leader.",
+    stages: [[1, "Pack Leader"], [0.8, "Alpha"], [0.55, "Hunter"], [0.35, "Tracker"], [0.15, "Yearling"], [0.0001, "Pup"], [0, "Asleep"]] },
+  winAll: ["ROUTER MAP: ALL GREEN", "Every machine, tooling, UcanCam and A11E skill is known. Ask for your sign-off run."],
+  winDom: (d) => [`AREA ${d.n} CONQUERED`, `${d.name} is all green.`],
+  winObj: "SKILL MASTERED",
+  css: `#pet .claw { transform-origin: 30px 48px; }
+.wolf .arm-l { transform-origin: 100px 100px; } .wolf .arm-r { transform-origin: 200px 100px; }
+.cele-lob:has(.wolf) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(242,165,22,.4)); }`,
+  teacherIntro: "Find out exactly which router skills each student is missing (machine and safety, bits and materials, UcanCam drawing, UcanCam toolpaths, and the RichAuto A11E handheld), then let them close those gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of 22 skills (44 total), one area at a time. An "I don't know" button keeps students from guessing past gaps.</li>
+      <li><b>Map:</b> each skill becomes <b>Gap</b>, <b>Shaky</b> or <b>Knows it</b>.</li>
+      <li><b>Study path:</b> safety and the machine first, then bits and materials, then UcanCam, then the handheld.</li>
+      <li><b>Lessons:</b> big idea, details, flip cards, traps, sorting games and a mastery check.</li>
+      <li><b>The timber wolf:</b> grows in the corner as tiles turn green.</li></ol>
+    <h3>Is there a test for this?</h3><p>Not a national one. CNC router operation isn't covered by a standard certification the way Mastercam or Autodesk software is. Use this as your shop's own skills check before a supervised sign-off run.</p>
+    <h3>Pair it with Router Quest</h3><p>This guide finds the gaps; Router Quest drills the actual UcanCam menus and A11E keys in order.</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>A11E key functions follow RichAuto's A11/A11E manuals. UcanCam names follow the UcanCam user manual. Menu names and firmware can differ slightly by version.</li>
+      <li>WR-48V details (water-cooled spindle up to 24,000 RPM, 4 × 8 working area, vacuum and T-slot hold-down) vary by year and options; check your machine's manual.</li>
+      <li>All questions are original. Feeds and depths in examples are typical for 3/4 in plywood; use your shop's numbers.</li>
+      <li>Codes are a light check-sum, not real security.</li></ul>`,
+};
+
+// ============================================================
+//  CNC ROUTER PRACTICE BANK (Areas 1–2) — original shop-skills questions.
+//  q(skill, question, [correct, ...], explanation). First two per skill = check-up.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "r" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+
+// ---------------- 1.1 Router safety ----------------
+q("1.1", "A job is running and chips are piling up around the bit. What's the safe way to clear them?",
+  ["Stop the job and spindle, then clear them", "Pause with RUN/PAUSE, then brush them off right next to the bit", "Reach in quickly with a brush while the bit keeps cutting", "Blow them off with compressed air aimed near the bit"],
+  "Pause stops motion but the spindle keeps turning. Clear chips only with the spindle stopped.");
+q("1.1", "Which is the right outfit for running the router?",
+  ["Glasses, ear protection, sleeves rolled up", "Safety glasses, leather work gloves and a hood up", "Hearing protection, a loose hoodie and a wristwatch", "Work gloves, sunglasses and a dust mask only"],
+  "Gloves, loose clothing and jewelry can be grabbed by the bit.");
+q("1.1", "The router starts smoking and a small flame appears in the dust shoe. What first?",
+  ["Hit E-stop", "Press RUN/PAUSE and watch it", "Lower the feed with Y−", "Turn off the dust collector only"],
+  "A fire is an emergency: E-stop kills motion and spindle at once.");
+q("1.1", "When is it OK to leave the router running and walk away?",
+  ["Never during a cut", "When the job is longer than an hour", "When the dust collector is on", "When a friend is in the room"],
+  "Router dust and heat can start a fire in seconds; stay with the machine.");
+q("1.1", "You turn the spindle off. When can you touch the bit?",
+  ["Once it has fully stopped", "Right away, since the power is already off", "As soon as the gantry has gone home", "Once the dust collector has shut down"],
+  "Spindles coast for several seconds after power is cut.");
+q("1.1", "Why does cutting MDF call for a dust mask and dust collection?",
+  ["Its fine dust is bad to breathe", "It gives off toxic fumes like PVC does", "It throws large, sharp chips at the operator", "It sparks against the bit and can catch fire"],
+  "MDF dust is extremely fine; capture it and protect your lungs.");
+
+// ---------------- 1.2 Parts of the WR-48V ----------------
+q("1.2", "On the WR-48V, what does the water pump do?",
+  ["Cools the spindle", "Holds the board down", "Oils the linear rails", "Cools the stepper drivers"],
+  "The spindle is water-cooled; the pump circulates coolant through it.");
+q("1.2", "What's the job of the spoilboard?",
+  ["A layer you cut into to get clean cut-through", "A steel plate that sets Z0 for the touch plate", "The mounting panel that holds the handheld controller", "A guard that keeps chips and dust off the linear rails"],
+  "Cutting a little into the spoilboard frees the part without hitting the table.");
+q("1.2", "Which part grips the bit's shank inside the spindle?",
+  ["The collet", "The dust shoe", "The gantry", "The touch plate"],
+  "The collet, squeezed by the collet nut, holds the shank.");
+q("1.2", "Which way does Z+ move the bit?",
+  ["Up, away from the material", "Down, into the material", "Toward the back of the table", "Along the gantry to the right"],
+  "Z+ is up; Z− goes toward the table.");
+q("1.2", "What tells the controller exactly where machine zero is after power-up?",
+  ["The home switches", "The touch plate", "The spoilboard", "The collet nut"],
+  "Homing drives each axis to its home switch.");
+q("1.2", "Which part moves in Y and carries the spindle across the table?",
+  ["The gantry", "The dust shoe", "The vacuum zone", "The water tank"],
+  "The gantry bridges the table and travels in Y.");
+
+// ---------------- 1.3 Holding the material down ----------------
+q("1.3", "You're cutting six small coasters out of one sheet on the vacuum table. What keeps them from moving at the end?",
+  ["Bridges (tabs) on the profile toolpath", "A faster feed on the last pass", "Turning off the dust collector", "Cutting them On the line"],
+  "Small parts lose vacuum as they're cut free; tabs hold them.");
+q("1.3", "Part of the vacuum table isn't covered by the board. What should you do?",
+  ["Close that zone's valve or cover it", "Leave it; more open area means more suction", "Turn the vacuum off and rely on gravity", "Raise the feed to finish faster"],
+  "Open, uncovered zones rob suction from the part.");
+q("1.3", "Where should clamps go?",
+  ["Outside the toolpath and below the safe Z height", "Anywhere, since the bit lifts between cuts", "Right on the cut line for best grip", "On top of the gantry rails"],
+  "The bit travels at safe Z and cuts along toolpaths; clamps must clear both.");
+q("1.3", "A board is bowed. Which setup is best?",
+  ["Crown up, held near the cuts", "Crown down, so it can rock freely during cuts", "No hold-down at all; the bit presses it flat", "Set the cut depth to zero for the whole job"],
+  "A rocking board chatters and cuts uneven depths.");
+q("1.3", "Screwing a board to the spoilboard, where do the screws go?",
+  ["Where no toolpath passes", "On the outside profile line", "Under the engraving", "In the middle of the pocket"],
+  "A bit that hits a screw can break and throw pieces.");
+q("1.3", "What is an \"onion skin\"?",
+  ["A thin bottom layer left on, then trimmed", "Painter's tape on the top face to stop tear-out", "A thin coat of finish brushed on before cutting", "The plastic film that protects acrylic sheets"],
+  "Leaving a thin skin keeps parts in place, then you trim it.");
+
+// ---------------- 1.4 Startup, shutdown and care ----------------
+q("1.4", "Which startup order is right?",
+  ["Power, pump, home, dust/vacuum, cut", "Power, spindle on, water pump on, then home", "Controller on, cut the part, pump on, home", "Dust collector, spindle, home, then main power"],
+  "Cooling before the spindle, and home before cutting.");
+q("1.4", "When does the water pump get turned off?",
+  ["Last, after the spindle has fully stopped", "First, before stopping the spindle", "Halfway through the job", "Whenever the vacuum turns off"],
+  "Keep cooling until the spindle has stopped.");
+q("1.4", "Why warm up the spindle at low speed on a cold morning?",
+  ["It warms the bearings gently", "It sets Z0 on the board automatically", "It homes the machine to its switches", "It cleans dust out of the collet and nut"],
+  "Warm-up is easier on the spindle bearings.");
+q("1.4", "The spoilboard is grooved and uneven. What fixes it?",
+  ["Surfacing it flat with a wide bit", "Adding more vacuum pressure to the zone", "Cutting every toolpath On the line", "Lowering the spindle speed for every job"],
+  "Surfacing gives a flat reference again.");
+q("1.4", "What should be done to collets regularly?",
+  ["Clean them, inspect them, replace worn ones", "Oil them heavily", "Leave them tightened in the spindle overnight with no bit", "Sand the inside smooth"],
+  "Dirty or worn collets cause runout and slipping bits.");
+q("1.4", "After cutting, what's part of a proper shutdown?",
+  ["Clean the table, rails and dust shoe", "Leave the spindle running so it can cool", "Turn off the water pump before the spindle", "Unplug the handheld while it is still homing"],
+  "Dust on rails and racks causes wear.");
+
+// ---------------- 2.1 Router bit types ----------------
+q("2.1", "Cutting through 3/4 in plywood with clean edges on BOTH faces calls for which bit?",
+  ["Compression bit", "Up-cut end mill", "Ball nose", "60° V-bit"],
+  "Compression bits push fibers inward from both faces.");
+q("2.1", "Sharp, crisp engraved letters on a sign need which bit?",
+  ["V-bit", "Ball nose", "Down-cut end mill", "Straight flute end mill"],
+  "The cone shape makes sharp V-shaped letters.");
+q("2.1", "A deep slot keeps packing with chips and burning. Which bit clears chips best?",
+  ["Up-cut spiral", "Down-cut spiral", "Compression with a shallow first pass", "Ball nose"],
+  "Up-cut flutes lift chips out of the slot.");
+q("2.1", "Which bit makes smooth rounded 3D carvings?",
+  ["Ball nose", "V-bit", "Down-cut end mill", "Single-flute O-flute"],
+  "Ball noses leave smooth scallops with a small stepover.");
+q("2.1", "Cutting melamine with a shallow pass, you want a clean top edge. Which bit?",
+  ["Down-cut end mill", "Up-cut end mill", "Ball nose", "Straight flute"],
+  "Down-cut pushes fibers down for a clean top.");
+q("2.1", "Which bit style is made for plastics like acrylic?",
+  ["Single-flute", "Ball nose end mill", "Compression spiral", "120° engraving V-bit"],
+  "Single flutes clear big chips and reduce melting.");
+
+// ---------------- 2.2 Collets and installing a bit ----------------
+q("2.2", "You're installing a 1/4 in shank bit. Which collet?",
+  ["1/4 in", "6 mm", "1/2 in", "Any collet that it slides into"],
+  "6 mm is close but not the same; match the shank exactly.");
+q("2.2", "You just changed from the V-bit to the end mill. What must happen before cutting?",
+  ["Set Z again", "Home the machine twice", "Reload the UcanCam drawing", "Change the coordinate system"],
+  "Every bit sticks out a different length.");
+q("2.2", "What can happen if you tighten a collet nut with no bit in it?",
+  ["The collet can be damaged", "The spindle speeds up", "Z0 resets", "Nothing; it's good practice"],
+  "Clamping an empty collet can crush or deform it.");
+q("2.2", "How far should the shank go into the collet?",
+  ["Most of the collet length, not bottomed", "Just the very tip, to get more reach out of the bit", "As far as possible, with the flutes inside the collet", "Exactly half an inch, no matter the bit or collet"],
+  "Good grip needs most of the collet length on the shank.");
+q("2.2", "A bit is wobbling (runout) and leaving rough edges. A likely cause is…",
+  ["A dirty or worn collet", "Too much vacuum", "A wrong file name", "The wrong coordinate system"],
+  "Clean or replace the collet.");
+q("2.2", "What's the right way to tighten the collet nut?",
+  ["Two wrenches, firm but not extreme", "By hand only, finger-tight is plenty", "With pliers gripping the bit's flutes", "By running the spindle so it self-tightens"],
+  "Use both wrenches; don't grab the bit's cutting edges.");
+
+// ---------------- 2.3 Feeds and speeds (ideas) ----------------
+q("2.3", "Edges are burned and the bit makes fine dust instead of chips. What's most likely?",
+  ["Rubbing: feed too slow or RPM too high", "The feed rate is set far too fast for the bit", "The board is too thick for the bit to cut", "The collet is one size too big for the shank"],
+  "Rubbing makes heat and dust. Feed faster or slow the spindle.");
+q("2.3", "The bit chatters loudly and flexes on a deep pass. What helps first?",
+  ["A smaller depth per pass", "A higher feed", "Removing the dust shoe", "A deeper single pass"],
+  "Lighter passes reduce load on the bit.");
+q("2.3", "Acrylic is melting and gumming up on the bit. Which change helps?",
+  ["Faster feed or lower RPM", "Slower feed and a higher spindle RPM", "A ball nose cutting at full depth", "Turning off the dust collector for it"],
+  "Plastics melt from too much heat per inch of cut.");
+q("2.3", "Why is ramping into the cut better than plunging straight down?",
+  ["It's easier on end mills", "It's faster on every job", "It changes the part size", "It sets the work origin"],
+  "End mills cut poorly straight down; ramping spreads the load.");
+q("2.3", "In a pocket, what does stepover control?",
+  ["How much each pass overlaps the last", "How deep each layer is", "How fast the spindle spins", "How high the bit travels"],
+  "Stepover (overlap) affects floor finish and time.");
+q("2.3", "Which sign usually means feeds and speeds are about right?",
+  ["Clean chips and no burning", "Lots of fine dust", "Smoke from the cut", "A squealing sound"],
+  "Real chips mean the bit is cutting, not rubbing.");
+
+// ---------------- 2.4 Materials ----------------
+q("2.4", "The plywood is labeled 3/4 in. What should you do before setting the cut-through depth?",
+  ["Measure its actual thickness", "Use 19.05 mm exactly", "Use half the label size", "Guess and add 5 mm"],
+  "Plywood is often thinner than its label.");
+q("2.4", "Which material should NOT be cut on the router?",
+  ["PVC", "MDF", "HDPE", "Hardwood"],
+  "PVC gives off harmful fumes when cut.");
+q("2.4", "A reclaimed board might have nails. Why does that matter?",
+  ["Hitting metal can shatter the bit", "Nails speed up the cut", "Metal sets Z0 wrong", "It only dulls the dust shoe"],
+  "Inspect and remove all metal before cutting.");
+q("2.4", "Cutting acrylic, what about the protective film?",
+  ["Leave it on while cutting", "Peel it off first so the bit sees the surface", "Replace it with tape", "Heat it so it sticks better"],
+  "The film protects the surface from scratches.");
+q("2.4", "Which material gives the smoothest, most consistent cut and the most fine dust?",
+  ["MDF", "Plywood", "Oak", "HDPE"],
+  "MDF is uniform but very dusty.");
+q("2.4", "Cutting plywood, the top face splinters. What helps?",
+  ["A down-cut or compression bit", "An up-cut bit at a slower feed", "A ball nose", "More vacuum on unused zones"],
+  "Down-cut or compression flutes keep the top face clean.");
+
+// ============================================================
+//  CNC ROUTER PRACTICE BANK (Areas 3–5)
+// ============================================================
+
+// ---------------- 3.1 UcanCam screen and files ----------------
+q("3.1", "You saved your UcanCam drawing. Why won't the handheld find a G-code file on the USB drive?",
+  ["Save doesn't make G-code; Tool path output does", "The drawing has to be saved twice in a row first", "The handheld only reads DXF files, not G-code", "G-code is only made when you click Zoom All"],
+  "Tool path output writes the G-code file.");
+q("3.1", "A customer sends a DXF logo. How does it get into UcanCam?",
+  ["File → Import", "Text → Convert to Curves", "Tool Path → Post Set", "View → Grid"],
+  "Import brings in vector files like DXF, AI and PLT.");
+q("3.1", "Which menu has Profile machining and Area clearance?",
+  ["Tool Path", "Modify", "Draw", "Transform"],
+  "All machining toolpaths are under Tool Path.");
+q("3.1", "Your drawing is off screen somewhere. What brings everything into view?",
+  ["Zoom All", "Center on Page", "Pan", "Grid"],
+  "Zoom All fits the page and drawing on screen.");
+q("3.1", "Which menu has Rectangle, Circle and Polygon?",
+  ["Draw", "Edit", "Node", "Align"],
+  "Shapes are on the Draw menu.");
+q("3.1", "Which one can File → Import bring in?",
+  ["A PLT or AI vector file", "A G-code file from the handheld", "A spreadsheet", "A video clip"],
+  "Import is for vector artwork.");
+
+// ---------------- 3.2 Drawing shapes and text ----------------
+q("3.2", "You need a sign blank exactly 300 × 150 mm with rounded corners. How?",
+  ["Rectangle, typing exact sizes and radius", "Polyline, clicking each corner by eye", "Polygon set to 4 equal sides", "Star with 4 points and round tips"],
+  "Type exact sizes in the Rectangle dialog.");
+q("3.2", "Why convert text to curves before making toolpaths?",
+  ["So the letters can't change on another PC", "So the letters engrave deeper into the wood", "So the text automatically becomes bold", "So the whole file switches to millimeters"],
+  "Curves keep the exact outlines on any computer.");
+q("3.2", "Which font choice is best for V-bit engraving on a small sign?",
+  ["A bold, simple font", "A very thin script font", "A tiny decorative font", "Any font at 5 mm tall"],
+  "Thin strokes can be narrower than the bit can cut well.");
+q("3.2", "Which tool lays text around an arc for a round medallion?",
+  ["Text on Curve", "Convert to Curves", "Array", "Weld"],
+  "Text on Curve follows a curve.");
+q("3.2", "A 50 mm round hole is easiest to draw with…",
+  ["Circle, typing the diameter", "Ellipse, by eye", "Polygon with 8 sides", "Star with many points"],
+  "Circle lets you type an exact size.");
+q("3.2", "Lines that look connected won't pocket. What's likely wrong?",
+  ["The shape isn't actually closed", "The font is too bold", "The page is too big", "The grid is on"],
+  "Small gaps leave a shape open.");
+
+// ---------------- 3.3 Editing ----------------
+q("3.3", "Script letters overlap each other. What makes them one clean outline?",
+  ["Weld", "Break Apart", "Mirror", "Array"],
+  "Weld merges overlapping shapes.");
+q("3.3", "You need 12 identical coasters on one sheet in rows. Fastest tool?",
+  ["Array", "Copy and paste 11 times by eye", "Offset", "Rotate"],
+  "Array copies in rows and columns with set spacing.");
+q("3.3", "Imported art has a gap so it won't pocket. Fix it with…",
+  ["Join Nodes or Close Curve", "Weld", "Zoom Selected", "Scale"],
+  "Closing the outline makes it pocketable.");
+q("3.3", "A border line 10 mm inside the edge of the sign is quickest with…",
+  ["Offset", "Scale", "Move", "Fillet"],
+  "Offset makes a parallel outline at a set distance.");
+q("3.3", "Which tool flips a design left-to-right?",
+  ["Mirror", "Rotate", "Align Left", "Break Apart"],
+  "Mirror flips across an axis.");
+q("3.3", "A logo needs to sit in the middle of the board. Which tool?",
+  ["Center on Page", "Align Left", "Zoom All", "Move by eye"],
+  "Center on Page centers the selection on the material.");
+
+// ---------------- 3.4 Page size, units and origin ----------------
+q("3.4", "In UcanCam the origin is the board's lower-left corner. Where must you zero X and Y on the machine?",
+  ["At the board's lower-left corner", "At the center of the board", "At machine home, by the switches", "Anywhere on top of the board"],
+  "The machine's origin must match the file's origin.");
+q("3.4", "A job drawn in inches is run as millimeters. What happens?",
+  ["About 25 times smaller", "Exactly the same size", "About 2 times bigger", "Only the depth changes"],
+  "1 inch = 25.4 mm; units must match.");
+q("3.4", "Where is Z0 usually set for sheet work?",
+  ["The top of the material", "The table under the spoilboard", "The top of the gantry", "Machine home"],
+  "Depths in the file are measured down from the material top.");
+q("3.4", "What should the UcanCam page size match?",
+  ["The real material size", "The whole 4 × 8 table", "The screen size", "The bit diameter"],
+  "The page represents your board.");
+q("3.4", "For a round medallion, which origin is often handiest?",
+  ["The center of the design", "Machine home", "The gantry's left end", "The top right of the table"],
+  "Center origins make round parts easy to locate.");
+q("3.4", "Z0 was set on the spoilboard, but the file expects Z0 on top of the 19 mm board. What happens?",
+  ["Every cut goes about 19 mm too deep", "Every cut happens about 19 mm in the air", "X and Y shift by about 19 mm", "Only the engraving changes"],
+  "Depths are measured from Z0. With Z0 on the spoilboard, every cut lands a board-thickness deeper than planned, right into the table.");
+
+// ---------------- 4.1 Profile machining ----------------
+q("4.1", "Cutting a sign blank out of a sheet, which cut position?",
+  ["Outside", "Inside", "On", "Midline"],
+  "Outside keeps the part full size.");
+q("4.1", "A 19 mm board must be cut all the way through. Which total depth is best?",
+  ["About 19.5 mm", "Exactly 15 mm, to save the spoilboard", "38 mm, twice the board thickness", "1 mm, then cut the rest by hand"],
+  "A little extra makes sure the part is free.");
+q("4.1", "Cutting a 50 mm hole in a shelf, which cut position?",
+  ["Inside", "Outside", "On", "Bridge"],
+  "Inside keeps the hole full size.");
+q("4.1", "What does Multi layer do in Profile machining?",
+  ["Cuts to depth in several passes", "Cuts several parts at once", "Engraves letters in layers of color", "Adds bridges automatically"],
+  "Layers reduce load on the bit.");
+q("4.1", "A part was profiled On the line with a 1/4 in bit. Compared with the drawing it is…",
+  ["Smaller by half the bit width per side", "Exactly the right size as drawn", "Bigger by the full bit width per side", "The same size but thicker"],
+  "On puts the bit's center on the line.");
+q("4.1", "What are bridges in Profile machining?",
+  ["Small uncut tabs that hold the part", "Ramps into the cut", "Lines joining two shapes", "Passes that clean the corners"],
+  "Bridges keep cut parts attached.");
+
+// ---------------- 4.2 Area clearance ----------------
+q("4.2", "A flat-bottomed recess for a phone is made with…",
+  ["Area clearance", "Profile machining On", "3D engraving", "Simple drilling"],
+  "Area clearance removes everything inside the shape.");
+q("4.2", "Why are a pocket's inside corners rounded?",
+  ["The round bit leaves its radius", "UcanCam rounds every corner on purpose", "The spoilboard is warped under the pocket", "The feed rate is set too slow for corners"],
+  "No round bit can cut a sharp inside corner.");
+q("4.2", "Ridges are left on a pocket floor. Which setting helps?",
+  ["More overlap", "Less overlap between the passes", "A taller safe Z height", "Turning bridges on"],
+  "More overlap leaves a smoother floor.");
+q("4.2", "Which two strategies does Area clearance offer?",
+  ["Raster or offset", "Climb or conventional only", "Top or bottom", "Ramp or pecking only"],
+  "Raster runs back and forth; offset runs in rings.");
+q("4.2", "Why leave a side allowance on a pocket?",
+  ["For a clean finish pass on the walls", "To make the pocket floor go deeper", "To save the drawing with its toolpaths", "To set Z0 on the floor of the pocket"],
+  "Allowance is cleaned up by a final pass.");
+q("4.2", "Area clearance won't calculate on a shape. Most likely…",
+  ["The shape is open", "The bit is too small", "The page is in mm", "The grid is on"],
+  "Pockets need closed shapes.");
+
+// ---------------- 4.3 Engraving and drilling ----------------
+q("4.3", "Which toolpath and tool make sharp V-carved letters?",
+  ["3D engraving with a conical tool", "Area clearance with an end mill", "Profile On with a ball nose", "Region drilling"],
+  "V-bits (conical) make the sharp V shape.");
+q("4.3", "Single-line lettering cut along the center of each stroke uses…",
+  ["Midline machining", "Area clearance", "Region drilling", "Prism machining"],
+  "Midline follows the centerline.");
+q("4.3", "Shelf-pin holes at marked points use…",
+  ["Simple drilling", "Region drilling", "3D engraving", "Insert and inlay"],
+  "Simple drilling drills at points.");
+q("4.3", "A grid of holes filling a shape (like a speaker grille) uses…",
+  ["Region drilling", "Simple drilling", "Midline machining", "Profile machining"],
+  "Region drilling spaces holes across an area.");
+q("4.3", "For the same width, which V-bit angle cuts deeper?",
+  ["60°", "90°", "120°", "They're all the same"],
+  "Sharper angles go deeper for the same width.");
+q("4.3", "Engraving letters with an end mill instead of a V-bit gives…",
+  ["Flat grooves, round corners", "Sharper, crisper letters", "Deeper V-shaped grooves", "No difference at all"],
+  "Only a V-bit makes sharp V-carved letters.");
+
+// ---------------- 4.4 Tool library and feeds ----------------
+q("4.4", "Where do you add or edit the bits UcanCam knows about?",
+  ["Tool Path → Tool management", "File → Page Setup", "Node → Edit Nodes", "Align → Center on Page"],
+  "Tool management is the tool library.");
+q("4.4", "A V-bit is stored in the tool library as which type?",
+  ["Conical", "Bull Mill", "End Mill", "Ball Nose"],
+  "Conical tools have a tip and an angle.");
+q("4.4", "The library lists a 1/4 in bit as 6 mm. What's the result?",
+  ["Cuts end up slightly off size", "Nothing changes in the cut", "The spindle runs slower", "Toolpaths can't be calculated"],
+  "UcanCam offsets by the diameter you enter.");
+q("4.4", "Where are spindle rate, tool feed, fast speed and plunge speed set?",
+  ["Tool path edit → Feed", "File → Export", "View → Grid", "Text → Convert to Curves"],
+  "Feeds are part of each toolpath's settings.");
+q("4.4", "Which feed is used while the bit goes straight down?",
+  ["Plunge speed", "Fast speed", "Tool feed", "Spindle rate"],
+  "Plunge speed controls downward moves.");
+q("4.4", "The WR-48V changes bits by hand. How are two-bit jobs usually saved?",
+  ["One G-code file per bit", "One file with both bits, no pause", "Only the first bit's file", "As a DXF"],
+  "Separate files let you change bits and reset Z between them.");
+
+// ---------------- 4.5 Order, simulation and output ----------------
+q("4.5", "A plaque has engraving and an outside cut-out. Which runs first?",
+  ["The engraving", "The cut-out", "Either order works the same", "Both at the same time"],
+  "Cut out last so the part stays held.");
+q("4.5", "Which shows a shaded 3D preview of the finished piece?",
+  ["Toolpath shaded simulation", "Tool path walk simulation", "Tool path sequence", "Post Set"],
+  "Shaded simulation shows the result in virtual material.");
+q("4.5", "Which post processor does UcanCam's manual name as the normal one?",
+  ["General CNC", "Fanuc", "Mach3", "Haas"],
+  "General CNC is the default post.");
+q("4.5", "In walk simulation, what does red mean?",
+  ["Lifting or moving in the air", "Cutting into the material", "An error in the toolpath", "The outside cut-out pass"],
+  "Green is cutting, red is lifting.");
+q("4.5", "What does Safe Z height in Tool path output control?",
+  ["Travel height between cuts", "How deep each pass cuts", "The spindle speed in RPM", "The size of the page"],
+  "Safe Z must clear clamps.");
+q("4.5", "Where do you change the order the toolpaths run in?",
+  ["Tool path sequence", "Tool path output", "Align", "Node"],
+  "Tool path sequence reorders them.");
+
+// ---------------- 5.1 Keys and jogging ----------------
+q("5.1", "Creeping the bit up to the board's corner, which jog mode is best?",
+  ["Step", "Continuous at HIGH", "Distance of 100 mm", "Any mode at HIGH"],
+  "Step moves a small fixed amount each press.");
+q("5.1", "Which key switches between Continuous, Step and Distance?",
+  ["MODE", "HIGH/LOW", "MENU", "ORIGIN/OK"],
+  "MODE changes the jog style.");
+q("5.1", "Which key turns the spindle on by hand?",
+  ["ON/OFF", "RUN/PAUSE", "HOME", "Z+"],
+  "ON/OFF controls the spindle in manual mode.");
+q("5.1", "Which key switches between fast and slow jogging?",
+  ["HIGH/LOW", "MODE", "Y+", "STOP/CANCEL"],
+  "HIGH/LOW toggles jog speed.");
+q("5.1", "Typing a number on the A11E, which key types 8?",
+  ["Z→0", "HOME", "X−", "Y+"],
+  "Keys have number jobs: Z→0 is 8.");
+q("5.1", "Which key also deletes typed input?",
+  ["RUN/PAUSE", "MENU", "XY→0", "HOME"],
+  "RUN/PAUSE doubles as DELETE.");
+
+// ---------------- 5.2 Home and coordinate systems ----------------
+q("5.2", "Right after power-on the handheld shows <b>Back home?</b>. Normal answer?",
+  ["Home all axes", "None", "Z only, every time", "Unplug the USB drive"],
+  "Homing finds machine zero.");
+q("5.2", "What does MENU + 2 do?",
+  ["Switches to work coordinate #2", "Saves the job as breakpoint 2", "Doubles the current feed rate", "Sets the Z height to 2 mm"],
+  "MENU + number changes coordinate system.");
+q("5.2", "What does MENU + 0 show?",
+  ["Machine coordinates", "Work coordinate #10", "The file list", "Spindle grade 0"],
+  "0 is the machine coordinate system.");
+q("5.2", "You set the origin in #1, but the screen says #3 when you run. What happens?",
+  ["It cuts from #3's origin instead", "Nothing; it still uses the #1 origin", "The spindle refuses to start", "The machine homes before cutting"],
+  "Each coordinate system has its own origin.");
+q("5.2", "What's the difference between HOME and ORIGIN?",
+  ["HOME: home switches; ORIGIN: work zero", "They're the same key with two different labels", "HOME sets Z0, and ORIGIN sets X0 and Y0", "HOME starts the job, and ORIGIN stops it"],
+  "Machine home vs your part's zero.");
+q("5.2", "Why can't you set a work origin while showing machine coordinates?",
+  ["Machine coordinates are fixed from home", "The handheld is locked during homing", "Only Z can be set there", "It needs a USB drive"],
+  "Switch to a work coordinate (1–9) first.");
+
+// ---------------- 5.3 Work origin and tool setting ----------------
+q("5.3", "The bit is right over the board's lower-left corner. Which key makes it X0 Y0?",
+  ["XY→0", "ORIGIN/OK", "HOME", "Z→0"],
+  "XY→0 sets X and Y here.");
+q("5.3", "Touch plate in place, clip on. How do you start automatic Z setting?",
+  ["Hold MENU, press ON/OFF", "Hold RUN/PAUSE, press 1", "Press HOME twice", "Hold MENU, press HOME"],
+  "MENU + ON/OFF runs the tool setting.");
+q("5.3", "The plate thickness setting is 2 mm too small. What happens to the cuts?",
+  ["They're about 2 mm off in depth", "Nothing changes in the cuts at all", "X and Y both shift by about 2 mm", "The spindle runs at a different speed"],
+  "Z0 lands 2 mm off the true top.");
+q("5.3", "What happens if the clip isn't attached during auto tool setting?",
+  ["The bit can drive into the plate", "It sets Z perfectly anyway", "It sets X0 instead", "It homes the machine"],
+  "The circuit through the clip tells it when the bit touches.");
+q("5.3", "No touch plate. How do you set Z by hand?",
+  ["Touch off on paper, then press Z→0", "Press HOME and let it find the board top", "Press XY→0 while the bit is over the board", "Lower the bit into the board until it stops"],
+  "Z→0 sets Z at the current height.");
+q("5.3", "How can you check the X Y origin before running?",
+  ["Press ORIGIN and watch the bit", "Press HOME and look at the screen", "Press MODE twice to show the origin", "Press STOP/CANCEL to show coordinates"],
+  "ORIGIN returns to the work origin.");
+
+// ---------------- 5.4 Loading and running a file ----------------
+q("5.4", "Which key opens the file list to start a job?",
+  ["RUN/PAUSE", "MENU", "HOME", "ORIGIN/OK"],
+  "RUN/PAUSE starts the file selection.");
+q("5.4", "To run from the USB drive, which choice?",
+  ["UDisk File", "Inner File", "Last File", "Version View"],
+  "UDisk is the USB drive.");
+q("5.4", "WorkSpd on SetWorkParam is measured in…",
+  ["mm per second", "mm per minute", "inches per minute", "RPM"],
+  "RichAuto shows feeds in mm/s.");
+q("5.4", "Which key moves the highlight down a menu list?",
+  ["X−", "Y−", "Z−", "HIGH/LOW"],
+  "X+ and X− are menu up and down.");
+q("5.4", "What must be done BEFORE pressing RUN/PAUSE to start?",
+  ["Home and set X0 Y0 and Z0", "Turn off the dust collector", "Switch to machine coordinates", "Remove the bit from the collet"],
+  "Origin and Z must match the job and the bit.");
+q("5.4", "What is FastSpd?",
+  ["Travel speed in the air", "Cutting feed in the material", "Spindle speed in RPM", "Plunge depth for each layer"],
+  "FastSpd is the rapid/travel speed.");
+
+// ---------------- 5.5 During the job ----------------
+q("5.5", "During a job, the cut sounds rough. Which key slows the feed?",
+  ["Y−", "X−", "Z−", "STOP/CANCEL"],
+  "Y+/Y− change the feed ratio while running.");
+q("5.5", "During a job, Z+ does what?",
+  ["Raises the spindle grade", "Lifts the bit", "Speeds up the feed", "Pauses"],
+  "Z+/Z− change spindle grade S1–S8.");
+q("5.5", "After pressing RUN/PAUSE to pause, the spindle is…",
+  ["Still turning", "Stopped and locked", "Retracted home", "Turned off and cooled"],
+  "Pause stops motion only.");
+q("5.5", "How do you resume from breakpoint 1?",
+  ["Hold RUN/PAUSE, press 1", "Hold MENU, press 1", "Press ORIGIN then 1", "Press HOME then 1"],
+  "RUN/PAUSE + number resumes a breakpoint.");
+q("5.5", "You pressed STOP. What does the handheld offer next?",
+  ["To save a breakpoint", "To format the USB drive", "To change units", "To home only Z"],
+  "\"Save break?\" lets you continue later.");
+q("5.5", "The board shifted mid-job. Before resuming from a breakpoint you must…",
+  ["Re-clamp it exactly, re-check origin", "Just resume; the handheld adjusts itself", "Raise the feed ratio to catch up", "Switch to machine coordinates first"],
+  "A moved board means the breakpoint would cut in the wrong place.");
+
+// ============================================================
+//  CNC ROUTER — areas, skills, tips, games
+// ============================================================
+const DOMAINS = [
+  { n: 1, name: "Safety and the Machine", tag: "WR-48V", w: 4 },
+  { n: 2, name: "Bits and Materials", tag: "tooling", w: 4 },
+  { n: 3, name: "UcanCam Drawing", tag: "design", w: 4 },
+  { n: 4, name: "UcanCam Toolpaths", tag: "CAM", w: 5 },
+  { n: 5, name: "RichAuto A11E Operation", tag: "handheld", w: 5 },
+];
+const OBJ = {
+  "1.1": "Router safety", "1.2": "Parts of the WR-48V", "1.3": "Holding the material down", "1.4": "Startup, shutdown and care",
+  "2.1": "Router bit types", "2.2": "Collets and installing a bit", "2.3": "Feeds and speeds (the ideas)", "2.4": "Materials",
+  "3.1": "UcanCam screen and files", "3.2": "Drawing shapes and text", "3.3": "Editing: modify, transform, align, nodes", "3.4": "Page size, units and origin",
+  "4.1": "Profile machining", "4.2": "Area clearance (pockets)", "4.3": "Engraving and drilling", "4.4": "Tool library and feeds", "4.5": "Order, simulation and output",
+  "5.1": "Keys and jogging", "5.2": "Home and coordinate systems", "5.3": "Work origin and tool setting", "5.4": "Loading and running a file", "5.5": "During the job: adjust, pause, stop, resume",
+};
+const TIPS = [
+  ["Safety answers come first", "If one choice protects a person (stop the spindle, keep hands clear, wear eye and ear protection), it usually beats a choice that saves time or material."],
+  ["Think in job order", "Design → toolpaths → simulate → save G-code → USB → home → origin and Z → run. Questions often hide a skipped step."],
+  ["Inside, Outside, On", "Parts get Outside, holes get Inside, decorative lines get On. Many questions turn on this one choice."],
+  ["Know the two jobs of each key", "Every A11E key has a machine job and a number job. During a running file, some keys change jobs: Y+/Y− change feed, Z+/Z− change spindle grade."],
+  ["Paused is not safe", "Pause stops motion, not the spindle. Any answer that reaches toward the bit while paused is wrong."],
+];
+const SORT = {
+  cutpos: { title: "Inside, Outside or On?", choices: ["Outside", "Inside", "On"],
+    items: [["Cut a round coaster out of a sheet", 0], ["Cut a 2 in hole in the middle of a shelf", 1], ["Follow a decorative groove line", 2], ["Free a sign blank from the plywood", 0], ["Cut a window opening in a birdhouse front", 1], ["Score a center line on a board", 2]] },
+  bits: { title: "Which bit?", choices: ["V-bit", "Down-cut end mill", "Compression bit", "Ball nose", "Up-cut end mill"],
+    items: [["Sharp engraved letters on a sign", 0], ["Clean top edge on melamine, shallow cut", 1], ["Clean top and bottom edges cutting through plywood", 2], ["Smooth rounded 3D carving", 3], ["Deep slots that need chips pulled out", 4], ["Chamfer an edge at 45°", 0]] },
+  a11keys: { title: "Which A11E key?", choices: ["XY→0", "Z→0", "HOME", "ORIGIN/OK", "MODE", "RUN/PAUSE"],
+    items: [["Make this spot X0 Y0", 0], ["Make this height Z0 (no touch plate)", 1], ["Go to the home switches", 2], ["Go back to the work origin", 3], ["Switch to Step jogging", 4], ["Start a file from the USB drive", 5], ["Pause a running job", 5]] },
+  paths: { title: "Which UcanCam toolpath?", choices: ["Profile machining", "Area clearance", "3D engraving", "Simple drilling"],
+    items: [["Cut a part out of the sheet", 0], ["Flat-bottom recess for a phone", 1], ["V-carved lettering", 2], ["Shelf-pin holes at marked points", 3], ["Pocket for an inlay", 1], ["Cut along a decorative line", 0]] },
+};
+const STEPS = {
+  job: { title: "Put the router job in order", win: "Design, toolpaths, check, save, home, origin, Z, run. That's the job.",
+    items: ["Draw the part in UcanCam", "Make the toolpaths", "Simulate and check the order", "Save G-code with Tool path output", "Home the machine with the A11E", "Set X0 Y0 and Z0", "Run the file from the USB drive"] },
+};
+
+// ============================================================
+//  CNC ROUTER LESSONS — Areas 1 and 2
+// ============================================================
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+
+L("1.1", {
+  big: "A router bit spins up to 24,000 RPM and throws chips hard. Protect your eyes, ears and lungs, keep everything loose away from the spindle, and never reach in while the bit can turn.",
+  body: `<table><tr><th>Rule</th><th>Why</th></tr>
+<tr><td>Safety glasses and hearing protection</td><td>Chips and broken bits fly; routers are loud for long jobs</td></tr>
+<tr><td>Dust collection on; a dust mask for MDF</td><td>Fine dust from MDF and plywood glue is bad to breathe</td></tr>
+<tr><td>No gloves, loose sleeves, jewelry or loose long hair</td><td>A spinning bit grabs fabric and pulls</td></tr>
+<tr><td>Hands off the table while it runs</td><td>The gantry moves fast and without warning</td></tr>
+<tr><td>Know where E-stop is; stay at the machine</td><td>Fires and loose parts happen in seconds</td></tr>
+<tr><td>Spindle fully stopped before touching the bit or clearing chips</td><td>Pause stops motion, not the spindle</td></tr>
+<tr><td>Never leave a cut running unattended</td><td>Router dust and heat can start a fire</td></tr></table>
+<p><b>E-stop</b> is for emergencies: someone in danger, a fire, a crash happening. For a problem you can watch (rough sound, chips piling), use <b>RUN/PAUSE</b> or <b>STOP</b> on the handheld.</p>`,
+  terms: [["E-stop", "Kills motion and spindle in an emergency"], ["RUN/PAUSE", "Freezes motion; spindle keeps turning"], ["STOP/CANCEL", "Ends the job"], ["Dust collector", "Pulls chips and dust away"], ["Hearing protection", "Earmuffs or plugs"], ["Coast down", "Spindle keeps spinning after it's turned off"]],
+  traps: ["Paused does not mean safe: the spindle is still turning.", "A spindle that's switched off still coasts for several seconds.", "Gloves feel safer but are a grab hazard near a spinning bit."],
+});
+L("1.2", {
+  big: "The WR-48V is a 4 × 8 ft router: a gantry rides in Y, the spindle carriage moves along it in X, and the spindle moves up and down in Z. A water pump cools the spindle, and a RichAuto A11E handheld runs it all.",
+  body: `<table><tr><th>Part</th><th>Job</th></tr>
+<tr><td>Table / bed</td><td>Steel frame with the hold-down surface (vacuum zones and/or T-slots) and a spoilboard on top</td></tr>
+<tr><td>Gantry</td><td>The bridge across the table; moves in Y</td></tr>
+<tr><td>Spindle</td><td>Motor that spins the bit, about 6,000–24,000 RPM; water-cooled on the WR-48V</td></tr>
+<tr><td>Collet and collet nut</td><td>Grips the bit's shank inside the spindle</td></tr>
+<tr><td>Water pump and tank</td><td>Circulates coolant through the spindle</td></tr>
+<tr><td>Spoilboard</td><td>Sacrificial layer you cut slightly into so parts cut all the way through</td></tr>
+<tr><td>Home switches</td><td>Tell the controller where machine zero is</td></tr>
+<tr><td>Dust shoe</td><td>Brush skirt around the bit connected to the dust collector</td></tr>
+<tr><td>RichAuto A11E</td><td>Handheld DSP controller with a USB port; reads G-code files</td></tr></table>
+<p class="small">Axes: <b>X</b> left-right along the gantry, <b>Y</b> front-back (the gantry's travel), <b>Z</b> up-down. Z+ is up, away from the material.</p>`,
+  terms: [["Gantry", "Bridge that moves in Y"], ["Spindle", "Spins the bit"], ["Collet", "Grips the bit shank"], ["Spoilboard", "Sacrificial top surface"], ["Home switch", "Defines machine zero"], ["Water pump", "Cools the spindle"], ["Dust shoe", "Brush skirt for chip pickup"]],
+  traps: ["Z+ is up. Z− goes toward the table.", "Machine home and the work origin are different places.", "The spoilboard is meant to get cut; the steel table is not."],
+});
+L("1.3", {
+  big: "If the material moves, the part is ruined and the bit can throw it. Hold it down with vacuum, clamps or screws, keep clamps out of the toolpath, and use bridges (tabs) so cut-out parts stay put.",
+  body: `<ul><li><b>Vacuum hold-down:</b> best for flat sheets. Cover unused zones, or close their valves, so the suction isn't lost. Small parts lose vacuum as they're cut free, so use tabs.</li>
+<li><b>Clamps in T-slots:</b> keep them outside the cut area and below the safe Z height. Know where every clamp is before you run.</li>
+<li><b>Screws into the spoilboard:</b> put them where no toolpath goes (brass or plastic screws are kinder to bits if you miss).</li>
+<li><b>Bridges (tabs):</b> small uncut bits along a profile that keep a part attached until you cut it free by hand.</li>
+<li><b>Onion skin:</b> leaving a very thin layer on the bottom, then trimming it off.</li></ul>
+<p>Warped boards: put the crown up and clamp near the cuts, or flatten first. A board that rocks will chatter and cut uneven depths.</p>`,
+  terms: [["Vacuum zone", "Area of the table with its own valve"], ["T-slot clamp", "Clamp that slides in the table slots"], ["Bridge / tab", "Uncut section holding a part"], ["Onion skin", "Very thin bottom layer left on"], ["Safe Z", "Travel height that clears clamps"], ["Crown", "The high side of a bowed board"]],
+  traps: ["A clamp taller than the safe Z height gets hit on travel moves.", "Open vacuum zones that aren't covered rob suction from the part.", "Small parts cut free with no tabs can be thrown by the bit."],
+  widget: "cutpos",
+});
+L("1.4", {
+  big: "Start the cooling before the spindle and let the spindle stop before the cooling. Home the machine every time it powers up, and keep the collets, rails and spoilboard clean.",
+  body: `<h4>Startup</h4><ol><li>Main power on; check the water tank level.</li><li>Water pump on (before the spindle ever turns).</li><li>Handheld boots: answer <b>Back home?</b> with home all axes.</li><li>Dust collector and vacuum on when you're ready to cut.</li><li>Warm up the spindle at low speed for a minute on cold days.</li></ol>
+<h4>Shutdown</h4><ol><li>Spindle off and fully stopped.</li><li>Vacuum and dust collector off.</li><li>Clean chips off the table, rails and dust shoe.</li><li>Water pump off last, then main power.</li></ol>
+<h4>Care</h4><ul><li>Wipe collets and the spindle taper; replace worn collets.</li><li>Keep rails and racks free of dust; lubricate as the manual says (some machines have a one-shot oiler).</li><li>Resurface the spoilboard when it's grooved or uneven.</li><li>Check coolant for level and cleanliness.</li></ul>`,
+  terms: [["Water pump", "Must run with the spindle"], ["Homing", "Finding the home switches at power-up"], ["Warm-up", "Running the spindle slowly before cutting"], ["One-shot oiler", "Lube pump for the rails"], ["Surfacing", "Flattening the spoilboard"], ["Collet care", "Clean, inspect, replace"]],
+  traps: ["Running a water-cooled spindle without the pump overheats it quickly.", "Turning the pump off while the spindle is still spinning skips the cool-down.", "Skipping homing after power-up means the controller doesn't know where it is."],
+  widget: "job",
+});
+L("2.1", {
+  big: "End mills cut with their sides and flat bottoms, V-bits cut sharp cones for engraving, and ball noses make smooth 3D shapes. Up-cut, down-cut and compression bits decide where the chips go and which edge comes out clean.",
+  body: `<table><tr><th>Bit</th><th>Best for</th><th>Watch out</th></tr>
+<tr><td>Up-cut spiral end mill</td><td>Deep slots, clearing chips well</td><td>Can fuzz or chip the top edge</td></tr>
+<tr><td>Down-cut spiral end mill</td><td>Clean top edge, shallow cuts, laminates</td><td>Packs chips in deep slots; can burn</td></tr>
+<tr><td>Compression bit</td><td>Cutting through plywood with clean top and bottom</td><td>Needs a deep enough first pass to engage both flute directions</td></tr>
+<tr><td>Straight flute</td><td>General cutting, softer materials</td><td>Less chip clearing</td></tr>
+<tr><td>V-bit (60°, 90°…)</td><td>Engraving, V-carving, chamfers</td><td>Deeper means wider</td></tr>
+<tr><td>Ball nose</td><td>3D carving, rounded grooves</td><td>Leaves scallops; needs small stepover</td></tr>
+<tr><td>Single-flute "O" flute</td><td>Plastics like acrylic, HDPE</td><td>Too slow a feed melts plastic</td></tr></table>`,
+  terms: [["Up-cut", "Pulls chips up and out"], ["Down-cut", "Pushes chips down; clean top"], ["Compression", "Clean top and bottom"], ["V-bit", "Cone for engraving"], ["Ball nose", "Rounded tip for 3D"], ["Flute", "Spiral groove that carries chips"], ["Shank", "Smooth part held by the collet"]],
+  traps: ["Down-cut bits are great on top but pack chips in deep slots.", "A V-bit's depth and width go together: deeper is wider.", "A compression bit with too shallow a first pass acts like an up-cut."],
+  widget: "bits",
+});
+L("2.2", {
+  big: "The collet must match the shank size exactly, the bit goes in far enough to be gripped well, and the nut is tightened with the proper wrenches. Never tighten an empty collet.",
+  body: `<ol><li>Spindle stopped; machine safe. Check for a clean collet with no cracks.</li>
+<li>Pick the collet that matches the shank: a 1/4 in bit gets a 1/4 in collet (not 6 mm, not 1/2 in).</li>
+<li>Snap the collet into the nut first, then thread the nut onto the spindle a few turns.</li>
+<li>Slide the bit in so at least about three-quarters of the collet length grips the shank, without bottoming the bit on the flutes or the spindle.</li>
+<li>Tighten with the two wrenches (spindle and nut). Firm, not gorilla-tight.</li>
+<li>After a bit change, <b>set Z again</b>: every bit sticks out a different length.</li></ol>
+<p class="small">The WR-48V uses ER-style collets. Each collet only grips a narrow size range.</p>`,
+  terms: [["ER collet", "Spring collet sized to a shank"], ["Collet nut", "Squeezes the collet"], ["Stick-out", "How far the bit extends"], ["Runout", "Wobble from a dirty or worn collet"], ["Shank", "Gripped part of the bit"], ["Re-zero Z", "Required after every bit change"]],
+  traps: ["A 6 mm collet doesn't safely hold a 1/4 in shank; they're close but not the same.", "Tightening a nut with no bit in it can ruin the collet.", "Forgetting to reset Z after a bit change makes every cut the wrong depth."],
+});
+L("2.3", {
+  big: "Feed (how fast the bit moves) and speed (how fast it spins) have to match. Too slow a feed or too fast a spin rubs and burns; too fast a feed or too slow a spin overloads and breaks the bit. Good chips, not dust, mean it's about right.",
+  body: `<table><tr><th>What you see or hear</th><th>Likely cause</th><th>Try</th></tr>
+<tr><td>Burn marks, smoke, fine dust</td><td>Feed too slow or RPM too high (rubbing)</td><td>Feed faster or lower RPM</td></tr>
+<tr><td>Loud chatter, rough edges, bit flexing</td><td>Too aggressive or too much stick-out</td><td>Smaller depth per pass, shorter stick-out, slower feed</td></tr>
+<tr><td>Melted, gummy plastic</td><td>Too much heat</td><td>Single-flute bit, faster feed, lower RPM</td></tr>
+<tr><td>Fuzzy edges in plywood</td><td>Bit type or dull bit</td><td>Down-cut or compression bit, sharp tool</td></tr></table>
+<ul><li><b>Depth per pass:</b> deep full-depth cuts load the bit; cut in layers.</li><li><b>Stepover</b> (pockets): how much each pass overlaps the last.</li><li><b>Plunge feed</b> is slower than the cutting feed; ramping in is gentler than plunging straight down.</li></ul>
+<p class="small">Your shop's chart or the bit maker's numbers set the actual values. On the A11E, feeds show in mm per second.</p>`,
+  terms: [["Feed rate", "How fast the bit moves"], ["Spindle speed", "RPM"], ["Chip load", "Size of chip each flute takes"], ["Depth per pass", "How deep each layer cuts"], ["Stepover", "Overlap between pocket passes"], ["Plunge rate", "Speed going straight down"], ["Ramp", "Easing into the cut at an angle"]],
+  traps: ["Slowing down to be careful can burn the wood and dull the bit.", "Dust instead of chips usually means rubbing, not cutting.", "Plunging straight down at full feed is hard on end mills."],
+});
+L("2.4", {
+  big: "Plywood, MDF, hardwood and plastics each cut differently. Match the bit and settings to the material, and know what never goes on a wood router.",
+  body: `<table><tr><th>Material</th><th>Notes</th></tr>
+<tr><td>Plywood</td><td>Layers splinter; compression or down-cut bits for clean faces; thickness is often less than the label (3/4 in is often about 18–19 mm)</td></tr>
+<tr><td>MDF</td><td>Very smooth and consistent; heavy fine dust (mask + dust collection); edges soak up finish</td></tr>
+<tr><td>Hardwood</td><td>Grain direction matters; harder species need lighter passes</td></tr>
+<tr><td>Acrylic</td><td>Single-flute bit; too slow melts it; protective film on</td></tr>
+<tr><td>HDPE / plastics</td><td>Machine nicely; chips can stick to bits</td></tr>
+<tr><td>Aluminum (soft, thin)</td><td>Only if the shop allows it, with proper bits, lubrication and light passes</td></tr></table>
+<p><b>Measure the actual thickness</b> before setting cut depths. Never cut material with nails, screws or staples in it, and never cut anything that gives off dangerous fumes (like PVC).</p>`,
+  terms: [["Nominal thickness", "Label size, not true size"], ["MDF", "Smooth fiberboard, lots of fine dust"], ["Tear-out", "Splintered edges"], ["Grain", "Direction of wood fibers"], ["Single-flute", "Bit style for plastics"], ["Protective film", "Leave on acrylic while cutting"]],
+  traps: ["\"3/4 in\" plywood is often thinner than 3/4 in; measure it.", "PVC gives off harmful fumes when cut; it doesn't belong on the router.", "Hidden metal (nails, staples) can shatter a bit."],
+});
+
+// ============================================================
+//  CNC ROUTER LESSONS — Areas 3, 4 and 5
+// ============================================================
+const AT = (p) => `<p class="small"><b>Where:</b> ${p}</p>`;
+
+L("3.1", {
+  big: "UcanCam has menus across the top (File, Edit, View, Draw, Text, Modify, Transform, Align, Node, Tool Path, Help), matching toolbars, and a drawing area that shows the page (your material).",
+  body: `<table><tr><th>Menu</th><th>What's in it</th></tr>
+<tr><td>File</td><td>New, Open, Save, Save As, Import (DXF, AI, PLT…), Export</td></tr>
+<tr><td>Edit</td><td>Undo, Redo, Cut, Copy, Paste, Delete, Select All</td></tr>
+<tr><td>View</td><td>Zoom All, Zoom Selected, Zoom In/Out, Pan, Grid, show toolpaths</td></tr>
+<tr><td>Draw / Text</td><td>Lines, arcs, circles, rectangles, polygons, stars, splines; text and text on a curve</td></tr>
+<tr><td>Modify / Transform / Align / Node</td><td>Change shapes, move and copy them, line them up, edit their points</td></tr>
+<tr><td>Tool Path</td><td>Profile machining, Area clearance, 3D engraving, drilling, Tool management, Tool path sequence, simulations, Tool path output, Post Set</td></tr></table>
+<p><b>Save</b> keeps the drawing and its toolpaths so you can change them later. <b>Tool path output</b> is a separate step that writes the G-code file the machine runs.</p>`,
+  terms: [["Import", "Bring in DXF, AI, PLT art"], ["Save", "Keeps the drawing + toolpaths"], ["Tool path output", "Writes the G-code file"], ["Zoom All", "Fit everything on screen"], ["Toolbar", "Buttons that match the menus"], ["Page", "The material area"]],
+  traps: ["Saving the drawing doesn't make a G-code file; Tool path output does.", "Import is for vector art; a photo isn't a vector.", "If you can't find something, check the matching menu name first."],
+});
+L("3.2", {
+  big: "Draw with exact sizes, not by eye: type the width, height or diameter in the dialog. Text uses any installed font and should be turned into curves before toolpaths.",
+  body: `<ul><li><b>Rectangle:</b> type width, height and corner radius.</li><li><b>Circle:</b> center and radius, or type a diameter.</li><li><b>Polygon / Star:</b> number of sides or points.</li><li><b>Polyline / Spline:</b> connected lines and smooth curves.</li>
+<li><b>Text:</b> pick the font and height. Thin script fonts are hard to cut; bold fonts give a V-bit room.</li><li><b>Text on Curve:</b> lays text along an arc or circle.</li><li><b>Convert to Curves:</b> turns text into outlines that can't change if the font is missing on another computer.</li></ul>
+${AT("Draw menu and Text menu")}`,
+  terms: [["Rectangle", "Exact width × height"], ["Corner radius", "Rounded corners"], ["Polyline", "Connected segments"], ["Spline", "Smooth curve"], ["Text height", "Size of the capital letters"], ["Convert to Curves", "Text → outlines"], ["Closed shape", "Outline with no gaps"]],
+  traps: ["Very thin fonts can be thinner than the bit can cut.", "Text that isn't converted may change when opened on another computer.", "Lines that look connected may not be joined; check before toolpathing."],
+});
+L("3.3", {
+  big: "Modify changes shapes (offset, weld, trim, fillet, close), Transform moves and copies them (move, rotate, mirror, scale, array), Align lines them up, and Node edits the points that make the curves.",
+  body: `<table><tr><th>Tool</th><th>Use</th></tr>
+<tr><td>Offset</td><td>Bigger or smaller copy at a distance: borders, outlines</td></tr>
+<tr><td>Weld</td><td>Merge overlapping shapes into one outline</td></tr>
+<tr><td>Trim / Fillet</td><td>Cut off overlaps; round corners</td></tr>
+<tr><td>Break Apart</td><td>Split a combined object</td></tr>
+<tr><td>Close Curve / Join Nodes</td><td>Close an open outline so it can be pocketed or cut inside/outside</td></tr>
+<tr><td>Array</td><td>Copies in rows and columns (nest several parts on one sheet)</td></tr>
+<tr><td>Mirror / Rotate / Scale / Move</td><td>Flip, turn, resize, reposition</td></tr>
+<tr><td>Center on Page / align edges</td><td>Line up the design with the material or with each other</td></tr></table>`,
+  terms: [["Offset", "Parallel copy at a distance"], ["Weld", "Merge into one outline"], ["Array", "Rows and columns of copies"], ["Node", "Point on a curve"], ["Join Nodes", "Closes a gap"], ["Center on Page", "Centers on the material"]],
+  traps: ["Overlapping letters that aren't welded can get cut twice.", "Scale changes size; Offset changes the outline distance; they aren't the same.", "An open shape can't be pocketed until it's closed."],
+});
+L("3.4", {
+  big: "The page is your material: set it to the real board size and units. Where X0 Y0 sits in the G-code is chosen at output, and it must match where you zero the machine.",
+  body: `<ul><li><b>Page Setup:</b> width and height of the material, units (mm is normal for the A11E).</li>
+<li><b>Lower-left corner</b> is the most common X0 Y0 for sheet work; <b>center</b> is handy for round parts.</li>
+<li>In <b>Tool path output</b>, the origin point is Custom, Save as before, or Based on feature points (corners or center of the design).</li>
+<li>Z0 is usually the <b>top of the material</b>, set with the touch plate on the handheld.</li></ul>
+<p>If the G-code's origin and the machine's origin don't match, the whole job lands in the wrong place, maybe off the board or into a clamp.</p>`,
+  terms: [["Page", "Material size"], ["Units", "mm or inch"], ["X0 Y0", "Work origin in the file"], ["Feature points", "Corners or center used as origin"], ["Z0", "Usually the material top"], ["Match", "File origin = machine origin"]],
+  traps: ["A drawing in inches run as mm comes out 25.4 times smaller (and the reverse).", "Lower-left in the file but center on the machine shifts the job by half the board.", "Z0 on the table instead of the top makes every cut too deep by the board thickness."],
+});
+L("4.1", {
+  big: "Profile machining cuts along a shape. Choose the cut position (On, Outside, Inside), the tool, total depth and layer depth, how it enters (ramp), and bridges to hold parts.",
+  body: `<table><tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Cut position</td><td><b>Outside</b> for parts, <b>Inside</b> for holes, <b>On</b> to follow a line</td></tr>
+<tr><td>Tool</td><td>Usually an end mill from the tool library</td></tr>
+<tr><td>Total depth</td><td>Material thickness plus a little into the spoilboard to cut through</td></tr>
+<tr><td>Multi layer</td><td>Depth per pass so it cuts in layers</td></tr>
+<tr><td>Plunge</td><td>Ramp, pecking or lead in/out</td></tr>
+<tr><td>Bridge</td><td>Tabs that keep the part attached</td></tr>
+<tr><td>Cut direction</td><td>Default, clockwise or counterclockwise (climb or conventional)</td></tr></table>
+${AT("Tool Path → Profile machining (select the shape first)")}`,
+  terms: [["Outside", "Keeps the part full size"], ["Inside", "Keeps the hole full size"], ["On", "Tool center on the line"], ["Total depth", "Final depth"], ["Multi layer", "Cut in passes"], ["Bridge", "Tab holding the part"], ["Ramp", "Angled entry"]],
+  traps: ["Profiling a part On the line makes it smaller by half the bit's width on every side.", "Total depth equal to the board thickness can leave a skin; go slightly deeper.", "No bridges on small parts lets them break loose and fly."],
+  widget: "cutpos",
+});
+L("4.2", {
+  big: "Area clearance (pocketing) removes all the material inside a closed shape to a flat bottom. Pick raster or offset passes, the overlap (stepover), total depth and allowance.",
+  body: `<ul><li><b>Strategy:</b> raster (back and forth at an angle) or offset (rings from the inside out).</li><li><b>Overlap ratio:</b> how much passes overlap; around 40–50% is common for end mills.</li><li><b>Total depth</b> and <b>multi layer</b> depth per pass.</li><li><b>Allowance:</b> material left on the sides for a clean finishing pass.</li><li>A <b>bigger bit</b> clears faster; a <b>smaller bit</b> reaches tighter corners.</li></ul>
+<p>Pockets always have rounded inside corners equal to the bit's radius. A square peg needs a "dog-bone" or a smaller bit.</p>${AT("Tool Path → Area clearance")}`,
+  terms: [["Area clearance", "Pocketing"], ["Raster", "Back-and-forth passes"], ["Offset", "Rings toward the edge"], ["Overlap ratio", "Stepover between passes"], ["Allowance", "Stock left for finishing"], ["Inside corner", "Rounded to the bit radius"]],
+  traps: ["An open shape can't be cleared.", "Too little overlap leaves ridges on the floor.", "No bit can cut a perfectly sharp inside corner."],
+  widget: "paths",
+});
+L("4.3", {
+  big: "3D engraving uses a V-bit (conical tool) to make sharp V-carved letters and art. Midline machining follows the center of a shape. Simple drilling and region drilling make holes at points or in a grid.",
+  body: `<table><tr><th>Toolpath</th><th>Use</th><th>Key settings</th></tr>
+<tr><td>3D engraving</td><td>V-carved signs and art</td><td>Conical tool, Top or Bottom, total depth</td></tr>
+<tr><td>Midline machining</td><td>Single-line lettering</td><td>Follows the centerline</td></tr>
+<tr><td>Simple drilling</td><td>Holes at points, on curves, or at object centers</td><td>Total depth, point spacing</td></tr>
+<tr><td>Region drilling</td><td>A grid of holes filling a shape</td><td>Horizontal and vertical spacing</td></tr>
+<tr><td>Insert and inlay / Prism</td><td>Matching inlays; chiseled peaks</td><td>—</td></tr></table>
+<p>V-bits: a <b>sharper angle</b> (60°) cuts deeper for the same width; a <b>wider angle</b> (90°, 120°) is shallower and wider.</p>`,
+  terms: [["3D engraving", "V-bit carving"], ["Conical tool", "V-bit in the library"], ["Midline", "Center-line path"], ["Simple drilling", "Holes at points"], ["Region drilling", "Grid of holes"], ["V angle", "60°, 90°, 120°…"]],
+  traps: ["Engraving with an end mill gives flat, round-cornered grooves, not sharp V letters.", "Limiting V-carve depth on wide letters gives flat bottoms.", "A drilling path with a bit bigger than the hole makes an oversized hole."],
+  widget: "paths",
+});
+L("4.4", {
+  big: "Every toolpath needs the right tool from the library, with true sizes. Feeds are set per toolpath: spindle rate, tool feed, fast speed and plunge speed.",
+  body: `<ul><li><b>Tool management</b> holds End Mill (diameter, length), Ball Nose, Conical (tip, angle) and Bull Mill tools. Add or edit tools to match the bits you actually own.</li>
+<li><b>Tool path edit → Feed</b>: spindle rate, tool feed (cutting), fast speed (rapid), plunge speed.</li>
+<li>A wrong diameter in the library shifts every Inside/Outside cut by the error.</li>
+<li>A tool number in the library supports automatic tool changers; the WR-48V changes bits by hand, so each tool usually gets its own file.</li></ul>${AT("Tool Path → Tool management; Tool path edit")}`,
+  terms: [["Tool management", "The tool library"], ["End Mill", "Flat-bottom bit"], ["Conical", "V-bit"], ["Ball Nose", "Round-tip bit"], ["Tool feed", "Cutting speed"], ["Plunge speed", "Down speed"], ["Fast speed", "Travel speed"]],
+  traps: ["Entering 6 mm for a 1/4 in (6.35 mm) bit makes parts slightly off.", "Feeds set in UcanCam can be scaled again on the handheld.", "One file with two tools on a manual-change machine needs a planned pause and Z reset."],
+});
+L("4.5", {
+  big: "Run engraving and inside work first and cut-outs last, simulate before you save, and output with the right post, origin, safe Z and file name.",
+  body: `<ol><li><b>Tool path sequence:</b> put the order right (engrave → pockets → inside profiles → outside profile last).</li>
+<li><b>Tool path walk simulation:</b> watch the moves (green cutting, red lifting).</li>
+<li><b>Toolpath shaded simulation:</b> see the finished part in virtual material.</li>
+<li><b>Tool path output:</b> post processor (normally General CNC), origin point, Safe Z height, file name. Save to the USB drive.</li></ol>
+<p class="small"><b>Post Set</b> edits the post itself (program head and tail, tool change, units, number format). The UcanCam manual says to change UNITS to inch inside the post for inch output.</p>`,
+  terms: [["Tool path sequence", "Order of toolpaths"], ["Walk simulation", "Animated path"], ["Shaded simulation", "3D result preview"], ["Tool path output", "Writes G-code"], ["General CNC", "Usual post for the RichAuto"], ["Safe Z", "Travel height"]],
+  traps: ["Cutting the outside first leaves the part loose for the rest of the job.", "The wrong post can write codes the handheld won't read.", "A safe Z lower than the clamps means hitting them on travel moves."],
+  widget: "job",
+});
+L("5.1", {
+  big: "The A11E has 16 keys, and most have two jobs: moving the machine and typing a number. MODE picks Continuous, Step or Distance jogging, and HIGH/LOW picks fast or slow.",
+  body: `<table><tr><th>Key</th><th>Main job</th><th>Number</th></tr>
+<tr><td>X+ / X−</td><td>Jog X; menu up/down</td><td>1 / 5</td></tr><tr><td>Y+ / Y−</td><td>Jog Y; during a job: feed faster/slower</td><td>2 / 6</td></tr><tr><td>Z+ / Z−</td><td>Jog Z; during a job: spindle grade up/down</td><td>3 / 7</td></tr>
+<tr><td>XY→0</td><td>Set X and Y work origin</td><td>4</td></tr><tr><td>Z→0</td><td>Set Z work origin</td><td>8</td></tr><tr><td>HOME</td><td>Go to machine home</td><td>9</td></tr>
+<tr><td>HIGH/LOW</td><td>Fast/slow jog</td><td>0</td></tr><tr><td>ON/OFF</td><td>Spindle on/off by hand</td><td>decimal</td></tr><tr><td>MENU</td><td>Settings; combo key</td><td>minus</td></tr>
+<tr><td>ORIGIN/OK</td><td>Go to work origin; confirm</td><td>—</td></tr><tr><td>MODE</td><td>Continuous / Step / Distance</td><td>—</td></tr><tr><td>RUN/PAUSE/DELETE</td><td>Start, pause, resume; delete typed input</td><td>—</td></tr><tr><td>STOP/CANCEL</td><td>Stop a job; back out</td><td>—</td></tr></table>
+<p><b>Step</b> mode moves a fixed small distance per press (best for creeping up to an edge). <b>Continuous</b> moves as long as you hold. <b>Distance</b> moves an amount you type.</p>`,
+  terms: [["MODE", "Continuous / Step / Distance"], ["HIGH/LOW", "Fast or slow jog"], ["Step", "Fixed move per press"], ["Continuous", "Moves while held"], ["Distance", "Moves a typed amount"], ["ON/OFF", "Manual spindle"]],
+  traps: ["Jogging Z− fast in Continuous mode near the board is how bits get buried.", "During a running job, Y and Z keys change speeds, not positions.", "HOME and ORIGIN are different keys going to different places."],
+  widget: "a11keys",
+});
+L("5.2", {
+  big: "Home is machine zero, found with the home switches after power-up. Work coordinates (1–9) store your part's origin. MENU + a number switches coordinate systems; 0 is the machine coordinate system.",
+  body: `<ul><li>At power-up the handheld asks <b>Back home?</b>: all axes, Z only, or none. Normally home all.</li>
+<li><b>Machine coordinates</b> are measured from home and never change.</li>
+<li><b>Work coordinates #1–#9</b> each store an origin, so several parts or fixtures can each keep their own zero.</li>
+<li><b>MENU + 1–9</b> switches to that work coordinate; <b>MENU + 0</b> shows machine coordinates. You can't set a work origin while in machine coordinates.</li>
+<li>The screen's top line shows which system you're in, like <b>#1</b>.</li></ul>`,
+  terms: [["Home", "Machine zero at the switches"], ["Machine coordinates", "Measured from home"], ["Work coordinate", "Stored part origin (#1–#9)"], ["MENU + number", "Switch coordinate system"], ["Back home?", "Power-up prompt"], ["#1", "Current coordinate system"]],
+  traps: ["Choosing 'none' at power-up after the machine was moved means positions are wrong.", "Running in coordinate #2 when the origin was set in #1 puts the job somewhere else.", "Work origins can't be set in machine coordinates."],
+});
+L("5.3", {
+  big: "Jog the bit over the spot that matches the file's origin and press XY→0. Set Z on the top of the material with the touch plate: hold MENU and press ON/OFF. Re-do Z after every bit change.",
+  body: `<ol><li>Jog to the corner (or center) that matches the origin chosen in UcanCam. Use Step mode for the last bit.</li>
+<li>Press <b>XY→0</b>.</li>
+<li>Place the touch plate on the material under the bit; attach the clip to the bit or collet.</li>
+<li>Press <b>MENU + ON/OFF</b>. Z lowers until it touches, then lifts. The plate thickness (the <b>C.A.D. Thickness</b> setting in Machine Setup) is subtracted, so Z0 lands on the top of the material.</li>
+<li>Put the plate away. Press <b>ORIGIN</b> to check that the bit returns to the corner.</li></ol>
+<p>Without a plate: lower the bit until it just touches a sheet of paper on the material, then press <b>Z→0</b>.</p>`,
+  terms: [["XY→0", "Set X and Y origin"], ["Z→0", "Set Z origin by hand"], ["MENU + ON/OFF", "Auto Z with the plate"], ["Touch plate", "Tool-setting sensor"], ["C.A.D. Thickness", "Plate thickness setting"], ["ORIGIN", "Check the origin"]],
+  traps: ["A wrong plate thickness makes every cut too deep or too shallow by the error.", "Forgetting the clip means the bit drives into the plate.", "Setting Z on the spoilboard instead of the top of the board cuts deeper by the board's thickness."],
+  widget: "a11keys",
+});
+L("5.4", {
+  big: "RUN/PAUSE opens the file list. Choose UDisk File, pick the file, check SetWorkParam (WorkSpd, FastSpd, SpdScale, FallDown) and confirm with OK.",
+  body: `<ol><li>Insert the USB drive (FAT32) the right way up.</li><li>Press <b>RUN/PAUSE</b> → <b>SelectWorkFile</b> appears.</li><li>Choose <b>UDisk File</b> (USB) or <b>Inner File</b> (copied into the handheld's memory). Use X+ / X− to move up and down, OK to choose.</li>
+<li>On <b>SetWorkParam</b>: <b>WorkSpd</b> (cutting feed, mm per second), <b>FastSpd</b> (travel, mm per second), <b>SpdScale</b> (feed ratio), <b>FallDown</b> (Z plunge ratio). Press OK.</li>
+<li>The handheld checks the file, then starts. The screen shows the running line and speed.</li></ol>
+<p class="small">Feed is in mm/s on the handheld: 40 mm/s is 2,400 mm/min. Short file names are easiest to find on the small screen.</p>`,
+  terms: [["SelectWorkFile", "File chooser screen"], ["UDisk File", "Files on the USB drive"], ["Inner File", "Files in the handheld's memory"], ["WorkSpd", "Cutting feed (mm/s)"], ["FastSpd", "Travel speed (mm/s)"], ["SpdScale", "Feed ratio"], ["FallDown", "Plunge ratio"]],
+  traps: ["WorkSpd is mm per second, not mm per minute.", "A setting here can override the file's feeds, so check it.", "Origin and Z must be set before pressing RUN/PAUSE."],
+  widget: "job",
+});
+L("5.5", {
+  big: "While running: Y+/Y− change the feed ratio, Z+/Z− change spindle grade, RUN/PAUSE pauses (spindle keeps turning), STOP ends the job and offers to save a breakpoint, and RUN/PAUSE + 1–8 resumes from it.",
+  body: `<table><tr><th>Need</th><th>Key</th></tr>
+<tr><td>Feed faster / slower (0.1–1.0)</td><td>Y+ / Y−</td></tr><tr><td>Spindle grade up / down (S1–S8)</td><td>Z+ / Z−</td></tr><tr><td>Pause and resume</td><td>RUN/PAUSE</td></tr><tr><td>End the job</td><td>STOP/CANCEL (offers "Save break?")</td></tr><tr><td>Resume a saved breakpoint</td><td>RUN/PAUSE + 1–8</td></tr><tr><td>Check info while running</td><td>MENU</td></tr></table>
+<p><b>Paused:</b> motion stops; the spindle keeps turning; you can jog in step mode. <b>After a power loss</b>, the handheld homes and offers to continue from the saved line.</p>
+<p><b>Emergency</b> (fire, injury, crash in progress): E-stop.</p>`,
+  terms: [["PAUZ / MAUN", "Paused / running on screen"], ["Speed ratio", "Feed multiplier 0.1–1.0"], ["Spindle grade", "S1–S8"], ["Breakpoint", "Saved stopping line (1–8)"], ["Save break?", "Prompt after stopping"], ["E-stop", "Emergency only"]],
+  traps: ["Paused is not safe; stop the spindle before reaching in.", "Z+ during a job raises spindle grade; it doesn't lift the bit.", "Resuming a breakpoint after the board moved cuts in the wrong place."],
+});
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o.split(".")[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} ${CFG.pet.hint || `See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.`}</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>
