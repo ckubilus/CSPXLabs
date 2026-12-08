@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech+ Vocabulario · Bilingual Vocab Trainer</title>
+<style>
+:root { --bg: #0d1117; --panel: #161c26; --panel2: #1f2735; --line: #2c3647; --text: #e8edf4; --muted: #94a3b8; --gold: #f2b631; --gold2: #ffd366; --good: #22c55e; --bad: #ef4444; --blue: #60a5fa; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
+header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.logo { font-weight: 800; font-size: 19px; letter-spacing: .2px; flex: 1; cursor: pointer; }
+.logo span { color: var(--gold); }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--muted); padding: 5px 12px; font-weight: 700; font-size: 13px; }
+.lang button.on { background: var(--gold); color: #111; }
+.btn { background: var(--gold); color: #111; border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 800; }
+.btn.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+.btn.sm { padding: 7px 12px; font-size: 14px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.hero { display: grid; grid-template-columns: 1fr 210px; gap: 18px; align-items: center; background: linear-gradient(135deg, #1a2333, #121822); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+.hero h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; }
+.hero p { margin: 0 0 10px; color: var(--muted); }
+.hero .pet { text-align: center; }
+.hero .pet svg { width: 100%; max-width: 200px; height: auto; transition: transform .4s; }
+.stage { font-weight: 800; color: var(--gold); font-size: 15px; }
+.bar { height: 10px; background: var(--panel2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--good)); width: 0; transition: width .5s; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.cat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cat h3 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+.cat .sub { color: var(--muted); font-size: 13px; margin-top: -6px; }
+.cat .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.cat .row .btn { flex: 1; min-width: 110px; }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.top .t { flex: 1; font-weight: 800; color: var(--muted); font-size: 14px; min-width: 150px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+.term { font-size: 30px; font-weight: 800; line-height: 1.15; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+.acr { display: inline-block; background: var(--gold); color: #111; font-size: 15px; font-weight: 800; border-radius: 8px; padding: 2px 9px; }
+.say { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; width: 40px; height: 40px; font-size: 18px; flex: none; }
+.say.big { width: 46px; height: 46px; }
+.lbl { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 4px; display: flex; align-items: center; gap: 8px; }
+.es { font-size: 20px; font-weight: 700; color: var(--gold2); }
+.exp { font-size: 18px; }
+.def { font-size: 17px; color: #cfe1ff; }
+.navrow { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.navrow .btn { flex: 1; min-width: 120px; }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0 0; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); }
+.dots i.on { background: var(--gold); }
+.dots i.m { background: var(--good); }
+.q { font-size: 21px; font-weight: 700; margin: 6px 0 14px; overflow-wrap: anywhere; }
+.qkind { font-size: 13px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: .07em; }
+.opts { display: grid; gap: 10px; }
+.opt { text-align: left; background: var(--panel2); border: 2px solid var(--line); color: var(--text); border-radius: 12px; padding: 13px 15px; font-size: 17px; overflow-wrap: anywhere; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.good { border-color: var(--good); background: #12321f; }
+.opt.bad { border-color: var(--bad); background: #3a1515; }
+.opt:disabled { cursor: default; }
+.fb { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--panel2); border-left: 5px solid var(--good); }
+.fb.no { border-left-color: var(--bad); }
+.fb b { display: block; margin-bottom: 4px; }
+.score { font-size: 44px; font-weight: 900; color: var(--gold); }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.match .col { display: grid; gap: 8px; align-content: start; }
+.tile { background: var(--panel2); border: 2px solid var(--line); color: var(--text); border-radius: 12px; padding: 12px; font-size: 15px; text-align: left; min-height: 54px; overflow-wrap: anywhere; }
+.tile.sel { border-color: var(--gold); }
+.tile.done { border-color: var(--good); background: #12321f; opacity: .55; }
+.tile.wrong { border-color: var(--bad); animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.list { display: grid; gap: 8px; }
+.li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.li .m { width: 34px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.li .m i { display: block; height: 100%; background: var(--good); }
+.li .tt { font-weight: 700; overflow-wrap: anywhere; }
+.li .ss { color: var(--gold2); font-size: 14px; }
+input[type=text], input[type=password], select { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: inherit; width: 100%; }
+.codebox { font: 800 26px/1.2 Consolas, monospace; letter-spacing: .08em; color: var(--gold); background: var(--panel2); border: 1px dashed var(--gold); border-radius: 12px; padding: 14px; text-align: center; margin: 10px 0; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.hidden { display: none !important; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--gold); color: #111; font-weight: 800; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.4); z-index: 20; }
+.cele { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 20px; }
+.cele .in { background: var(--panel); border: 2px solid var(--gold); border-radius: 20px; padding: 24px; text-align: center; max-width: 420px; }
+.cele svg { width: 190px; height: auto; }
+footer { color: var(--muted); font-size: 12px; text-align: center; padding: 26px 10px; }
+#print { display: none; }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr 130px; padding: 14px; }
+  .hero h1 { font-size: 20px; }
+  .term { font-size: 24px; }
+  .q { font-size: 18px; }
+  .card { padding: 16px; }
+  .match { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { font-size: 13px; padding: 9px; }
+}
+@media print {
+  header, .wrap, footer, .toast, .cele { display: none !important; }
+  body { background: #fff; color: #000; font-size: 10.5pt; }
+  #print { display: block; }
+  #print h1 { font-size: 16pt; margin: 0 0 4pt; }
+  #print h2 { font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom: 1.5pt solid #000; page-break-after: avoid; }
+  #print table { width: 100%; border-collapse: collapse; }
+  #print td, #print th { border: .5pt solid #999; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  #print th { background: #eee; }
+  #print tr { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo">Tech+ <span>Vocabulario</span></div>
+  <div class="lang" role="group" aria-label="Language"><button id="lES" class="on">ES</button><button id="lEN">EN</button></div>
+</header>
+<div class="wrap" id="app"></div>
+<div id="print"></div>
+<footer id="foot"></footer>
+<script>
+// [English term, acronym, Spanish term, Spanish explanation, simple English definition]
+const CATS = [
+ { id: "hw", es: "Hardware y componentes", en: "Hardware and components", icon: "🖥️" },
+ { id: "net", es: "Redes e internet", en: "Networking and the internet", icon: "🌐" },
+ { id: "sec", es: "Seguridad", en: "Security", icon: "🛡️" },
+ { id: "sw", es: "Software y programación", en: "Software and programming", icon: "💻" },
+ { id: "data", es: "Datos y bases de datos", en: "Data and databases", icon: "🗄️" },
+ { id: "cloud", es: "Nube, virtualización y tecnología nueva", en: "Cloud, virtualization and new tech", icon: "☁️" },
+];
+const TERMS = { hw: [
+ ["advanced technology extended", "ATX", "tecnología avanzada extendida", "Estándar de tamaño para gabinetes, tarjetas madre y fuentes de poder de PC. Mini-ATX y Micro-ATX son versiones más pequeñas.", "The standard size and layout for PC cases, motherboards and power supplies."],
+ ["basic input/output system", "BIOS", "sistema básico de entrada/salida", "Firmware antiguo que arranca el hardware y deja configurar el orden de arranque. UEFI lo reemplazó.", "Older firmware that starts the hardware and lets you choose boot devices."],
+ ["unified extensible firmware interface", "UEFI", "interfaz de firmware extensible unificada", "Firmware moderno que reemplaza al BIOS: funciona con 64 bits, permite usar el ratón y arranca de forma más segura.", "Modern firmware that replaced BIOS, with mouse support and safer booting."],
+ ["power-on self-test", "POST", "autoprueba de encendido", "Revisión que hace la computadora al encender. Si algo falla, avisa con pitidos o un mensaje.", "The check a computer runs when it powers on; it beeps or shows an error if a part fails."],
+ ["central processing unit", "CPU", "unidad central de procesamiento (procesador)", "El chip principal que ejecuta las instrucciones del sistema operativo y de los programas.", "The main chip that runs the instructions of the operating system and apps."],
+ ["graphics processing unit", "GPU", "unidad de procesamiento gráfico", "Procesador que crea las imágenes de la pantalla. También es muy rápido para descifrar contraseñas.", "A processor that draws images for the screen; also fast at cracking passwords."],
+ ["motherboard", "", "tarjeta madre (placa base)", "La tarjeta principal donde se conectan el procesador, la memoria, el firmware y las tarjetas de expansión.", "The main board that connects the CPU, memory, firmware and expansion cards."],
+ ["form factor", "", "factor de forma", "El tamaño y la forma de un componente. Decide si cabe y es compatible, por ejemplo una tarjeta madre en un gabinete.", "The size and shape of a part, which decides whether it fits with other parts."],
+ ["bus", "", "bus", "Las conexiones en la tarjeta madre que llevan datos, direcciones de memoria y energía entre componentes.", "The pathways on the motherboard that carry data and power between parts."],
+ ["random-access memory", "RAM", "memoria de acceso aleatorio", "Memoria temporal que guarda programas y datos mientras la computadora está encendida. Se borra al apagar (es volátil).", "Short-term memory that holds running programs; it is erased when the power goes off."],
+ ["read only memory", "ROM", "memoria de solo lectura", "Chip cuyos datos se graban en la fábrica y normalmente no se pueden cambiar.", "A memory chip written at the factory that normally can't be changed."],
+ ["DDR SDRAM", "DDR", "memoria DDR SDRAM", "Tipo de RAM (DDR3, DDR4, DDR5) que transfiere datos dos veces por cada ciclo de reloj.", "A type of RAM (DDR3/4/5) that moves data twice per clock cycle."],
+ ["dual inline memory module", "DIMM", "módulo de memoria en línea dual", "La tarjetita de memoria RAM que se inserta en la tarjeta madre de una PC de escritorio.", "The stick of RAM that plugs into a desktop motherboard."],
+ ["flash memory", "", "memoria flash", "Memoria que no se borra al apagar y se puede regrabar. Se usa en memorias USB, tarjetas SD y SSD.", "Memory that keeps data without power and can be rewritten; used in USB drives and SSDs."],
+ ["mass storage", "", "almacenamiento masivo", "Dispositivos que guardan datos de forma permanente, como discos duros, SSD y discos ópticos.", "Devices that keep data permanently, like hard drives, SSDs and optical discs."],
+ ["hard disk drive", "HDD", "disco duro", "Almacenamiento con platos magnéticos que giran y cabezas que leen y escriben. Más barato pero más lento que un SSD.", "Storage that uses spinning magnetic platters; cheaper but slower than an SSD."],
+ ["solid state drive", "SSD", "unidad de estado sólido", "Almacenamiento con memoria flash, sin partes móviles. Es más rápido que un disco duro.", "Storage made of flash memory with no moving parts; faster than a hard drive."],
+ ["non-volatile memory express", "NVMe", "NVMe (memoria no volátil exprés)", "Forma de conectar un SSD directo al bus PCIe. Es mucho más rápido que SATA.", "A way to connect an SSD straight to PCIe; much faster than SATA."],
+ ["serial Advanced Technology Attachment", "SATA", "SATA (conexión serial ATA)", "Conexión común para discos duros y SSD. Usa un cable de datos de 7 pines y un conector de energía de 15 pines.", "A common connection for hard drives and SSDs, with a 7-pin data cable."],
+ ["redundant array of independent disks", "RAID", "arreglo redundante de discos independientes", "Usar varios discos juntos para que, si uno falla, los datos sigan disponibles. No reemplaza un respaldo.", "Using several disks together so data survives if one disk fails."],
+ ["optical drive", "", "unidad óptica", "Lector o grabador de CD, DVD o Blu-ray que usa un láser.", "A drive that reads or writes CDs, DVDs or Blu-ray discs with a laser."],
+ ["compact disc - read only memory", "CD-ROM", "disco compacto de solo lectura", "Disco óptico de hasta unos 700 MB. También existen versiones grabables y regrabables.", "An optical disc that holds about 700 MB."],
+ ["digital video/versatile disk", "DVD", "disco versátil digital", "Disco óptico de unos 4.7 GB por capa.", "An optical disc that holds about 4.7 GB per layer."],
+ ["Blu-ray Disc", "BD", "disco Blu-ray", "Disco óptico más nuevo, de unos 25 GB por capa.", "The newest optical disc, about 25 GB per layer."],
+ ["SD card", "", "tarjeta SD", "Tarjeta pequeña de memoria flash para cámaras, teléfonos y otros aparatos. La microSD es más pequeña.", "A small flash memory card for cameras and phones; microSD is the smaller size."],
+ ["PCI Express", "PCIe", "PCI Express", "Ranura de expansión moderna donde se conectan tarjetas de video y otras. Viene en tamaños x1, x4, x8 y x16.", "The modern expansion slot for video cards and other cards (x1, x4, x16)."],
+ ["peripheral component interconnect", "PCI", "PCI (interconexión de componentes periféricos)", "Ranura de expansión antigua, más lenta, que fue reemplazada por PCIe.", "An older, slower expansion slot replaced by PCIe."],
+ ["land grid array", "LGA", "matriz de contactos planos", "Tipo de socket de CPU (común en Intel) donde los pines están en el socket, no en el procesador.", "A CPU socket (mostly Intel) where the pins are on the socket."],
+ ["pin grid array", "PGA", "matriz de pines", "Tipo de socket de CPU (común en AMD antiguo) donde los pines están en el procesador.", "A CPU socket (mostly older AMD) where the pins are on the processor."],
+ ["zero insertion force", "ZIF", "fuerza de inserción cero", "Socket con palanca que deja colocar el procesador sin presionarlo, para no doblar los pines.", "A CPU socket with a lever so the chip drops in without force or bent pins."],
+ ["heat sink", "", "disipador de calor", "Pieza de metal (a veces con ventilador) que saca el calor de un componente como el procesador.", "A metal part, often with a fan, that pulls heat away from a chip."],
+ ["thermal paste/pad", "", "pasta térmica / almohadilla térmica", "Material que se pone entre el procesador y el disipador para que el calor pase mejor.", "Material placed between a chip and its heat sink so heat moves better."],
+ ["peripherals", "", "periféricos", "Aparatos que se conectan a la computadora, como teclado, ratón, impresora o disco externo.", "Devices you connect to a computer, like a keyboard, mouse or printer."],
+ ["hot-swappable", "", "intercambiable en caliente", "Que se puede conectar o quitar sin apagar ni reiniciar la computadora, como una memoria USB.", "Able to be plugged in or removed without restarting the computer."],
+ ["input", "", "entrada", "Datos o comandos que entran a la computadora, por ejemplo desde el teclado, el ratón u otro aparato.", "Data or commands that go into a computer, like typing on a keyboard."],
+ ["computing cycle", "", "ciclo de cómputo", "Los cuatro pasos de toda computadora: entrada, procesamiento, almacenamiento y salida.", "The four steps every computer follows: input, processing, storage and output."],
+ ["uninterruptible power supply", "UPS", "sistema de alimentación ininterrumpida (no-break)", "Batería que mantiene encendidos los equipos cuando se va la luz.", "A battery unit that keeps equipment running when the power goes out."],
+ ["Power over Ethernet", "PoE", "alimentación a través de Ethernet", "Enviar energía por el mismo cable de red, por ejemplo a un teléfono IP o un punto de acceso.", "Sending power over a network cable to devices like access points or IP phones."],
+ ["video graphics array", "VGA", "VGA (matriz gráfica de video)", "Conector de video antiguo, analógico, azul y de 15 pines.", "An old analog video connector with 15 pins, usually blue."],
+ ["Digital Video Interface", "DVI", "interfaz de video digital", "Conector de video antiguo que puede llevar señal digital y a veces analógica.", "An older video connector that carries digital (and sometimes analog) video."],
+ ["High-Definition Multimedia Interface", "HDMI", "interfaz multimedia de alta definición", "Conector digital de video y audio usado en televisores, consolas y computadoras.", "A digital video and audio connector used on TVs and computers."],
+ ["DisplayPort", "DP", "DisplayPort", "Conector digital de video y audio, común en monitores de computadora.", "A digital video and audio connector common on computer monitors."],
+ ["cathode ray tube monitor", "CRT", "monitor de tubo de rayos catódicos", "Monitor antiguo, grande y pesado. Hoy se usan pantallas planas LCD.", "An old, bulky tube monitor; replaced by flat LCD screens."],
+ ["video memory", "VRAM", "memoria de video", "Memoria de la tarjeta gráfica para procesar imágenes. Más memoria permite mayor resolución.", "Memory on a graphics card used to build images; more allows higher resolutions."],
+ ["Defragment and Optimize Drives tool", "", "herramienta Desfragmentar y optimizar unidades", "Herramienta de Windows que junta las partes separadas de los archivos en un disco duro para que sea más rápido. En un SSD hace optimización.", "A Windows tool that puts file pieces back together on a hard drive to speed it up."],
+], net: [
+ ["network", "", "red", "Dos o más computadoras conectadas para compartir datos.", "Two or more computers connected so they can share data."],
+ ["local area network", "LAN", "red de área local", "Red en un solo lugar, como una escuela o una casa, manejada por una sola organización.", "A network in one place, like a school or home."],
+ ["wireless local area network", "WLAN", "red de área local inalámbrica", "Red local que usa Wi-Fi (estándar 802.11) en vez de cables.", "A local network that uses Wi-Fi instead of cables."],
+ ["metropolitan area network", "MAN", "red de área metropolitana", "Red que cubre una ciudad.", "A network that covers a city."],
+ ["wide area network", "WAN", "red de área amplia", "Red que conecta lugares lejanos, como oficinas en distintas ciudades. Internet es la WAN más grande.", "A network that links distant sites; the internet is the biggest one."],
+ ["personal area network", "PAN", "red de área personal", "Red de muy corto alcance entre tus aparatos, por ejemplo con Bluetooth.", "A very short-range network between your own devices, like Bluetooth."],
+ ["small office, home office", "SOHO", "oficina pequeña u oficina en casa", "Redes y equipos para lugares pequeños, como un negocio familiar o una casa.", "Networks and equipment for a small business or home."],
+ ["intranet", "", "intranet", "Red privada que solo pueden usar los empleados de una organización.", "A private network only an organization's own people can use."],
+ ["internet service provider", "ISP", "proveedor de servicios de internet", "La compañía que te da la conexión a internet.", "The company that provides your internet connection."],
+ ["router", "", "enrutador (router)", "Aparato que conecta redes distintas y envía los paquetes usando direcciones IP. Une tu red con internet.", "A device that connects different networks and sends packets by IP address."],
+ ["switch", "", "conmutador (switch)", "Aparato que conecta las computadoras de una misma red local y envía datos usando direcciones MAC.", "A device that connects computers in one local network using MAC addresses."],
+ ["access point", "AP", "punto de acceso", "Aparato que crea la red Wi-Fi y la conecta con la red de cables.", "A device that creates Wi-Fi and links it to the wired network."],
+ ["modulator/demodulator", "modem", "módem", "Aparato que convierte las señales de la línea telefónica o del cable en datos para tu red.", "A device that converts signals on a phone or cable line into data."],
+ ["network interface card", "NIC", "tarjeta de interfaz de red", "Tarjeta o chip con el puerto de red para conectar una computadora a la red.", "The card or chip with a network port that connects a computer to a network."],
+ ["media access control", "MAC", "dirección MAC (control de acceso al medio)", "Dirección física única de cada tarjeta de red, de 48 bits, escrita en hexadecimal. La primera mitad indica el fabricante.", "A unique 48-bit hardware address for each network card."],
+ ["Internet Protocol address", "IP address", "dirección IP", "Dirección lógica que identifica a un equipo en una red. IPv4 se ve así: 192.168.1.1.", "A logical address that identifies a device on a network, like 192.168.1.1."],
+ ["IPv4", "", "IPv4", "Versión de IP con direcciones de 32 bits escritas en cuatro números del 0 al 255.", "The IP version with 32-bit addresses written as four numbers from 0 to 255."],
+ ["dotted decimal notation", "", "notación decimal con puntos", "La forma de escribir una dirección IPv4: cuatro números separados por puntos, como 10.0.0.5.", "The way to write IPv4 addresses: four numbers separated by dots."],
+ ["dynamic host configuration protocol", "DHCP", "protocolo de configuración dinámica de host", "Servicio que da direcciones IP automáticamente a los equipos que se conectan.", "A service that hands out IP addresses automatically."],
+ ["Transmission Control Protocol/Internet Protocol", "TCP/IP", "protocolo de control de transmisión / protocolo de internet", "El conjunto de protocolos con el que funciona internet. Tiene cuatro capas.", "The set of protocols the internet runs on, with four layers."],
+ ["HyperText Transfer Protocol/HTTP Secure", "HTTP/HTTPS", "protocolo de transferencia de hipertexto (seguro)", "Protocolo para ver páginas web. HTTP usa el puerto 80; HTTPS cifra los datos y usa el puerto 443.", "The protocol for web pages; HTTP uses port 80 and encrypted HTTPS uses 443."],
+ ["file transfer protocol", "FTP", "protocolo de transferencia de archivos", "Protocolo para enviar archivos entre equipos. Usa los puertos 20 y 21. SFTP es la versión segura.", "A protocol for moving files between computers, using ports 20 and 21."],
+ ["Remote Desktop Protocol", "RDP", "protocolo de escritorio remoto", "Protocolo para controlar otra computadora viendo su pantalla. Usa el puerto 3389.", "A protocol to control another computer's screen remotely, using port 3389."],
+ ["Voice over Internet Protocol", "VoIP", "voz sobre IP", "Llamadas telefónicas que viajan por una red de datos o por internet.", "Phone calls carried over a data network or the internet."],
+ ["uniform resource locator", "URL", "localizador uniforme de recursos", "La dirección de una página o recurso web, como https://www.ejemplo.com/inicio.", "The address of a web page, like https://www.example.com/home."],
+ ["virtual LAN", "VLAN", "red local virtual", "Divide un switch en redes separadas. Los equipos de VLAN distintas necesitan un router para comunicarse.", "A way to split one switch into separate networks."],
+ ["virtual private network", "VPN", "red privada virtual", "Túnel cifrado a través de internet para conectarse de forma segura a otra red.", "An encrypted tunnel over the internet to safely reach another network."],
+ ["network attached storage", "NAS", "almacenamiento conectado a la red", "Caja con discos y un puerto de red que comparte archivos con todos en la red.", "A box of disks with a network port that shares files on the network."],
+ ["storage area network", "SAN", "red de área de almacenamiento", "Red especial solo para conectar servidores con sus discos de almacenamiento.", "A separate network just for connecting servers to storage."],
+ ["server", "", "servidor", "Computadora que ofrece recursos o servicios a otras computadoras de la red.", "A computer that provides resources or services to others on the network."],
+ ["client-server", "", "cliente-servidor", "Modelo donde unos equipos son servidores que ofrecen servicios y otros son clientes que los usan.", "A model where servers provide services and clients use them."],
+ ["peer-to-peer", "P2P", "entre pares (P2P)", "Redes para compartir archivos entre los mismos usuarios, sin servidor central. A menudo traen malware.", "File sharing directly between users' computers, with no central server."],
+ ["peer-to-peer architecture", "", "arquitectura entre pares", "Modelo donde cualquier equipo puede ser servidor y cliente a la vez.", "A setup where any computer can act as both server and client."],
+ ["coaxial cable", "coax", "cable coaxial", "Cable con un conductor central y una malla alrededor, usado para TV por cable e internet por cable.", "A round cable with a center wire and shield, used for cable TV and internet."],
+ ["registered-jack connector", "RJ", "conector RJ", "Conectores para cable de par trenzado: RJ45 para red y RJ11 para teléfono.", "Plugs for twisted-pair cable: RJ45 for networks and RJ11 for phones."],
+ ["local connector", "LC", "conector LC", "Conector pequeño de fibra óptica que se empuja y se jala.", "A small push-pull fiber optic connector."],
+ ["subscriber connector", "SC", "conector SC", "Conector cuadrado de fibra óptica que se empuja y se jala.", "A square push-pull fiber optic connector."],
+ ["small form factor pluggable", "SFP/SFP+", "módulo SFP", "Módulo que se inserta en un switch para conectar fibra óptica: 1 Gbps (SFP) o 10 Gbps (SFP+).", "A plug-in module for fiber links on a switch: 1 Gbps or 10 Gbps."],
+ ["fiber internet connection", "", "conexión de internet por fibra", "Internet que llega por fibra óptica. FTTP llega con fibra hasta tu casa; FTTC usa un tramo final de cobre.", "Internet delivered over fiber optic cable."],
+ ["digital subscriber line", "DSL", "línea de suscriptor digital", "Internet de banda ancha que viaja por la línea telefónica.", "Broadband internet carried over telephone lines."],
+ ["cellular radio", "", "radio celular", "Internet por la red de telefonía celular en generaciones: 3G, 4G (LTE) y 5G, cada una más rápida.", "Internet over the cell phone network, in generations like 4G and 5G."],
+ ["Wi-Fi Protected Access", "WPA", "acceso protegido Wi-Fi", "Seguridad para redes Wi-Fi que autentica y cifra. WPA2 y WPA3 son las versiones actuales.", "Security for Wi-Fi that encrypts traffic; WPA2 and WPA3 are current."],
+ ["Wired Equivalent Privacy", "WEP", "privacidad equivalente al cableado", "Cifrado Wi-Fi antiguo e inseguro. No se debe usar.", "An old, insecure Wi-Fi encryption method."],
+ ["near-field communication", "NFC", "comunicación de campo cercano", "Comunicación por radio a unos pocos centímetros, usada para pagar acercando el teléfono.", "Very short-range radio used for tap-to-pay."],
+ ["Global Positioning System", "GPS", "sistema de posicionamiento global", "Sistema que usa satélites para saber tu ubicación en la Tierra.", "A system that uses satellites to find your location."],
+ ["short message service", "SMS", "servicio de mensajes cortos", "Mensajes de texto entre teléfonos celulares.", "Text messages sent between cell phones."],
+ ["instant messaging", "IM", "mensajería instantánea", "Chat de texto en tiempo real que también puede enviar archivos.", "Real-time text chat that can also send files."],
+ ["bandwidth", "", "ancho de banda", "Cuántos datos pueden pasar por una conexión en un tiempo dado.", "How much data a connection can carry in a given time."],
+ ["throughput", "", "rendimiento (tasa real de transferencia)", "La cantidad de datos que realmente pasa por una conexión en condiciones normales.", "How much data actually moves across a link in normal use."],
+ ["latency", "", "latencia", "El tiempo que tarda una señal en llegar, medido en milisegundos. Mucha latencia afecta llamadas y videojuegos.", "The delay for data to arrive, in milliseconds."],
+ ["attenuation", "", "atenuación", "Pérdida de fuerza de la señal a medida que viaja por el cable. Limita la distancia máxima.", "Signal getting weaker as it travels, which limits cable length."],
+ ["interference", "", "interferencia", "Ruido eléctrico de otro aparato o cable que daña la señal.", "Electrical noise from nearby devices that disrupts a signal."],
+ ["Internet of Things", "IoT", "internet de las cosas", "Aparatos conectados a la red, como cámaras, termostatos o focos inteligentes, que se controlan a distancia.", "Everyday devices connected to the network, like smart cameras and thermostats."],
+], sec: [
+ ["cybersecurity", "", "ciberseguridad", "Proteger computadoras e información contra accesos no autorizados, ataques, robo o daño.", "Protecting computers and data from attack, theft and damage."],
+ ["confidentiality", "", "confidencialidad", "Meta de seguridad: que solo las personas autorizadas puedan ver la información.", "The security goal of keeping information private."],
+ ["integrity", "", "integridad", "Meta de seguridad: que la información sea correcta y nadie la cambie sin permiso.", "The security goal of keeping data accurate and unchanged."],
+ ["availability", "", "disponibilidad", "Meta de seguridad: que los sistemas funcionen y los datos estén listos cuando se necesiten.", "The security goal of keeping systems and data ready when needed."],
+ ["non-repudiation", "", "no repudio", "Meta de seguridad: que quien envió o creó algo no pueda negar que lo hizo.", "Proof that someone sent or created something, so they can't deny it."],
+ ["authentication", "", "autenticación", "Comprobar que alguien es quien dice ser, por ejemplo con contraseña o huella.", "Proving you are who you say you are."],
+ ["authorization", "", "autorización", "Decidir qué puede hacer alguien después de entrar: qué archivos ve o qué cambios hace.", "Deciding what a user is allowed to do."],
+ ["accounting", "", "registro de actividad (contabilidad)", "Llevar registro de lo que hace cada usuario y avisar si hay uso no autorizado.", "Keeping records of what users do and alerting on misuse."],
+ ["factors", "", "factores de autenticación", "Tipos de prueba de identidad: algo que sabes, algo que tienes y algo que eres.", "Types of proof: something you know, have or are."],
+ ["multifactor authentication", "MFA", "autenticación multifactor", "Pedir al menos dos tipos distintos de prueba, como contraseña y un código en el teléfono.", "Requiring two or more different types of proof to log in."],
+ ["two-factor authentication", "2FA", "autenticación de dos factores", "Pedir exactamente dos tipos de prueba, por ejemplo huella más PIN.", "Logging in with two different types of proof."],
+ ["biometric authentication", "", "autenticación biométrica", "Entrar usando una parte del cuerpo: huella, cara, iris o voz.", "Logging in with a body feature like a fingerprint or face."],
+ ["personal identification number", "PIN", "número de identificación personal", "Número secreto que solo conoce el usuario, usado con tarjetas o teléfonos.", "A secret number only the user knows."],
+ ["token", "", "token", "Objeto físico o digital con datos para autenticarte, como una llave USB o una app de códigos.", "A physical or digital item used to prove identity, like a code app."],
+ ["single sign-on", "SSO", "inicio de sesión único", "Iniciar sesión una vez y poder entrar a varios servicios sin volver a escribir la contraseña.", "Logging in once to use many services."],
+ ["least privilege", "", "privilegio mínimo", "Dar a cada persona solo los permisos que necesita para su trabajo, nada más.", "Giving people only the access they need."],
+ ["separation of duties", "", "separación de funciones", "Repartir las tareas importantes entre varias personas para que nadie pueda abusar solo.", "Splitting important jobs among people to prevent abuse."],
+ ["access control list", "ACL", "lista de control de acceso", "Lista de reglas que dice quién puede entrar a un recurso y qué puede hacer (leer, escribir).", "A list of rules for who can access something and what they can do."],
+ ["firewall", "", "cortafuegos (firewall)", "Software o aparato que permite o bloquea el tráfico de red según reglas.", "Software or a device that allows or blocks network traffic by rules."],
+ ["antivirus", "", "antivirus", "Programa que busca y bloquea virus y otro malware.", "Software that finds and blocks viruses and other malware."],
+ ["security control", "", "control de seguridad", "Cualquier tecnología o procedimiento que reduce un riesgo, como un candado, una contraseña o un firewall.", "Any tool or procedure that reduces a security risk."],
+ ["defense in depth", "", "defensa en profundidad", "Usar varias capas de seguridad distintas para que, si una falla, las demás protejan.", "Using many layers of security instead of just one."],
+ ["network segmentation enforcement", "", "segmentación de red", "Separar partes de la red con firewalls, VPN o VLAN para que no todos lleguen a todo.", "Separating parts of a network so traffic can't reach everything."],
+ ["air gapped", "", "aislado físicamente (air gap)", "Equipo o red sin ninguna conexión, ni cable ni inalámbrica, a otras redes.", "Physically cut off from all other networks."],
+ ["geofencing", "", "geocerca", "Límite virtual basado en la ubicación real. Por ejemplo, una app que solo funciona dentro de la escuela.", "A virtual boundary based on real-world location."],
+ ["encryption", "", "cifrado (encriptación)", "Convertir datos en un código que solo se puede leer con la clave correcta.", "Scrambling data so only someone with the key can read it."],
+ ["plaintext", "", "texto plano", "Datos sin cifrar, que cualquiera puede leer.", "Data that is not encrypted."],
+ ["ciphertext", "", "texto cifrado", "Datos cifrados que no se pueden leer sin la clave.", "Encrypted data that can't be read without the key."],
+ ["algorithm", "", "algoritmo de cifrado", "En criptografía, los pasos matemáticos que convierten texto plano en texto cifrado. También se llama cifrador.", "In cryptography, the math steps that turn plaintext into ciphertext."],
+ ["Advanced Encryption Standard", "AES", "estándar de cifrado avanzado", "Cifrado simétrico muy usado (128, 192 o 256 bits) en WPA2, WPA3 y HTTPS.", "A strong, widely used encryption method in Wi-Fi and HTTPS."],
+ ["certificate", "", "certificado digital", "Documento digital que prueba que una clave pública pertenece de verdad a una organización o sitio web.", "A digital document that proves a public key belongs to a website or organization."],
+ ["certificate authority", "CA", "autoridad de certificación", "Organización de confianza que emite y firma certificados digitales.", "A trusted organization that issues digital certificates."],
+ ["data at rest", "", "datos en reposo", "Datos guardados en un disco o memoria, que no se están enviando.", "Data stored on a disk, not moving."],
+ ["data in transit", "", "datos en tránsito", "Datos que viajan por una red, como internet. También se dice datos en movimiento.", "Data moving across a network."],
+ ["malware", "", "malware (software malicioso)", "Cualquier software creado para hacer daño, normalmente instalado sin permiso.", "Any software made to cause harm."],
+ ["virus", "", "virus", "Código malicioso escondido en un archivo que se activa cuando abres o ejecutas ese archivo.", "Malicious code hidden in a file that runs when the file is opened."],
+ ["worm", "", "gusano", "Malware que se copia solo y se extiende por la red sin que nadie abra nada.", "Malware that copies itself across a network on its own."],
+ ["ransomware", "", "ransomware (secuestro de datos)", "Malware que bloquea o cifra tus archivos y pide dinero para devolverlos.", "Malware that locks your files and demands payment."],
+ ["spyware", "", "software espía", "Programa que espía lo que haces en la computadora, normalmente sin tu permiso.", "Software that secretly watches what you do."],
+ ["keylogger", "", "registrador de teclas", "Programa o aparato que graba todo lo que escribes, incluso contraseñas.", "Software or a device that records your keystrokes."],
+ ["backdoor", "", "puerta trasera", "Forma secreta de entrar a un sistema saltándose la autenticación normal.", "A secret way into a system that skips normal login."],
+ ["threat actor", "", "actor de amenaza", "Persona o grupo responsable de un ataque o riesgo de seguridad.", "A person or group behind an attack."],
+ ["social engineering", "", "ingeniería social", "Engañar, presionar o manipular a una persona para que rompa una regla de seguridad.", "Tricking people into breaking security rules."],
+ ["phishing", "", "phishing (suplantación por correo)", "Correo falso que parece de un banco o empresa para robar contraseñas o datos.", "A fake email that pretends to be a trusted company to steal information."],
+ ["spear phishing", "", "phishing dirigido", "Phishing hecho a la medida para atacar a una persona específica.", "Phishing aimed at one specific person."],
+ ["spoofing", "", "suplantación (spoofing)", "Hacerse pasar por otra persona o equipo, por ejemplo falsificar el remitente de un correo.", "Pretending to be someone or something else."],
+ ["shoulder surfing", "", "mirar por encima del hombro", "Espiar a alguien mientras escribe su contraseña o PIN.", "Watching someone type their password or PIN."],
+ ["tailgating", "", "colarse detrás (tailgating)", "Entrar a un edificio siguiendo a alguien autorizado sin que se dé cuenta.", "Following an authorized person through a secure door."],
+ ["lunchtime attack", "", "ataque a la hora del almuerzo", "Usar una computadora que alguien dejó desbloqueada y sola. Por eso hay que bloquear la pantalla.", "Using a computer someone left unlocked and unattended."],
+ ["identity fraud", "", "fraude de identidad", "Robar y usar los datos personales de alguien, o inventar datos falsos.", "Stealing and misusing someone's personal information."],
+ ["personally identifiable information", "PII", "información de identificación personal", "Datos que pueden identificar a una persona, como nombre, dirección o número de seguro social.", "Data that can identify a person, like a name with an ID number."],
+ ["patch", "", "parche", "Pequeña actualización que corrige un problema de seguridad o una falla en un programa.", "A small update that fixes a security hole or bug."],
+ ["patch management", "", "gestión de parches", "Encontrar, probar e instalar las actualizaciones de sistemas y programas.", "Finding, testing and installing updates."],
+ ["cookie", "", "cookie", "Pequeño archivo de texto que un sitio web guarda en tu equipo con información sobre tu visita.", "A small text file a website stores about your visit."],
+ ["General Data Protection Regulation", "GDPR", "Reglamento General de Protección de Datos", "Ley de la Unión Europea que protege los datos personales de sus ciudadanos.", "The European Union law that protects people's personal data."],
+ ["Health Insurance Portability and Accountability Act", "HIPAA", "Ley HIPAA (datos de salud)", "Ley de Estados Unidos que protege la información médica de los pacientes.", "The US law that protects patients' health information."],
+ ["National Institute of Standards and Technology", "NIST", "Instituto Nacional de Estándares y Tecnología", "Agencia de Estados Unidos que publica estándares y guías de seguridad informática.", "A US agency that publishes computer security standards and guides."],
+], sw: [
+ ["operating system", "OS", "sistema operativo", "El software principal que controla la computadora, como Windows, macOS, Linux o Android.", "The main software that runs the computer, like Windows or Android."],
+ ["graphical user interface", "GUI", "interfaz gráfica de usuario", "Usar la computadora con ventanas, íconos y el ratón.", "Using a computer with windows, icons and a mouse."],
+ ["command-line interface", "CLI", "interfaz de línea de comandos", "Usar la computadora escribiendo comandos de texto.", "Using a computer by typing text commands."],
+ ["new technology filing system", "NTFS", "sistema de archivos NTFS", "El sistema de archivos normal de Windows. Permite permisos, cifrado, compresión y cuotas.", "The standard Windows file system, with permissions and encryption."],
+ ["image", "", "imagen (de disco)", "Copia completa de una instalación (sistema, programas y datos) guardada en un archivo. Sirve para respaldos y máquinas virtuales.", "A full copy of a system installation saved as a file."],
+ ["web browser", "", "navegador web", "Programa para ver páginas web, como Chrome, Edge o Firefox. Hay que mantenerlo actualizado.", "An app for viewing web pages; keep it updated."],
+ ["end-user license agreement", "EULA", "acuerdo de licencia de usuario final", "Contrato que dice cómo puedes instalar y usar un programa.", "The contract that says how you may install and use software."],
+ ["open-source", "", "código abierto", "Software cuyo código se puede usar, cambiar y compartir, siempre que se den los mismos derechos.", "Software whose code anyone may use, change and share."],
+ ["standard operating procedure", "SOP", "procedimiento operativo estándar", "Instrucciones escritas paso a paso para hacer una tarea común de la forma correcta.", "Written step-by-step instructions for a common task."],
+ ["troubleshooting methodology", "", "metodología de solución de problemas", "Pasos en orden: identificar el problema, crear una teoría, probarla, planear, aplicar la solución, verificar y documentar.", "The ordered steps to solve a problem: identify, theorize, test, plan, fix, verify, document."],
+ ["algorithm tech", "", "algoritmo (en tecnología)", "Lista finita de pasos claros para resolver un problema o hacer una tarea.", "A finite list of clear steps to solve a problem."],
+ ["flowchart", "", "diagrama de flujo", "Dibujo con figuras y flechas que muestra los pasos de un proceso.", "A diagram with shapes and arrows that shows the steps of a process."],
+ ["pseudocode", "", "pseudocódigo", "Escribir los pasos de un programa en palabras sencillas, sin las reglas de un lenguaje real.", "Writing program steps in plain words, without real code rules."],
+ ["syntax", "", "sintaxis", "Las reglas de escritura de un lenguaje de programación. Un error de sintaxis impide que el código funcione.", "The writing rules of a programming language."],
+ ["variable", "", "variable", "Nombre que guarda un valor que puede cambiar mientras el programa corre.", "A named value that can change while a program runs."],
+ ["array", "", "arreglo (array)", "Grupo de valores del mismo tipo bajo un solo nombre. Su tamaño se fija al crearlo.", "A group of same-type values with a fixed size."],
+ ["vector", "", "vector", "Grupo de valores del mismo tipo cuyo tamaño puede crecer o reducirse mientras el programa corre.", "A group of same-type values that can grow or shrink."],
+ ["function", "", "función", "Bloque de código con nombre que hace una tarea y se puede usar muchas veces.", "A named block of code you can reuse."],
+ ["branch", "", "bifurcación (condicional)", "Instrucción que usa una condición para decidir qué código ejecutar, como if/else.", "Code that uses a condition to choose what runs next, like if/else."],
+ ["loop", "", "bucle (ciclo)", "Instrucción que repite código mientras se cumpla una condición, como for o while.", "Code that repeats while a condition is true."],
+ ["escape character", "", "carácter de escape", "Carácter, como la barra invertida \\, que hace que el siguiente carácter se lea de forma literal.", "A character like \\ that makes the next character be read literally."],
+ ["object-oriented programming", "OOP", "programación orientada a objetos", "Programar con clases de objetos que tienen atributos y métodos.", "Programming with classes of objects that have attributes and methods."],
+ ["compiler", "", "compilador", "Programa que traduce todo el código fuente a código de máquina para crear un ejecutable.", "A program that translates source code into machine code before it runs."],
+ ["runtime code", "", "código interpretado (en tiempo de ejecución)", "Código que un intérprete ejecuta línea por línea, en vez de compilarlo antes.", "Code run by an interpreter instead of being compiled first."],
+ ["assembly code", "", "código ensamblador", "Instrucciones de máquina escritas con palabras cortas que una persona puede leer.", "Machine instructions written as short readable words."],
+ ["machine code", "", "código de máquina", "Instrucciones binarias que el procesador entiende directamente.", "Binary instructions the processor runs directly."],
+ ["HyperText Markup Language", "HTML", "lenguaje de marcado de hipertexto", "Etiquetas que forman la estructura de una página web.", "The tags that build the structure of a web page."],
+ ["cascading style sheets", "CSS", "hojas de estilo en cascada", "Lenguaje que da colores, fuentes y espacios a una página web.", "The language that styles a web page with colors and fonts."],
+ ["eXtensible Markup Language", "XML", "lenguaje de marcado extensible", "Formato con etiquetas que organiza datos para que personas y programas los lean.", "A tag-based format for organizing data."],
+ ["comma-separated value", "CSV", "valores separados por comas", "Archivo de texto que guarda una tabla usando comas y saltos de línea. Usa la extensión .csv.", "A text file that stores a table using commas."],
+], data: [
+ ["data units", "", "unidades de datos", "La unidad más pequeña es el bit (0 o 1). Ocho bits forman un byte; luego vienen KB, MB, GB y TB.", "Data is measured in bits (0 or 1) and bytes (8 bits), then KB, MB, GB, TB."],
+ ["hexadecimal", "hex", "hexadecimal", "Sistema de 16 dígitos: 0–9 y A–F. Se usa para escribir direcciones MAC e IPv6.", "A number system with 16 digits (0–9, A–F), used for MAC addresses."],
+ ["American Standard Code for Information Interchange", "ASCII", "código ASCII", "Código que asigna un número a cada letra y símbolo. ASCII estándar tiene 128 caracteres.", "A code that gives each letter and symbol a number; 128 characters."],
+ ["database", "", "base de datos", "Sistema que guarda información organizada en tablas para encontrarla fácilmente.", "A system that stores organized information in tables."],
+ ["relational database", "", "base de datos relacional", "Base de datos con tablas relacionadas: las columnas son campos y las filas son registros.", "A database of related tables, with columns as fields and rows as records."],
+ ["primary key", "PK", "clave primaria", "Campo con un valor único para cada registro, que no se puede repetir.", "A field with a unique value for every record."],
+ ["foreign key", "FK", "clave foránea", "Campo que apunta a la clave primaria de otra tabla para relacionarlas.", "A field that points to the primary key of another table."],
+ ["structured query language", "SQL", "lenguaje de consulta estructurado", "Lenguaje para consultar y manejar bases de datos relacionales.", "The language used to query relational databases."],
+ ["not only SQL", "NoSQL", "NoSQL (no solo SQL)", "Base de datos no relacional para datos sin estructura fija, común en big data.", "A non-relational database for unstructured data."],
+ ["database administrator", "DBA", "administrador de bases de datos", "La persona de TI que configura, mantiene y da soporte a las bases de datos.", "The IT person who sets up and maintains databases."],
+ ["incremental backup", "", "respaldo incremental", "Copia solo lo que cambió desde el último respaldo, sea completo o incremental.", "A backup of only what changed since the last backup."],
+], cloud: [
+ ["information technology", "IT", "tecnología de la información (TI)", "Usar computadoras y aparatos relacionados para manejar información.", "Using computers and devices to manage information."],
+ ["virtualization", "", "virtualización", "Correr varios sistemas operativos a la vez en una sola computadora física.", "Running several operating systems at once on one physical computer."],
+ ["virtual machine", "VM", "máquina virtual", "Sistema operativo invitado que corre dentro de otra computadora gracias a un hipervisor.", "A guest operating system running inside another computer."],
+ ["hypervisor", "", "hipervisor", "Software que crea y maneja máquinas virtuales.", "Software that creates and runs virtual machines."],
+ ["infrastructure as a service", "IaaS", "infraestructura como servicio", "Nube que te renta servidores virtuales y redes; tú manejas el sistema operativo.", "Cloud service that rents you virtual servers and networks."],
+ ["platform as a service", "PaaS", "plataforma como servicio", "Nube que te da una plataforma lista para crear y correr tus propias apps.", "Cloud service that gives developers a platform to build apps."],
+ ["software as a service", "SaaS", "software como servicio", "Nube que te da una aplicación terminada que usas por internet, como el correo web.", "Cloud service that gives you a finished app over the internet."],
+ ["on-premises", "", "local (en las instalaciones)", "Software o servidores instalados y manejados en el propio edificio, no en la nube.", "Software or servers kept and run in your own building."],
+ ["elasticity", "", "elasticidad", "Capacidad de la nube de agregar o quitar recursos según suba o baje la demanda.", "The cloud's ability to add or remove resources as demand changes."],
+ ["scalability", "", "escalabilidad", "Capacidad de crecer sin problemas cuando se necesitan más recursos.", "The ability to grow smoothly as needs increase."],
+ ["artificial intelligence", "AI", "inteligencia artificial (IA)", "Máquinas que pueden resolver problemas y analizar sin que una persona las guíe paso a paso.", "Machines that solve problems without step-by-step human direction."],
+ ["machine learning", "ML", "aprendizaje automático", "Parte de la IA donde la máquina aprende a resolver una tarea a partir de datos de ejemplo.", "Part of AI where a machine learns a task from example data."],
+ ["augmented reality", "AR", "realidad aumentada", "Agregar imágenes digitales al mundo real usando la cámara del teléfono o unos lentes.", "Adding digital images to the real world through a camera or glasses."],
+ ["virtual reality", "VR", "realidad virtual", "Mundo simulado por computadora que ves con un visor.", "A computer-made world you experience with a headset."],
+]};
+
+// ---------- data prep ----------
+const ALL = [];
+CATS.forEach((c) => TERMS[c.id].forEach((t, i) => ALL.push({ id: c.id + i, cat: c.id, en: t[0], acr: t[1], es: t[2], exp: t[3], def: t[4] })));
+const BYCAT = {}; CATS.forEach((c) => (BYCAT[c.id] = ALL.filter((t) => t.cat === c.id)));
+const display = (t) => t.en.replace(/^algorithm tech$/, "algorithm (tech)");
+
+// ---------- UI strings ----------
+const S = {
+  es: {
+    heroT: "Aprende el vocabulario de Tech+", heroP: (n) => `${n} términos en inglés, explicados en español. Primero aprende cada grupo y luego practica hasta dominarlo.`,
+    mastered: (a, b) => `${a} de ${b} dominados`, learn: "Aprender", practice: "Practicar", match: "Parejas",
+    mixed: "Repaso mixto", weak: "Mis palabras difíciles", glossary: "Glosario imprimible", list: "Lista de palabras", progress: "Mi código de progreso", teacher: "Para el maestro",
+    back: "← Inicio", prev: "← Anterior", next: "Siguiente →", know: "Ya me la sé ✓", toPractice: "Practicar este grupo →",
+    enTerm: "Término en inglés", esTerm: "En español", explain: "Explicación", simple: "En inglés sencillo", card: (a, b) => `Tarjeta ${a} de ${b}`,
+    k_es2en: "¿Cómo se dice en inglés?", k_en2es: "¿Qué significa?", k_def: "Definición en inglés: ¿qué término es?", k_acr: "¿Qué significan estas siglas?", k_listen: "Escucha: ¿qué término dijo?",
+    play: "🔊 Escuchar", right: "¡Correcto!", wrong: "No exactamente.", answerWas: "La respuesta correcta es:", cont: "Continuar →",
+    qOf: (a, b) => `Pregunta ${a} de ${b}`, done: "¡Terminaste!", youGot: (a, b) => `Acertaste ${a} de ${b}`, again: "Otra ronda", home: "Inicio",
+    matchT: "Une cada término en inglés con su significado en español.", matchDone: (s) => `¡Listo en ${s} segundos!`, nextSet: "Otro juego",
+    weakNone: "Todavía no tienes palabras difíciles. ¡Sigue practicando!", allCats: "Todos los grupos", search: "Buscar…",
+    nameL: "Tu nombre", codeIntro: "Escribe tu nombre y enséñale este código a tu maestro.", codeLbl: "Código",
+    learnFirst: "Consejo: estudia las tarjetas antes de practicar.", noVoice: "Tu navegador no tiene voces para leer en voz alta.",
+    stages: ["Recluta", "Explorador", "Cazador", "Acechador", "Depredador", "Jaguar alfa", "Rey de la selva"],
+    petHint: "Tu jaguar crece con cada palabra que dominas.", celeT: "¡Grupo dominado!", celeB: (c) => `Dominaste todo el grupo “${c}”.`, ok: "¡Vamos!",
+    pass: "Contraseña del maestro", enter: "Entrar", badPass: "Contraseña incorrecta.", verify: "Verificar código", check: "Comprobar",
+    valid: (n, m, t) => `Código válido: ${n} domina ${m} de ${t} términos.`, invalid: "Ese código no coincide con ese nombre.",
+    reset: "Borrar mi progreso", resetQ: "¿Seguro que quieres borrar todo tu progreso?", foot: "Explicaciones originales escritas para este curso.",
+    printT: "Glosario bilingüe de Tech+", colEn: "Inglés", colEs: "Español", colExp: "Explicación",
+  },
+  en: {
+    heroT: "Learn the Tech+ vocabulary", heroP: (n) => `${n} English terms, explained in Spanish. Learn each group first, then practice until you master it.`,
+    mastered: (a, b) => `${a} of ${b} mastered`, learn: "Learn", practice: "Practice", match: "Match",
+    mixed: "Mixed review", weak: "My hard words", glossary: "Printable glossary", list: "Word list", progress: "My progress code", teacher: "For the teacher",
+    back: "← Home", prev: "← Back", next: "Next →", know: "I know it ✓", toPractice: "Practice this group →",
+    enTerm: "English term", esTerm: "In Spanish", explain: "Explanation (Spanish)", simple: "In simple English", card: (a, b) => `Card ${a} of ${b}`,
+    k_es2en: "How do you say it in English?", k_en2es: "What does it mean?", k_def: "English definition: which term is it?", k_acr: "What does this acronym stand for?", k_listen: "Listen: which term was it?",
+    play: "🔊 Listen", right: "Correct!", wrong: "Not quite.", answerWas: "The right answer is:", cont: "Continue →",
+    qOf: (a, b) => `Question ${a} of ${b}`, done: "Finished!", youGot: (a, b) => `You got ${a} of ${b}`, again: "Another round", home: "Home",
+    matchT: "Match each English term with its Spanish meaning.", matchDone: (s) => `Done in ${s} seconds!`, nextSet: "New game",
+    weakNone: "No hard words yet. Keep practicing!", allCats: "All groups", search: "Search…",
+    nameL: "Your name", codeIntro: "Type your name and show this code to your teacher.", codeLbl: "Code",
+    learnFirst: "Tip: study the cards before you practice.", noVoice: "Your browser has no voices for reading aloud.",
+    stages: ["Recruit", "Scout", "Hunter", "Stalker", "Predator", "Alpha jaguar", "King of the jungle"],
+    petHint: "Your jaguar grows with every word you master.", celeT: "Group mastered!", celeB: (c) => `You mastered every word in “${c}”.`, ok: "Let's go!",
+    pass: "Teacher passcode", enter: "Enter", badPass: "Wrong passcode.", verify: "Check a student code", check: "Check",
+    valid: (n, m, t) => `Valid code: ${n} has mastered ${m} of ${t} terms.`, invalid: "That code doesn't match that name.",
+    reset: "Erase my progress", resetQ: "Are you sure you want to erase all your progress?", foot: "Original explanations written for this course.",
+    printT: "Tech+ Bilingual Glossary", colEn: "English", colEs: "Spanish", colExp: "Explanation",
+  },
+};
+
+// ---------- state ----------
+const KEY = "techplus-vocab-es-v1";
+let ST = { lang: "es", lv: {}, seen: {}, name: "" };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) ST = Object.assign(ST, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+const L = () => S[ST.lang];
+const catName = (c) => (ST.lang === "es" ? c.es : c.en);
+const lv = (t) => ST.lv[t.id] || 0;
+const MAST = 3;
+const masteredIn = (arr) => arr.filter((t) => lv(t) >= MAST).length;
+const pct = (arr) => arr.reduce((s, t) => s + Math.min(MAST, lv(t)), 0) / (arr.length * MAST);
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const app = $("#app");
+function toast(msg) { const d = document.createElement("div"); d.className = "toast"; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 1600); }
+
+// ---------- speech ----------
+let VOICES = [];
+const hasTTS = "speechSynthesis" in window;
+function loadVoices() { if (hasTTS) VOICES = speechSynthesis.getVoices(); }
+if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function say(text, lang) {
+  if (!hasTTS) { toast(L().noVoice); return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "es" ? "es-US" : "en-US";
+    const v = VOICES.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang === "es" ? "es" : "en-us")) || VOICES.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang));
+    if (v) u.voice = v;
+    u.rate = lang === "es" ? 0.95 : 0.85;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const spoken = (t) => (t.acr && t.acr.length <= 5 && t.acr === t.acr.toUpperCase() ? `${t.acr}. ${t.en}` : t.en).replace("/", " slash ");
+
+// ---------- mascot ----------
+const JAG = `<svg viewBox="0 0 300 300" class="jag" aria-hidden="true"><g stroke="#14161a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M150 14 L262 54 Q270 170 150 288 Q30 170 38 54 Z" fill="#1b2433" stroke="#f2b631" stroke-width="6"/>
+<path d="M62 92 L84 40 L118 74 Z M238 92 L216 40 L182 74 Z" fill="#c98a22"/>
+<path d="M76 82 L88 54 L106 74 Z M224 82 L212 54 L194 74 Z" fill="#3b2a1a"/>
+<path d="M150 58 Q222 58 238 120 Q246 170 216 206 Q188 240 150 244 Q112 240 84 206 Q54 170 62 120 Q78 58 150 58 Z" fill="#d99a2b"/>
+<path d="M70 150 Q92 160 110 186 L96 214 Q64 190 70 150 Z M230 150 Q208 160 190 186 L204 214 Q236 190 230 150 Z" fill="#f6ead2"/>
+<g fill="#2a1d12" stroke="none">
+<path d="M118 74 a9 8 0 1 0 18 0 a9 8 0 1 0 -18 0 Z M164 74 a9 8 0 1 0 18 0 a9 8 0 1 0 -18 0 Z"/><circle cx="150" cy="70" r="6"/>
+<path d="M82 112 a8 7 0 1 0 16 0 a8 7 0 1 0 -16 0 Z M202 112 a8 7 0 1 0 16 0 a8 7 0 1 0 -16 0 Z"/>
+<circle cx="88" cy="140" r="5"/><circle cx="212" cy="140" r="5"/><circle cx="104" cy="92" r="4"/><circle cx="196" cy="92" r="4"/></g>
+<path d="M92 112 L140 132 M208 112 L160 132" stroke-width="8"/>
+<path d="M100 128 Q118 118 136 132 Q116 140 100 128 Z M200 128 Q182 118 164 132 Q184 140 200 128 Z" fill="#c9e65a"/>
+<path d="M118 126 v10 M182 126 v10" stroke="#000" stroke-width="4"/>
+<path d="M150 140 L150 160" stroke-width="2.5"/>
+<path d="M124 150 Q150 140 176 150 Q182 200 150 220 Q118 200 124 150 Z" fill="#f6ead2"/>
+<path d="M136 152 Q150 144 164 152 Q162 164 150 167 Q138 164 136 152 Z" fill="#2a1d12"/>
+<path d="M118 186 Q150 172 182 186 Q178 222 150 228 Q122 222 118 186 Z" fill="#3b0f12"/>
+<path d="M124 186 L130 208 L138 184 M176 186 L170 208 L162 184" fill="#f8f6ef" stroke-width="2"/>
+<path d="M134 222 L139 210 L144 224 M166 222 L161 210 L156 224" fill="#f8f6ef" stroke-width="2"/>
+<path d="M150 167 v10" stroke-width="2.5"/>
+</g></svg>`;
+function stageOf(p) { const s = L().stages; return p >= 1 ? s[6] : p >= .8 ? s[5] : p >= .55 ? s[4] : p >= .35 ? s[3] : p >= .15 ? s[2] : p > 0 ? s[1] : s[0]; }
+function petScale(p) { return 0.8 + 0.2 * p; }
+
+// ---------- views ----------
+let view = "home";
+function setLang(l) { ST.lang = l; save(); document.documentElement.lang = l; $("#lES").classList.toggle("on", l === "es"); $("#lEN").classList.toggle("on", l === "en"); render(); }
+$("#lES").onclick = () => setLang("es"); $("#lEN").onclick = () => setLang("en");
+$("#logo").onclick = () => home();
+function render() { $("#foot").textContent = L().foot; ({ home }[view] || home)(); }
+
+function home() {
+  view = "home"; const t = L(); const p = pct(ALL), m = masteredIn(ALL);
+  app.innerHTML = `
+  <div class="hero"><div><h1>${t.heroT}</h1><p>${t.heroP(ALL.length)}</p>
+    <div class="stage">🐆 ${stageOf(p)}</div><div class="bar" style="margin:6px 0 4px"><i style="width:${(p * 100).toFixed(1)}%"></i></div>
+    <div class="small muted">${t.mastered(m, ALL.length)} · ${t.petHint}</div></div>
+    <div class="pet"><div style="transform:scale(${petScale(p)})">${JAG}</div></div></div>
+  <div class="grid">${CATS.map((c) => { const a = BYCAT[c.id], pp = pct(a); return `
+    <div class="cat"><h3><span>${c.icon}</span>${catName(c)}</h3><div class="sub">${t.mastered(masteredIn(a), a.length)}</div>
+      <div class="bar"><i style="width:${(pp * 100).toFixed(1)}%"></i></div>
+      <div class="row"><button class="btn ghost" data-learn="${c.id}">📖 ${t.learn}</button><button class="btn" data-prac="${c.id}">🎯 ${t.practice}</button><button class="btn ghost" data-match="${c.id}">🧩 ${t.match}</button></div></div>`; }).join("")}</div>
+  <div class="tools">
+    <button class="btn" id="mixed">🔀 ${t.mixed}</button>
+    <button class="btn ghost" id="weak">🔥 ${t.weak}</button>
+    <button class="btn ghost" id="list">📋 ${t.list}</button>
+    <button class="btn ghost" id="gloss">🖨️ ${t.glossary}</button>
+    <button class="btn ghost" id="code">🏅 ${t.progress}</button>
+    <button class="btn ghost" id="teach">👩‍🏫 ${t.teacher}</button>
+  </div>`;
+  app.querySelectorAll("[data-learn]").forEach((b) => (b.onclick = () => learn(b.dataset.learn, 0)));
+  app.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => practice(BYCAT[b.dataset.prac], catName(CATS.find((c) => c.id === b.dataset.prac)), b.dataset.prac)));
+  app.querySelectorAll("[data-match]").forEach((b) => (b.onclick = () => matchGame(b.dataset.match)));
+  $("#mixed").onclick = () => practice(ALL, t.mixed);
+  $("#weak").onclick = () => { const w = ALL.filter((x) => ST.seen[x.id] && lv(x) < 2); if (!w.length) return toast(t.weakNone); practice(w, t.weak); };
+  $("#list").onclick = wordList; $("#gloss").onclick = printGlossary; $("#code").onclick = codeView; $("#teach").onclick = teacher;
+  window.scrollTo(0, 0);
+}
+
+// ----- learn -----
+function learn(cid, i) {
+  view = "learn"; const t = L(), arr = BYCAT[cid], x = arr[i], c = CATS.find((c) => c.id === cid);
+  ST.seen[x.id] = ST.seen[x.id] || 1; save();
+  app.innerHTML = `
+  <div class="top"><button class="btn ghost sm" id="bk">${t.back}</button><div class="t">${c.icon} ${catName(c)} · ${t.card(i + 1, arr.length)}</div></div>
+  <div class="card">
+    <div class="lbl">${t.enTerm}</div>
+    <div class="term"><span>${esc(display(x))}</span>${x.acr ? `<span class="acr">${esc(x.acr)}</span>` : ""}<button class="say big" id="s1" aria-label="Listen">🔊</button></div>
+    <div class="lbl">${t.esTerm}</div><div class="es">${esc(x.es)}</div>
+    <div class="lbl">${t.explain} <button class="say" id="s2" aria-label="Escuchar">🔊</button></div><div class="exp">${esc(x.exp)}</div>
+    <div class="lbl">${t.simple} <button class="say" id="s3" aria-label="Listen">🔊</button></div><div class="def">${esc(x.def)}</div>
+    <div class="navrow"><button class="btn ghost" id="pv" ${i === 0 ? "disabled" : ""}>${t.prev}</button>
+      <button class="btn ghost" id="kn">${t.know}</button>
+      ${i < arr.length - 1 ? `<button class="btn" id="nx">${t.next}</button>` : `<button class="btn" id="tp">${t.toPractice}</button>`}</div>
+    <div class="dots">${arr.map((y, k) => `<i class="${lv(y) >= MAST ? "m" : k === i ? "on" : ""}"></i>`).join("")}</div>
+  </div>`;
+  $("#bk").onclick = home;
+  $("#s1").onclick = () => say(spoken(x), "en"); $("#s2").onclick = () => say(x.exp, "es"); $("#s3").onclick = () => say(x.def, "en");
+  $("#pv").onclick = () => learn(cid, i - 1);
+  $("#kn").onclick = () => { if (lv(x) < 1) { ST.lv[x.id] = 1; save(); } if (i < arr.length - 1) learn(cid, i + 1); else practice(arr, catName(c), cid); };
+  if ($("#nx")) $("#nx").onclick = () => learn(cid, i + 1);
+  if ($("#tp")) $("#tp").onclick = () => practice(arr, catName(c), cid);
+  window.scrollTo(0, 0);
+}
+document.addEventListener("keydown", (e) => { if (view !== "learn") return; if (e.key === "ArrowRight") ($("#nx") || $("#tp"))?.click(); if (e.key === "ArrowLeft") { const b = $("#pv"); if (b && !b.disabled) b.click(); } });
+
+// ----- practice -----
+function pickDistractors(x, pool, field, n = 3) {
+  const target = (x[field] || "").length;
+  const cands = pool.filter((y) => y.id !== x.id && y[field] && y[field] !== x[field] && y.en !== x.en);
+  // prefer options of similar length so the right answer doesn't stand out
+  const sorted = shuffle(cands).sort((a, b) => Math.abs(a[field].length - target) - Math.abs(b[field].length - target));
+  const near = sorted.slice(0, Math.min(sorted.length, 8));
+  return shuffle(near).slice(0, n);
+}
+const strip = (s) => s.replace(/\s*\(.*?\)/g, "").trim();
+const leaks = (txt, x) => { const t = txt.toLowerCase(); const words = [x.en.toLowerCase(), ...(x.acr && x.acr.length >= 2 ? [x.acr.toLowerCase()] : [])]; return words.some((w) => w.length >= 2 && new RegExp("(^|[^a-z0-9])" + w.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "($|[^a-z0-9])").test(t)); };
+function makeQ(x, pool) {
+  const esOK = !leaks(strip(x.es), x);
+  const kinds = esOK ? ["es2en", "en2es", "def"] : ["def", "def"]; if (x.acr && x.acr.length <= 7 && /[A-Z]/.test(x.acr) && x.acr.toLowerCase() !== x.en.toLowerCase()) kinds.push("acr", "acr"); if (hasTTS && VOICES.length) kinds.push("listen");
+  if (lv(x) === 0 && esOK) kinds.push("es2en", "en2es");
+  const k = kinds[Math.floor(Math.random() * kinds.length)];
+  const catPool = BYCAT[x.cat].length >= 6 ? BYCAT[x.cat] : ALL;
+  const field = k === "en2es" ? "es" : "en";
+  const ds = pickDistractors(x, k === "acr" ? ALL.filter((y) => y.acr) : catPool, field);
+  const opts = shuffle([x, ...ds]);
+  return { x, k, opts, field };
+}
+function practice(pool, title, cid) {
+  view = "practice";
+  // weight toward words with lower levels
+  const ranked = shuffle(pool).sort((a, b) => lv(a) - lv(b) + (Math.random() - 0.5) * 1.2);
+  const n = Math.min(10, pool.length);
+  const qs = ranked.slice(0, n).map((x) => makeQ(x, pool));
+  let qi = 0, right = 0;
+  const unseen = pool.filter((x) => !ST.seen[x.id]).length;
+  const showQ = () => {
+    const t = L(), q = qs[qi], x = q.x;
+    const prompt = q.k === "es2en" ? `<div class="q">${esc(strip(x.es))}</div>${leaks(x.exp, x) ? "" : `<div class="muted" style="margin:-8px 0 14px">${esc(x.exp)}</div>`}`
+      : q.k === "en2es" ? `<div class="q">${esc(display(x))} ${x.acr ? `<span class="acr">${esc(x.acr)}</span>` : ""} <button class="say" id="pl">🔊</button></div>`
+      : q.k === "def" ? `<div class="q">“${esc(x.def)}”</div>`
+      : q.k === "acr" ? `<div class="q"><span class="acr" style="font-size:26px">${esc(x.acr)}</span> <button class="say" id="pl">🔊</button></div>`
+      : `<div class="q"><button class="btn" id="pl">${t.play}</button></div>`;
+    app.innerHTML = `
+    <div class="top"><button class="btn ghost sm" id="bk">${t.back}</button><div class="t">${esc(title)} · ${t.qOf(qi + 1, qs.length)}</div></div>
+    ${qi === 0 && unseen > pool.length / 2 && cid ? `<div class="small muted" style="margin-bottom:8px">💡 ${t.learnFirst}</div>` : ""}
+    <div class="bar" style="margin-bottom:12px"><i style="width:${(qi / qs.length) * 100}%"></i></div>
+    <div class="card"><div class="qkind">${t["k_" + q.k]}</div>${prompt}
+      <div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(q.field === "es" ? strip(o.es) : display(o))}</button>`).join("")}</div>
+      <div id="fb"></div></div>`;
+    $("#bk").onclick = home;
+    const pl = $("#pl"); if (pl) pl.onclick = () => say(spoken(x), "en");
+    if (q.k === "listen") setTimeout(() => say(spoken(x), "en"), 250);
+    app.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
+      const o = q.opts[+b.dataset.i], ok = o.id === x.id;
+      app.querySelectorAll(".opt").forEach((bb) => { bb.disabled = true; if (q.opts[+bb.dataset.i].id === x.id) bb.classList.add("good"); });
+      if (!ok) b.classList.add("bad");
+      const before = lv(x);
+      ST.seen[x.id] = 1;
+      ST.lv[x.id] = ok ? Math.min(MAST, before + 1) : Math.max(0, before - 1);
+      save(); if (ok) right++;
+      const catDone = ok && before < MAST && ST.lv[x.id] >= MAST && masteredIn(BYCAT[x.cat]) === BYCAT[x.cat].length;
+      $("#fb").innerHTML = `<div class="fb ${ok ? "" : "no"}"><b>${ok ? "✅ " + t.right : "❌ " + t.wrong}</b>
+        ${ok ? "" : `${t.answerWas} <b style="display:inline">${esc(display(x))}</b><br>`}
+        <span class="es" style="font-size:16px">${esc(x.es)}</span> — ${esc(x.exp)}
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cn">${t.cont}</button><button class="say" id="fs">🔊</button></div></div>`;
+      $("#fs").onclick = () => say(spoken(x), "en");
+      $("#cn").onclick = () => { if (catDone) celebrate(CATS.find((c) => c.id === x.cat), next); else next(); };
+      $("#cn").focus();
+    }));
+    window.scrollTo(0, 0);
+  };
+  const next = () => { qi++; if (qi < qs.length) showQ(); else finish(); };
+  const finish = () => {
+    const t = L();
+    app.innerHTML = `<div class="top"><button class="btn ghost sm" id="bk">${t.back}</button></div>
+    <div class="card" style="text-align:center"><h2 style="margin:0">${t.done}</h2><div class="score">${right}/${qs.length}</div><p>${t.youGot(right, qs.length)}</p>
+    <div style="max-width:200px;margin:0 auto;transform:scale(${petScale(pct(ALL))})">${JAG}</div><div class="stage">${stageOf(pct(ALL))}</div>
+    <div class="navrow"><button class="btn" id="ag">${t.again}</button><button class="btn ghost" id="hm">${t.home}</button></div></div>`;
+    $("#bk").onclick = home; $("#hm").onclick = home; $("#ag").onclick = () => practice(pool, title, cid);
+  };
+  showQ();
+}
+function celebrate(c, then) {
+  const t = L(), d = document.createElement("div"); d.className = "cele";
+  d.innerHTML = `<div class="in">${JAG}<h2 style="margin:6px 0">🏆 ${t.celeT}</h2><p>${t.celeB(catName(c))}</p><button class="btn">${t.ok}</button></div>`;
+  document.body.appendChild(d); d.querySelector("button").onclick = () => { d.remove(); then(); };
+}
+
+// ----- matching game -----
+function matchGame(cid) {
+  view = "match"; const t = L(), c = CATS.find((c) => c.id === cid);
+  const set = shuffle(BYCAT[cid]).sort((a, b) => lv(a) - lv(b)).slice(0, 6);
+  const left = shuffle(set), right = shuffle(set); let sel = null, done = 0; const t0 = Date.now();
+  app.innerHTML = `<div class="top"><button class="btn ghost sm" id="bk">${t.back}</button><div class="t">${c.icon} ${catName(c)} · ${t.match}</div></div>
+  <p class="muted" style="margin-top:0">${t.matchT}</p>
+  <div class="match"><div class="col">${left.map((x) => `<button class="tile" data-side="L" data-id="${x.id}">${esc(display(x))}${x.acr ? ` <b style="color:var(--gold)">(${esc(x.acr)})</b>` : ""}</button>`).join("")}</div>
+  <div class="col">${right.map((x) => `<button class="tile" data-side="R" data-id="${x.id}">${esc(x.es)}</button>`).join("")}</div></div><div id="mres"></div>`;
+  $("#bk").onclick = home;
+  app.querySelectorAll(".tile").forEach((b) => (b.onclick = () => {
+    if (b.classList.contains("done")) return;
+    if (b.dataset.side === "L") { const x = ALL.find((y) => y.id === b.dataset.id); say(spoken(x), "en"); }
+    if (!sel || sel.dataset.side === b.dataset.side) { app.querySelectorAll(".tile.sel").forEach((s) => s.classList.remove("sel")); sel = b; b.classList.add("sel"); return; }
+    if (sel.dataset.id === b.dataset.id) {
+      [sel, b].forEach((e) => { e.classList.remove("sel"); e.classList.add("done"); });
+      const x = ALL.find((y) => y.id === b.dataset.id); ST.seen[x.id] = 1; if (lv(x) < 1) ST.lv[x.id] = 1; save();
+      sel = null; done++;
+      if (done === set.length) { const s = Math.round((Date.now() - t0) / 1000); $("#mres").innerHTML = `<div class="fb" style="margin-top:14px"><b>🎉 ${t.matchDone(s)}</b><div class="navrow"><button class="btn" id="ng">${t.nextSet}</button><button class="btn ghost" id="pp">🎯 ${t.practice}</button></div></div>`; $("#ng").onclick = () => matchGame(cid); $("#pp").onclick = () => practice(BYCAT[cid], catName(c), cid); }
+    } else { const a = sel, bb = b; [a, bb].forEach((e) => e.classList.add("wrong")); setTimeout(() => [a, bb].forEach((e) => e.classList.remove("wrong", "sel")), 400); sel = null; }
+  }));
+}
+
+// ----- word list -----
+function wordList() {
+  view = "list"; const t = L();
+  app.innerHTML = `<div class="top"><button class="btn ghost sm" id="bk">${t.back}</button><div class="t">📋 ${t.list}</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"><input type="text" id="qs" placeholder="${t.search}"><select id="qc"><option value="">${t.allCats}</option>${CATS.map((c) => `<option value="${c.id}">${catName(c)}</option>`).join("")}</select></div>
+  <div class="list" id="lst"></div>`;
+  $("#bk").onclick = home;
+  const draw = () => {
+    const q = $("#qs").value.trim().toLowerCase(), c = $("#qc").value;
+    const rows = ALL.filter((x) => (!c || x.cat === c) && (!q || (x.en + " " + x.es + " " + x.acr).toLowerCase().includes(q)));
+    $("#lst").innerHTML = rows.map((x) => `<div class="li"><button class="say" data-say="${x.id}">🔊</button><div><div class="tt">${esc(display(x))}${x.acr ? ` <span class="acr" style="font-size:12px">${esc(x.acr)}</span>` : ""}</div><div class="ss">${esc(x.es)}</div><div class="small muted">${esc(x.exp)}</div></div><div class="m" title="${lv(x)}/${MAST}"><i style="width:${(Math.min(MAST, lv(x)) / MAST) * 100}%"></i></div></div>`).join("");
+    $("#lst").querySelectorAll("[data-say]").forEach((b) => (b.onclick = () => say(spoken(ALL.find((y) => y.id === b.dataset.say)), "en")));
+  };
+  $("#qs").oninput = draw; $("#qc").onchange = draw; draw();
+}
+
+// ----- printable glossary -----
+function printGlossary() {
+  const t = L();
+  $("#print").innerHTML = `<h1>${t.printT}</h1>` + CATS.map((c) => `<h2>${c.es} / ${c.en}</h2><table><tr><th style="width:27%">${t.colEn}</th><th style="width:23%">${t.colEs}</th><th>${t.colExp}</th></tr>${BYCAT[c.id].map((x) => `<tr><td><b>${esc(display(x))}</b>${x.acr ? ` (${esc(x.acr)})` : ""}</td><td>${esc(x.es)}</td><td>${esc(x.exp)}<br><i>${esc(x.def)}</i></td></tr>`).join("")}</table>`).join("");
+  setTimeout(() => window.print(), 50);
+}
+
+// ----- progress code -----
+const h36 = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).toUpperCase(); };
+const makeCode = (name, m) => `TV-${m}-${h36("tv|" + name.trim().toLowerCase() + "|" + m).slice(0, 4)}`;
+function codeView() {
+  view = "code"; const t = L(), m = masteredIn(ALL);
+  app.innerHTML = `<div class="top"><button class="btn ghost sm" id="bk">${t.back}</button><div class="t">🏅 ${t.progress}</div></div>
+  <div class="panel"><p style="margin-top:0">${t.codeIntro}</p><label class="small muted">${t.nameL}</label><input type="text" id="nm" value="${esc(ST.name)}">
+  <div class="codebox" id="cb">—</div><div class="small muted">${t.mastered(m, ALL.length)}</div>
+  <div style="margin-top:12px">${CATS.map((c) => `<div class="small" style="display:flex;justify-content:space-between;gap:8px"><span>${c.icon} ${catName(c)}</span><span>${masteredIn(BYCAT[c.id])}/${BYCAT[c.id].length}</span></div>`).join("")}</div>
+  <div style="margin-top:16px"><button class="btn ghost sm" id="rs">${t.reset}</button></div></div>`;
+  $("#bk").onclick = home;
+  const upd = () => { ST.name = $("#nm").value; save(); $("#cb").textContent = ST.name.trim() ? makeCode(ST.name, m) : "—"; };
+  $("#nm").oninput = upd; upd();
+  $("#rs").onclick = () => { if (confirm(t.resetQ)) { ST.lv = {}; ST.seen = {}; save(); home(); } };
+}
+
+// ----- teacher -----
+const TH = "0ki66v81xnitna";
+function thash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let teacherOK = false;
+function teacher() {
+  view = "teacher"; const t = L();
+  if (!teacherOK) {
+    app.innerHTML = `<div class="top"><button class="btn ghost sm" id="bk">${t.back}</button><div class="t">👩‍🏫 ${t.teacher}</div></div>
+    <div class="panel"><label class="small muted">${t.pass}</label><input type="password" id="pw"><div style="margin-top:10px"><button class="btn" id="go">${t.enter}</button></div><div id="pm" class="small" style="margin-top:8px;color:var(--bad)"></div></div>`;
+    $("#bk").onclick = home;
+    const go = () => { const v = $("#pw").value.trim(); if (thash(v) === TH) { teacherOK = true; teacher(); } else $("#pm").textContent = t.badPass; };
+    $("#go").onclick = go; $("#pw").onkeydown = (e) => e.key === "Enter" && go();
+    return;
+  }
+  const es = ST.lang === "es";
+  app.innerHTML = `<div class="top"><button class="btn ghost sm" id="bk">${t.back}</button><div class="t">👩‍🏫 ${t.teacher}</div></div>
+  <div class="panel">
+  ${es ? `<h3 style="margin-top:0">Cómo funciona</h3><ol>
+    <li><b>Aprender:</b> cada tarjeta muestra el término en inglés (como aparece en el examen), su traducción, una explicación en español y una definición en inglés sencillo. Todo se puede escuchar en voz alta.</li>
+    <li><b>Practicar:</b> rondas de 10 preguntas que mezclan cinco tipos: español → inglés, inglés → español, definición en inglés → término, siglas → nombre completo y escuchar → término. Las palabras que fallan regresan más seguido.</li>
+    <li><b>Dominar:</b> una palabra queda dominada después de 3 respuestas correctas; un error la baja un nivel. El jaguar crece con el total.</li>
+    <li><b>Glosario imprimible:</b> tabla bilingüe completa, lista para imprimir o guardar como PDF.</li></ol>
+    <h3>Por qué en inglés y en español</h3><p>El examen usa los términos en inglés, así que el estudiante entiende la idea en español y practica reconocerla en inglés. El tipo de pregunta "definición en inglés" se parece más al examen; úsenlo más conforme avancen.</p>`
+  : `<h3 style="margin-top:0">How it works</h3><ol>
+    <li><b>Learn:</b> each card shows the English term (as it appears on the exam), its Spanish translation, a Spanish explanation and a simple English definition. Everything can be read aloud.</li>
+    <li><b>Practice:</b> 10-question rounds mixing five types: Spanish → English, English → Spanish, English definition → term, acronym → full name, and listen → term. Missed words come back more often.</li>
+    <li><b>Master:</b> a word is mastered after 3 correct answers; a miss drops it one level. The jaguar grows with the total.</li>
+    <li><b>Printable glossary:</b> the full bilingual table, ready to print or save as PDF.</li></ol>
+    <h3>Why both languages</h3><p>The exam uses the English terms, so students understand the idea in Spanish and practice recognizing it in English. The "English definition" question type is closest to the exam; lean on it more as students progress.</p>`}
+  <h3>${t.verify}</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px"><input type="text" id="vn" placeholder="${t.nameL}"><input type="text" id="vc" placeholder="TV-120-AB12"><button class="btn" id="vb">${t.check}</button></div>
+  <div id="vr" style="margin-top:8px"></div></div>`;
+  $("#bk").onclick = home;
+  $("#vb").onclick = () => { const n = $("#vn").value, c = $("#vc").value.trim().toUpperCase(); const mm = c.match(/^TV-(\d+)-/); const ok = mm && makeCode(n, +mm[1]) === c; $("#vr").innerHTML = ok ? `<b style="color:var(--good)">✅ ${t.valid(esc(n), mm[1], ALL.length)}</b>` : `<b style="color:var(--bad)">❌ ${t.invalid}</b>`; };
+}
+
+setLang(ST.lang);
+</script>
+</body>
+</html>
