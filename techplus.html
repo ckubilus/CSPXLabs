@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech+ Practice Lab (FC0-U71)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">Tech<span>+</span> Practice Lab</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  TECH+ PRACTICE BANK — original questions written to the public
+//  FC0-U71 exam objectives. Not actual exam items.
+//  q(objective, question, [correct, wrong1, wrong2, wrong3], explanation)
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why) { BANK.push({ id: "q" + (BANK.length + 1), o, text, opts, why }); }
+
+// ---------------- 1.0 IT CONCEPTS AND TERMINOLOGY ----------------
+q("1.1", "A smart thermostat uses a sensor to read the room temperature. Which stage of the computing cycle is the sensor performing?",
+  ["Input", "Processing", "Output", "Storage"],
+  "Reading information into the device from the outside world is input. Processing is when the thermostat compares that reading with its setting.");
+q("1.1", "The thermostat compares the room temperature with the target setting and decides to turn the heat on. Which stage is that?",
+  ["Processing", "Input", "Output", "Feedback loop"],
+  "Making a decision or calculation from data is processing. Turning the furnace on afterward would be output.");
+q("1.1", "A video editor saves a finished project so it can be opened again next week. Which stage of the computing cycle is this?",
+  ["Storage", "Output", "Processing", "Input"],
+  "Keeping data so it is available later is storage. Showing the video on screen would be output.");
+q("1.1", "Which of these is an example of output?",
+  ["A printer producing a page", "A scanner reading a page", "A microphone recording a voice", "A drive saving a document"],
+  "Output delivers results from the computer to the user, like a printed page. A scanner and a microphone are input; saving to a drive is storage.");
+q("1.1", "A touchscreen on a tablet is unusual because it handles which two stages at once?",
+  ["Input and output", "Processing and storage", "Input and storage", "Output and processing"],
+  "You touch it (input) and it displays the picture (output). Processing and storage happen inside the tablet.");
+q("1.1", "A user types numbers into a spreadsheet, it calculates a total, and the total appears on screen. In what order did the stages happen?",
+  ["Input, processing, output", "Processing, input, output", "Input, output, processing", "Output, input, processing"],
+  "Typing is input, calculating is processing, and showing the total is output.");
+
+q("1.2", "What is binary 1101 in decimal?",
+  ["13", "11", "12", "14"],
+  "From right to left the places are worth 1, 2, 4 and 8. 1101 = 8 + 4 + 0 + 1 = 13.");
+q("1.2", "What is decimal 10 written in binary?",
+  ["1010", "1001", "1100", "0110"],
+  "10 = 8 + 2, so the 8s place and the 2s place are on: 1010. 1001 is 9 and 1100 is 12.");
+q("1.2", "What is hexadecimal 1F in decimal?",
+  ["31", "25", "30", "32"],
+  "In hex, F = 15 and the second place is worth 16. 1F = 16 + 15 = 31.");
+q("1.2", "Which notational system uses only the digits 0 through 7?",
+  ["Octal", "Binary", "Decimal", "Hexadecimal"],
+  "Octal is base 8, so it uses 0–7. Binary uses 0–1, decimal 0–9, and hexadecimal 0–9 plus A–F.");
+q("1.2", "A network card's address is written as 3C:5A:B4:01:9F:E2. Which notational system is this?",
+  ["Hexadecimal", "Octal", "Sexagesimal", "Decimal"],
+  "The letters A–F give it away: only hexadecimal uses them. MAC addresses are normally written in hex.");
+q("1.2", "Which of these values is the largest?",
+  ["Hex 20", "Binary 11111", "Octal 37", "Decimal 30"],
+  "Hex 20 = 32. Binary 11111 = 31, octal 37 = 31, and decimal 30 is 30.");
+
+q("1.3", "Which of these is the largest unit of storage?",
+  ["Petabyte (PB)", "Terabyte (TB)", "Gigabyte (GB)", "Megabyte (MB)"],
+  "The order from smallest to largest is MB, GB, TB, PB. A petabyte is about 1,000 terabytes.");
+q("1.3", "An internet provider advertises a 300 Mbps plan. What does that number measure?",
+  ["Throughput, in megabits per second", "Storage capacity, in megabytes", "Processor speed, in megahertz", "Screen refresh, in frames per second"],
+  "bps means bits per second, a measure of data transfer (throughput). A lowercase b means bits; an uppercase B means bytes.");
+q("1.3", "A video file is 2,000 MB. About how large is it in gigabytes?",
+  ["2 GB", "20 GB", "0.2 GB", "200 GB"],
+  "There are about 1,000 MB in a GB, so 2,000 MB is about 2 GB.");
+q("1.3", "A processor is rated at 3.6 GHz. What does GHz describe?",
+  ["Billions of clock cycles per second", "Billions of bytes stored in cache", "Billions of bits transferred per second", "The number of cores in the chip"],
+  "Hertz means cycles per second, so GHz is billions of clock cycles per second: the processor's clock speed.");
+q("1.3", "A data center link is rated at 1 Tbps. How fast is that?",
+  ["1,000 Gbps", "1,000 Mbps", "100 Gbps", "1,000 Kbps"],
+  "Each step (Kbps, Mbps, Gbps, Tbps) is 1,000 times larger. 1 Tbps = 1,000 Gbps.");
+q("1.3", "How many bits are in one byte?",
+  ["8", "4", "16", "1,024"],
+  "A byte is 8 bits. 1,024 shows up when counting larger units, not bits in a byte.");
+
+q("1.4", "What is the FIRST step of the CompTIA troubleshooting methodology?",
+  ["Identify the problem", "Test the theory", "Document findings", "Verify functionality"],
+  "You start by identifying the problem: gathering information, asking questions and finding out what changed.");
+q("1.4", "A user says the printer \"stopped working.\" The tech asks what changed recently and whether anyone else is affected. Which step is this?",
+  ["Identify the problem", "Test the theory", "Implement the solution", "Document the outcome"],
+  "Asking the user questions and checking what changed are part of identifying the problem, before any theory is formed.");
+q("1.4", "A tech suspects a loose cable, so she reseats it to see whether the problem goes away. Which step is she on?",
+  ["Test the theory", "Identify the problem", "Document the findings", "Verify functionality"],
+  "She already has a theory (a loose cable) and is now checking it. If the theory is wrong, she goes back and forms a new one.");
+q("1.4", "A tech has just replaced a failed power supply. What should he do NEXT?",
+  ["Verify the whole system works", "Document findings and close it", "Establish a new theory", "Identify the problem again"],
+  "After implementing the fix, verify full system functionality and add preventive measures if needed. Documenting is the final step, after verifying.");
+q("1.4", "A monitor shows no picture. Following the advice to \"question the obvious,\" what should be checked first?",
+  ["Whether it is plugged in and on", "Whether the graphics card failed", "Whether the OS needs reinstalling", "Whether the panel is cracked inside"],
+  "Questioning the obvious means checking simple causes like power and cables before assuming an expensive failure.");
+q("1.4", "While forming a theory of probable cause, where does the methodology suggest a tech can research the problem?",
+  ["Knowledge bases or the internet", "Only the user's description", "The device's purchase receipt", "The priority on the previous ticket"],
+  "The methodology includes researching vendor knowledge bases or the internet when it helps. A user's description is a start, not the only source.");
+
+// ---------------- 2.0 INFRASTRUCTURE ----------------
+q("2.1", "A clinic gives patients a device that sends their heart rate to the doctor's app throughout the day. What type of device is this?",
+  ["A medical IoT device", "A streaming media device", "A workstation", "An e-reader"],
+  "A connected device that collects health data and sends it over a network is a medical Internet of Things (IoT) device.");
+q("2.1", "Which device is mainly designed for reading books, with a long battery life and a screen that is easy on the eyes?",
+  ["E-reader", "Tablet", "Smartphone", "Laptop"],
+  "E-readers use low-power displays made for reading. Tablets can read books too, but they are general-purpose devices with shorter battery life.");
+q("2.1", "A video doorbell, a smart lock and a thermostat that can all be controlled from a phone app are examples of what?",
+  ["Home automation IoT devices", "Peripheral devices for a PC", "Virtual reality systems", "Network storage devices"],
+  "These are Internet of Things (IoT) devices used for home automation: everyday objects connected to a network.");
+q("2.1", "A company needs a computer that provides shared files and a website to hundreds of users. Which device fits best?",
+  ["Server", "Workstation", "Tablet", "Gaming console"],
+  "Servers are built to provide services to many users at once. A workstation is a powerful computer for one person.");
+q("2.1", "A headset blocks out the room and shows a completely computer-generated world. What is this?",
+  ["Virtual reality (VR)", "Augmented reality (AR)", "Casting", "An IoT hub"],
+  "VR replaces what you see with a virtual world. AR adds digital objects on top of the real world you can still see.");
+
+q("2.2", "Which part holds the firmware that starts the computer before the operating system loads?",
+  ["The BIOS/UEFI firmware chip", "The RAM modules", "The graphics card's VRAM chip", "The network card"],
+  "BIOS/UEFI firmware on the motherboard runs first, checks the hardware and starts the operating system.");
+q("2.2", "Which component creates the images and video sent to the display?",
+  ["GPU", "CPU", "NIC", "RAM"],
+  "The GPU (graphics processing unit) renders graphics. The CPU handles general processing, and the NIC handles networking.");
+q("2.2", "A desktop has a Wi-Fi card plugged into a PCIe slot on the motherboard. How would you describe this NIC?",
+  ["Wireless and expansion card", "Wired and onboard (built in)", "Wireless and onboard", "Wired and expansion card"],
+  "It connects by Wi-Fi (wireless) and is a separate card plugged into a slot (expansion), not built into the board (onboard).");
+q("2.2", "Which component holds the programs and data the CPU is using right now, and loses its contents when the power goes off?",
+  ["RAM", "SSD", "ROM", "BIOS"],
+  "RAM is fast, temporary working memory. SSDs and ROM keep their data without power.");
+q("2.2", "What is the main circuit board that all the other components connect to?",
+  ["Motherboard", "Expansion card", "Power supply", "Hard drive"],
+  "The motherboard (system board) connects the CPU, RAM, storage and expansion cards.");
+
+q("2.3", "Which type of storage is volatile?",
+  ["RAM", "SSD", "ROM", "Flash drive"],
+  "Volatile storage loses its data when power is removed. RAM is volatile; SSDs, ROM and flash drives are non-volatile.");
+q("2.3", "Which of these is usually the fastest local storage?",
+  ["An NVMe SSD", "A SATA hard drive", "An optical DVD drive", "A USB 2.0 flash drive"],
+  "NVMe SSDs connect over PCIe and are much faster than hard drives, optical discs or older USB flash drives.");
+q("2.3", "A family wants one device on their home network that stores everyone's photos and is reachable from every computer. What fits best?",
+  ["A NAS device", "A USB drive", "An optical drive", "An SD card"],
+  "Network-attached storage (NAS) sits on the network so every device can reach it. A USB drive only connects to one computer at a time.");
+q("2.3", "Which storage is non-volatile, mostly read-only, and often holds startup code?",
+  ["ROM", "RAM", "CPU cache", "Virtual memory"],
+  "ROM (read-only memory) keeps its contents without power. RAM, cache and virtual memory are working memory.");
+q("2.3", "What is a key advantage of a cloud storage service compared with a local drive?",
+  ["Access from any internet-connected device", "Access to files with no internet", "It is always faster than any local SSD drive", "No account or password is needed"],
+  "Cloud storage can be reached from anywhere with internet. It needs internet and an account, and it's usually slower than a local SSD.");
+
+q("2.4", "A new USB mouse starts working a few seconds after it's plugged in, with no setup. What is this called?",
+  ["Plug-and-play", "Driver installation", "Web-based configuration", "IP-based setup"],
+  "Plug-and-play means the operating system recognizes the device and loads a built-in driver automatically.");
+q("2.4", "A network printer is plugged into the office switch. A tech types the printer's IP address into a web browser. Why?",
+  ["To open its web-based setup page", "To install the printer's ink driver", "To test the switch's port speed", "To update the computer's BIOS"],
+  "Many IP-based peripherals, like network printers, have a built-in web page for configuration that you reach by entering their IP address.");
+q("2.4", "Which device keeps a computer running for a few minutes during a power outage so it can shut down safely?",
+  ["UPS", "Surge protector", "Docking station", "KVM switch"],
+  "A UPS (uninterruptible power supply) has a battery. A surge protector guards against power spikes but has no battery.");
+q("2.4", "A scanner isn't recognized and Windows can't find a driver for it. What is the best next step?",
+  ["Get the driver from the maker's site", "Get a driver from any free download site", "Reinstall the operating system", "Change the scanner's IP address"],
+  "Drivers should come from the manufacturer or another trusted source. Random download sites can carry malware.");
+q("2.4", "A user's USB headset works, but sound still plays from the laptop speakers. What is the most likely fix?",
+  ["Set the headset as the default output", "Reinstall the laptop's graphics driver", "Replace the headset's cable", "Turn off the laptop's Wi-Fi"],
+  "The OS is still sending audio to the speakers. Choosing the headset as the default playback device fixes it.");
+
+q("2.5", "A student wants to send just one video from their phone to a smart TV while still using the phone for other things. Which feature fits?",
+  ["Casting", "Screen mirroring", "Bluetooth pairing", "NFC tapping"],
+  "Casting sends a specific video or app to the TV, which streams it itself. Mirroring shows your entire screen, so you can't use the phone for something else.");
+q("2.5", "Which connector is used on standard wired Ethernet cables?",
+  ["RJ45", "SFP", "HDMI", "DisplayPort"],
+  "RJ45 is the copper Ethernet connector. SFP modules are used for fiber connections.");
+q("2.5", "Which tool attaches RJ45 connectors to the end of a network cable?",
+  ["Crimper", "Cable tester", "Multimeter", "Toner probe"],
+  "A crimper presses the connector onto the cable. A cable tester checks that the finished cable works.");
+q("2.5", "Which wireless technology lets a phone pay at a store register with a quick tap?",
+  ["NFC", "Bluetooth", "Wi-Fi", "Infrared"],
+  "NFC (near-field communication) works only within a few centimeters, which suits tap-to-pay.");
+q("2.5", "Which display connector is analog and the oldest of these?",
+  ["VGA", "DVI", "HDMI", "DisplayPort"],
+  "VGA is an older analog connector. DVI, HDMI and DisplayPort carry digital video.");
+q("2.5", "Which connector do iPhones made before the iPhone 15 use for charging?",
+  ["Lightning", "USB-C", "Micro-USB", "Thunderbolt"],
+  "Apple used its Lightning connector until the iPhone 15 switched to USB-C in 2023.");
+
+q("2.6", "What software lets one physical computer run several operating systems at the same time?",
+  ["Hypervisor", "Firmware", "Compiler", "Device driver"],
+  "A hypervisor creates and runs virtual machines. Each virtual machine runs its own guest operating system.");
+q("2.6", "A school uses an online word processor in the browser, with nothing to install or maintain. Which cloud service model is this?",
+  ["SaaS", "PaaS", "IaaS", "On-premises"],
+  "Software as a Service (SaaS) delivers a finished application over the internet. The provider manages everything.");
+q("2.6", "Developers rent a cloud platform that runs their code without them managing servers or operating systems. Which model is this?",
+  ["PaaS", "SaaS", "IaaS", "Hybrid"],
+  "Platform as a Service (PaaS) provides a ready platform for running your own code. With IaaS you would manage the OS yourself.");
+q("2.6", "A company rents virtual servers in the cloud and installs and manages its own operating systems on them. Which model is this?",
+  ["IaaS", "SaaS", "PaaS", "On-premises"],
+  "Infrastructure as a Service (IaaS) provides the computing resources; the customer manages the OS and software.");
+q("2.6", "A business keeps its payroll servers in its own building but uses a cloud service for email. Which deployment model is this?",
+  ["Hybrid", "On-premises", "Public cloud", "Peer-to-peer"],
+  "Mixing on-premises systems with cloud services is a hybrid deployment.");
+
+q("2.7", "Which internet service sends data as light through thin glass strands and offers the highest speeds?",
+  ["Fiber optic", "Fixed wireless", "DSL", "Satellite"],
+  "Fiber optic uses light through glass fibers and supports very high speeds over long distances.");
+q("2.7", "Which internet service uses existing telephone lines?",
+  ["DSL", "Cable", "Fiber optic", "Cellular"],
+  "DSL (digital subscriber line) runs over phone lines. Cable internet uses the coaxial lines from cable TV.");
+q("2.7", "A remote farm has no phone, cable or fiber lines and no cell coverage. Which internet service is most likely available?",
+  ["Satellite", "DSL", "Fiber optic", "Cable"],
+  "Satellite internet works almost anywhere with a clear view of the sky. The others need lines run to the home.");
+q("2.7", "Which internet service uses the same coaxial lines that bring TV service into a home?",
+  ["Cable", "DSL", "Fiber optic", "Satellite"],
+  "Cable internet uses the coaxial cable TV network. DSL uses phone lines.");
+
+q("2.8", "Which identifier is assigned to a network card at the factory and stays the same on any network?",
+  ["MAC address", "IP address", "Port number", "SSID"],
+  "A MAC address identifies the network hardware. An IP address is assigned by the network and can change.");
+q("2.8", "Which home device connects the local network to the ISP's network and usually hands out local IP addresses?",
+  ["Router", "Network switch", "Modem", "Access point"],
+  "The router joins networks together and usually assigns local IP addresses. A modem only converts the ISP's signal; it doesn't manage the home network.");
+q("2.8", "Which device connects many wired computers within the same local network?",
+  ["Switch", "Router", "Modem", "Firewall"],
+  "A switch connects devices inside one LAN. A router connects different networks together.");
+q("2.8", "Secure web browsing (HTTPS) normally uses which port?",
+  ["443", "80", "3389", "21"],
+  "HTTPS uses port 443. Port 80 is plain HTTP, 3389 is Remote Desktop and 21 is FTP file transfer.");
+q("2.8", "Two laptops share files directly with each other, with no server involved. Which network model is this?",
+  ["Peer-to-peer", "Client/server", "WAN", "Hybrid cloud"],
+  "In peer-to-peer, devices share directly as equals. In client/server, clients request services from a dedicated server.");
+
+q("2.9", "Which Wi-Fi band reaches farthest but gets the most interference from microwaves and Bluetooth?",
+  ["2.4 GHz", "5 GHz", "6 GHz", "900 MHz"],
+  "2.4 GHz travels farther and through walls better, but it's crowded. 5 GHz and 6 GHz are faster but have shorter range.");
+q("2.9", "Which of these standards is Wi-Fi 6, the newest of the four?",
+  ["802.11ax", "802.11ac", "802.11n", "802.11g"],
+  "802.11ax is Wi-Fi 6. 802.11ac is Wi-Fi 5 and 802.11n is Wi-Fi 4. Newer standards are faster and handle more devices.");
+q("2.9", "A laptop gets fast Wi-Fi near the router but is slow two floors down. What is the signal weakening over distance and through floors called?",
+  ["Attenuation", "Interference", "Latency", "Encryption"],
+  "Attenuation is signal loss over distance and through materials. Interference is noise from other devices on the same frequencies.");
+
+// ---------------- 3.0 APPLICATIONS AND SOFTWARE ----------------
+q("3.1", "A file is named report.docx. What does the .docx part tell the operating system?",
+  ["The file type and app to open it", "The folder it is stored in", "Which users can open and edit it", "How large the file is"],
+  "The extension identifies the file type, so the OS knows which application opens it. Location, permissions and size are stored separately.");
+q("3.1", "Which character is NOT allowed in a Windows file name?",
+  ["A question mark (?)", "A hyphen (-)", "An underscore (_)", "A space between words"],
+  "Windows reserves \\ / : * ? \" < > | for other uses, so they can't appear in file names. Hyphens, underscores and spaces are fine.");
+q("3.1", "Which filesystem feature makes files take up less disk space?",
+  ["Compression", "Encryption", "Fragmentation", "Permissions"],
+  "Compression stores data in a smaller form. Encryption scrambles data to protect it but doesn't make it smaller.");
+q("3.1", "Which kind of interface has the user type text commands instead of clicking icons?",
+  ["Command line", "Graphical (GUI)", "Touch interface", "File Explorer"],
+  "A command-line interface (like Command Prompt or Terminal) takes typed commands. A GUI uses windows, icons and the mouse.");
+q("3.1", "A program that runs in the background with no window, such as the print spooler, is called what?",
+  ["A service", "A driver", "An extension", "A shortcut"],
+  "Services are background programs the OS runs to provide features. A driver lets the OS control a piece of hardware.");
+q("3.1", "Which software lets the operating system communicate with a specific piece of hardware, such as a printer?",
+  ["Driver", "Service", "Utility", "Firmware"],
+  "A driver translates between the OS and the device. Firmware is code that runs on the device itself.");
+q("3.1", "Marking a file as \"read-only\" changes which of its characteristics?",
+  ["Its attributes", "Its file extension", "Its location", "Its file size"],
+  "Read-only, hidden and archive are file attributes. You can see and change them in the file's properties.");
+
+q("3.2", "What is the main job of an operating system?",
+  ["Manage hardware and run applications", "Keep users safe while browsing online", "Create documents and spreadsheets", "Store files in the cloud"],
+  "The OS sits between applications and hardware, managing memory, storage, devices and programs. The other jobs are done by applications.");
+q("3.2", "Which type of operating system is built into a device like a smart TV or a car's dashboard?",
+  ["Embedded", "Server", "Desktop", "Workstation"],
+  "Embedded operating systems are made for one specific device and job.");
+q("3.2", "A user opens Task Manager and ends a frozen program. This is an example of which OS function?",
+  ["Process management", "Disk management", "Device driver setup", "Access control"],
+  "Starting, monitoring and stopping running programs is process (task) management.");
+q("3.2", "An operating system requires each person to sign in before it shows their files. Which OS function is this?",
+  ["Access control", "Disk management", "Process management", "Device management"],
+  "Deciding who can sign in and what each user can reach is access control.");
+q("3.2", "Which type of operating system is designed to provide services to many users across a network?",
+  ["Server", "Mobile", "Embedded", "Desktop"],
+  "Server operating systems run file sharing, websites and other services for many users at once.");
+q("3.2", "Partitioning and formatting a new drive is part of which OS function?",
+  ["Disk management", "Process management", "Device management", "Access control"],
+  "Preparing and organizing storage drives is disk management.");
+
+q("3.3", "Which type of application is best for a budget that adds up costs and shows a chart?",
+  ["Spreadsheet", "Word processor", "Presentation", "Visual diagramming"],
+  "Spreadsheets handle numbers, formulas and charts. A word processor is for documents built mainly from text.");
+q("3.3", "A technician needs to draw a flowchart of how the school's network is laid out. Which type of software fits best?",
+  ["Visual diagramming", "Spreadsheet", "Word processor", "Presentation software"],
+  "Visual diagramming tools are made for flowcharts, network maps and similar drawings.");
+q("3.3", "A help desk technician takes control of a user's computer from another city to fix a problem. What type of software is this?",
+  ["Remote support", "Conferencing", "Instant messaging", "Online workspace"],
+  "Remote support software lets a technician see and control another computer over the internet, with permission.");
+q("3.3", "A team needs to edit one document at the same time from different locations. Which option fits best?",
+  ["Online document sharing", "A local word processor", "Emailing the file around", "A presentation app"],
+  "Online document sharing tools let several people edit the same file at once. Emailing copies back and forth causes conflicting versions.");
+q("3.3", "Coworkers want to send quick, short text messages to each other throughout the day. Which tool fits best?",
+  ["Instant messaging", "Video conferencing", "Conferencing", "Remote support"],
+  "Instant messaging is built for fast, informal back-and-forth. Email suits longer or more formal messages.");
+q("3.3", "A teacher wants to hold a live video class and share her screen with students. Which software fits best?",
+  ["Conferencing", "Instant messaging", "Email client", "Remote support"],
+  "Conferencing software handles live video and screen sharing with a group. Remote support is for controlling one computer to fix it.");
+
+q("3.4", "What does a browser's private browsing mode actually do?",
+  ["Doesn't keep history after you close it", "Hides activity from your school network", "Makes you anonymous to every website", "Blocks all ads and trackers"],
+  "Private mode doesn't save history, cookies or form data on your device after you close it. Your network and the websites you visit can still see your activity.");
+q("3.4", "A website keeps showing an old version of its page after it was updated. What is the best first step?",
+  ["Clear the browser cache", "Disable the pop-up blocker", "Change the search engine", "Turn on profile sync"],
+  "The browser may be loading an old copy it saved (cached). Clearing the cache makes it download the current page.");
+q("3.4", "A bank's login window won't open, and a small message says something was blocked. What is the most likely cause?",
+  ["The pop-up blocker", "Private browsing mode", "An outdated bookmark", "Profile synchronization"],
+  "Some sites open logins in a pop-up window. Allowing pop-ups for that trusted site fixes it.");
+q("3.4", "A student signs into the browser so their bookmarks and saved settings appear on every device. What is this feature?",
+  ["Profile synchronization", "Caching", "Extensions", "Password manager autofill"],
+  "Profile sync copies bookmarks, history and settings between devices signed into the same account.");
+q("3.4", "A browser suddenly has a new toolbar and a different home page that the user didn't choose. What is the best step?",
+  ["Remove unknown extensions", "Clear the cache and cookies", "Turn on private browsing", "Add a new bookmark"],
+  "Unwanted toolbars and home page changes usually come from an extension. Removing or disabling it fixes the cause.");
+q("3.4", "A web app says it only works in certain browsers. Which issue is this?",
+  ["Browser compatibility", "Caching", "An expired certificate", "Profile sync"],
+  "Some web apps only support certain browsers or versions. Using a supported browser solves it.");
+q("3.4", "A student with low vision wants larger text on every website. Which browser settings help most?",
+  ["Zoom and accessibility settings", "Turning on profile synchronization", "The password manager", "Clearing the cache"],
+  "Browsers have zoom, font size and other accessibility and appearance settings for this.");
+
+q("3.5", "An AI tool writes a working code function from a plain-English description. What kind of AI use is this?",
+  ["Generative AI", "A predictive model", "A search engine", "A spreadsheet macro"],
+  "Generative AI creates new content, such as code, text or images, from a prompt.");
+q("3.5", "A streaming service recommends shows based on what you watched before. What kind of AI use is this?",
+  ["Predictions and suggestions", "Generative AI image creation", "An AI chatbot", "Screen casting"],
+  "Recommendations are AI predictions based on patterns in your past behavior.");
+q("3.5", "An AI chatbot gives an answer full of facts for a school report. What is the best practice?",
+  ["Check key facts against reliable sources", "Trust it, since AI checks its own work", "Reject it only if it seems too long", "Share it, as AI answers are always current"],
+  "AI can state wrong information confidently. Verify important facts with reliable sources before using them.");
+q("3.5", "What should you avoid typing into a public AI chatbot?",
+  ["Passwords and personal data", "Questions about a science topic", "Requests to explain a concept", "Ideas for a story you're writing"],
+  "What you type may be stored or used by the service. Keep passwords, personal details and private information out.");
+q("3.5", "A company website answers customer questions instantly in a chat window, 24 hours a day. What is this most likely to be?",
+  ["An AI chatbot", "A remote session", "An email client", "A pop-up blocker"],
+  "AI chatbots and assistants answer common questions automatically at any hour.");
+q("3.5", "What should happen to code written by an AI tool before it's used in a real project?",
+  ["It should be reviewed and tested", "It can be used as-is right away", "It can't be used at all", "It should be run only on servers"],
+  "AI-generated code can contain bugs or security problems, so a person should review and test it like any other code.");
+
+// ---------------- 4.0 SOFTWARE DEVELOPMENT CONCEPTS ----------------
+q("4.1", "HTML describes the structure of a web page. Which category of language is it?",
+  ["Markup", "Compiled", "Assembly", "Query"],
+  "HTML is a markup language: it labels content (headings, paragraphs, links) rather than giving step-by-step instructions.");
+q("4.1", "SQL is used to retrieve and update data in a database. Which category of language is it?",
+  ["Query", "Markup", "Assembly", "Compiled"],
+  "SQL (Structured Query Language) is a query language for working with databases.");
+q("4.1", "C++ code is translated into machine code before the program runs. Which category does this describe?",
+  ["Compiled", "Interpreted", "Markup", "Query"],
+  "A compiler translates the whole program into machine code ahead of time. An interpreter runs code as it reads it.");
+q("4.1", "Python scripts are usually run by a program that reads and runs the code as it goes. Which category is this?",
+  ["Interpreted", "Compiled", "Assembly", "Markup language"],
+  "Scripting languages like Python are usually interpreted: the interpreter reads and runs the code without a separate compile step.");
+q("4.1", "Which category of language is closest to machine code, using short instructions such as MOV and ADD?",
+  ["Assembly", "Query", "Markup", "Scripting"],
+  "Assembly language uses short codes that map almost directly to the processor's instructions.");
+q("4.1", "What is a common advantage of compiled programs?",
+  ["They usually run faster", "They run on any OS unchanged", "They need no translation step", "They describe page layout"],
+  "Because the translation to machine code is done ahead of time, compiled programs usually run faster than interpreted ones.");
+
+q("4.2", "Which data type holds a single character, such as the letter A?",
+  ["Char", "String", "Integer", "Boolean"],
+  "A char holds one character. A string holds a sequence of characters.");
+q("4.2", "Which data type can only be true or false?",
+  ["Boolean", "Char", "Float", "Integer"],
+  "Booleans hold true or false and are used for yes/no decisions in code.");
+q("4.2", "Which data type would store the value 3.14?",
+  ["Float", "Integer", "Char", "Boolean"],
+  "Floats (floating-point numbers) hold numbers with decimals. Integers are whole numbers only.");
+q("4.2", "A student ID like 00473 must keep its leading zeros and is never used in math. Which data type fits best?",
+  ["String", "Integer", "Float", "Boolean"],
+  "Stored as a number, 00473 would become 473. A string keeps it exactly as written.");
+q("4.2", "Which data type fits the number of students in a class?",
+  ["Integer", "Float", "String", "Boolean"],
+  "A count of students is always a whole number, which is an integer.");
+q("4.2", "Which of these values is a string?",
+  ["\"Room 42\"", "42", "42.5", "1234567890"],
+  "Text in quotation marks is a string. 1234567890 is an integer, 42.5 is a float and true is a Boolean.");
+
+q("4.3", "A program uses a tax rate that should never change while it runs. What should it be stored as?",
+  ["A constant", "A variable", "An array", "A function"],
+  "A constant holds a value that doesn't change. A variable holds a value that can change.");
+q("4.3", "A program needs to store 30 test scores under one name, each in a numbered position. What should it use?",
+  ["An array", "A constant", "A Boolean", "A method"],
+  "An array stores a list of values under one name, reached by position (index).");
+q("4.3", "What do you call a named, reusable block of code that performs a task and can return a result?",
+  ["A function", "A variable", "An array", "A property"],
+  "Functions package a task so it can be called many times. Variables and arrays hold data.");
+q("4.3", "A Car object has color set to red. In object-oriented terms, what is color?",
+  ["A property", "A method", "An array", "A function"],
+  "Properties (attributes) describe an object. Methods are things the object can do.");
+q("4.3", "In the code car.drive(), what is drive()?",
+  ["A method", "A property", "A variable", "A constant"],
+  "A method is an action an object can perform. The parentheses show it's being called.");
+q("4.3", "What do you call a named storage location whose value can change while a program runs, such as a game score?",
+  ["A variable", "A constant", "A method", "An array"],
+  "Variables hold values that change. A score goes up during the game, so it's a variable.");
+
+q("4.4", "What are plain-English steps written to plan a program before writing real code called?",
+  ["Pseudocode", "A flowchart", "Source comments", "Machine code"],
+  "Pseudocode describes the logic in everyday words. A flowchart shows the logic as a diagram.");
+q("4.4", "In a flowchart, what does a diamond shape represent?",
+  ["A decision", "A process step", "The start or end", "Input or output"],
+  "Diamonds are decisions with yes/no branches. Rectangles are process steps, ovals are start/end and parallelograms are input/output.");
+q("4.4", "IF temperature > 30 THEN show \"Hot\" ELSE show \"Not hot\". Which logic concept is this?",
+  ["Branching", "Looping", "Sequence", "Recursion"],
+  "The program takes one of two paths depending on a condition, which is branching.");
+q("4.4", "\"Repeat: add 1 to count, until count equals 10.\" Which logic concept is this?",
+  ["Looping", "Branching", "Sequence", "A constant"],
+  "Repeating steps until a condition is met is looping.");
+q("4.4", "What are notes in code that explain it to people but are ignored when the program runs?",
+  ["Comments", "Pseudocode", "Constants", "Strings"],
+  "Comments document code for readers. The computer skips them when running the program.");
+q("4.4", "count = 0. Then the program repeats this step 3 times: count = count + 2. What is count at the end?",
+  ["6", "3", "5", "8"],
+  "Each pass adds 2: 0 → 2 → 4 → 6.");
+
+// ---------------- 5.0 DATA AND DATABASE FUNDAMENTALS ----------------
+q("5.1", "Why would a company treat its customer purchase records as an asset?",
+  ["They guide decisions and can earn money", "They take up a lot of costly storage space", "Laws require deleting them every day", "They are only useful as backups"],
+  "Data is valuable: it helps a business make decisions, and it can be analyzed or even monetized.");
+q("5.1", "Which description best fits critical data?",
+  ["Data needed to keep the business running", "Data that is old and rarely opened by anyone", "Data that is stored in the cloud", "Data that has been compressed"],
+  "Critical data is data the organization can't operate without, such as orders or payroll. It needs the strongest protection and backups.");
+q("5.1", "A store sells anonymized shopping trends to advertisers. What is this called?",
+  ["Data monetization", "Data correlation", "Data normalization", "Data backup"],
+  "Earning money from data, directly or by selling insights, is data monetization.");
+q("5.1", "What is the term for extremely large, fast-growing sets of data that are too big for ordinary tools?",
+  ["Big data", "Flat file", "Critical data", "Metadata"],
+  "Big data needs special tools and techniques to store and analyze.");
+q("5.1", "A store notices that umbrella sales rise whenever rain is forecast. Finding this kind of relationship is called what?",
+  ["Correlation", "Capture", "Monetization", "Backup"],
+  "Correlation means finding a relationship between two sets of data, which supports data-driven decisions.");
+q("5.1", "Turning raw sales numbers into a clear chart that managers can act on is an example of what?",
+  ["Meaningful reporting", "Data capture", "Data capture and entry", "Data monetization"],
+  "Reporting turns data into information people can understand and use to make decisions.");
+
+q("5.2", "A growing company moves its records from one shared spreadsheet into a database. What is the main advantage?",
+  ["Many users can safely work at once", "It works without any software", "It only stores numbers and dates", "It's easier to email as one attachment"],
+  "Databases handle many simultaneous users, scale to much more data, and stay fast. A flat file gets slow and messy as it grows.");
+q("5.2", "Pulling a list of only the customers who live in Ohio from a database is an example of what?",
+  ["A query", "A report", "An import", "A schema"],
+  "A query asks the database for specific data. A report presents data in a formatted summary.");
+q("5.2", "A formatted summary of monthly sales, printed for a meeting, is called what?",
+  ["A report", "A query", "A record", "A key"],
+  "Reports present database information in a readable, organized form.");
+q("5.2", "In a database table, what is one complete entry for a single customer called?",
+  ["A record", "A field", "A schema", "A key"],
+  "A record (row) holds all the data about one item. A field (column) is one piece of data, like a phone number.");
+q("5.2", "What does data persistence mean?",
+  ["Data stays saved after the app closes", "Data is copied to the cloud", "Data is shared with many users", "Data is encrypted while stored on disk"],
+  "Persistent data survives after the program closes or the power goes off, because it's stored, not just in memory.");
+q("5.2", "Moving 5,000 existing records from a spreadsheet into a new database is called what?",
+  ["Importing", "Querying", "Reporting", "Normalizing"],
+  "Importing brings existing data into the database from another source.");
+
+q("5.3", "Which field uniquely identifies each row in a database table?",
+  ["Primary key", "Foreign key", "Constraint", "Schema"],
+  "The primary key is unique for every record, like a student ID. No two rows share one.");
+q("5.3", "An Orders table has a CustomerID field that points to a customer in the Customers table. What is that field?",
+  ["A foreign key", "A primary key", "A constraint", "A schema"],
+  "A foreign key links to the primary key of another table, connecting related data.");
+q("5.3", "What is the overall design of a database's tables, fields and relationships called?",
+  ["The schema", "A relationship", "A query", "A report"],
+  "The schema is the blueprint of the database's structure.");
+q("5.3", "A rule in the database stops anyone from entering a negative price. What is this rule called?",
+  ["A constraint", "A foreign key", "A schema", "A record"],
+  "Constraints enforce rules on data, such as required fields, unique values or valid ranges.");
+q("5.3", "Data with some labels but no fixed table layout, such as JSON files or emails with headers and free-text bodies, is called what?",
+  ["Semi-structured", "Structured", "Non-structured", "Relational table"],
+  "Semi-structured data has tags or labels but not a strict table format. Structured data fits rows and columns; non-structured data, like video, has neither.");
+q("5.3", "A shopping site stores each cart as a simple pair: a cart ID and its contents. Which type of database is this?",
+  ["Key/value", "Relational", "Flat file", "Spreadsheet"],
+  "Key/value databases store data as simple key and value pairs. Key/value is a type of non-relational database, like document databases.");
+
+q("5.4", "What is the difference between a file backup and a system backup?",
+  ["A system backup also saves the OS and apps", "A file backup also saves the OS and all apps", "A system backup only saves documents", "A file backup only works in the cloud"],
+  "A file backup copies chosen files and folders. A system backup captures the whole system, including the OS, apps and settings.");
+q("5.4", "What is the best way to make sure a backup actually works?",
+  ["Restore a test file from it", "Check the backup's file size", "Make a second backup copy", "Look at the backup's date"],
+  "A backup you've never restored from is untested. Restoring a file proves you can get your data back.");
+q("5.4", "Which is a small, local backup medium often used in cameras and phones?",
+  ["An SD card", "A cloud drive", "A file server", "A NAS device"],
+  "SD cards are small local storage. Cloud drives, file servers and NAS devices are network or cloud storage.");
+q("5.4", "What is an advantage of a cloud backup compared with an external drive kept at home?",
+  ["It survives a fire or theft at home", "It works with no internet connection", "It is always free of charge", "It always restores faster"],
+  "A cloud copy is stored somewhere else, so a disaster at home doesn't destroy it. It does need internet, and restores can be slower.");
+q("5.4", "A student's laptop stops working, but the essay was saved in their cloud storage account. Where can they restore it from?",
+  ["The cloud storage service", "The laptop's RAM", "The laptop's browser cache", "The recycle bin"],
+  "Files kept in cloud storage can be downloaded on any working device.");
+q("5.4", "Ransomware encrypted a PC's files and also the external drive that was always plugged into it. Which backup would most likely have survived?",
+  ["An offline or cloud copy", "A second folder on the PC", "The always-connected drive", "A desktop shortcut"],
+  "Ransomware can reach any drive the PC can reach. A copy that is disconnected, or kept in a protected cloud service, is safer.");
+
+// ---------------- 6.0 SECURITY ----------------
+q("6.1", "An attacker changes students' grades in a school database. Which part of the CIA triad was violated?",
+  ["Integrity", "Confidentiality", "Availability", "Accounting"],
+  "Integrity means data is accurate and hasn't been changed without permission. Confidentiality would be violated if the grades were only viewed.");
+q("6.1", "A website is knocked offline by a flood of fake traffic. Which part of the CIA triad was attacked?",
+  ["Availability", "Integrity", "Confidentiality", "Nonrepudiation"],
+  "Availability means systems are usable when needed. Taking a site offline attacks availability.");
+q("6.1", "A student logs in with a password and then a code from an app on their phone. What is this?",
+  ["Multifactor authentication", "Single sign-on", "Single-factor authentication", "Least privilege"],
+  "A password (something you know) plus a phone code (something you have) is multifactor authentication (MFA).");
+q("6.1", "One login gets a student into their school email, the learning platform and the library site. What is this?",
+  ["Single sign-on (SSO)", "Multifactor login (MFA)", "Least privilege", "Nonrepudiation"],
+  "Single sign-on lets one login give access to several connected services.");
+q("6.1", "A new employee gets access only to the files and tools needed for her job, nothing more. Which principle is this?",
+  ["Least privilege", "Defense in depth", "Nonrepudiation", "Availability"],
+  "Least privilege limits each account to what it needs, which limits the damage if the account is misused.");
+q("6.1", "Browser history and a phone's location tracking record what a person did and where. Which part of AAA are these examples of?",
+  ["Accounting", "Authentication", "Authorization", "Encryption"],
+  "Accounting records activity: logs, history and location tracking. Authentication proves who you are; authorization decides what you can do.");
+q("6.1", "A digitally signed email proves who sent it, so the sender can't later deny sending it. What is this called?",
+  ["Nonrepudiation", "Availability", "Authorization", "Least privilege"],
+  "Nonrepudiation means a person can't deny an action they took, often proved with digital signatures.");
+q("6.1", "Which European regulation controls how organizations collect and use people's personal data?",
+  ["GDPR", "HIPAA", "PCI DSS", "FERPA"],
+  "GDPR (General Data Protection Regulation) is the EU's privacy law. HIPAA covers US health information, and PCI DSS covers payment cards.");
+
+q("6.2", "An email says your account will be closed unless you click a link and sign in right away. What is this most likely to be?",
+  ["Phishing", "Tailgating", "Shoulder surfing", "Software piracy"],
+  "Phishing uses fake messages, often with urgent threats, to trick people into giving up passwords or clicking malicious links.");
+q("6.2", "Someone calls pretending to be from the IT department and asks for your password to \"fix your account.\" What is this?",
+  ["Social engineering", "A brute-force attack", "A firewall alert", "Software piracy"],
+  "Social engineering manipulates people instead of hacking systems. Real IT staff won't ask for your password.");
+q("6.2", "Which type of software has source code that anyone can view, change and share?",
+  ["Open source", "Proprietary", "Subscription", "Perpetual"],
+  "Open-source code is public. Proprietary software's code is kept private by the company that owns it.");
+q("6.2", "You pay once for a software version and can keep using it with no more payments. What type of license is this?",
+  ["Perpetual", "Subscription", "Open source", "Trial"],
+  "A perpetual (one-time) license lets you keep using that version. A subscription must be paid regularly to keep using it.");
+q("6.2", "After buying software, you enter a code like ABCDE-12345-FGHIJ to activate it. What is this code called?",
+  ["A product key", "A security token", "A password hash", "A MAC address"],
+  "A product key proves you have a valid license and is used to activate the software.");
+q("6.2", "What is the safest place to download a new app for your phone?",
+  ["The official app store", "A link in a forum post", "A free download mirror", "A file from a classmate"],
+  "Official app stores and vendor sites check their software. Downloads from other sources may be fake or carry malware.");
+q("6.2", "A student copies a paid program and gives it to friends who never bought a license. What is this?",
+  ["Software piracy", "Open-source sharing", "Perpetual licensing", "Fair use"],
+  "Using or sharing paid software without a license is software piracy. It's illegal, and pirated copies often contain malware.");
+q("6.2", "A shopping site shows a browser warning that the connection isn't private because of a certificate problem. What is the best action?",
+  ["Leave without entering any details", "Click through, it's probably fine", "Turn off antivirus and retry", "Clear the cache, then enter details"],
+  "A certificate error means the site may not be who it claims, or the connection may not be secure. Don't enter passwords or payment details.");
+
+q("6.3", "Which of these is the strongest password?",
+  ["Lamp-Ocean-Fork-37", "Password123456789!", "JohnSmith19920814", "Qwerty!Qwerty!Qw"],
+  "Long, random-word passphrases are strong and easy to remember. The others use common words, personal details or keyboard patterns.");
+q("6.3", "What does a password history setting do?",
+  ["Stops reuse of recent passwords", "Saves every password you type", "Makes passwords expire monthly", "Shows the dates you last logged in"],
+  "Password history remembers your recent passwords so you can't switch back to one of them. Expiration is a separate setting.");
+q("6.3", "Why is it risky to use the same password on many websites?",
+  ["One breach unlocks all your accounts", "Sites block reused passwords", "It makes logging in slower on each site", "It uses more device storage"],
+  "If one site is breached, attackers try that email and password on other sites. Unique passwords limit the damage.");
+q("6.3", "What does a password manager do?",
+  ["Keeps unique passwords in a locked vault", "Shares passwords with your contacts", "Removes the need to ever type any password", "Makes all your passwords identical"],
+  "A password manager creates and stores strong, unique passwords in an encrypted vault protected by one master password.");
+q("6.3", "A new home router still uses its default admin password. What should you do first?",
+  ["Change the default admin password", "Turn off the router's firewall", "Rename the router's model", "Disable automatic firmware updates"],
+  "Default passwords are published online, so anyone could log in. Changing them is one of the first security steps.");
+q("6.3", "Which is the most secure way to set up account recovery?",
+  ["A recovery email or phone you control", "A sticky note under the keyboard", "Telling a friend your password", "Using the same security answer everywhere"],
+  "A recovery email or phone number that only you control lets you reset your password safely.");
+
+q("6.4", "What is readable data called before it is encrypted?",
+  ["Plaintext", "Ciphertext", "A hash", "A key"],
+  "Plaintext is readable. Encryption turns it into ciphertext, which needs a key to read.");
+q("6.4", "A laptop's whole drive is encrypted with a tool like BitLocker. What does this protect?",
+  ["Data at rest if the laptop is stolen", "Data in transit across Wi-Fi", "Messages while being emailed", "The user from fake phishing websites"],
+  "Full-disk (disk-level) encryption protects stored data at rest. A thief can't read the drive without the key.");
+q("6.4", "What does HTTPS protect?",
+  ["Data in transit to the website", "Data at rest on the web server", "Files stored on your hard drive", "Pages saved in your cache"],
+  "HTTPS encrypts data traveling between your browser and the website. It doesn't encrypt files stored on either end.");
+q("6.4", "Why use a VPN on public Wi-Fi at a coffee shop?",
+  ["It encrypts traffic leaving your device", "It makes the Wi-Fi connection faster", "It scans and removes malware from the PC", "It encrypts files saved on the laptop"],
+  "A VPN encrypts your traffic between your device and the VPN server, so others on the Wi-Fi can't read it.");
+q("6.4", "A user puts a password on one sensitive spreadsheet so it's encrypted. Which type of encryption is this?",
+  ["File-level encryption", "Disk-level encryption", "Encryption in transit", "HTTPS encryption"],
+  "Encrypting individual files is file-level. Disk-level encryption protects the entire drive.");
+q("6.4", "What is ciphertext?",
+  ["Scrambled data that needs a key", "Data that has been compressed", "A backup copy of a file", "Readable data before encryption"],
+  "Ciphertext is encrypted data. Without the right key, it can't be read.");
+
+q("6.5", "Which Wi-Fi security option is the most secure?",
+  ["WPA3", "WPA2", "WPA", "Open"],
+  "WPA3 is the newest and strongest. WPA is outdated, and an open network has no encryption at all.");
+q("6.5", "What does it mean when a Wi-Fi network is \"open\"?",
+  ["No password and no encryption", "It's encrypted with WPA3", "It's hidden from scans", "It's a guest network for visitors"],
+  "Open networks need no password and send traffic unencrypted, so others nearby can read it.");
+q("6.5", "Which steps should come first when setting up a new home router?",
+  ["Change the default SSID and password", "Turn off encryption for speed", "Leave defaults so tech support can help", "Set the network to open"],
+  "Change the default network name (SSID) and passwords, and turn on strong encryption.");
+q("6.5", "What does pre-shared key (PSK) mean on a home Wi-Fi network?",
+  ["Everyone uses the same Wi-Fi password", "Each user gets a separate certificate", "No password is needed to join", "The ISP keeps the only copy"],
+  "With PSK, one shared password is used by everyone who joins. It's the normal setup for home networks.");
+q("6.5", "Why change a router's default SSID?",
+  ["It can reveal the brand and model", "It makes the Wi-Fi connection faster", "It encrypts the traffic", "It hides the network fully"],
+  "Default names often reveal the router model, which helps attackers look up its default passwords and known weaknesses.");
+q("6.5", "A few old devices only support WPA. What is the best choice for the network?",
+  ["Upgrade those devices; keep WPA2/3", "Set the whole network to WPA for those", "Make the network open instead", "Hide the SSID and use no password"],
+  "Weakening the whole network for a few old devices puts everything at risk. Upgrade or replace them instead.");
+
+// ============================================================
+//  Objective titles (short names), gap notes, and test tips
+// ============================================================
+const DOMAINS = [
+  { n: 1, name: "IT Concepts and Terminology", w: 13, exam: 9 },
+  { n: 2, name: "Infrastructure", w: 24, exam: 17 },
+  { n: 3, name: "Applications and Software", w: 18, exam: 13 },
+  { n: 4, name: "Software Development Concepts", w: 13, exam: 9 },
+  { n: 5, name: "Data and Database Fundamentals", w: 13, exam: 9 },
+  { n: 6, name: "Security", w: 19, exam: 13 },
+];
+const OBJ = {
+  "1.1": "The computing cycle", "1.2": "Notational systems", "1.3": "Units of measure", "1.4": "Troubleshooting methodology",
+  "2.1": "Computing devices", "2.2": "Internal components", "2.3": "Storage types", "2.4": "Peripheral setup",
+  "2.5": "Device interfaces and connectors", "2.6": "Virtualization and cloud", "2.7": "Internet service types",
+  "2.8": "Networking basics", "2.9": "Wireless basics",
+  "3.1": "OS components and files", "3.2": "OS purpose and types", "3.3": "Common software", "3.4": "Browser settings and issues", "3.5": "AI uses",
+  "4.1": "Programming language types", "4.2": "Data types", "4.3": "Programming concepts", "4.4": "Logic and planning",
+  "5.1": "The value of data", "5.2": "Database uses", "5.3": "Database structures", "5.4": "Backups",
+  "6.1": "Security concepts", "6.2": "Safe software and social engineering", "6.3": "Passwords", "6.4": "Encryption", "6.5": "Wireless security",
+};
+
+// Topics the old handbook skipped or barely mentioned. Each has a short lesson and a "watch for" line.
+const NOTES = [
+  { o: "1.3", t: "Terabits per second (Tbps) and petabytes (PB)",
+    body: "Each step up is about 1,000 times bigger. Speed: Kbps → Mbps → Gbps → <b>Tbps</b>. Storage: KB → MB → GB → TB → <b>PB</b>. A lowercase <b>b</b> means bits (speed); an uppercase <b>B</b> means bytes (size).",
+    watch: "\"Which is largest?\" questions and mixing up Mbps (speed) with MB (size)." },
+  { o: "1.4", t: "Researching during troubleshooting",
+    body: "Step 2, <i>establish a theory of probable cause</i>, includes <b>questioning the obvious</b> and, if needed, <b>researching knowledge bases or the internet</b>. Vendor knowledge bases list known problems and fixes.",
+    watch: "Which step a research action belongs to. Researching is part of forming the theory, not testing it." },
+  { o: "2.1", t: "Medical devices and video doorbells as IoT",
+    body: "IoT means everyday things connected to a network. The objectives name examples like <b>home automation</b> (thermostats, smart locks, <b>video doorbells</b>), <b>medical devices</b> (heart monitors, glucose sensors), streaming devices and cars.",
+    watch: "A scenario describing a device without saying \"IoT\". Ask yourself: is it a normal object that now talks to a network?" },
+  { o: "2.4", t: "IP-based and web-based peripheral setup",
+    body: "Some peripherals connect over the network instead of USB. A network printer or camera gets an <b>IP address</b>; you type that address into a browser to open its <b>web-based configuration page</b>. Plug-and-play devices set themselves up with a built-in driver.",
+    watch: "Why a tech types a device's IP address into a browser." },
+  { o: "2.5", t: "Casting vs. mirroring",
+    body: "<b>Mirroring</b> shows your whole screen on the TV, so everything you do appears there. <b>Casting</b> hands one video or app to the TV, which streams it itself, so your phone stays free for other things.",
+    watch: "\"Keep using the phone while the video plays\" means casting." },
+  { o: "3.3", t: "Visual diagramming software",
+    body: "Diagramming tools make <b>flowcharts, network maps and floor plans</b>. If a scenario asks for drawing how things connect, choose diagramming, not a spreadsheet or presentation.",
+    watch: "Options that could technically draw boxes (presentation apps). Pick the tool made for the job." },
+  { o: "5.3", t: "Semi-structured data",
+    body: "<b>Structured</b>: fits rows and columns (a database table). <b>Semi-structured</b>: has labels or tags but no fixed table (JSON, XML, email headers). <b>Non-structured</b>: no organization a computer can use directly (photos, video, audio).",
+    watch: "JSON and email are the classic semi-structured examples." },
+  { o: "5.3", t: "Key/value databases",
+    body: "Non-relational databases don't use linked tables. A <b>key/value</b> database stores simple pairs: a key (like a cart ID) and its value. A <b>document</b> database stores whole documents, often JSON.",
+    watch: "\"Simple pair\" or \"ID and its data\" in a scenario means key/value." },
+  { o: "6.1", t: "Location tracking as accounting",
+    body: "AAA is <b>authentication</b> (prove who you are), <b>authorization</b> (what you may do), <b>accounting</b> (record what you did). Accounting examples: logs, <b>browser history</b>, <b>location tracking</b>, web server records.",
+    watch: "Any \"recording activity\" example is accounting." },
+  { o: "6.1", t: "Nonrepudiation",
+    body: "<b>Nonrepudiation</b> means someone <b>can't deny</b> they did something. Digital signatures, video surveillance and signed receipts provide it.",
+    watch: "\"Can't later deny sending it\" is the giveaway phrase." },
+  { o: "6.1", t: "GDPR and other privacy rules",
+    body: "<b>GDPR</b>: European Union law on personal data and privacy. Others to know: <b>HIPAA</b> (US health information), <b>PCI DSS</b> (payment card data), <b>FERPA</b> (US student records). Privacy laws require protecting data and often getting consent.",
+    watch: "Matching the law to the kind of data in the scenario." },
+  { o: "6.2", t: "Product keys and software piracy",
+    body: "A <b>product key</b> activates licensed software and proves you paid. <b>Software piracy</b> means using or sharing software without a valid license. It's illegal, and pirated copies are a common way malware spreads.",
+    watch: "License types too: open source, proprietary, subscription, perpetual (one-time)." },
+  { o: "6.2", t: "Certificate warnings",
+    body: "Websites use <b>digital certificates</b> to prove who they are for HTTPS. An expired, invalid or mismatched certificate triggers a browser warning. The safe answer is to <b>not continue</b>, especially on login or payment pages.",
+    watch: "Answers that tell you to click through or disable security. Those are never the best choice." },
+  { o: "6.3", t: "Password history",
+    body: "<b>Password history</b> stops you from reusing your recent passwords. Related settings: <b>length</b> and <b>complexity</b> requirements, <b>expiration</b> and <b>lockout</b> after failed attempts.",
+    watch: "Confusing history (no reuse) with expiration (must change after X days)." },
+  { o: "6.4", t: "Disk-level vs. file-level encryption",
+    body: "<b>Disk-level</b> (full-disk) encryption protects the whole drive, such as BitLocker or FileVault. <b>File-level</b> encryption protects individual files. Both protect data <b>at rest</b>. HTTPS and VPNs protect data <b>in transit</b>.",
+    watch: "At rest = stored. In transit = moving across a network." },
+];
+
+const TIPS = [
+  ["Every wrong answer looks right", "On the real exam, all four options are real tech terms that fit the topic. You can't eliminate answers because they sound silly. You have to know why the right one fits <i>this</i> scenario."],
+  ["Most questions are short scenarios", "Expect \"A user reports…\" or \"A small office wants…\" instead of \"What is X?\". Read the last sentence first so you know what you're looking for, then read the scenario."],
+  ["Watch the key words: FIRST, BEST, MOST likely, NEXT", "Several answers can be true. The question asks which is first, best or most likely. In troubleshooting, the FIRST step is almost always to identify the problem or check the obvious."],
+  ["Eliminate, then choose", "Cross out the two options you're surest are wrong, then compare the last two against the exact wording of the question."],
+  ["Don't leave anything blank", "There's no penalty for guessing. Answer every question, even if you have to guess."],
+  ["Pace yourself", "Up to 70 questions in 60 minutes is about 50 seconds each. If one is taking too long, flag it, pick your best guess and come back at the end."],
+  ["Know the score scale", "CompTIA reports a scaled score from 100 to 900, and 650 passes. The scale isn't a simple percentage, so in practice aim for 80% or better to have a cushion."],
+  ["Practice the way the exam works", "Use the timed practice exam at least twice before test day, and spend time on your weakest domain in the results."],
+];
+
+// ============================================================
+//  TECH+ PRACTICE LAB — app
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = "tp.v1", EXAM_KEY = "tp.exam", T_KEY = "tp.teacher";
+const EXAM_MIN = 60;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+const dom = (o) => +o[0];
+const LETTERS = "ABCD";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", q: {}, exams: [] }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+function record(id, ok) { const r = S.q[id] || (S.q[id] = { n: 0, r: 0, last: 0 }); r.n++; if (ok) r.r++; r.last = ok ? 1 : 0; save(); }
+function statsFor(filter) {
+  let n = 0, r = 0, seen = 0, total = 0;
+  BANK.forEach((b) => { if (!filter(b)) return; total++; const s = S.q[b.id]; if (s) { seen++; n += s.n; r += s.r; } });
+  return { n, r, seen, total, pct: n ? Math.round(100 * r / n) : null };
+}
+const missedIds = () => BANK.filter((b) => S.q[b.id] && S.q[b.id].last === 0).map((b) => b.id);
+const level = (pct) => pct == null ? "none" : pct >= 80 ? "good" : pct >= 65 ? "mid" : "low";
+const pill = (st) => `<span class="pill ${level(st.pct)}">${st.pct == null ? "not started" : st.pct + "%"}</span>`;
+
+// ---------- question rendering (shared) ----------
+// order = shuffled option indexes for this attempt; index 0 in the bank is the correct answer
+function optButtons(q, order, opts) {
+  const { picked = null, reveal = false, act = "pick", sel = null } = opts;
+  return `<div class="opts">${order.map((j, k) => {
+    let cls = "opt";
+    if (reveal) { if (j === 0) cls += " right"; else if (j === picked) cls += " wrong"; }
+    else if (j === sel) cls += " sel";
+    return `<button class="${cls}" data-act="${act}" data-j="${j}" ${reveal ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`;
+  }).join("")}</div>`;
+}
+
+// ---------- practice ----------
+let P = null;
+function startPractice(title, ids, back) {
+  if (!ids.length) { toast("Nothing to practice here yet."); return; }
+  P = { title, ids: shuffle(ids), i: 0, orders: {}, picked: null, right: 0, back: back || "#practice" };
+  location.hash = "#drill"; route();
+}
+function viewPracticePick() {
+  const missN = missedIds().length;
+  return `<section class="page-head"><div class="eyebrow">Practice</div><h2>Practice by topic</h2>
+    <p>Pick a whole domain or one objective. You'll see the answer and an explanation after each question. Answer order changes every time.</p></section>
+    <div class="row" style="margin-bottom:16px"><button class="btn primary" data-act="prac-all">Mixed: 20 random questions</button>${missN ? `<button class="btn amber" data-act="prac-missed">Retry missed (${missN})</button>` : ""}</div>
+    ${DOMAINS.map((d) => {
+      const st = statsFor((b) => dom(b.o) === d.n);
+      const objs = Object.keys(OBJ).filter((o) => dom(o) === d.n);
+      return `<div class="card"><div class="dom-top"><h3>${d.n}.0 ${d.name}</h3><span class="weight">${d.w}% of exam</span></div>
+        <div class="row small muted">${pill(st)} <span>${st.seen}/${st.total} questions tried</span>
+        <button class="btn sm" data-act="prac-dom" data-d="${d.n}" style="margin-left:auto">Practice all ${st.total}</button></div>
+        <div class="obj-list">${objs.map((o) => { const so = statsFor((b) => b.o === o); return `<button class="obj-btn" data-act="prac-obj" data-o="${o}"><span class="obj-num">${o}</span><span>${OBJ[o]}</span><span class="obj-acc">${so.total} q · ${so.pct == null ? "–" : so.pct + "%"}</span></button>`; }).join("")}</div></div>`;
+    }).join("")}`;
+}
+function viewDrill() {
+  if (!P) return viewPracticePick();
+  if (P.i >= P.ids.length) {
+    const pct = Math.round(100 * P.right / P.ids.length);
+    return `<section class="page-head"><div class="eyebrow">Practice set done</div><h2>${esc(P.title)}</h2></section>
+      <div class="card qcard"><div class="big-score">${P.right}/${P.ids.length}</div><p class="muted">${pct}% correct. ${pct >= 80 ? "Strong. Try a timed practice exam next." : pct >= 65 ? "Close. Read the topic notes, then retry the ones you missed." : "Keep going: read the explanations and topic notes, then try this set again."}</p>
+      <div class="row"><button class="btn primary" data-act="prac-again">Same topic again</button>${missedIds().length ? `<button class="btn amber" data-act="prac-missed">Retry missed (${missedIds().length})</button>` : ""}<a class="btn" href="${P.back}">Back</a></div></div>`;
+  }
+  const id = P.ids[P.i], q = BY_ID[id];
+  const order = P.orders[id] || (P.orders[id] = shuffle([0, 1, 2, 3]));
+  const done = P.picked !== null, ok = P.picked === 0;
+  return `<section class="page-head"><div class="eyebrow">Practice</div><h2>${esc(P.title)}</h2></section>
+    <div class="qcard"><div class="progress"><i style="width:${100 * P.i / P.ids.length}%"></i></div>
+    <div class="card"><div class="qmeta"><span>Question ${P.i + 1} of ${P.ids.length}</span><span class="tag">Objective ${q.o} · ${OBJ[q.o]}</span></div>
+    <p class="qtext">${esc(q.text)}</p>
+    ${optButtons(q, order, { picked: P.picked, reveal: done })}
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${esc(q.why)}</div>` : ""}
+    <div class="qfoot"><span class="small muted">Score so far: ${P.right}/${P.i + (done ? 1 : 0)}</span>
+    ${done ? `<button class="btn primary" data-act="prac-next">${P.i + 1 < P.ids.length ? "Next question →" : "See results"}</button>` : `<a class="btn ghost sm" href="${P.back}">Quit set</a>`}</div></div></div>`;
+}
+
+// ---------- timed exam ----------
+let E = null, TICK = null;
+try { const raw = localStorage.getItem(EXAM_KEY); if (raw) E = JSON.parse(raw); } catch (e) {}
+function saveExam() { try { if (E) localStorage.setItem(EXAM_KEY, JSON.stringify(E)); else localStorage.removeItem(EXAM_KEY); } catch (e) {} }
+function buildExam() {
+  let ids = [];
+  DOMAINS.forEach((d) => { ids = ids.concat(shuffle(BANK.filter((b) => dom(b.o) === d.n).map((b) => b.id)).slice(0, d.exam)); });
+  ids = shuffle(ids);
+  const orders = {}; ids.forEach((id) => (orders[id] = shuffle([0, 1, 2, 3])));
+  return { ids, orders, ans: {}, flag: {}, i: 0, end: Date.now() + EXAM_MIN * 60000, done: false };
+}
+function examLeft() { return Math.max(0, E.end - Date.now()); }
+const fmtTime = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function startTick() {
+  clearInterval(TICK);
+  TICK = setInterval(() => {
+    if (!E || E.done) { clearInterval(TICK); return; }
+    const left = examLeft(), t = $("#timer");
+    if (t) { t.textContent = fmtTime(left); t.classList.toggle("low", left < 5 * 60000); }
+    if (left <= 0) { finishExam(true); }
+  }, 500);
+}
+function finishExam(timeUp) {
+  clearInterval(TICK);
+  const byDom = {}; let right = 0;
+  E.ids.forEach((id) => { const q = BY_ID[id], d = dom(q.o), ok = E.ans[id] === 0; byDom[d] = byDom[d] || [0, 0]; byDom[d][1]++; if (ok) { byDom[d][0]++; right++; } if (E.ans[id] !== undefined) record(id, ok); else record(id, false); });
+  E.done = true; E.timeUp = !!timeUp; E.right = right; E.byDom = byDom; E.used = Math.min(EXAM_MIN * 60000, EXAM_MIN * 60000 - examLeft());
+  S.exams.push({ date: today(), right, total: E.ids.length, dom: byDom, mins: Math.round(E.used / 60000) }); save();
+  E.filter = "all"; saveExam();
+  location.hash = "#exam"; route();
+  if (timeUp) toast("Time's up. Your exam was submitted.");
+}
+function viewExam() {
+  if (!E) return `<section class="page-head"><div class="eyebrow">Timed practice exam</div><h2>Full-length practice exam</h2>
+    <p>Set up like the real FC0-U71 exam: 70 questions, 60 minutes, with each domain weighted the way CompTIA weights it.</p></section>
+    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Domain</th><th>Exam weight</th><th>Questions here</th></tr></thead><tbody>
+    ${DOMAINS.map((d) => `<tr><td>${d.n}.0 ${d.name}</td><td>${d.w}%</td><td>${d.exam}</td></tr>`).join("")}<tr><td><b>Total</b></td><td>100%</td><td><b>70</b></td></tr></tbody></table></div>
+    <ul class="small"><li>The timer keeps running if you leave this page or reload it.</li><li>You can skip, flag questions and come back before you submit.</li><li>No answers are shown until you submit, just like the real exam.</li><li>Each attempt draws a new mix of questions from the bank.</li></ul>
+    <button class="btn primary" data-act="exam-start">Start the 60-minute exam</button></div>`;
+  if (E.done) return viewExamResults();
+  const id = E.ids[E.i], q = BY_ID[id], nAns = Object.keys(E.ans).length;
+  return `<div class="exam-bar"><span class="timer" id="timer">${fmtTime(examLeft())}</span><span class="small muted">${nAns}/${E.ids.length} answered</span>
+    <button class="btn sm" data-act="exam-submit" style="margin-left:auto">Submit exam</button></div>
+    <div id="submit-box"></div>
+    <div class="exam-wrap"><div class="card"><div class="qmeta"><span>Question ${E.i + 1} of ${E.ids.length}</span>
+      <button class="btn sm flagbtn ${E.flag[id] ? "on" : ""}" data-act="exam-flag">${E.flag[id] ? "⚑ Flagged" : "⚐ Flag for review"}</button></div>
+      <p class="qtext">${esc(q.text)}</p>
+      ${optButtons(q, E.orders[id], { act: "exam-pick", sel: E.ans[id] ?? null })}
+      <div class="qfoot"><button class="btn" data-act="exam-go" data-i="${E.i - 1}" ${E.i === 0 ? "disabled" : ""}>← Back</button>
+      <button class="btn primary" data-act="exam-go" data-i="${E.i + 1}" ${E.i + 1 >= E.ids.length ? "disabled" : ""}>Next →</button></div></div>
+    <div class="card"><h4>Questions</h4><div class="qgrid">${E.ids.map((x, k) => `<button class="qg${E.ans[x] !== undefined ? " ans" : ""}${E.flag[x] ? " flag" : ""}${k === E.i ? " cur" : ""}" data-act="exam-go" data-i="${k}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>
+      <div class="legend"><span>▢ blank</span><span style="color:var(--navy2)">■ answered</span><span style="color:var(--flag)">● flagged</span></div></div></div>`;
+}
+function viewExamResults() {
+  const pct = Math.round(100 * E.right / E.ids.length), f = E.filter || "all";
+  const list = E.ids.map((id, k) => [id, k]).filter(([id]) => f === "all" || (f === "missed" && E.ans[id] !== 0) || (f === "flagged" && E.flag[id]));
+  return `<section class="page-head"><div class="eyebrow">Practice exam results</div><h2>${pct >= 80 ? "Ready-looking result" : pct >= 65 ? "Getting close" : "More practice needed"}</h2>
+    <p>${E.timeUp ? "Time ran out, so the exam was submitted automatically. " : ""}Time used: ${Math.round(E.used / 60000)} of ${EXAM_MIN} minutes.</p></section>
+    <div class="grid2"><div class="card"><div class="big-score">${pct}%</div><p class="muted">${E.right} of ${E.ids.length} correct.</p>
+      <p class="small muted">This is a simple percentage. The real exam uses a scaled score from 100 to 900 (650 passes), which isn't a percentage. Aim for 80% here for a safe cushion.</p></div>
+    <div class="card"><h4>By domain</h4><div class="dom-rows">${DOMAINS.map((d) => { const [r, t] = E.byDom[d.n] || [0, 0], p = t ? Math.round(100 * r / t) : 0; return `<div class="dom-row"><span class="small">${d.n}.0 ${d.name}</span><span class="small" style="text-align:right">${r}/${t}</span><div class="bar ${level(p)}"><i style="width:${p}%"></i></div></div>`; }).join("")}</div></div></div>
+    <div class="row" style="margin-bottom:14px"><button class="btn primary" data-act="exam-new">Take another exam</button>${missedIds().length ? `<button class="btn amber" data-act="prac-missed">Practice what I missed</button>` : ""}</div>
+    <div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Review</h3>
+      ${["all", "missed", "flagged"].map((x) => `<button class="btn sm ${f === x ? "primary" : ""}" data-act="exam-filter" data-f="${x}">${x === "all" ? "All" : x === "missed" ? "Wrong or blank" : "Flagged"}</button>`).join("")}</div>
+    ${list.length ? list.map(([id, k]) => { const q = BY_ID[id], a = E.ans[id], ok = a === 0; return `<div class="review-item"><div class="tag">Q${k + 1} · Objective ${q.o} · ${ok ? "✔ correct" : a === undefined ? "✖ left blank" : "✖ wrong"}${E.flag[id] ? " · ⚑ flagged" : ""}</div>
+      <div style="margin-top:4px"><b>${esc(q.text)}</b></div><div class="ri-ans">${a !== undefined && !ok ? `<div style="color:var(--bad)">Your answer: ${esc(q.opts[a])}</div>` : ""}<div style="color:var(--ok)">Correct answer: ${esc(q.opts[0])}</div></div><div class="small muted">${esc(q.why)}</div></div>`; }).join("") : `<p class="muted">Nothing in this list.</p>`}</div>`;
+}
+
+// ---------- missed review ----------
+function viewMissed() {
+  const ids = missedIds();
+  return `<section class="page-head"><div class="eyebrow">Review</div><h2>Questions to retry</h2>
+    <p>Any question you got wrong the last time you saw it, in practice or on an exam. Get it right and it leaves this list.</p></section>
+    ${ids.length ? `<div class="row" style="margin-bottom:14px"><button class="btn amber" data-act="prac-missed">Retry all ${ids.length}</button></div>
+    <div class="card">${ids.map((id) => { const q = BY_ID[id]; return `<div class="review-item"><div class="tag">Objective ${q.o} · ${OBJ[q.o]}</div><div>${esc(q.text)}</div></div>`; }).join("")}</div>`
+    : `<div class="card"><p>Nothing to retry right now. Questions you miss will show up here.</p><a class="btn primary" href="#practice">Go practice</a></div>`}`;
+}
+
+// ---------- notes and tips ----------
+function viewNotes() {
+  return `<section class="page-head"><div class="eyebrow">Study notes</div><h2>Topics to know</h2>
+    <p>These exam topics were missing or very short in the old study handbook. Read each one, then practice that objective.</p></section>
+    ${NOTES.map((n) => `<div class="card note"><div class="tag">Objective ${n.o} · ${OBJ[n.o]}</div><h3>${n.t}</h3><div>${n.body}</div><div class="watch"><b>On the exam, watch for:</b> ${n.watch}</div>
+    <div style="margin-top:10px"><button class="btn sm" data-act="prac-obj" data-o="${n.o}">Practice ${n.o}</button></div></div>`).join("")}`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2>
+    <p>Knowing the facts is half of it. The other half is reading questions the way CompTIA writes them.</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>
+    <div class="card"><h3>Same fact, two ways to ask</h3><div class="grid2">
+      <div class="sample"><b>Easy version (like the old handbook)</b><p>What should happen right after a fix?</p><ol type="A"><li>Verify the system works</li><li>Close the ticket without notes</li><li>Erase the diagnostics</li><li>Buy a new computer</li></ol><p class="small muted">Three answers are obviously silly, so you don't need to know anything.</p></div>
+      <div class="sample"><b>Exam-style version</b><p>A tech has just replaced a failed power supply. What should he do NEXT?</p><ol type="A"><li>Document findings and close it</li><li>Verify the whole system works</li><li>Establish a new theory</li><li>Identify the problem again</li></ol><p class="small muted">Every option is a real troubleshooting step. You have to know the order.</p></div></div></div>`;
+}
+
+// ---------- home ----------
+function viewHome() {
+  const all = statsFor(() => true), last = S.exams[S.exams.length - 1];
+  return `<section class="hero"><h2>Tech+ Practice Lab</h2>
+    <p>${BANK.length} practice questions for CompTIA Tech+ (FC0-U71), written the way the real exam asks: short scenarios where every answer choice is a real option.</p>
+    <div class="facts"><div class="fact"><b>70</b><small>questions, max</small></div><div class="fact"><b>60</b><small>minutes</small></div><div class="fact"><b>650</b><small>to pass, out of 900</small></div><div class="fact"><b>6</b><small>domains</small></div></div>
+    <div class="row"><a class="btn amber" href="#practice">Practice by topic</a><a class="btn" href="#exam">Timed practice exam</a></div></section>
+    <div class="card row"><div><b>${all.seen}</b> of ${BANK.length} questions tried${all.pct != null ? ` · <b>${all.pct}%</b> correct overall` : ""}${last ? ` · last exam <b>${Math.round(100 * last.right / last.total)}%</b>` : ""}</div>
+      ${missedIds().length ? `<button class="btn sm amber" data-act="prac-missed" style="margin-left:auto">Retry missed (${missedIds().length})</button>` : ""}</div>
+    <h3 style="margin:22px 0 10px">Your domains</h3>
+    <div class="grid2">${DOMAINS.map((d) => { const st = statsFor((b) => dom(b.o) === d.n); return `<div class="card dom-card"><div class="dom-top"><h4>${d.n}.0 ${d.name}</h4><span class="weight">${d.w}%</span></div>
+      <div class="bar ${level(st.pct)}"><i style="width:${st.total ? 100 * st.seen / st.total : 0}%"></i></div>
+      <div class="row small muted"><span>${st.seen}/${st.total} tried</span>${pill(st)}<button class="btn sm" data-act="prac-dom" data-d="${d.n}" style="margin-left:auto">Practice</button></div></div>`; }).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>Before test day</h3><ol class="small" style="margin:0;padding-left:20px">
+      <li>Read <a href="#tips">How the exam asks questions</a> and the <a href="#notes">Topics to know</a>.</li>
+      <li>Practice every domain until each one shows 80% or better.</li>
+      <li>Take the timed practice exam. Retry what you missed. Repeat until you're consistently at 80%+.</li></ol></div>`;
+}
+
+// ---------- report ----------
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  const all = statsFor(() => true);
+  const lines = [`TECH+ PRACTICE LAB progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Questions tried: ${all.seen}/${BANK.length}   Overall accuracy: ${all.pct == null ? "-" : all.pct + "%"}`, ""];
+  DOMAINS.forEach((d) => { const st = statsFor((b) => dom(b.o) === d.n); lines.push(`${d.n}.0 ${d.name}: ${st.seen}/${st.total} tried, ${st.pct == null ? "-" : st.pct + "%"} correct`); });
+  lines.push("", `Practice exams taken: ${S.exams.length}`);
+  S.exams.slice(-5).forEach((x) => lines.push(`  ${x.date}: ${x.right}/${x.total} (${Math.round(100 * x.right / x.total)}%) in ${x.mins} min`));
+  lines.push(`Questions still to retry: ${missedIds().length}`);
+  return lines.join("\n");
+}
+function viewReport() {
+  const all = statsFor(() => true);
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Progress report</h2><p>Copy this and send it to your teacher if they ask for it.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="Your name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy report</button></div>
+    <textarea id="report-box" hidden readonly></textarea></div>
+    <div class="card"><h3>By objective</h3><div class="tbl-wrap"><table><thead><tr><th>Obj.</th><th>Topic</th><th>Tried</th><th>Accuracy</th></tr></thead><tbody>
+    ${Object.keys(OBJ).map((o) => { const st = statsFor((b) => b.o === o); return `<tr><td><code>${o}</code></td><td>${OBJ[o]}</td><td>${st.seen}/${st.total}</td><td>${pill(st)}</td></tr>`; }).join("")}</tbody></table></div></div>
+    <div class="card"><h3>Practice exams</h3>${S.exams.length ? `<table><thead><tr><th>Date</th><th>Score</th><th>Time</th></tr></thead><tbody>${S.exams.slice().reverse().map((x) => `<tr><td>${x.date}</td><td>${x.right}/${x.total} (${Math.round(100 * x.right / x.total)}%)</td><td>${x.mins} min</td></tr>`).join("")}</tbody></table>` : `<p class="muted">None yet.</p>`}</div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases all your practice history and exam scores on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  const noteObjs = new Set(NOTES.map((n) => n.o));
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>A practice bank and timed exam for CompTIA Tech+ (FC0-U71), built to replace the practice questions in the old study handbook.</p></section>
+  <div class="card prose">
+    <h3>Why this exists</h3><p>The old handbook covered the right domains and objectives, but its practice questions were too easy (most wrong answers were obviously silly), there were only two per objective, and about 15 exam sub-topics were missing or barely mentioned. Students who studied it found the real exam's questions looked different.</p>
+    <p>This lab fixes that with ${BANK.length} new questions written in CompTIA's style (short scenarios, four plausible options, "FIRST/BEST/MOST likely" wording), short notes for the missing topics, and a full-length timed exam weighted by domain.</p>
+    <h3>Important: these are original questions</h3><p>Every question was written from the <b>public FC0-U71 exam objectives</b>. None are real exam items, braindumps or CertMaster content. They show students the style and the topics, not the actual questions, so treat scores as a readiness signal, not a guarantee.</p>
+    <h3>Suggested use</h3><ol>
+      <li>Have students read <b>How the exam asks questions</b> first (5 minutes). It changes how they read every question.</li>
+      <li>Practice by domain until every domain shows 80% or better. Assign the <b>Topics to know</b> notes alongside.</li>
+      <li>Take the timed exam (60 minutes). Retry missed questions, then take it again. Each attempt draws a different mix.</li>
+      <li>Collect the <b>Progress report</b> (students copy and send it). It shows accuracy by domain and every exam score.</li></ol>
+    <h3>Coverage by objective</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Obj.</th><th>Topic</th><th>Questions</th><th>Extra notes</th></tr></thead><tbody>
+    ${Object.keys(OBJ).map((o) => `<tr><td><code>${o}</code></td><td>${OBJ[o]}</td><td>${BANK.filter((b) => b.o === o).length}</td><td>${noteObjs.has(o) ? "✓" : ""}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Questions per domain: ${DOMAINS.map((d) => `${d.n}.0 = ${BANK.filter((b) => dom(b.o) === d.n).length}`).join(", ")}. The 70-question exam draws ${DOMAINS.map((d) => d.exam).join("/")} from domains 1–6, matching the official weights (13/24/18/13/13/19%).</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>Exam facts used here: FC0-U71, up to 70 multiple-choice questions, 60 minutes, passing score 650 on a 100–900 scale. Check CompTIA's site for any changes before test day.</li>
+      <li>The practice exam reports a plain percentage. CompTIA's scaled score isn't a percentage and isn't published as one, so 80% here is a suggested target, not an official conversion.</li>
+      <li>Answer positions are shuffled on every attempt, and the correct answer is never written as the longest option, so students can't pass by guessing patterns.</li>
+      <li>Objective names in the lab are shortened. The official wording is in CompTIA's exam objectives PDF.</li></ul>
+    <h3>Hosting</h3><ul><li>One HTML file. Upload it to your site like the other courses. It works offline except for optional web fonts.</li><li>Progress is saved in each student's own browser. Clearing browser data erases it.</li></ul>
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const all = statsFor(() => true), m = missedIds().length;
+  $("#hdr").innerHTML = (E && !E.done ? `<a class="hdr-stat exam" href="#exam" style="color:#fff;text-decoration:none">⏱ Exam live</a>` : "") +
+    `<span class="hdr-stat hide-sm">Tried <b>${all.seen}/${BANK.length}</b></span><span class="hdr-stat">Accuracy <b>${all.pct == null ? "–" : all.pct + "%"}</b></span>` + (m ? `<span class="hdr-stat hide-sm">Retry <b>${m}</b></span>` : "");
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#practice" && h === "#drill"); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const m = missedIds().length;
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Study</div>` + navItem("#tips", "🧭", "How the exam asks") + navItem("#notes", "📝", "Topics to know") +
+    `<div class="nav-sec">Practice</div>` + navItem("#practice", "🎯", "Practice by topic") + navItem("#exam", "⏱", "Timed practice exam", E && !E.done ? `<span class="ni-badge">live</span>` : "") +
+    navItem("#missed", "🔁", "Retry missed", m ? `<span class="ni-badge">${m}</span>` : "") + `<div class="nav-sec">More</div>` + navItem("#report", "📊", "Progress report") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  const views = { practice: viewPracticePick, drill: viewDrill, exam: viewExam, missed: viewMissed, notes: viewNotes, tips: viewTips, report: viewReport, teacher: viewTeacher };
+  $("#main").innerHTML = (views[h] || viewHome)();
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  if (h === "exam" && E && !E.done) startTick();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "prac-all") startPractice("Mixed practice", shuffle(BANK.map((x) => x.id)).slice(0, 20));
+  else if (act === "prac-dom") { const d = +b.dataset.d, D = DOMAINS.find((x) => x.n === d); startPractice(`${d}.0 ${D.name}`, BANK.filter((x) => dom(x.o) === d).map((x) => x.id)); }
+  else if (act === "prac-obj") { const o = b.dataset.o; startPractice(`${o} ${OBJ[o]}`, BANK.filter((x) => x.o === o).map((x) => x.id)); }
+  else if (act === "prac-missed") startPractice("Retry missed questions", missedIds(), "#missed");
+  else if (act === "prac-again") { P.i = 0; P.right = 0; P.picked = null; P.orders = {}; P.ids = shuffle(P.ids); rerender(); }
+  else if (act === "pick") { if (!P || P.picked !== null) return; const j = +b.dataset.j; P.picked = j; if (j === 0) P.right++; record(P.ids[P.i], j === 0); rerender(); }
+  else if (act === "prac-next") { P.i++; P.picked = null; route(); window.scrollTo(0, 0); }
+  else if (act === "exam-start" || act === "exam-new") { E = buildExam(); saveExam(); route(); window.scrollTo(0, 0); }
+  else if (act === "exam-pick") { if (!E || E.done) return; E.ans[E.ids[E.i]] = +b.dataset.j; saveExam(); rerender(); }
+  else if (act === "exam-flag") { const id = E.ids[E.i]; if (E.flag[id]) delete E.flag[id]; else E.flag[id] = 1; saveExam(); rerender(); }
+  else if (act === "exam-go") { const i = +b.dataset.i; if (i < 0 || i >= E.ids.length) return; E.i = i; saveExam(); rerender(); }
+  else if (act === "exam-submit") {
+    const blank = E.ids.filter((id) => E.ans[id] === undefined).length, fl = Object.keys(E.flag).length;
+    $("#submit-box").innerHTML = `<div class="confirm"><b>Submit now?</b> ${blank ? `${blank} question${blank > 1 ? "s are" : " is"} still blank (blank counts as wrong). ` : ""}${fl ? `${fl} flagged. ` : ""}You can't change answers after submitting.
+      <div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="exam-confirm">Yes, submit</button><button class="btn sm" data-act="exam-cancel">Keep working</button></div></div>`;
+  }
+  else if (act === "exam-cancel") $("#submit-box").innerHTML = "";
+  else if (act === "exam-confirm") { finishExam(false); window.scrollTo(0, 0); }
+  else if (act === "exam-filter") { E.filter = b.dataset.f; saveExam(); rerender(); }
+  else if (act === "copy-report") { const t = reportText(), box = $("#report-box"); box.value = t; box.hidden = false; try { navigator.clipboard.writeText(t).then(() => toast("Report copied."), () => box.select()); } catch (err) { box.select(); } }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); E = null; P = null; save(); saveExam(); route(); toast("Progress reset."); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>techplus.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line;
+  }
+  else if (act === "copy-pass") { try { navigator.clipboard.writeText($("#pass-out").dataset.line).then(() => toast("Copied.")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+if (E && !E.done && examLeft() <= 0) finishExam(true); else route();
+
+</script>
+</body>
+</html>
