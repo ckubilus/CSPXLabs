@@ -151,6 +151,58 @@ textarea.stdin { width: 100%; background: var(--code-bg); color: var(--text); bo
 .solution { margin-top: 10px; }
 .sol-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
 
+
+/* fill-in blanks */
+.tk-blank { background: #f5d76e2e; color: var(--moon); border-radius: 3px; box-shadow: inset 0 -2px 0 var(--moon); }
+.blank-msg { padding: 10px 12px; border-radius: 10px; background: #f5d76e14; border: 1px solid #f5d76e55; font-size: 14.5px; }
+.blank-msg .tk-blank { font-family: var(--mono); }
+
+/* autocomplete */
+.ac-box { position: fixed; z-index: 80; background: #10183a; border: 1px solid #3a4a86; border-radius: 10px; box-shadow: 0 12px 30px #0009; overflow: hidden; font: 13px/1.35 var(--mono); }
+.ac-box[hidden] { display: none; }
+.ac-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+.ac-item.on { background: #2a3a78; }
+.ac-ic { width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 11px; background: #ffffff14; color: var(--muted); }
+.ac-kw { color: #c9a2ff; } .ac-fn, .ac-lib { color: #7ad3ff; } .ac-method, .ac-field { color: #ffb38a; } .ac-var { color: #9fe0a8; } .ac-snip { color: var(--moon); }
+.ac-l { color: var(--text); font-weight: 600; }
+.ac-d { color: var(--muted); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; text-align: right; font-size: 12px; }
+.ac-doc { padding: 7px 10px; border-top: 1px solid #2a3767; color: #cdd6f6; font: 13px/1.4 var(--sans); white-space: normal; }
+.ac-keys { padding: 4px 10px; border-top: 1px solid #2a3767; color: #6f7ba8; font: 11px var(--sans); }
+
+/* side terminal */
+.side-fab { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: inline-flex; gap: 8px; align-items: center; background: var(--moon); color: #1c1a0b; border: 0; border-radius: 999px; padding: 11px 18px; font: 700 15px var(--sans); box-shadow: 0 8px 24px #0008; cursor: pointer; }
+.side-fab.on { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+#side { position: fixed; top: 58px; right: 0; bottom: 0; width: 440px; z-index: 50; background: #0a0f22; border-left: 1px solid var(--line); display: flex; flex-direction: column; box-shadow: -12px 0 30px #0006; }
+#side[hidden] { display: none; }
+body.side-on .layout { margin-right: 440px; max-width: none; }
+body.side-on .side-fab { display: none; }
+.side-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.side-tabs { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.side-tab { background: none; border: 1px solid transparent; color: var(--muted); border-radius: 8px; padding: 6px 10px; font: 600 14px var(--sans); cursor: pointer; white-space: nowrap; }
+.side-tab.on { background: var(--panel2); border-color: var(--line); color: var(--text); }
+.side-x { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; width: 34px; height: 32px; cursor: pointer; }
+.side-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px; overflow-y: auto; }
+.side-pane[hidden] { display: none; }
+.side-note { margin: 0 0 6px; font-size: 13px; }
+.rp-log { flex: 1; min-height: 120px; overflow-y: auto; font: 13.5px/1.5 var(--mono); padding: 4px 2px; }
+.rp-line { white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+.rp-cmd { color: var(--text); } .rp-out { color: #e9f0ff; } .rp-val { color: #9fe0a8; } .rp-err { color: #ffc9c9; }
+.rp-info { color: var(--muted); font-family: var(--sans); font-size: 13.5px; margin: 4px 0 8px; white-space: pre-line; }
+.rp-prompt { color: var(--moon); font-weight: 700; }
+.rp-input { display: flex; align-items: flex-start; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rp-input .rp-prompt { padding-top: 7px; font-family: var(--mono); }
+.rp-ed { flex: 1; border-radius: 8px; }
+.rp-ed pre, .rp-ed textarea { padding: 6px 10px; }
+.rp-ed textarea { min-height: 34px; overflow: hidden; }
+.rp-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+#side .runnable { margin: 0; }
+@media (max-width: 1099px) {
+  #side { top: auto; left: 0; width: auto; height: min(62vh, 560px); border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 30px #0008; }
+  body.side-on .layout { margin-right: 0; }
+  body.side-on #main { padding-bottom: calc(min(62vh, 560px) + 40px); }
+}
+@media (max-width: 640px) { .side-fab span { display: none; } .side-fab { padding: 12px 14px; } }
+
 /* cards */
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 16px 0; }
 .card-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
@@ -261,6 +313,7 @@ const UNITS = [
     ["h", "Why Lua?"],
     ["p", `<b>Lua</b> (Portuguese for “moon”) was created in 1993 at PUC-Rio in Brazil. It is tiny, fast, and designed to be <i>embedded</i> inside bigger programs. That's why it shows up in Roblox (a dialect called Luau), World of Warcraft add-ons, the LÖVE game framework, PICO-8, Neovim, Redis and many game engines.`],
     ["p", `You already know Python, Java and SQL, so this course skips “what is a variable?” and focuses on what is <i>different</i> in Lua. Every dark code box is a live editor. Change it and press <kbd>Run</kbd> (or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>).`],
+    ["tip", "Editor tricks", `Suggestions pop up as you type, like in VS Code: <kbd>↑</kbd>/<kbd>↓</kbd> to choose, <kbd>Tab</kbd> or <kbd>Enter</kbd> to insert, <kbd>Esc</kbd> to close, <kbd>Ctrl</kbd> + <kbd>Space</kbd> to open them yourself. Type a library name and a dot (<code>string.</code>) to see everything inside it. Snippets like <code>for</code>, <code>fori</code>, <code>if</code> and <code>lfun</code> write a whole block for you. The <b>⌨️ Terminal</b> button (bottom right, or <kbd>Ctrl</kbd> + <kbd>\`</kbd>) opens a Lua terminal and an empty scratch file that stay with you on every page.`],
     ["code", R`
 -- Two dashes start a comment (like # in Python, // in Java)
 --[[ This is a
@@ -308,6 +361,53 @@ a, b = b, a            -- swap in one line
 print(a, b)
 `],
     ["tip", "Coming from Python", `Reading an undefined name in Python raises <code>NameError</code>. In Lua it quietly gives <code>nil</code>, so a typo doesn't crash right away; it causes a weird bug later. Spell carefully!`],
+    ["h", "What is <code>io</code>?"],
+    ["p", `<code>io</code> is Lua's built-in <b>input/output library</b>: the part of Lua that talks to the screen and the keyboard. In Lua, a library is just a <b>table full of functions</b>, and it's ready to use with no <code>import</code>. The dot reaches inside the table, so <code>io.write</code> means “the <code>write</code> function stored in the <code>io</code> table.” It's the same idea as <code>math.sqrt</code> in Python or <code>System.out.print</code> in Java.`],
+    ["code", R`
+print(type(io))          -- table: io is a table
+print(type(io.write))    -- function: write is a function stored inside it
+print(type(io.read))     -- function: so is read
+
+io.write("io.write ", "glues ", "pieces ", "together", "\n")   -- "\n" ends the line
+`],
+    ["p", `Lua ships with a handful of these library tables, and you'll use all of them in this course: <code>io</code> (screen and keyboard), <code>string</code> (text), <code>table</code> (lists), <code>math</code> (numbers) and <code>os</code> (time and system).`],
+    ["table", { head: ["", "print(...)", "io.write(...)"], code: [], rows: [
+      ["Starts a new line at the end?", "Yes, always", "No. Add <code>\"\\n\"</code> yourself when you want one"],
+      ["Between several values", "A tab", "Nothing: the pieces are glued together"],
+      ["What it accepts", "Anything (it calls <code>tostring</code> for you)", "Only strings and numbers. Use <code>tostring(x)</code> for booleans and <code>nil</code>"],
+      ["Best for", "Showing results", "Questions and prompts that should stay on the same line"],
+    ]}],
+    ["p", `<code>io.read</code> is the other half: it waits for the user to type. What you put in the parentheses tells it <b>what</b> to read:`],
+    ["table", { head: ["Call", "Reads", "Gives back"], code: [0], rows: [
+      ["io.read()", "One whole line", "A <b>string</b>, or <code>nil</code> when there is no more input"],
+      ["io.read(\"l\")", "One whole line (same as above; <code>l</code> is for line)", "A string, or <code>nil</code>"],
+      ["io.read(\"n\")", "A number", "A <b>number</b>, or <code>nil</code> if the user didn't type one"],
+      ["io.read(\"a\")", "Everything that's left (<code>a</code> is for all)", "One string, possibly with many lines"],
+    ]}],
+    ["code", R`
+io.write("How old are you? ")
+local age = io.read("n")          -- "n" gives back a number, not text
+print("Next year you'll be " .. age + 1)
+`, "16"],
+    ["tip", "Where does it go?", `The <b>Output</b> panel is the screen (Lua calls it <i>standard output</i>) and the <b>Input</b> box is the keyboard (<i>standard input</i>). Outside the browser, <code>io</code> can also open, read and write files with <code>io.open</code>. This page has no file system, so the course sticks to the screen and keyboard.`],
+    ["h", "Talking to the user: io.write and io.read"],
+    ["p", `Programs get more fun when they ask questions. You only need two new tools:`],
+    ["table", { head: ["Lua", "What it does", "Python / Java"], code: [0, 2], rows: [
+      ["io.write(\"Name? \")", "Shows text <b>without</b> starting a new line, which makes it perfect for a question prompt.", "print(\"Name? \", end=\"\")"],
+      ["local name = io.read()", "Waits for the user to type one line, then stores it in a variable as a <b>string</b>.", "input() / scanner.nextLine()"],
+    ]}],
+    ["p", `On this page, the user's typing comes from the <b>Input</b> box under the editor, one line for each <code>io.read()</code>. Try changing the input lines and running it again:`],
+    ["code", R`
+io.write("What's your name? ")    -- 1. ask the question (no new line)
+local name = io.read()             -- 2. read the answer into a variable
+
+io.write("Favorite game? ")
+local game = io.read()
+
+print("Hi " .. name .. "! I like " .. game .. " too.")
+`, "Maya\nMinecraft"],
+    ["p", `Every question is the same two-line pattern: an <code>io.write</code> to ask, then <code>local something = io.read()</code> to store the answer. That pattern is all you need for this unit's project.`],
+    ["tip", "Good to know", `<code>io.read()</code> always gives back a <b>string</b>, even if the user types <code>17</code>. If you need an actual number, convert it with <code>tonumber(text)</code>. It returns <code>nil</code> if the text isn't a number.`],
   ],
   quiz: [
     { q: "What does this print?", code: R`
@@ -329,19 +429,30 @@ print(x)`, opts: ["6", "5", "Syntax error", "nil"], a: 2,
       why: "<code>type</code> returns a string. Integers and floats are both type <code>number</code>; use <code>math.type</code> to tell them apart." },
     { q: "What does this print?", code: R`print(#"Lua!")`, opts: ["3", "4", "5", "Error"], a: 1,
       why: "<code>#</code> is the length operator, and it works on strings and tables." },
+    { q: "What does this print?", code: R`
+io.write("Lu")
+io.write("a")
+print("!")`, opts: ["Lu a !", "Lua!", "Lu, a and ! on three lines", "Error"], a: 1,
+      why: "<code>io.write</code> never starts a new line and puts nothing between pieces, so everything stays together until <code>print</code> ends the line." },
+    { q: "What does this print? (tabs shown as spaces)", code: R`print(type(io), type(io.write))`, opts: ["table function", "library function", "module method", "Error"], a: 0,
+      why: "Libraries in Lua are tables of functions. <code>io.write</code> is the <code>write</code> function stored in the <code>io</code> table." },
   ],
   challenges: [
     { id: "u1-c1", title: "Profile card",
       task: `Build <code>fullName</code> (<code>"Grace Hopper"</code>), <code>intro</code> (exactly <code>"Hi, I'm Grace Hopper from Lincoln High!"</code>) and <code>nameLength</code>, the number of characters in <code>fullName</code>.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local first = "Grace"
 local last = "Hopper"
 local school = "Lincoln High"
 
--- TODO: build these
-local fullName = ""
-local intro = ""
-local nameLength = 0
+-- first, a space, then last
+local fullName = first .. ____ .. ____
+-- drop in the two variables
+local intro = "Hi, I'm " .. ________ .. " from " .. ______ .. "!"
+-- # gives the length
+local nameLength = _________
 
 print(intro)
 print(nameLength)
@@ -367,11 +478,14 @@ print(nameLength)
     { id: "u1-c2", title: "Save-file summary",
       task: `Build <code>summary</code> so it is exactly <code>"Zed | coins: 120 | sword: true"</code>. Careful: <code>..</code> can join numbers but <b>not</b> booleans.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local player = "Zed"
 local coins = 120
 local hasSword = true
 
-local summary = ""
+-- a boolean needs tostring() before ..
+local summary = player .. " | coins: " .. _____ .. " | sword: " .. __________________
 
 print(summary)
 `,
@@ -391,55 +505,71 @@ print(summary)
   ],
   project: {
     title: "Mad Libs Machine",
-    story: "Build a program that asks for words and prints a silly story with them.",
+    story: "Ask the user for four words, then print a silly story that uses them. It uses only what you just learned: <code>io.write</code>, <code>io.read</code>, <code>local</code> variables and <code>..</code> to join strings. The first question is done for you. The rest of the program is already laid out with blanks (<code>____</code>) where your code goes.",
     reqs: [
-      "Ask for at least 5 words using <code>io.read()</code> (a name, a number, a noun, a verb, an adjective…)",
-      "Store every answer in a <code>local</code> variable",
-      "Convert the number with <code>tonumber()</code> and do math with it (double it, square it…)",
-      "Print a story of 3+ sentences using <code>..</code>",
-      "Start the file with a multi-line comment explaining the program",
+      "Ask for a name, a food, an animal and a place (the name is done for you)",
+      "Store each answer in its own <code>local</code> variable",
+      "Print at least two sentences that use all four words, joined with <code>..</code>",
     ],
-    stdin: "Ada\n7\nwaffle\ndance\npurple",
+    stdin: "Ada\nwaffle\nllama\nthe library",
     starter: R`
---[[
-  Mad Libs Machine
-  Author: <your name>
-]]
+-- MAD LIBS MACHINE
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+-- Every question is the same two lines:
+--   io.write("question: ")     -- ask (stays on the same line)
+--   local word = io.read()     -- save what the user typed
 
+-- Question 1: a name (DONE FOR YOU: use it as your model)
 io.write("Enter a name: ")
 local name = io.read()
 
-io.write("Enter a number: ")
-local num = tonumber(io.read())
+-- Question 2: a food
+io.write(________________)
+local food = _________
 
--- TODO: ask for at least 3 more words
+-- Question 3: an animal
+________("Enter an animal: ")
+local animal = _________
 
-print()
-print("Once upon a time, " .. name .. " found " .. num .. " ...")
--- TODO: finish the story (use num * 2 somewhere!)
+-- Question 4: a place
+___________________________
+local _____ = io.read()
+
+-- The story
+print()                              -- an empty line before the story
+print("Once upon a time, " .. name .. " woke up very hungry.")
+print(name .. " ate a giant " .. ____ .. " for breakfast.")
+print("Then a " .. ______ .. " chased " .. name .. " to " .. _____ .. ".")
 `,
-    hints: ["In this page, the <b>Input</b> box feeds <code>io.read()</code>: one line per call.", "<code>io.write</code> prints without a newline, which is handy for prompts."],
-    stretch: ["SHOUT one word with <code>string.upper(word)</code>", "If <code>num</code> is <code>nil</code> (the user typed letters), print a friendly message instead of crashing"],
+    hints: [
+      "Questions 3 and 4 look exactly like Question 1. Only the words in quotes and the variable name change.",
+      "Run your program after each question you finish. It should work every time, which makes mistakes easy to find.",
+      "If you get <i>attempt to concatenate a nil value (global 'animal')</i>, you used a variable in the story before writing the question that creates it.",
+      "Remember the spaces inside the quotes: <code>\" ate a giant \"</code>, or the words run together.",
+    ],
+    stretch: ["Ask a fifth question and use it in a third sentence", "SHOUT one word: <code>string.upper(animal)</code> turns <i>llama</i> into <i>LLAMA</i>"],
     solution: R`
---[[
-  Mad Libs Machine
-  Asks for five words and builds a story.
-]]
+-- Question 1: a name
 io.write("Enter a name: ")
 local name = io.read()
-io.write("Enter a number: ")
-local num = tonumber(io.read())
+
+-- Question 2: a food
 io.write("Enter a food: ")
 local food = io.read()
-io.write("Enter a verb: ")
-local verb = io.read()
-io.write("Enter a color: ")
-local color = io.read()
 
+-- Question 3: an animal
+io.write("Enter an animal: ")
+local animal = io.read()
+
+-- Question 4: a place
+io.write("Enter a place: ")
+local place = io.read()
+
+-- The story
 print()
-print("Once upon a time, " .. name .. " found " .. num .. " " .. color .. " " .. food .. "s.")
-print("Being very hungry, " .. name .. " decided to " .. verb .. " until they doubled to " .. num * 2 .. ".")
-print("To this day, people still " .. string.upper(verb) .. " in " .. name .. "'s honor.")
+print("Once upon a time, " .. name .. " woke up very hungry.")
+print(name .. " ate a giant " .. food .. " for breakfast.")
+print("Then a " .. animal .. " chased " .. name .. " to " .. place .. ".")
 `,
   },
 },
@@ -468,12 +598,52 @@ end
       ["Switch", "match", "switch", "(none: use if chains or tables)"],
     ]}],
     ["h", "Truthiness: the #1 surprise"],
-    ["p", `In Lua, <b>only <code>false</code> and <code>nil</code> are falsy</b>. Everything else is truthy, including <code>0</code>, <code>""</code> and empty tables. In Python, <code>0</code>, <code>""</code> and <code>[]</code> are all falsy.`],
+    ["p", `Whenever Lua needs a yes-or-no answer (in an <code>if</code>, in a <code>while</code>, or with <code>and</code> / <code>or</code> / <code>not</code>), you can hand it <b>any value</b>, not only <code>true</code> or <code>false</code>. Lua drops every value into one of two buckets: <b>truthy</b> values act like <code>true</code>, and <b>falsy</b> values act like <code>false</code>. “Truthy” doesn't mean the value <i>is</i> <code>true</code>. It means an <code>if</code> will treat it as true.`],
+    ["p", `Lua's rule fits in one sentence: <b>only <code>false</code> and <code>nil</code> are falsy. Everything else is truthy</b>, including <code>0</code>, the empty string <code>""</code> and empty tables <code>{}</code>.`],
+    ["table", { head: ["Value", "Python", "Java", "Lua"], code: [0], rows: [
+      ["false", "falsy", "false", "falsy"],
+      ["nil", "falsy (<code>None</code>)", "compile error (<code>if</code> needs a boolean)", "falsy"],
+      ["0", "falsy", "compile error", "<b>truthy</b>"],
+      ["\"\"", "falsy", "compile error", "<b>truthy</b>"],
+      ["{}", "falsy (<code>[]</code>)", "compile error", "<b>truthy</b>"],
+      ["\"false\"", "truthy (it's text)", "compile error", "truthy (it's text)"],
+    ]}],
+    ["p", `Try it. This helper reports which bucket a value lands in. Add your own values to the list:`],
     ["code", R`
-if 0 then print("0 is truthy!") end
-if "" then print("the empty string is truthy!") end
-if {} then print("an empty table is truthy!") end
-if not nil then print("nil is falsy") end
+local function bucket(v)
+  if v then return "truthy" else return "falsy" end
+end
+
+print("false ", bucket(false))
+print("nil   ", bucket(nil))
+print("0     ", bucket(0))
+print('""    ', bucket(""))
+print("{}    ", bucket({}))
+print('"no"  ', bucket("no"))
+`],
+    ["h", "Why it matters: three sneaky bugs"],
+    ["p", `Python habits make these easy to write. Each one runs with no error but does the wrong thing, and each has a one-line fix: compare against the value you actually mean.`],
+    ["code", R`
+-- Bug 1: 0 is truthy, so this always runs
+local lives = 0
+if lives then print("Bug 1: still alive?!") end
+if lives > 0 then print("alive") else print("Fix 1: compare with > 0") end
+
+-- Bug 2: "" is truthy, so an empty answer looks like a real one
+local answer = ""
+if answer then print("Bug 2: we got an answer?!") end
+if answer ~= "" then print("got one") else print("Fix 2: compare with ~= \"\"") end
+
+-- Bug 3: {} is truthy, so an empty list looks full
+local items = {}
+if items then print("Bug 3: the list has items?!") end
+if #items > 0 then print("has items") else print("Fix 3: check #items > 0") end
+`],
+    ["tip", "When a plain <code>if x then</code> is the right tool", `Use it when the question is <b>“does this exist?”</b>, meaning “is it not <code>nil</code>?”. For example, <code>io.read()</code> gives back <code>nil</code> when there's no more input, so <code>if line then</code> means “we got a line.” For any other question (more than zero? not empty?), compare against the exact value.`],
+    ["p", `<code>not</code> flips the bucket and always gives back a real boolean: <code>not nil</code> is <code>true</code> and <code>not 0</code> is <code>false</code>. A handy trick: <code>not not x</code> turns any value into <code>true</code> or <code>false</code>.`],
+    ["code", R`
+print(not nil, not false, not 0, not "")
+print(not not "hello", not not nil)
 `],
     ["h", "and / or return values"],
     ["p", `<code>and</code>/<code>or</code> don't return true/false; they return one of their operands. <code>a or b</code> gives <code>a</code> if it's truthy, otherwise <code>b</code>. <code>a and b</code> gives <code>a</code> if it's falsy, otherwise <code>b</code>. That gives two everyday idioms: <b>defaults</b> (<code>x = x or 10</code>) and the <b>ternary</b> (<code>cond and A or B</code>).`],
@@ -502,13 +672,36 @@ print(status)
 local x = 5
 print(x > 3 and "big" or "small")`, opts: ["true", "big", "small", "5"], a: 1,
       why: "<code>x > 3</code> is true, so <code>and</code> gives <code>\"big\"</code>, which is truthy, so <code>or</code> keeps it." },
+    { q: "What does this print?", code: R`
+local name = ""
+if name then print("hi " .. name) else print("no name") end`, opts: ["hi ", "no name", "Error", "nothing"], a: 0,
+      why: "The empty string is truthy, so the <code>if</code> branch runs. To check for an empty answer, write <code>if name ~= \"\" then</code>." },
+    { q: "What does this print?", code: R`print(not 0)`, opts: ["true", "false", "1", "Error"], a: 1,
+      why: "<code>0</code> is truthy, so <code>not 0</code> is <code>false</code>." },
   ],
   challenges: [
     { id: "u2-c1", title: "Letter grade",
       task: `Write <code>letterGrade(score)</code>: 90+ → <code>"A"</code>, 80+ → <code>"B"</code>, 70+ → <code>"C"</code>, 60+ → <code>"D"</code>, otherwise <code>"F"</code>. Return <code>"invalid"</code> if the score is below 0 or above 100.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function letterGrade(score)
-  -- your code here
+  -- below 0 OR above 100?
+  if ________________________ then
+    return "invalid"
+  elseif score >= 90 then
+    return "A"
+  -- same idea as the A line
+  elseif ___________ then
+    return "B"
+  elseif ___________ then
+    return "C"
+  elseif ___________ then
+    return "D"
+  else
+    -- everything else
+    return ____
+  end
 end
 
 print(letterGrade(95))
@@ -547,8 +740,13 @@ print(letterGrade(95))
     { id: "u2-c2", title: "Access control",
       task: `Write <code>canEnter(role, isBanned)</code>, which returns <code>true</code>/<code>false</code>. Banned users never get in. Otherwise, <code>"admin"</code> and <code>"member"</code> get in, and anyone else (including a missing role) doesn't.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function canEnter(role, isBanned)
-  -- your code here
+  -- banned people never get in
+  if ________ then return false end
+  -- admin OR member
+  return role == "admin" ___________________
 end
 
 print(canEnter("member"))
@@ -573,8 +771,18 @@ print(canEnter("member"))
     { id: "u2-c3", title: "Movie tickets",
       task: `Write <code>ticketPrice(age, isStudent)</code>. A negative age returns <code>nil</code>. Ages 12 and under pay 6. Ages 65+ pay 7 (even if they are students). Students pay 9. Everyone else pays 12. <code>isStudent</code> may be left out entirely.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function ticketPrice(age, isStudent)
-  -- your code here
+  -- a negative age is invalid
+  if _______ then return nil end
+  if age <= 12 then return 6 end
+  -- seniors
+  if _________ then return 7 end
+  -- nil and false skip this line
+  if _________ then return 9 end
+  -- regular adult price
+  return ____
 end
 
 print(ticketPrice(30), ticketPrice(30, true))
@@ -612,14 +820,28 @@ print(ticketPrice(30), ticketPrice(30, true))
     ],
     stdin: "rock\nScissors",
     starter: R`
-local p1 = string.lower(io.read() or "")
-local p2 = string.lower(io.read() or "")
+-- ROCK, PAPER, SCISSORS REFEREE
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
 
+local p1 = string.lower(io.read() or "")    -- player 1's move, in lowercase
+local p2 = string.lower(io.read() or "")    -- player 2's move, in lowercase
+
+-- true if m is "rock", "paper" or "scissors"
 local function valid(m)
-  -- return true if m is "rock", "paper" or "scissors"
+  return m == "rock" or ____________ or _______________
 end
 
--- TODO: decide the winner
+if ______________________________ then    -- either move is bad?
+  print("Invalid move")
+elseif ________ then                        -- same move?
+  print("Tie")
+elseif (p1 == "rock" and p2 == "scissors")    -- the three ways player 1 wins
+    or (p1 == "paper" and ____________)
+    or (________________ and p2 == "paper") then
+  print("Player 1 wins")
+else
+  print(_______________)
+end
 `,
     hints: ["Player 1 wins if <code>(p1 == \"rock\" and p2 == \"scissors\") or (...) or (...)</code>.", "<code>io.read() or \"\"</code> avoids crashing when the input runs out."],
     stretch: ["Play best-of-3 with a loop (peek ahead to Unit 3!)", "Add lizard and spock"],
@@ -717,10 +939,16 @@ print(word)`, opts: ["haha", "hahaha", "hahahaha", "ha"], a: 1,
     { id: "u3-c1", title: "Launch countdown",
       task: `Write <code>countdown(n)</code>, which <b>returns</b> a string counting down from n, then <code>Liftoff!</code>. <code>countdown(3)</code> → <code>"3 2 1 Liftoff!"</code>, and <code>countdown(0)</code> → <code>"Liftoff!"</code>.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function countdown(n)
   local result = ""
-  -- your loop here
-  return result
+  -- start, stop, step (counting down)
+  for i = ________ do
+    -- the number, then a space
+    result = result .. ________
+  end
+  return result .. "Liftoff!"
 end
 
 print(countdown(5))
@@ -745,9 +973,17 @@ print(countdown(5))
     { id: "u3-c2", title: "Staircase",
       task: `Write <code>staircase(n)</code>, which returns n lines joined by <code>"\\n"</code> (no newline at the end), where line i has i <code>#</code> characters. <code>print(staircase(3))</code> shows a 3-step staircase.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function staircase(n)
   local result = ""
-  -- your loop here
+  -- one row for each step
+  for i = ____ do
+    -- new line before every row except the first
+    if _____ then result = result .. "\n" end
+    -- repeat "#" i times
+    result = result .. string.rep(______)
+  end
   return result
 end
 
@@ -774,9 +1010,21 @@ print(staircase(4))
     { id: "u3-c3", title: "First vowel",
       task: `Write <code>firstVowel(word)</code> with a <code>while</code> loop. Return the position of the first lowercase vowel (a, e, i, o, u), or <code>nil</code> if there isn't one. <code>word:sub(i, i)</code> gives the character at position i.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function firstVowel(word)
   local i = 1
-  -- your loop here
+  -- stop after the last letter
+  while __________ do
+    -- one letter: from i to i
+    local ch = word:sub(____)
+    if ch == "a" or ch == "e" or ch == "i" or ch == "o" or ch == "u" then
+      return i
+    end
+    -- move to the next letter
+    i = _____
+  end
+  return nil
 end
 
 print(firstVowel("strong"))
@@ -816,16 +1064,36 @@ print(firstVowel("strong"))
     ],
     stdin: "50\n25\n75\nabc\n60",
     starter: R`
+-- GUESS MY NUMBER
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 math.randomseed(os.time())
-local secret = math.random(1, 100)
--- local secret = 60   -- uncomment while testing!
+local secret = math.random(______)     -- a random whole number from 1 to 100
 local attempts = 0
 
 print("I'm thinking of a number between 1 and 100...")
-
--- TODO: loop until the guess is correct
---   local line = io.read()
---   if line == nil then ... end   (no more input)
+while true do                            -- keep going until we break
+  io.write("Your guess: ")
+  local line = io.read()
+  if ___________ then                  -- no more input?
+    print("\nOut of input! The number was " .. secret)
+    _____
+  end
+  local guess = ______________         -- nil if they typed letters
+  if ____________ then
+    print("That's not a number!")
+  else
+    attempts = ____________
+    if ______________ then
+      print("Too low")
+    elseif ______________ then
+      print("Too high")
+    else
+      print("Correct! You got it in " .. ________ .. " attempts.")
+      break
+    end
+  end
+end
 `,
     hints: ["<code>while true do ... break ... end</code> is a perfectly good game loop.", "Put your guesses in the Input box, one per line."],
     stretch: ["Add difficulty levels (1–10, 1–100, 1–1000)", "Write a bot that guesses by binary search, and show it never needs more than 7 guesses for 1–100"],
@@ -956,8 +1224,18 @@ print(a(), b())`, opts: ["* *", "*** *", "*** ***", "** *"], a: 1,
     { id: "u4-c1", title: "Join with varargs",
       task: `Write <code>joinWords(sep, ...)</code>, which joins any number of words with <code>sep</code> between them. <code>joinWords(", ", "red", "green", "blue")</code> → <code>"red, green, blue"</code>. With no words, return <code>""</code>.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function joinWords(sep, ...)
-  -- your code here
+  local result = ""
+  -- how many extra arguments?
+  for i = 1, ________________ do
+    -- separator between words, not before the first
+    if _____ then result = result .. sep end
+    -- the i-th extra argument
+    result = result .. ________________
+  end
+  return result
 end
 
 print(joinWords(" / ", "Lua", "Python", "Java"))
@@ -983,10 +1261,16 @@ print(joinWords(" / ", "Lua", "Python", "Java"))
     { id: "u4-c2", title: "Function factories",
       task: `Write <code>makeGreeter(greeting)</code>, which returns a function that takes a name: <code>makeGreeter("Hello")("Ada")</code> → <code>"Hello, Ada!"</code>. Also write <code>compose(f, g)</code>, which returns a function computing <code>f(g(x))</code>.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function makeGreeter(greeting)
+  -- Hey, Sam!
+  return function(name) return _______________________________ end
 end
 
 local function compose(f, g)
+  -- run g first, then f
+  return function(x) return _______ end
 end
 
 local hey = makeGreeter("Hey")
@@ -1016,7 +1300,21 @@ print(hey("Sam"))
     { id: "u4-c3", title: "Counter with reset",
       task: `Write <code>makeCounter(step)</code>, which returns <b>two functions</b>: <code>inc()</code> adds <code>step</code> and returns the new value, and <code>reset()</code> sets it back to 0. Both must share the same hidden count.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function makeCounter(step)
+  local count = 0
+  local function inc()
+    -- add step to the running count
+    count = ____________
+    return count
+  end
+  local function reset()
+    -- back to the start
+    _________
+  end
+  -- hand back BOTH functions
+  return __________
 end
 
 local inc, reset = makeCounter(5)
@@ -1057,18 +1355,52 @@ print(inc(), inc())
     ],
     stdin: "",
     starter: R`
+-- DICE DUEL
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 math.randomseed(os.time())
 
+-- a random number from 1 to sides (6 if no sides are given)
 local function roll(sides)
+  return math.random(1, __________)
 end
 
+-- roll count dice; return the total AND the highest single roll
 local function rollMany(count, sides)
+  local total, highest = 0, 0
+  for _ = 1, _____ do
+    local r = roll(sides)
+    total = _________
+    highest = ____________________
+  end
+  return ______________
 end
 
+-- two closures that share p1 and p2
 local function makeScoreboard()
+  local p1, p2 = 0, 0
+  local function addPoint(player)
+    if player == 1 then p1 = ______ else p2 = ______ end
+  end
+  local function getScores() return ______ end
+  return ___________________
 end
 
--- TODO: play 5 rounds
+local addPoint, getScores = makeScoreboard()
+for round = 1, ____ do
+  local youT, youH = rollMany(2)         -- your total and highest die
+  local cpuT, cpuH = rollMany(2)
+  local winner
+  if youT ~= cpuT then
+    winner = ______________________    -- bigger total wins
+  else
+    winner = _______________________   -- tie: highest single die wins
+  end
+  addPoint(______)
+  print(string.format("Round %d: you %2d vs cpu %2d -> %s", round, youT, cpuT, winner == 1 and "you" or "cpu"))
+end
+local a, b = ___________
+print(a > b and "You win the duel!" or "The CPU wins the duel!", a .. "-" .. b)
 `,
     hints: ["Keep <code>local p1, p2 = 0, 0</code> inside <code>makeScoreboard</code>, then use <code>if player == 1 then p1 = p1 + 1 else ... end</code>."],
     stretch: ["Ask the player (with <code>io.read</code>) how many dice to roll each round", "Track the longest winning streak"],
@@ -1219,7 +1551,16 @@ print(a[1])`, opts: ["1", "99", "nil", "Error"], a: 1,
     { id: "u5-c1", title: "Reverse (without mutating)",
       task: `Write <code>reverse(arr)</code>, which returns a <b>new</b> list in reverse order. The original must stay unchanged.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function reverse(arr)
+  local out = {}
+  -- walk backwards from the last item
+  for i = ___________ do
+    -- append to the end of out
+    out[________] = ______
+  end
+  return out
 end
 
 print(table.concat(reverse({1, 2, 3}), ","))
@@ -1245,7 +1586,15 @@ print(table.concat(reverse({1, 2, 3}), ","))
     { id: "u5-c2", title: "Word count",
       task: `Write <code>wordCount(words)</code>: given a list of strings, return a dictionary of word → count.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function wordCount(words)
+  local counts = {}
+  for _, w in ipairs(words) do
+    -- start at 0 if the word is new
+    counts[w] = ____________________
+  end
+  return counts
 end
 
 local counts = wordCount({"lua", "is", "fun", "lua"})
@@ -1271,10 +1620,22 @@ print(counts.lua)
     { id: "u5-c3", title: "map and filter",
       task: `Write <code>map(arr, fn)</code> and <code>filter(arr, pred)</code>, like Java streams or Python comprehensions. Both return new lists.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function map(arr, fn)
+  local out = {}
+  -- transform each value
+  for i, v in ipairs(arr) do out[i] = _____ end
+  return out
 end
 
 local function filter(arr, pred)
+  local out = {}
+  for _, v in ipairs(arr) do
+    -- keep v only when pred says yes
+    if _______ then out[#out + 1] = ____ end
+  end
+  return out
 end
 
 local squares = map({1, 2, 3}, function(x) return x * x end)
@@ -1307,7 +1668,19 @@ print(table.concat(squares, " "))
     { id: "u5-c4", title: "GROUP BY club",
       task: `SQL time. Write <code>groupNames(rows, groupField)</code>, which returns a dictionary mapping each group to a <b>list of names</b> in their original order. Think "which students are in each club?"`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function groupNames(rows, groupField)
+  local groups = {}
+  for _, row in ipairs(rows) do
+    -- this row's group name
+    local g = _______________
+    -- make an empty list the first time
+    groups[g] = _______________
+    -- add the name to that list
+    table.insert(___________________)
+  end
+  return groups
 end
 
 local students = {
@@ -1361,26 +1734,56 @@ print(table.concat(groups.chess, ", "))
     ],
     stdin: "",
     starter: R`
+-- ADVENTURER'S INVENTORY
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local prices = {potion = 25, arrow = 1, sword = 150, torch = 5}
 
+-- add qty to whatever the bag already has (0 if it's new)
 local function addItem(inv, name, qty)
+  inv[name] = ______________________
 end
 
+-- take qty away; false if there aren't enough; delete the key at 0
 local function removeItem(inv, name, qty)
+  local have = ______________
+  if __________ then return false end
+  inv[name] = __________
+  if inv[name] == 0 then inv[name] = ____ end
+  return true
 end
 
+-- print items in alphabetical order
 local function listItems(inv)
+  local names = {}
+  for name in __________ do names[#names + 1] = name end   -- collect the keys
+  _________________
+  for _, name in ipairs(names) do
+    print(string.format("  %-8s x%d", name, _________))
+  end
 end
 
+-- add up price * quantity for every item
 local function totalValue(inv, prices)
+  local total = 0
+  for name, qty in pairs(inv) do
+    total = total + _________________________
+  end
+  return _____
 end
 
--- demo
+-- demo: uses every function
 local bag = {}
 addItem(bag, "potion", 2)
 addItem(bag, "arrow", 30)
 addItem(bag, "potion", 1)
+addItem(bag, "sword", 1)
+print("Bag:")
 listItems(bag)
+print("Drink 3 potions:", removeItem(bag, "potion", 3))
+print("Drink another:", removeItem(bag, "potion", 1))
+listItems(bag)
+print("Worth: " .. _______________________ .. " gold")
 `,
     hints: ["For sorting, gather the keys first: <code>local names = {}; for k in pairs(inv) do names[#names+1] = k end</code>", "<code>string.format(\"%-10s x%d\", name, qty)</code> makes neat columns."],
     stretch: ["Add a weight limit (a <code>weights</code> table)", "Crafting: <code>recipes = {torch = {stick = 1, coal = 1}}</code> plus <code>craft(inv, recipes, \"torch\")</code>"],
@@ -1508,7 +1911,13 @@ print(("hi bob"):gsub("%a+", string.upper))   -- replacement can be a function
     { id: "u6-c1", title: "Palindrome checker",
       task: `Write <code>isPalindrome(s)</code>, ignoring case and anything that isn't a letter. <code>"A man, a plan, a canal: Panama"</code> → true.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function isPalindrome(s)
+  -- remove everything that is not a letter
+  local clean = s:lower():gsub(___________)
+  -- same forwards and backwards?
+  return clean == _______________
 end
 
 print(isPalindrome("Racecar"))
@@ -1531,7 +1940,13 @@ print(isPalindrome("Racecar"))
     { id: "u6-c2", title: "Title Case",
       task: `Write <code>capitalizeWords(s)</code>: <code>"hello lua world"</code> → <code>"Hello Lua World"</code>, and <code>"mIXed CaSe"</code> → <code>"Mixed Case"</code>.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function capitalizeWords(s)
+  -- capture 1 letter, then the rest of the word
+  return (s:gsub(___________, function(first, rest)
+    return _____________________________
+  end))
 end
 
 print(capitalizeWords("hello lua world"))
@@ -1553,7 +1968,15 @@ print(capitalizeWords("hello lua world"))
     { id: "u6-c3", title: "Split",
       task: `Lua has no <code>split</code>, so write one: <code>split(s, sep)</code> returns a list of the non-empty pieces (sep is a single character).`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function split(s, sep)
+  local parts = {}
+  -- runs of characters that are NOT sep
+  for piece in s:gmatch(___________________) do
+    parts[#parts + 1] = _____
+  end
+  return parts
 end
 
 local parts = split("a,b,c", ",")
@@ -1591,15 +2014,44 @@ print(#parts, parts[1])
     ],
     stdin: "",
     starter: R`
+-- TEXT ANALYZER
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local text = [[
 Lua is small. Lua is fast. The moon is small too, but the moon
 is not fast. Students learn Lua because Lua is simple, and simple
 tools are the best tools for building big things.
 ]]
 
--- TODO: count words
--- TODO: build a list of {word = ..., count = ...} records and sort it
--- TODO: print the report
+-- 1. count every word, total letters, and the longest word
+local counts, total, letters, longest = {}, 0, 0, ""
+for word in text:lower():gmatch(_____) do           -- each run of letters
+  total = _________
+  letters = letters + _____
+  counts[word] = _______________________
+  if ________________ then longest = word end
+end
+
+-- 2. turn the counts into a list of records and sort it
+local records = {}
+for word, count in pairs(counts) do
+  records[#records + 1] = ____________________________
+end
+table.sort(records, function(a, b)
+  if a.count ~= b.count then return _________________ end   -- bigger count first
+  return _______________                                    -- then A to Z
+end)
+
+-- 3. print the report
+print(string.format("%-14s %d", "Total words:", total))
+print(string.format("%-14s %d", "Unique words:", ________))
+print(string.format("%-14s %s", "Longest:", longest))
+print(string.format(____________, "Avg length:", letters / total))   -- 2 decimals
+print("Top 5:")
+for i = 1, _____________________ do
+  local r = records[i]
+  print(string.format("  %-8s %2d %s", r.word, r.count, ________________________))
+end
 `,
     hints: ["<code>[[ ... ]]</code> is a multi-line string literal.", "Sort comparator: <code>if a.count ~= b.count then return a.count &gt; b.count end; return a.word &lt; b.word</code>"],
     stretch: ["Ignore stop-words like the, a, and, is", "Count sentences with the pattern <code>\"[.!?]\"</code>", "Draw a bar chart with <code>string.rep(\"█\", count)</code>"],
@@ -1754,27 +2206,24 @@ print(t.hello)`, opts: ["nil", "hello!", "Error", "hello"], a: 1,
     { id: "u7-c1", title: "Stack class",
       task: `Build a <code>Stack</code> class with <code>Stack.new()</code>, <code>:push(v)</code>, <code>:pop()</code> (returns nil when empty), <code>:peek()</code>, <code>:size()</code> and <code>:isEmpty()</code>.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local Stack = {}
-Stack.__index = Stack
+-- objects look up missing keys in Stack
+Stack.__index = _____
 
 function Stack.new()
-  -- return a new object whose metatable is Stack
+  -- a new object with an empty items list
+  return setmetatable(___________________)
 end
 
-function Stack:push(value)
-end
-
-function Stack:pop()
-end
-
-function Stack:peek()
-end
-
-function Stack:size()
-end
-
-function Stack:isEmpty()
-end
+function Stack:push(value) table.insert(self.items, value) end
+-- remove and return the last item
+function Stack:pop() return ________________________ end
+-- look at the last item
+function Stack:peek() return _______________________ end
+function Stack:size() return ___________ end
+function Stack:isEmpty() return ________________ end
 
 local s = Stack.new()
 s:push(10)
@@ -1809,13 +2258,32 @@ print(s:peek())
     { id: "u7-c2", title: "Bank account",
       task: `Build <code>BankAccount.new(owner, balance)</code> (balance defaults to 0). <code>:deposit(n)</code> returns the new balance. <code>:withdraw(n)</code> returns <code>true</code>, or <code>false, "insufficient funds"</code> and leaves the balance unchanged. <code>tostring(acct)</code> gives <code>"Ana: $50"</code>. Add <code>__lt</code> so that <code>a &lt; b</code> compares balances.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local BankAccount = {}
 BankAccount.__index = BankAccount
 
 function BankAccount.new(owner, balance)
+  -- default to 0
+  return setmetatable({owner = owner, balance = ____________}, BankAccount)
 end
 
--- methods and metamethods here
+function BankAccount:deposit(n)
+  self.balance = ________________
+  return self.balance
+end
+
+function BankAccount:withdraw(n)
+  -- not enough money?
+  if ________________ then return false, "insufficient funds" end
+  self.balance = ________________
+  return true
+end
+
+-- Ana: $50
+BankAccount.__tostring = function(a) return _____________________________ end
+-- compare balances
+BankAccount.__lt = function(a, b) return _____________________ end
 
 local acct = BankAccount.new("Ana")
 acct:deposit(50)
@@ -1873,25 +2341,66 @@ print(acct)
     ],
     stdin: "",
     starter: R`
+-- RPG BATTLE ARENA
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 math.randomseed(os.time())
 
 local Character = {}
 Character.__index = Character
 
 function Character.new(name, hp, attack)
+  return setmetatable(_______________________________________, Character)
 end
+function Character:isAlive() return ___________ end
+function Character:takeDamage(n)
+  self.hp = math.max(0, ___________)      -- never below 0
+  return n
+end
+function Character:attackTarget(other)
+  local dmg = other:takeDamage(________________________________)
+  print(self.name .. " hits " .. other.name .. " for " .. dmg)
+end
+Character.__tostring = function(c) return _________________________________ end
 
--- TODO: isAlive, takeDamage, attackTarget, __tostring
-
+-- Warrior: a Character with armor
 local Warrior = setmetatable({}, {__index = Character})
 Warrior.__index = Warrior
--- TODO: Warrior.new(name), Warrior:takeDamage(n)
+Warrior.__tostring = Character.__tostring
+function Warrior.new(name)
+  local self = __________________________
+  self.armor = 2
+  return setmetatable(self, _______)
+end
+function Warrior:takeDamage(n)
+  return Character.takeDamage(self, ___________________________)   -- armor blocks some
+end
 
+-- Mage: a Character with mana and a fireball
 local Mage = setmetatable({}, {__index = Character})
 Mage.__index = Mage
--- TODO: Mage.new(name), Mage:castFireball(target)
+Mage.__tostring = Character.__tostring
+function Mage.new(name)
+  local self = Character.new(name, 28, 5)
+  self.mana = ____
+  return setmetatable(self, Mage)
+end
+function Mage:castFireball(target)
+  if _____________ then return self:attackTarget(target) end   -- out of mana
+  self.mana = _____________
+  local dmg = target:takeDamage(_______________)              -- double damage
+  print(self.name .. " casts FIREBALL on " .. target.name .. " for " .. dmg)
+end
 
--- TODO: battle loop
+-- the battle
+local a, b = Warrior.new("Brunhild"), Mage.new("Merlin")
+local turn = 1
+while ___________________________ do
+  if turn % 2 == 1 then _________________ else _________________ end
+  print("   " .. tostring(a) .. "  vs  " .. tostring(b))
+  turn = ________
+end
+print((a:isAlive() and a.name or b.name) .. " wins!")
 `,
     hints: ["Inside an overridden method you can still call the parent: <code>Character.takeDamage(self, reduced)</code>", "Metamethods like <code>__tostring</code> are <b>not</b> inherited through <code>__index</code>, so copy them: <code>Warrior.__tostring = Character.__tostring</code>"],
     stretch: ["Add a Healer class", "Team battles: lists of characters, targeting a random living enemy", "Sort fighters by HP with <code>__lt</code>"],
@@ -2053,10 +2562,22 @@ print(ok)`, opts: ["true", "false", "nil", "The program crashes"], a: 1,
     { id: "u8-c1", title: "Validated input",
       task: `Write <code>parseAge(str)</code>, which returns the number or raises an error containing <code>"not a number"</code> or <code>"out of range"</code> (valid ages are 0–150). Then write <code>tryParse(str)</code>, which uses <code>pcall</code> and returns the age, or <code>nil, message</code>.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function parseAge(str)
+  -- nil if str is not a number
+  local n = _____________
+  if _____ then error("not a number") end
+  if ________________ then error("out of range") end
+  return n
 end
 
 local function tryParse(str)
+  -- call parseAge safely
+  local ok, result = ____________________
+  if ok then return result end
+  -- nil plus the error message
+  return ___________
 end
 
 print(tryParse("17"))
@@ -2099,7 +2620,20 @@ print(tryParse("abc"))
     { id: "u8-c2", title: "Retry",
       task: `Write <code>retry(fn, times)</code>: call <code>fn</code> until it succeeds and return its result plus the attempt number. If every attempt fails, return <code>nil</code> and the last error.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function retry(fn, times)
+  local lastErr
+  for attempt = 1, times do
+    -- try fn safely
+    local ok, res = _________
+    -- the result and which try worked
+    if ok then return ____________ end
+    -- remember the error
+    lastErr = ____
+  end
+  -- every try failed
+  return ____________
 end
 
 local calls = 0
@@ -2160,10 +2694,13 @@ print(result, attempts)
     ],
     stdin: "Maya,12,robotics\nLeo,eleven,chess\nAna,12\n,10,drama\nSam,12,drama\nquit",
     starter: R`
+-- ROSTER IMPORTER
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 package.preload["roster"] = function()
   local M = {}
 
-  -- splits "a,b,c" into {"a", "b", "c"} (empty fields are kept)
+  -- splits "a,b,c" into {"a", "b", "c"} (empty fields are kept). Done for you.
   function M.split(line)
     local fields = {}
     for piece in (line .. ","):gmatch("(.-),") do
@@ -2174,26 +2711,37 @@ package.preload["roster"] = function()
 
   function M.parseLine(line)
     local f = M.split(line)
-    -- TODO: error("...", 0) if #f ~= 3, if the name is empty,
-    --       or if tonumber(f[2]) is nil
-    -- TODO: otherwise return {name = ..., grade = ..., club = ...}
+    if _______ then error("expected 3 fields, got " .. #f, 0) end
+    if __________ then error("name is required", 0) end
+    local grade = ______________
+    if _________ then error("grade must be a number, got '" .. f[2] .. "'", 0) end
+    return _________________________________________
   end
 
   return M
 end
 
-local roster = require("roster")
+local roster = _________________
 local students = {}
-local lineNo = 0
+local lineNo, skipped = 0, 0
 
 while true do
   local line = io.read()
-  if line == nil or line == "quit" then break end
+  if _____________________________ then break end
   lineNo = lineNo + 1
-  -- TODO: local ok, result = pcall(roster.parseLine, line)
+  local ok, result = _____________________________   -- a bad line won't crash
+  if ok then
+    table.insert(students, ______)
+  else
+    skipped = ___________
+    print("Line " .. lineNo .. " skipped: " .. ______)   -- result is the error message
+  end
 end
 
--- TODO: print the summary and the list
+print(string.format("\nImported %d, skipped %d", __________________))
+for _, s in ipairs(students) do
+  print(string.format("  %-6s grade %d  (%s)", s.name, s.grade, s.club))
+end
 `,
     hints: ["<code>error(\"grade must be a number\", 0)</code>: the <code>0</code> leaves out the line-number prefix.", "On success, <code>result</code> is the record, so add it with <code>table.insert(students, result)</code>."],
     stretch: ["Reject duplicate names", "Print the students grouped by club (reuse your Unit 5 GROUP BY code)"],
@@ -2307,10 +2855,25 @@ print(g(), g())`, opts: ["1 1", "1 2", "2 2", "Error"], a: 1,
     { id: "u9-c1", title: "Cycle generator",
       task: `Write <code>cycle(list)</code>, which returns an <b>infinite</b> generator (using <code>coroutine.wrap</code>) that repeats the list's items forever. Also write <code>take(gen, n)</code>, which returns the first n values as a list.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function cycle(list)
+  -- makes a function you can call again and again
+  return ______________(function()
+    while true do
+      for _, v in ipairs(list) do
+        -- hand back v and pause
+        __________________
+      end
+    end
+  end)
 end
 
 local function take(gen, n)
+  local out = {}
+  -- ask the generator for the next value
+  for i = 1, n do out[i] = _____ end
+  return out
 end
 
 print(table.concat(take(cycle({"red", "yellow", "green"}), 7), " "))
@@ -2347,7 +2910,26 @@ print(table.concat(take(cycle({"red", "yellow", "green"}), 7), " "))
     { id: "u9-c2", title: "Round-robin scheduler",
       task: `Write <code>roundRobin(tasks)</code>: given a list of functions (each one yields values), run them as coroutines taking turns, one step each per round, until all are dead. Return every yielded value in order.`,
       starter: R`
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local function roundRobin(tasks)
+  local cos, out = {}, {}
+  -- one coroutine per task
+  for i, f in ipairs(tasks) do cos[i] = ___________________ end
+  local alive = true
+  while alive do
+    alive = false
+    for _, co in ipairs(cos) do
+      -- skip tasks that have finished
+      if ______________________________ then
+        -- run it until its next yield
+        local ok, value = ____________________
+        if value ~= nil then out[#out + 1] = _____ end
+        if coroutine.status(co) ~= "dead" then alive = true end
+      end
+    end
+  end
+  return out
 end
 
 local function A() coroutine.yield("A1"); coroutine.yield("A2") end
@@ -2401,6 +2983,10 @@ print(table.concat(roundRobin({A, B}), " "))
     ],
     stdin: "",
     starter: R`
+-- VILLAGE SIMULATOR
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
+-- do nothing for n ticks
 local function wait(n)
   for _ = 1, n do coroutine.yield("...") end
 end
@@ -2412,10 +2998,33 @@ local npcs = {
       coroutine.yield("patrols the east gate")
     end
   end},
-  -- TODO: more NPCs (a merchant, a sleepy cat...)
+  {name = "Merchant", script = function()        -- this one ends early
+    _________________________________
+    for i = 1, 3 do coroutine.yield(_____________________) end
+    coroutine.yield("closes up and goes home")
+  end},
+  {name = "Cat", script = function()
+    while true do
+      coroutine.yield("naps in the sun")
+      _______                                    -- skip two ticks
+      coroutine.yield("knocks a cup off a table")
+    end
+  end},
 }
 
--- TODO: create a coroutine for each NPC, then run 10 ticks
+-- one coroutine per NPC
+for _, npc in ipairs(npcs) do npc.co = ____________________________ end
+
+for tick = 1, ____ do
+  for _, npc in ipairs(npcs) do
+    if __________________________________ then    -- skip NPCs that went home
+      local ok, action = ________________________
+      if action then
+        print(string.format("[tick %2d] %-8s %s", tick, npc.name .. ":", action))
+      end
+    end
+  end
+end
 `,
     hints: ["Store <code>npc.co = coroutine.create(npc.script)</code> for each NPC.", "<code>local ok, action = coroutine.resume(npc.co)</code>, then print only if <code>action</code> is not nil."],
     stretch: ["Let NPCs talk to each other through a shared message table", "Give the cat random behavior with <code>math.random</code>"],
@@ -2476,6 +3085,10 @@ const CAPSTONES = [
       "Every chainable method returns the query, so calls can be chained",
     ],
     starter: R`
+-- LUAQL: A MINI QUERY ENGINE
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+-- Pattern for every chainable method: build a new list, store it in self.rows, return self.
+
 local students = {
   {name = "Maya", grade = 12, gpa = 3.9,  club = "robotics"},
   {name = "Leo",  grade = 11, gpa = 3.4,  club = "chess"},
@@ -2487,11 +3100,67 @@ local students = {
 local Query = {}
 Query.__index = Query
 
+-- copy the list so sorting never changes the original
 function Query.from(rows)
+  local copy = {}
+  for i, r in ipairs(rows) do ___________ end
+  return setmetatable(_____________, Query)
 end
 
--- TODO: where, orderBy, select, limit, count, groupCount, run
+-- WHERE: keep rows where pred(row) is truthy
+function Query:where(pred)
+  local out = {}
+  for _, r in ipairs(self.rows) do
+    if _______ then out[#out + 1] = r end
+  end
+  self.rows = ____
+  return ____                                -- return self so calls can chain
+end
 
+-- ORDER BY: "asc" is the default, "desc" flips it
+function Query:orderBy(field, direction)
+  local desc = ___________________
+  table.sort(self.rows, function(a, b)
+    if desc then return ___________________ end
+    return ___________________
+  end)
+  return self
+end
+
+-- SELECT: keep only the named fields
+function Query:select(...)
+  local fields, out = _____, {}               -- pack the field names into a list
+  for i, r in ipairs(self.rows) do
+    local row = {}
+    for _, f in ipairs(fields) do _____________ end
+    out[i] = row
+  end
+  self.rows = out
+  return self
+end
+
+-- LIMIT: the first n rows (or fewer)
+function Query:limit(n)
+  local out = {}
+  for i = 1, _______________________ do out[i] = self.rows[i] end
+  self.rows = out
+  return self
+end
+
+function Query:count() return __________ end
+
+-- GROUP BY field: value -> how many rows have it
+function Query:groupCount(field)
+  local counts = {}
+  for _, r in ipairs(self.rows) do
+    counts[r[field]] = ___________________________
+  end
+  return counts
+end
+
+function Query:run() return _________ end
+
+-- prints rows like "  gpa=3.95, name=Sam" (done for you)
 local function show(rows)
   for _, r in ipairs(rows) do
     local parts = {}
@@ -2625,6 +3294,9 @@ show(Query.from(students)
     ],
     stdin: "look\ntake lamp\ngo north\ntake key\ngo south\ngo east\ngo east",
     starter: R`
+-- TEXT ADVENTURE ENGINE
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local rooms = {
   hall = {
     desc = "You are in a dusty hall. Doors lead north and east.",
@@ -2650,8 +3322,8 @@ local rooms = {
   },
 }
 
-local current = "hall"
-local inventory = {}
+local current = "hall"      -- the room the player is in
+local inventory = {}        -- item name -> true
 
 local function describe()
   local room = rooms[current]
@@ -2665,17 +3337,152 @@ describe()
 while true do
   io.write("> ")
   local line = io.read()
-  if not line then break end
+  if not line then break end                     -- out of input
   print(line)
   local verb, noun = line:lower():match("^(%a+)%s*(%a*)$")
-  -- TODO: handle look, go, take, inventory, quit
-  -- TODO: block locked exits unless the player has the item
-  -- TODO: print a victory message on entering a room with win = true
+  local room = rooms[current]
+
+  if verb == "look" then
+    __________
+
+  elseif verb == "go" then
+    local target = ________________               -- nil if there's no exit that way
+    local need = room.locked and _________________ -- an item this exit needs, if any
+    if not target then
+      print("You can't go that way.")
+    elseif need and ___________________ then
+      print("It's locked. You need the " .. need .. ".")
+    else
+      current = ______
+      describe()
+      if __________________ then
+        print("*** You win! ***")
+        break
+      end
+    end
+
+  elseif verb == "take" then
+    local found = false
+    for i, item in ipairs(room.items) do
+      if ____________ then
+        ___________________________               -- take it out of the room
+        inventory[item] = ____                    -- and put it in your bag
+        print("Taken: " .. item)
+        found = true
+        break
+      end
+    end
+    if _________ then print("There's no " .. noun .. " here.") end
+
+  elseif verb == "inventory" then
+    local names = {}
+    for item in ________________ do names[#names + 1] = item end
+    print(#names > 0 and "You carry: " .. _________________________ or "You carry nothing.")
+
+  elseif verb == "quit" then
+    _____
+
+  else
+    print("I don't understand that.")
+  end
 end
 `,
     hints: ["To take an item, loop over <code>room.items</code>, find it, and <code>table.remove</code> it into <code>inventory</code>.", "Write a <code>has(item)</code> helper that loops over the inventory."],
     stretch: ["Save and load the game state as a string", "NPCs who talk (a table of dialogue lines)", "Use coroutines for timed events"],
-    solution: null,
+    solution: R`
+-- TEXT ADVENTURE ENGINE
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
+local rooms = {
+  hall = {
+    desc = "You are in a dusty hall. Doors lead north and east.",
+    exits = {north = "library", east = "kitchen"},
+    items = {"lamp"},
+  },
+  library = {
+    desc = "Shelves of ancient books. A door leads south.",
+    exits = {south = "hall"},
+    items = {"key"},
+  },
+  kitchen = {
+    desc = "It smells like old soup. A locked door leads east; the hall is west.",
+    exits = {west = "hall", east = "garden"},
+    locked = {east = "key"},
+    items = {},
+  },
+  garden = {
+    desc = "Moonlight! You escaped.",
+    exits = {},
+    items = {},
+    win = true,
+  },
+}
+
+local current = "hall"      -- the room the player is in
+local inventory = {}        -- item name -> true
+
+local function describe()
+  local room = rooms[current]
+  print(room.desc)
+  if #room.items > 0 then
+    print("You see: " .. table.concat(room.items, ", "))
+  end
+end
+
+describe()
+while true do
+  io.write("> ")
+  local line = io.read()
+  if not line then break end                     -- out of input
+  print(line)
+  local verb, noun = line:lower():match("^(%a+)%s*(%a*)$")
+  local room = rooms[current]
+
+  if verb == "look" then
+    describe()
+
+  elseif verb == "go" then
+    local target = room.exits[noun]               -- nil if there's no exit that way
+    local need = room.locked and room.locked[noun] -- an item this exit needs, if any
+    if not target then
+      print("You can't go that way.")
+    elseif need and not inventory[need] then
+      print("It's locked. You need the " .. need .. ".")
+    else
+      current = target
+      describe()
+      if rooms[current].win then
+        print("*** You win! ***")
+        break
+      end
+    end
+
+  elseif verb == "take" then
+    local found = false
+    for i, item in ipairs(room.items) do
+      if item == noun then
+        table.remove(room.items, i)               -- take it out of the room
+        inventory[item] = true                    -- and put it in your bag
+        print("Taken: " .. item)
+        found = true
+        break
+      end
+    end
+    if not found then print("There's no " .. noun .. " here.") end
+
+  elseif verb == "inventory" then
+    local names = {}
+    for item in pairs(inventory) do names[#names + 1] = item end
+    print(#names > 0 and "You carry: " .. table.concat(names, ", ") or "You carry nothing.")
+
+  elseif verb == "quit" then
+    break
+
+  else
+    print("I don't understand that.")
+  end
+end
+`,
   },
   { id: "cap-life", icon: "🧫", title: "Conway's Game of Life",
     story: "Simulate the famous cellular automaton in the console using 2D tables. Watch a glider fly across the grid.",
@@ -2688,6 +3495,9 @@ end
     ],
     stdin: "",
     starter: R`
+-- CONWAY'S GAME OF LIFE
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
 local ROWS, COLS = 10, 10
 
 local function emptyGrid()
@@ -2705,16 +3515,44 @@ grid[1][2] = true
 grid[2][3] = true
 grid[3][1] = true; grid[3][2] = true; grid[3][3] = true
 
+-- print each row: "#" for a live cell, "." for a dead one
 local function render(g)
-  -- TODO
+  for r = 1, ROWS do
+    local line = {}
+    for c = 1, COLS do line[c] = ______________________ end
+    print(__________________)
+  end
 end
 
+-- how many of the 8 cells around (r, c) are alive? (edges count as dead)
 local function countNeighbors(g, r, c)
-  -- TODO
+  local n = 0
+  for dr = -1, 1 do
+    for dc = -1, 1 do
+      local rr, cc = ______________
+      local inside = rr >= 1 and rr <= ROWS and ______________________
+      if _________________________ and inside and g[rr][cc] then   -- skip the cell itself
+        n = _____
+      end
+    end
+  end
+  return n
 end
 
+-- build the next generation in a NEW grid
 local function step(g)
-  -- TODO: live cells with 2-3 neighbors survive; dead cells with exactly 3 are born
+  local nextG = emptyGrid()
+  for r = 1, ROWS do
+    for c = 1, COLS do
+      local n = _______________________
+      if g[r][c] then
+        nextG[r][c] = ________________      -- survives with 2 or 3 neighbors
+      else
+        nextG[r][c] = ______                -- born with exactly 3
+      end
+    end
+  end
+  return _____
 end
 
 for gen = 1, 8 do
@@ -2725,7 +3563,73 @@ end
 `,
     hints: ["Loop <code>dr</code> and <code>dc</code> from -1 to 1, skipping (0, 0).", "<code>(g[r + dr] or {})[c + dc]</code> safely returns nil off the edge."],
     stretch: ["Wrap around the edges (a torus)", "Load patterns from a string like <code>\".#.\\n..#\\n###\"</code>", "Detect when the grid stops changing"],
-    solution: null,
+    solution: R`
+-- CONWAY'S GAME OF LIFE
+-- Fill in each blank ( ____ ). Each blank is about as long as the code that goes there.
+
+local ROWS, COLS = 10, 10
+
+local function emptyGrid()
+  local g = {}
+  for r = 1, ROWS do
+    g[r] = {}
+    for c = 1, COLS do g[r][c] = false end
+  end
+  return g
+end
+
+local grid = emptyGrid()
+-- a glider
+grid[1][2] = true
+grid[2][3] = true
+grid[3][1] = true; grid[3][2] = true; grid[3][3] = true
+
+-- print each row: "#" for a live cell, "." for a dead one
+local function render(g)
+  for r = 1, ROWS do
+    local line = {}
+    for c = 1, COLS do line[c] = g[r][c] and "#" or "." end
+    print(table.concat(line))
+  end
+end
+
+-- how many of the 8 cells around (r, c) are alive? (edges count as dead)
+local function countNeighbors(g, r, c)
+  local n = 0
+  for dr = -1, 1 do
+    for dc = -1, 1 do
+      local rr, cc = r + dr, c + dc
+      local inside = rr >= 1 and rr <= ROWS and cc >= 1 and cc <= COLS
+      if not (dr == 0 and dc == 0) and inside and g[rr][cc] then   -- skip the cell itself
+        n = n + 1
+      end
+    end
+  end
+  return n
+end
+
+-- build the next generation in a NEW grid
+local function step(g)
+  local nextG = emptyGrid()
+  for r = 1, ROWS do
+    for c = 1, COLS do
+      local n = countNeighbors(g, r, c)
+      if g[r][c] then
+        nextG[r][c] = n == 2 or n == 3      -- survives with 2 or 3 neighbors
+      else
+        nextG[r][c] = n == 3                -- born with exactly 3
+      end
+    end
+  end
+  return nextG
+end
+
+for gen = 1, 8 do
+  print("Generation " .. gen)
+  render(grid)
+  grid = step(grid)
+end
+`,
   },
 ];
 
@@ -2775,6 +3679,10 @@ const CHEAT = [
   ["Comment", "# note", "// note", "-- note"],
   ["Block comment", "\"\"\" ... \"\"\"", "/* ... */", "--[[ ... ]]"],
   ["Print", "print(a, b)", "System.out.println(a)", "print(a, b)"],
+  ["Print, no new line", "print(a, end=\"\")", "System.out.print(a)", "io.write(a)"],
+  ["Read a line", "input()", "scanner.nextLine()", "io.read()  (nil when input runs out)"],
+  ["Read a number", "int(input())", "scanner.nextInt()", "io.read(\"n\")"],
+  ["Falsy values", "False None 0 \"\" []", "(if needs a boolean)", "false nil  (only these two!)"],
   ["Variable", "x = 5", "int x = 5;", "local x = 5"],
   ["Null", "None", "null", "nil"],
   ["Not equal", "a != b", "a != b", "a ~= b"],
@@ -2822,13 +3730,34 @@ function print(...)
   __out(table.concat(parts, "\t") .. "\n")
 end
 io.write = function(...)
-  for i = 1, select("#", ...) do __out(tostring((select(i, ...)))) end
+  for i = 1, select("#", ...) do
+    local v = (select(i, ...))
+    local t = type(v)
+    if t ~= "string" and t ~= "number" then
+      error("bad argument #" .. i .. " to 'write' (string expected, got " .. t .. ")", 2)
+    end
+    __out(tostring(v))
+  end
   return io.stdout
 end
 io.read = function(fmt)
+  fmt = type(fmt) == "string" and fmt:gsub("^%*", "") or fmt
+  if fmt == "a" then
+    local all = {}
+    while true do
+      local l = __in()
+      if l == nil then break end
+      all[#all + 1] = l
+    end
+    return table.concat(all, "\n")
+  end
   local line = __in()
   if line == nil then return nil end
-  if fmt == "n" or fmt == "*n" then return tonumber(line) end
+  if fmt == "n" or type(fmt) == "number" then
+    if type(fmt) == "number" then return line:sub(1, fmt) end
+    return tonumber(line)
+  end
+  if fmt == "L" then return line .. "\n" end
   return line
 end
 
@@ -2846,8 +3775,26 @@ local function ser(v, depth)
   for _, k in ipairs(keys) do parts[#parts + 1] = tostring(k) .. " = " .. ser(v[k], depth + 1) end
   return "{" .. table.concat(parts, ", ") .. "}"
 end
+local function norm(s)
+  s = s:gsub("\xE2\x80[\x98\x99]", "'"):gsub("\xE2\x80[\x9C\x9D]", '"')
+  s = s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+  return s
+end
+local function firstDiff(want, got)
+  want, got = norm(want), norm(got)
+  for i = 1, math.max(#want, #got) do
+    local w, g = want:sub(i, i), got:sub(i, i)
+    if w ~= g then
+      if g == "" then return "yours is missing the end, starting at character " .. i .. ': "' .. want:sub(i) .. '"' end
+      if w == "" then return "yours has extra text at the end: \"" .. got:sub(i) .. '"' end
+      return "first difference at character " .. i .. ': expected "' .. w .. '" but found "' .. g .. '"'
+    end
+  end
+  return ""
+end
 local function deq(a, b)
   if a == b then return true end
+  if type(a) == "string" and type(b) == "string" then return norm(a) == norm(b) end
   if type(a) ~= "table" or type(b) ~= "table" then return false end
   for k, v in pairs(a) do if not deq(v, b[k]) then return false end end
   for k in pairs(b) do if a[k] == nil then return false end end
@@ -2860,7 +3807,14 @@ function expect(label, thunk, expected)
   local ok, actual = pcall(thunk)
   if not ok then return __test(false, label, "error: " .. clean(actual)) end
   local pass = deq(actual, expected)
-  __test(pass, label, pass and "" or ("expected " .. ser(expected) .. ", got " .. ser(actual)))
+  local msg = ""
+  if not pass then
+    msg = "expected " .. ser(expected) .. ", got " .. ser(actual)
+    if type(actual) == "string" and type(expected) == "string" then
+      msg = msg .. " (" .. firstDiff(expected, actual) .. ")"
+    end
+  end
+  __test(pass, label, msg)
 end
 function near(label, thunk, expected)
   local ok, actual = pcall(thunk)
@@ -2904,7 +3858,10 @@ function runLua(code, stdin, withTests) {
     return 0;
   });
   reg("__in", (L) => {
-    if (inputs.length === 0) lua.lua_pushnil(L); else lua.lua_pushstring(L, toL(inputs.shift()));
+    if (inputs.length === 0) { lua.lua_pushnil(L); return 1; }
+    const line = inputs.shift();
+    outParts.push(line + "\n");   // echo what was "typed", like a real terminal
+    lua.lua_pushstring(L, toL(line));
     return 1;
   });
   reg("__test", (L) => {
@@ -2948,6 +3905,8 @@ function runLua(code, stdin, withTests) {
 
 // ---------- friendly error hints ----------
 const ERROR_HINTS = [
+  [/'______'|global '_{4,}'|_{4,}/, "There's still a blank (<code>____</code>) in the code. Replace every blank with your own code, then run it again."],
+  [/to 'write' \(string expected/, "<code>io.write</code> only takes strings and numbers. Wrap other values in <code>tostring(...)</code>, or use <code>print</code>."],
   [/ran for more than/, "Check that your loop's condition eventually becomes false, or that a <code>break</code> is reached."],
   [/attempt to call a nil value/, "You called something that doesn't exist. Check the spelling, and make sure a <code>local function</code> is defined <i>above</i> the line that calls it."],
   [/attempt to index a nil value \((local|field|upvalue) 'self'\)/, "<code>self</code> is nil, which usually means you called a method with <code>.</code> instead of <code>:</code>."],
@@ -2985,6 +3944,7 @@ function hl(src) {
     if (m[1]) out += `<span class="tk-c">${esc(t)}</span>`;
     else if (m[2]) out += `<span class="tk-s">${esc(t)}</span>`;
     else if (m[3]) out += `<span class="tk-n">${esc(t)}</span>`;
+    else if (/^_{4,}$/.test(t)) out += `<span class="tk-blank">${t}</span>`;
     else if (KW.has(t)) out += `<span class="tk-k">${t}</span>`;
     else if (BI.has(t)) out += `<span class="tk-b">${t}</span>`;
     else out += esc(t);
@@ -3088,7 +4048,7 @@ function runnableHTML(id, opts) {
   <div class="runnable" data-rid="${id}">
     <div class="editor" data-ed="${id}">
       <pre class="hl" aria-hidden="true"></pre>
-      <textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Lua code editor" rows="${lines}">${esc(code)}</textarea>
+      <textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-gramm="false" aria-label="Lua code editor" rows="${lines}">${esc(code)}</textarea>
     </div>
     ${stdinVal != null ? `<label class="stdin-wrap"><span>Input <small>(one line per <code>io.read()</code>)</small></span><textarea class="stdin" data-stdin="${id}" spellcheck="false" rows="${Math.max(2, Math.min(6, stdinVal.split("\n").length))}">${esc(stdinVal)}</textarea></label>` : ""}
     <div class="toolbar">${btns}</div>
@@ -3121,12 +4081,15 @@ function initEditors(root) {
     const ta = $("textarea", ed), pre = $("pre", ed);
     const id = ed.dataset.ed;
     paintEditor(ed);
+    acAttach(ta);
     ta.addEventListener("input", () => {
+      straighten(ta);
       paintEditor(ed);
       if (REG[id] && REG[id].saved) { S.code[id] = ta.value; save(); }
     });
     ta.addEventListener("scroll", () => { pre.scrollLeft = ta.scrollLeft; pre.scrollTop = ta.scrollTop; });
     ta.addEventListener("keydown", (e) => {
+      if (acKeydown(e, ta)) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
         doRun(id, false);
@@ -3144,8 +4107,15 @@ function initEditors(root) {
     });
   });
   $$("textarea.stdin", root).forEach((t) => {
-    t.addEventListener("input", () => { S.stdin[t.dataset.stdin] = t.value; save(); });
+    t.addEventListener("input", () => { straighten(t); S.stdin[t.dataset.stdin] = t.value; save(); });
   });
+}
+// phone keyboards insert curly "smart" quotes, which break Lua code and exact text checks
+function straighten(ta) {
+  if (!/[\u2018\u2019\u201C\u201D]/.test(ta.value)) return;
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  ta.value = ta.value.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+  ta.selectionStart = a; ta.selectionEnd = b;
 }
 function insertAtCursor(ta, text) {
   const s = ta.selectionStart, e = ta.selectionEnd;
@@ -3167,6 +4137,12 @@ function doRun(id, withTests) {
   const r = REG[id];
   const outEl = $(`.out[data-out="${id}"]`);
   if (!r || !outEl) return;
+  const blanks = blankLines(getCode(id));
+  if (blanks.length) {
+    outEl.innerHTML = `<div class="blank-msg">✏️ <b>Fill in the blanks first.</b> There ${blanks.length === 1 ? "is a blank" : "are blanks"} (<span class="tk-blank">____</span>) on line${blanks.length === 1 ? "" : "s"} ${blanks.join(", ")}. Replace each one with your own code. A blank is about as long as the code that belongs there.</div>`;
+    outEl.hidden = false;
+    return;
+  }
   const res = runLua(getCode(id), getStdin(id), withTests ? r.tests : null);
   if (!S.ran && !res.err) { S.ran = true; addXP(XP.first, "first program"); }
   let html = "";
@@ -3374,7 +4350,7 @@ function lessonHTML(u) {
     const [t, a, c] = b;
     if (t === "h") return `<h3>${a}</h3>`;
     if (t === "p") return `<p>${a}</p>`;
-    if (t === "code") return runnableHTML(`${u.id}-ex${idx}`, { kind: "example", starter: tc(a) });
+    if (t === "code") return runnableHTML(`${u.id}-ex${idx}`, { kind: "example", starter: tc(a), stdin: c != null ? c : null });
     if (t === "static") return `<pre class="static">${hl(tc(a))}</pre>`;
     if (t === "tip") return `<div class="callout tip"><div class="callout-label">💡 ${a}</div>${c}</div>`;
     if (t === "warn") return `<div class="callout warn"><div class="callout-label">⚠️ Watch out</div>${a}</div>`;
@@ -3435,7 +4411,7 @@ function viewUnit(u) {
   </nav>
   <section id="sec-learn" class="lesson">${lessonHTML(u)}</section>
   <section id="sec-quiz"><h2 class="sec-title">❓ Predict the output</h2><p class="muted">10 XP for each question you get right on the first try.</p>${quizHTML(u)}</section>
-  <section id="sec-ch"><h2 class="sec-title">🧩 Challenges</h2><p class="muted">Write the code, then press <b>✓ Check</b> to run the automatic tests. Your code is saved in this browser.</p>${u.challenges.map((c, i) => challengeHTML(c, i + 1)).join("")}</section>
+  <section id="sec-ch"><h2 class="sec-title">🧩 Challenges</h2><p class="muted">Each challenge starts as a template: replace every blank (<span class="tk-blank">____</span>) with code. A blank is about as long as the code that goes there. Then press <b>✓ Check</b> to run the automatic tests. Your code is saved in this browser; <b>↺ Reset</b> brings the template back.</p>${u.challenges.map((c, i) => challengeHTML(c, i + 1)).join("")}</section>
   <section id="sec-proj"><h2 class="sec-title">🛠️ Mini project</h2>${projectHTML(u.project, pid(u), "project")}</section>
   <div class="pager">
     ${prev ? `<a class="btn ghost" href="#unit-${prev.num}">← ${prev.num}. ${prev.title}</a>` : `<a class="btn ghost" href="#home">← Home</a>`}
@@ -3570,6 +4546,437 @@ function viewTeacher() {
   </div>`;
 }
 
+// ============================================================
+//  IDE extras: autocomplete, fill-in blanks, side terminal
+//  (inserted into app.js just before the router by build.py)
+// ============================================================
+
+// ---------- autocomplete data ----------
+const AC_LIBS = {
+  string: [
+    ["format", "string.format(fmt, ...)", "Builds text from a pattern: %d whole number, %.2f decimals, %s text"],
+    ["sub", "string.sub(s, i, j)", "Characters i through j of s (1-indexed, j can be negative)"],
+    ["len", "string.len(s)", "Number of characters (same as #s)"],
+    ["upper", "string.upper(s)", "s in UPPERCASE"],
+    ["lower", "string.lower(s)", "s in lowercase"],
+    ["rep", "string.rep(s, n, sep)", "s repeated n times"],
+    ["reverse", "string.reverse(s)", "s backwards"],
+    ["find", "string.find(s, pattern, init, plain)", "Start and end position of the first match, or nil"],
+    ["match", "string.match(s, pattern)", "The first match (or its captures), or nil"],
+    ["gmatch", "string.gmatch(s, pattern)", "Loop over every match: for w in s:gmatch(\"%a+\") do"],
+    ["gsub", "string.gsub(s, pattern, repl)", "Replace matches; returns the new string and a count"],
+    ["byte", "string.byte(s, i)", "Character code of the i-th character"],
+    ["char", "string.char(...)", "Text from character codes"],
+  ],
+  table: [
+    ["insert", "table.insert(t, [pos,] value)", "Adds value at the end (or at pos)"],
+    ["remove", "table.remove(t, pos)", "Removes and returns the item at pos (default: the last)"],
+    ["concat", "table.concat(t, sep)", "Joins a list of strings/numbers into one string"],
+    ["sort", "table.sort(t, comp)", "Sorts the list in place; comp(a, b) returns true if a goes first"],
+    ["unpack", "table.unpack(t)", "Returns every item of the list as separate values"],
+    ["pack", "table.pack(...)", "Puts the values in a list, with n = how many"],
+  ],
+  math: [
+    ["floor", "math.floor(x)", "Rounds down"], ["ceil", "math.ceil(x)", "Rounds up"],
+    ["max", "math.max(a, b, ...)", "The biggest value"], ["min", "math.min(a, b, ...)", "The smallest value"],
+    ["abs", "math.abs(x)", "Distance from zero"], ["sqrt", "math.sqrt(x)", "Square root"],
+    ["random", "math.random(m, n)", "Random whole number from m to n (no arguments: 0 to 1)"],
+    ["randomseed", "math.randomseed(x)", "Seeds the random generator, usually with os.time()"],
+    ["huge", "math.huge", "Infinity"], ["pi", "math.pi", "3.14159..."],
+    ["type", "math.type(x)", "\"integer\", \"float\", or nil if x isn't a number"],
+    ["tointeger", "math.tointeger(x)", "x as an integer, or nil"], ["fmod", "math.fmod(a, b)", "Remainder of a / b"],
+  ],
+  io: [
+    ["write", "io.write(...)", "Shows strings/numbers with no new line and nothing between them"],
+    ["read", "io.read(fmt)", "Reads input: () or \"l\" a line, \"n\" a number, \"a\" everything"],
+    ["open", "io.open(path, mode)", "Opens a file (not available in this browser page)"],
+    ["lines", "io.lines(path)", "Loops over a file's lines (not available in this browser page)"],
+  ],
+  os: [
+    ["time", "os.time()", "Current time as a number of seconds"], ["clock", "os.clock()", "CPU seconds used so far (good for timing)"],
+    ["date", "os.date(fmt)", "The date/time as text, e.g. os.date(\"%Y-%m-%d\")"],
+  ],
+  coroutine: [
+    ["create", "coroutine.create(fn)", "Makes a paused coroutine from a function"],
+    ["resume", "coroutine.resume(co, ...)", "Runs it until the next yield; returns ok, values"],
+    ["yield", "coroutine.yield(...)", "Pauses and hands values back to resume"],
+    ["status", "coroutine.status(co)", "\"suspended\", \"running\", \"normal\" or \"dead\""],
+    ["wrap", "coroutine.wrap(fn)", "Like create, but returns a function you just call"],
+    ["isyieldable", "coroutine.isyieldable()", "true inside a coroutine"], ["running", "coroutine.running()", "The running coroutine"],
+  ],
+};
+const AC_GLOBALS = [
+  ["print", "print(...)", "Shows values separated by tabs, then a new line"],
+  ["type", "type(v)", "\"nil\", \"number\", \"string\", \"boolean\", \"table\" or \"function\""],
+  ["tostring", "tostring(v)", "v as text"], ["tonumber", "tonumber(s)", "s as a number, or nil if it isn't one"],
+  ["pairs", "pairs(t)", "Loop over every key and value: for k, v in pairs(t) do"],
+  ["ipairs", "ipairs(t)", "Loop over a list in order: for i, v in ipairs(t) do"],
+  ["select", "select(n, ...)", "select(\"#\", ...) counts the extra arguments"],
+  ["error", "error(msg, level)", "Stops with an error (catch it with pcall)"],
+  ["pcall", "pcall(fn, ...)", "Calls fn safely: returns ok, result-or-error"],
+  ["assert", "assert(v, msg)", "Errors with msg if v is false or nil"],
+  ["setmetatable", "setmetatable(t, mt)", "Gives t a metatable (classes, operators)"],
+  ["getmetatable", "getmetatable(t)", "The metatable of t"],
+  ["require", "require(name)", "Loads a module"], ["next", "next(t)", "next(t) == nil means the table is empty"],
+  ["rawget", "rawget(t, k)", "Reads t[k] without metatables"], ["rawset", "rawset(t, k, v)", "Writes t[k] without metatables"],
+  ...Object.keys(AC_LIBS).map((k) => [k, k, `The ${k} library (type ${k}. to see what's inside)`]),
+];
+// snippets: | = cursor, «x» = selected placeholder
+const AC_SNIPS = [
+  ["if", "if … then … end", "if «condition» then\n  |\nend"],
+  ["ifelse", "if … else … end", "if «condition» then\n  |\nelse\n  \nend"],
+  ["for", "for i = 1, n do … end", "for i = 1, «10» do\n  |\nend"],
+  ["fori", "for i, v in ipairs(t) …", "for i, v in ipairs(«list») do\n  |\nend"],
+  ["forp", "for k, v in pairs(t) …", "for k, v in pairs(«tbl») do\n  |\nend"],
+  ["while", "while … do … end", "while «condition» do\n  |\nend"],
+  ["repeat", "repeat … until …", "repeat\n  |\nuntil «condition»"],
+  ["function", "function name(…) … end", "function «name»()\n  |\nend"],
+  ["lfun", "local function name(…) … end", "local function «name»()\n  |\nend"],
+  ["ask", "io.write + io.read", "io.write(\"«Question»: \")\nlocal answer = io.read()|"],
+];
+const AC_KW = "and break do else elseif end false for function goto if in local nil not or repeat return then true until while".split(" ");
+
+// ---------- autocomplete engine ----------
+const AC = { box: null, ta: null, items: [], sel: 0, start: 0, end: 0 };
+let AC_CW = 0;
+function acCharWidth(ta) {
+  if (AC_CW) return AC_CW;
+  const c = document.createElement("canvas").getContext("2d");
+  const cs = getComputedStyle(ta);
+  c.font = `${cs.fontSize} ${cs.fontFamily}`;
+  AC_CW = c.measureText("MMMMMMMMMM").width / 10 || 8.4;
+  return AC_CW;
+}
+function acLocalNames(code) {
+  const names = new Map();
+  const add = (n, kind) => { if (n && /^[A-Za-z_]\w*$/.test(n) && !AC_KW.includes(n) && !names.has(n) && !/^_{4,}$/.test(n)) names.set(n, kind); };
+  let m;
+  const reF = /function\s+([A-Za-z_][\w]*(?:[.:][A-Za-z_]\w*)?)\s*\(([^)]*)\)/g;
+  while ((m = reF.exec(code))) { const nm = m[1].split(/[.:]/); add(nm[nm.length - 1], "function"); nm.length > 1 && add(nm[0], "table"); m[2].split(",").forEach((p) => add(p.trim().replace("...", ""), "parameter")); }
+  const reL = /local\s+(?!function)([A-Za-z_][\w\s,]*?)(?:=|\n|$)/g;
+  while ((m = reL.exec(code))) m[1].split(",").forEach((p) => add(p.trim(), "local"));
+  const reFor = /for\s+([A-Za-z_][\w\s,]*?)\s+(?:=|in)/g;
+  while ((m = reFor.exec(code))) m[1].split(",").forEach((p) => add(p.trim(), "loop variable"));
+  const reG = /^\s*([A-Za-z_]\w*)\s*=[^=]/gm;
+  while ((m = reG.exec(code))) add(m[1], "variable");
+  return names;
+}
+function acMembers(code, base) {
+  // fields and methods defined in this code: Base.x = ..., function Base:x(...), Base.x(...)
+  const out = new Map(); let m;
+  const re = new RegExp(`(?:function\\s+)?\\b${base}\\s*[.:]\\s*([A-Za-z_]\\w*)`, "g");
+  while ((m = re.exec(code))) if (!out.has(m[1])) out.set(m[1], "field");
+  return out;
+}
+function acContext(ta) {
+  const v = ta.value, pos = ta.selectionStart;
+  const lineStart = v.lastIndexOf("\n", pos - 1) + 1;
+  const before = v.slice(lineStart, pos);
+  // skip comments and strings
+  let q = null;
+  for (let i = 0; i < before.length; i++) {
+    const c = before[i];
+    if (q) { if (c === "\\") i++; else if (c === q) q = null; }
+    else if (c === '"' || c === "'") q = c;
+    else if (c === "-" && before[i + 1] === "-") return null;
+  }
+  if (q) return null;
+  let m = before.match(/([A-Za-z_]\w*)\s*([.:])([A-Za-z_]\w*)?$/);
+  if (m) return { base: m[1], sep: m[2], word: m[3] || "", start: pos - (m[3] || "").length, lineStart, pos };
+  m = before.match(/([A-Za-z_]\w*)$/);
+  if (m && !/[.:]$/.test(before.slice(0, -m[1].length))) return { base: null, word: m[1], start: pos - m[1].length, lineStart, pos };
+  return null;
+}
+function acCandidates(ctx, code) {
+  const items = [];
+  const w = ctx.word.toLowerCase();
+  const push = (label, detail, doc, insert, kind) => items.push({ label, detail, doc, insert: insert != null ? insert : label, kind });
+  if (ctx.base) {
+    const lib = AC_LIBS[ctx.base];
+    if (lib && ctx.sep === ".") lib.forEach(([n, sig, doc]) => push(n, sig, doc, null, "lib"));
+    else {
+      if (ctx.sep === ":") AC_LIBS.string.forEach(([n, sig, doc]) => push(n, sig.replace(/^string\.(\w+)\(s,?\s*/, "s:$1("), doc + " (string method)", null, "method"));
+      acMembers(code, ctx.base).forEach((k, n) => { if (!items.some((i) => i.label === n)) push(n, `${ctx.base}${ctx.sep}${n}`, "Defined in your code", null, "field"); });
+    }
+  } else {
+    AC_SNIPS.forEach(([n, d, body]) => push(n, d, "Snippet: inserts the whole block", body, "snip"));
+    AC_KW.forEach((k) => push(k, "keyword", "", null, "kw"));
+    AC_GLOBALS.forEach(([n, sig, doc]) => push(n, sig, doc, null, AC_LIBS[n] ? "lib" : "fn"));
+    acLocalNames(code).forEach((kind, n) => { if (!items.some((i) => i.label === n)) push(n, kind, "From your code", null, "var"); });
+  }
+  const score = (it) => { const l = it.label.toLowerCase(); if (l === w && it.kind !== "snip") return -1; if (l.startsWith(w)) return 0 + (it.kind === "var" ? 0 : it.kind === "snip" ? 0.5 : 0.3); if (w.length > 1 && l.includes(w)) return 2; return 99; };
+  return items.map((it) => [score(it), it]).filter(([s]) => s < 99 && s >= 0).sort((a, b) => a[0] - b[0] || a[1].label.length - b[1].label.length).map(([, it]) => it).slice(0, 8);
+}
+function acClose() { if (AC.box) AC.box.hidden = true; AC.ta = null; AC.items = []; }
+const AC_ICON = { kw: "⌘", fn: "ƒ", lib: "▣", method: "◆", field: "◇", var: "x", snip: "⧉" };
+function acRender() {
+  if (!AC.box) {
+    AC.box = document.createElement("div");
+    AC.box.className = "ac-box";
+    AC.box.setAttribute("role", "listbox");
+    AC.box.addEventListener("mousedown", (e) => { e.preventDefault(); const r = e.target.closest(".ac-item"); if (r) { AC.sel = +r.dataset.i; acAccept(); } });
+    document.body.appendChild(AC.box);
+  }
+  const it = AC.items[AC.sel];
+  AC.box.innerHTML = AC.items.map((x, i) => `<div class="ac-item${i === AC.sel ? " on" : ""}" data-i="${i}" role="option"><span class="ac-ic ac-${x.kind}">${AC_ICON[x.kind] || "·"}</span><span class="ac-l">${esc(x.label)}</span><span class="ac-d">${esc(x.detail)}</span></div>`).join("") +
+    (it && it.doc ? `<div class="ac-doc">${esc(it.doc)}</div>` : "") + `<div class="ac-keys">↑↓ choose · Tab/Enter insert · Esc close</div>`;
+  AC.box.hidden = false;
+  // position under the caret
+  const ta = AC.ta, cs = getComputedStyle(ta), rect = ta.getBoundingClientRect();
+  const LH = parseFloat(cs.lineHeight) || 21, padT = parseFloat(cs.paddingTop) || 0, padL = parseFloat(cs.paddingLeft) || 0;
+  const v = ta.value, pos = AC.start;
+  const line = v.slice(0, pos).split("\n").length - 1, col = pos - (v.lastIndexOf("\n", pos - 1) + 1);
+  let x = rect.left + padL + col * acCharWidth(ta) - ta.scrollLeft;
+  let y = rect.top + padT + (line + 1) * LH - ta.scrollTop + 2;
+  const bw = Math.min(380, window.innerWidth - 16);
+  AC.box.style.width = bw + "px";
+  x = Math.max(8, Math.min(x, window.innerWidth - bw - 8));
+  const bh = AC.box.offsetHeight;
+  if (y + bh > window.innerHeight - 8) y = Math.max(8, y - LH - bh - 4);
+  AC.box.style.left = x + "px"; AC.box.style.top = y + "px";
+}
+function acUpdate(ta, force) {
+  const ctx = acContext(ta);
+  if (!ctx || (!force && !ctx.base && ctx.word.length < 1)) return acClose();
+  const items = acCandidates(ctx, ta.value);
+  if (!items.length) return acClose();
+  AC.ta = ta; AC.items = items; AC.sel = 0; AC.start = ctx.start; AC.end = ctx.pos;
+  acRender();
+}
+function acAccept() {
+  const ta = AC.ta, it = AC.items[AC.sel];
+  if (!ta || !it) return acClose();
+  const v = ta.value, end = ta.selectionStart;
+  const lineStart = v.lastIndexOf("\n", AC.start - 1) + 1;
+  const indent = (v.slice(lineStart).match(/^[ \t]*/) || [""])[0];
+  let text = it.insert, selA = -1, selB = -1;
+  if (it.kind === "snip") text = text.replace(/\n/g, "\n" + indent);
+  const mSel = text.indexOf("«");
+  if (mSel >= 0) { const e2 = text.indexOf("»"); selA = mSel; selB = e2 - 1; text = text.replace("«", "").replace("»", ""); }
+  let cur = text.indexOf("|");
+  if (cur >= 0) { text = text.replace("|", ""); if (selA >= 0 && cur > selA) cur -= 0; }
+  ta.value = v.slice(0, AC.start) + text + v.slice(end);
+  if (selA >= 0) { ta.selectionStart = AC.start + selA; ta.selectionEnd = AC.start + selB; }
+  else { const c = cur >= 0 ? cur : text.length; ta.selectionStart = ta.selectionEnd = AC.start + c; }
+  acClose();
+  ta.dispatchEvent(new Event("input"));
+  ta.focus();
+}
+// returns true if the key was used by the popup
+function acKeydown(e, ta) {
+  if ((e.ctrlKey || e.metaKey) && (e.key === " " || e.code === "Space")) { e.preventDefault(); acUpdate(ta, true); return true; }
+  if (!AC.ta || AC.ta !== ta || AC.box.hidden) return false;
+  if (e.key === "ArrowDown") { AC.sel = (AC.sel + 1) % AC.items.length; acRender(); e.preventDefault(); return true; }
+  if (e.key === "ArrowUp") { AC.sel = (AC.sel - 1 + AC.items.length) % AC.items.length; acRender(); e.preventDefault(); return true; }
+  if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey)) { e.preventDefault(); acAccept(); return true; }
+  if (e.key === "Escape") { acClose(); e.preventDefault(); return true; }
+  return false;
+}
+function acAttach(ta) {
+  if (ta.dataset.ac) return; ta.dataset.ac = "1";
+  ta.addEventListener("input", (e) => {
+    if (e.isTrusted === false && !e.inputType) { return; }
+    const ch = ta.value[ta.selectionStart - 1];
+    if (ch && /[\w.:]/.test(ch)) acUpdate(ta); else acClose();
+  });
+  ta.addEventListener("blur", () => setTimeout(() => { if (AC.ta === ta) acClose(); }, 120));
+  ta.addEventListener("click", () => { if (AC.ta === ta) acClose(); });
+}
+window.addEventListener("scroll", () => { if (AC.ta) acClose(); }, { passive: true });
+window.addEventListener("resize", () => { AC_CW = 0; if (AC.ta) acClose(); });
+
+// ---------- fill-in blanks ----------
+function blankLines(code) {
+  const lines = [];
+  code.split("\n").forEach((l, i) => {
+    const noComment = l.replace(/--.*$/, "");
+    if (/_{4,}/.test(noComment)) lines.push(i + 1);
+  });
+  return lines;
+}
+
+// ---------- side terminal ----------
+const REPL = { L: null, buf: [], hist: [], hi: 0, pending: "", start: 0 };
+const REPL_INIT = R`
+function __repr(v, depth, seen)
+  depth = depth or 0
+  local t = type(v)
+  if t == "string" then return string.format("%q", v) end
+  if t ~= "table" then return tostring(v) end
+  seen = seen or {}
+  if seen[v] or depth > 2 then return tostring(v) end
+  seen[v] = true
+  local parts, n = {}, #v
+  for i = 1, n do parts[#parts + 1] = __repr(v[i], depth + 1, seen) end
+  local keys = {}
+  for k in pairs(v) do if not (math.type(k) == "integer" and k >= 1 and k <= n) then keys[#keys + 1] = k end end
+  table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+  for _, k in ipairs(keys) do
+    local ks = (type(k) == "string" and k:match("^[%a_][%w_]*$")) and k or "[" .. __repr(k, depth + 1, seen) .. "]"
+    parts[#parts + 1] = ks .. " = " .. __repr(v[k], depth + 1, seen)
+  end
+  if #parts > 12 then parts = {table.unpack(parts, 1, 12)}; parts[13] = "..." end
+  return "{" .. table.concat(parts, ", ") .. "}"
+end
+`;
+function replState() {
+  if (REPL.L) return REPL.L;
+  if (!luaAvailable()) return null;
+  const F = window.fengari, lua = F.lua, lauxlib = F.lauxlib, lualib = F.lualib, toL = F.to_luastring;
+  const L = lauxlib.luaL_newstate();
+  lualib.luaL_openlibs(L);
+  const reg = (name, fn) => { lua.lua_pushcfunction(L, fn); lua.lua_setglobal(L, toL(name)); };
+  reg("__out", (L) => { REPL.buf.push(lua.lua_tojsstring(L, 1) || ""); return 0; });
+  reg("__in", (L) => { lua.lua_pushnil(L); return 1; });
+  reg("__test", () => 0);
+  const MASK = (lua.LUA_MASKCOUNT !== undefined) ? lua.LUA_MASKCOUNT : 8;
+  lua.lua_sethook(L, (L) => { if (Date.now() - REPL.start > 4000) { lua.lua_pushstring(L, toL("Stopped: ran for more than 4 seconds. Is there an infinite loop?")); lua.lua_error(L); } }, MASK, 10000);
+  for (const [src, name] of [[PRELUDE, "prelude"], [REPL_INIT, "repl"]]) {
+    const b = toL(src);
+    if (lauxlib.luaL_loadbuffer(L, b, b.length, toL("=" + name)) !== lua.LUA_OK || lua.lua_pcall(L, 0, 0, 0) !== lua.LUA_OK) { lua.lua_settop(L, 0); }
+  }
+  REPL.L = L;
+  return L;
+}
+function replEval(src) {
+  const L = replState();
+  if (!L) return { err: "The Lua interpreter didn't load (it needs internet access to cdn.jsdelivr.net)." };
+  const F = window.fengari, lua = F.lua, lauxlib = F.lauxlib, toL = F.to_luastring;
+  REPL.buf = []; REPL.start = Date.now();
+  lua.lua_settop(L, 0);
+  let b = toL("return " + src);
+  let st = lauxlib.luaL_loadbuffer(L, b, b.length, toL("=stdin"));
+  let isExpr = st === lua.LUA_OK;
+  if (!isExpr) {
+    lua.lua_settop(L, 0);
+    b = toL(src);
+    st = lauxlib.luaL_loadbuffer(L, b, b.length, toL("=stdin"));
+    if (st !== lua.LUA_OK) {
+      const msg = lua.lua_tojsstring(L, -1) || "syntax error";
+      lua.lua_settop(L, 0);
+      if (/near <eof>$/.test(msg)) return { incomplete: true };
+      return { out: REPL.buf.join(""), err: msg };
+    }
+  }
+  st = lua.lua_pcall(L, 0, lua.LUA_MULTRET, 0);
+  if (st !== lua.LUA_OK) { const msg = lua.lua_tojsstring(L, -1) || "(error)"; lua.lua_settop(L, 0); return { out: REPL.buf.join(""), err: msg }; }
+  const n = lua.lua_gettop(L), vals = [];
+  for (let i = 1; i <= n; i++) {
+    lua.lua_getglobal(L, toL("__repr"));
+    lua.lua_pushvalue(L, i);
+    if (lua.lua_pcall(L, 1, 1, 0) === lua.LUA_OK) vals.push(lua.lua_tojsstring(L, -1)); else vals.push("?");
+    lua.lua_pop(L, 1);
+  }
+  lua.lua_settop(L, 0);
+  return { out: REPL.buf.join(""), vals: isExpr ? vals : [] };
+}
+function replLog(html, cls) {
+  const log = $("#rp-log");
+  const d = document.createElement("div");
+  d.className = "rp-line " + (cls || "");
+  d.innerHTML = html;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+function replRun() {
+  const inp = $("#rp-in");
+  const line = inp.value;
+  if (!line.trim() && !REPL.pending) return;
+  replLog(`<span class="rp-prompt">${REPL.pending ? "&gt;&gt;" : "&gt;"}</span> ${hl(line)}`, "rp-cmd");
+  if (line.trim()) { REPL.hist.push(line); REPL.hi = REPL.hist.length; }
+  inp.value = ""; paintRepl();
+  const t = line.trim();
+  if (!REPL.pending && (t === "clear" || t === "cls")) { $("#rp-log").innerHTML = ""; return; }
+  if (!REPL.pending && t === "reset") { REPL.L = null; $("#rp-log").innerHTML = ""; replLog("Fresh Lua session. Every variable was cleared.", "rp-info"); return; }
+  if (!REPL.pending && t === "help") { replHelp(); return; }
+  const src = REPL.pending ? REPL.pending + "\n" + line : line;
+  const r = replEval(src);
+  if (r.incomplete) { REPL.pending = src; $("#rp-ps").textContent = ">>"; return; }
+  REPL.pending = ""; $("#rp-ps").textContent = ">";
+  if (r.out) replLog(esc(r.out.replace(/\n$/, "")), "rp-out");
+  if (r.vals && r.vals.length) replLog(esc(r.vals.join("\t")), "rp-val");
+  if (r.err) { const h = errorHint(r.err); replLog(esc(r.err.replace(/^stdin:\d+: /, "")) + (h ? `<div class="err-hint">💡 ${h}</div>` : ""), "rp-err"); }
+}
+function replHelp() {
+  replLog(`Type Lua and press <kbd>Enter</kbd>. Expressions show their value (try <code>2 ^ 10</code> or <code>("moon"):upper()</code>).
+Variables stay around between lines, so build things step by step. Unfinished blocks (like an <code>if</code> without <code>end</code>) continue on the next line with <code>&gt;&gt;</code>.
+Commands: <code>clear</code> empties the screen · <code>reset</code> forgets every variable · <kbd>↑</kbd>/<kbd>↓</kbd> history · <kbd>Ctrl</kbd>+<kbd>Space</kbd> suggestions.`, "rp-info");
+}
+function paintRepl() {
+  const ta = $("#rp-in"), pre = $("#rp-hl");
+  if (!ta) return;
+  pre.innerHTML = hl(ta.value + (ta.value.endsWith("\n") ? " " : "")) || " ";
+  ta.style.height = "auto"; ta.style.height = Math.max(34, ta.scrollHeight) + "px"; pre.style.height = ta.style.height;
+}
+function sideHTML() {
+  return `<aside id="side" aria-label="Terminal" hidden>
+    <div class="side-head">
+      <div class="side-tabs" role="tablist">
+        <button class="side-tab on" data-side-tab="term" role="tab">⌨️ Terminal</button>
+        <button class="side-tab" data-side-tab="scratch" role="tab">📝 Scratch file</button>
+      </div>
+      <button class="side-x" data-side="close" aria-label="Close terminal">✕</button>
+    </div>
+    <div class="side-pane" data-pane="term">
+      <div id="rp-log" class="rp-log"></div>
+      <div class="rp-input"><span id="rp-ps" class="rp-prompt">&gt;</span>
+        <div class="editor rp-ed"><pre class="hl" id="rp-hl" aria-hidden="true"></pre><textarea id="rp-in" rows="1" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-gramm="false" aria-label="Lua terminal input" placeholder="type Lua here, then Enter"></textarea></div>
+      </div>
+      <div class="rp-bar"><button class="btn sm" data-side="clear">Clear</button><button class="btn sm" data-side="reset">Reset variables</button><button class="btn sm ghost" data-side="help">Help</button></div>
+    </div>
+    <div class="side-pane" data-pane="scratch" hidden>
+      <p class="muted side-note">An empty file of your own. It's saved in this browser and stays the same on every page.</p>
+      <div id="side-scratch"></div>
+    </div>
+  </aside>
+  <button id="side-fab" class="side-fab" data-side="toggle" aria-label="Open terminal" title="Terminal (Ctrl + \`)">⌨️ <span>Terminal</span></button>`;
+}
+function sideOpen(open) {
+  const side = $("#side");
+  const want = open == null ? side.hidden : open;
+  side.hidden = !want;
+  document.body.classList.toggle("side-on", want);
+  $("#side-fab").classList.toggle("on", want);
+  try { localStorage.setItem("luaquest.side", want ? "1" : "0"); } catch (e) {}
+  if (want) { replState(); setTimeout(() => { const p = $('.side-pane[data-pane="term"]'); if (!p.hidden) $("#rp-in").focus({ preventScroll: true }); }, 30); }
+}
+function ideInit() {
+  document.body.insertAdjacentHTML("beforeend", sideHTML());
+  $("#side-scratch").innerHTML = runnableHTML("scratch", { kind: "playground", starter: "", stdin: "", saved: true });
+  initEditors($("#side-scratch"));
+  const inp = $("#rp-in");
+  acAttach(inp);
+  inp.addEventListener("input", () => { straighten(inp); paintRepl(); });
+  inp.addEventListener("keydown", (e) => {
+    if (acKeydown(e, inp)) return;
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); replRun(); }
+    else if (e.key === "ArrowUp" && !inp.value.includes("\n")) { if (REPL.hi > 0) { REPL.hi--; inp.value = REPL.hist[REPL.hi]; paintRepl(); } e.preventDefault(); }
+    else if (e.key === "ArrowDown" && !inp.value.includes("\n")) { if (REPL.hi < REPL.hist.length) { REPL.hi++; inp.value = REPL.hist[REPL.hi] || ""; paintRepl(); } e.preventDefault(); }
+    else if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); insertAtCursor(inp, "  "); }
+  });
+  paintRepl();
+  replLog(`🌙 Lua terminal (Lua 5.3). Type <code>help</code> for tips.`, "rp-info");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-side],[data-side-tab]");
+    if (!b) return;
+    if (b.dataset.sideTab) {
+      $$(".side-tab").forEach((t) => t.classList.toggle("on", t === b));
+      $$(".side-pane").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.sideTab));
+      if (b.dataset.sideTab === "term") $("#rp-in").focus();
+      return;
+    }
+    const a = b.dataset.side;
+    if (a === "toggle") sideOpen();
+    else if (a === "close") sideOpen(false);
+    else if (a === "clear") $("#rp-log").innerHTML = "";
+    else if (a === "reset") { REPL.L = null; REPL.pending = ""; $("#rp-ps").textContent = ">"; $("#rp-log").innerHTML = ""; replLog("Fresh Lua session. Every variable was cleared.", "rp-info"); }
+    else if (a === "help") replHelp();
+  });
+  document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "`") { e.preventDefault(); sideOpen(); } });
+  let was = "0"; try { was = localStorage.getItem("luaquest.side") || "0"; } catch (e) {}
+  if (was === "1" && window.innerWidth >= 1100) sideOpen(true);
+}
+
 // ---------- router ----------
 function route() {
   const h = (location.hash || "#home").slice(1);
@@ -3601,6 +5008,7 @@ window.addEventListener("hashchange", route);
 
 renderHeader();
 renderNav();
+ideInit();
 route();
 checkBadges();
 
