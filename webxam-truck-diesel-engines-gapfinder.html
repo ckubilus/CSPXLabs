@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebXam Truck Diesel Engines Gap Finder (177007)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+.legal { max-width: 1180px; margin: 0 auto; padding: 14px 18px 28px; font-size: 11.5px; line-height: 1.5; color: #6b7280; text-align: center; border-top: 1px solid rgba(127,127,127,.25); }
+.legal:empty { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">WebXam <span>Truck Diesel Engines</span> Gap Finder</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<footer class="legal"></footer>
+<div id="toast"></div>
+<script>
+// generated by translib/gen.py — WebXam 177007 Truck Diesel Engines
+const MASCOT_HERO = `<svg viewBox="0 0 300 300" class="lobster bison" aria-hidden="true"><g stroke="#14161a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="150" cy="286" rx="100" ry="10" fill="#000" opacity=".35" stroke="none"/>
+<path d="M40 292 Q30 190 90 150 L210 150 Q270 190 260 292 Z" fill="#4a2f1d"/>
+<path d="M60 170 Q90 120 150 116 Q210 120 240 170 Q220 150 150 146 Q80 150 60 170 Z" fill="#6b4428"/>
+<g class="arm arm-l"><path d="M100 98 Q64 96 54 70 Q50 56 60 50 Q64 72 84 80 Q98 84 108 82 Z" fill="#e9e2cf"/></g>
+<g class="arm arm-r"><path d="M200 98 Q236 96 246 70 Q250 56 240 50 Q236 72 216 80 Q202 84 192 82 Z" fill="#e9e2cf"/></g>
+<path d="M150 58 Q206 58 214 104 Q220 148 204 186 Q186 222 150 226 Q114 222 96 186 Q80 148 86 104 Q94 58 150 58 Z" fill="#5a3a24"/>
+<path d="M96 70 Q120 44 150 46 Q180 44 204 70 Q196 90 150 92 Q104 90 96 70 Z" fill="#3a2414"/>
+<path d="M106 92 Q118 82 132 90 M168 90 Q182 82 194 92" fill="none" stroke="#2a190d" stroke-width="3"/>
+<path d="M110 116 L138 126 M190 116 L162 126" stroke-width="6"/>
+<path d="M114 128 Q125 120 136 128 Q125 136 114 128 Z M186 128 Q175 120 164 128 Q175 136 186 128 Z" fill="#d9821f"/>
+<circle cx="125" cy="128" r="2.8" fill="#000" stroke="none"/><circle cx="175" cy="128" r="2.8" fill="#000" stroke="none"/>
+<path d="M122 170 Q150 160 178 170 Q182 206 150 214 Q118 206 122 170 Z" fill="#3a2414"/>
+<ellipse cx="138" cy="184" rx="5" ry="7" fill="#120a05" stroke="none"/><ellipse cx="162" cy="184" rx="5" ry="7" fill="#120a05" stroke="none"/>
+<path d="M126 220 Q150 250 174 220 Q168 262 150 268 Q132 262 126 220 Z" fill="#3a2414"/>
+<path d="M136 200 Q150 206 164 200" fill="none" stroke-width="2.5"/></g></svg>`;
+const MASCOT_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#14161a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect class="lg1" x="44" y="60" width="12" height="28" rx="4" fill="#3a2414"/><rect class="lg2" x="96" y="60" width="12" height="28" rx="4" fill="#3a2414"/>
+<path d="M22 54 Q22 38 46 34 L96 34 Q120 34 122 52 Q120 68 100 68 L44 68 Q22 68 22 54 Z" fill="#4a2f1d"/>
+<path d="M70 34 Q86 6 112 14 Q126 22 124 40 Q110 30 92 34 Z" fill="#6b4428"/>
+<path d="M112 26 Q120 18 136 22 Q152 30 150 48 Q144 60 130 60 Q114 58 110 40 Z" fill="#3a2414"/>
+<g class="claw"><path d="M124 22 Q118 8 108 10 Q114 16 116 24 Z" fill="#e9e2cf"/></g>
+<path d="M136 56 Q144 70 132 74 Q128 66 130 58 Z" fill="#3a2414"/>
+<path d="M14 50 Q8 54 12 62" fill="none" stroke-width="3"/>
+<path d="M130 36 l7 2" stroke-width="2.5"/><circle cx="134" cy="39" r="1.7" fill="#d9821f" stroke="#000" stroke-width=".8"/></g></svg>`;
+const CFG = {
+  key: "wxtd", code: "TD1", file: "webxam-truck-diesel-engines-gapfinder.html",
+  domWord: "Strand", objWord: "outcome", objWordCap: "Outcome",
+  domLabel: (d) => `Strand ${d.n}`, domTag: (d) => d.tag,
+  examLine: "The WebXam Truck Diesel Engines test (ODE subject code 177007) gives each student 40 multiple-choice questions drawn from an item bank written to 18 outcomes. The percentages come from the public WebXam test blueprint, which shows how much of the item bank each outcome covers. The heaviest outcomes here are Fuel, Air Induction and Exhaust System (19.2%), Lubrication and Cooling Systems (14.1%), Computerized Engine Controls (12.1%), Ignition System (12.1%).",
+  allGreen: `<p>Every outcome is green. Take a full practice set, then ask your teacher about scheduling the real WebXam.</p>`,
+  hero: MASCOT_HERO,
+  pet: { svg: MASCOT_PET, noun: "bull bison", emoji: "🦬", he: "he", He: "He", him: "him",
+    hint: "That bull bison in the corner is yours. Every outcome you turn green makes him bigger and meaner.",
+    stages: [[1, "Unstoppable"], [0.8, "Herd Bull"], [0.55, "Stampede"], [0.35, "Bruiser"], [0.15, "Young Bull"], [0.0001, "Calf"], [0, "Resting"]] },
+  winAll: ["TRUCK DIESEL ENGINES: ALL GREEN", "Every outcome on the 177007 blueprint is known. You're ready for the WebXam."],
+  winDom: (d) => [`STRAND ${d.n} CONQUERED`, `${d.name} is all green.`],
+  winObj: "OUTCOME MASTERED",
+  css: `#pet .claw { transform-origin: 116px 24px; }
+.bison .arm-l { transform-origin: 104px 92px; } .bison .arm-r { transform-origin: 196px 92px; }
+.qtext pre.code, .lesson pre.code, pre.code { background: #11161d; color: #e6edf3; padding: 10px 12px; border-radius: 8px; font: 13px/1.45 Consolas, "Courier New", monospace; overflow-x: auto; white-space: pre; text-align: left; margin: 8px 0; }
+.cele-lob:has(.bison) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }`,
+  teacherIntro: "Find exactly which Truck Diesel Engines outcomes each student is missing before the WebXam (ODE 177007), then let them close the gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of the 18 blueprint outcomes (36 total), one strand at a time. "I don't know" keeps students from guessing past gaps.</li>
+      <li><b>Map:</b> each outcome becomes <b>Gap</b>, <b>Shaky</b> or <b>Knows it</b>, and the study path starts with the strands that carry the most weight on the blueprint.</li>
+      <li><b>Lessons:</b> the big idea, details, flip cards, traps, sorting games and a mastery check for each outcome.</li>
+      <li><b>The bull bison:</b> grows as tiles turn green.</li></ol>
+    <h3>About the WebXam</h3><p>WebXam end-of-course tests are 40 questions drawn from a larger item bank. Outcome weights come from the public blueprint at webxam.org; they describe the item bank, so a given test form can lean a little differently.</p>
+    <h3>The other transportation guide</h3><p>The Ground Transportation Maintenance (177000) and Truck Diesel Engines (177007) guides share the same outcome lessons, so shared outcomes like safety, general maintenance and cooling systems are taught the same way in both.</p>
+    <h3>Accuracy notes</h3><ul><li>All questions are original practice questions written to the outcome names, not WebXam items.</li><li>Codes are a light check-sum, not real security.</li></ul>`,
+};
+
+// ============================================================
+//  OHIO TRANSPORTATION WEBXAM — original practice bank, Strands 1 and 2
+//  q(outcome, question, [correct, ...], why). First two per outcome = check-up.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "t" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+
+// 1.1 Employability Skills
+q("1.1", "A new tech realizes they forgot to tighten a drain plug on a car that just left. What should they do first?",
+  ["Tell the lead or service writer right away", "Wait and see if the customer calls back", "Fix the paperwork so it shows the plug was checked", "Ask another tech not to mention it"],
+  "Owning a mistake immediately protects the customer and the shop. Hiding it can lead to engine damage and lost trust.");
+q("1.1", "Which certification is the best-known credential for automotive and truck technicians?",
+  ["ASE", "OSHA 30", "CompTIA A+", "CDL Class A"],
+  "ASE (National Institute for Automotive Service Excellence) certifies technicians in areas like brakes, engines and electrical.");
+q("1.1", "Why do many repair shops check an applicant's driving record?",
+  ["Techs often road-test customer vehicles", "It shows how fast the applicant works", "Insurance rules forbid hiring anyone under 21", "It replaces the need for a background check"],
+  "Road tests are part of diagnosis and quality checks, and the shop's insurance covers whoever drives.");
+q("1.1", "A flat-rate technician is paid based on:",
+  ["The labor guide time for each job", "The hours they spend in the building", "A percentage of parts sold", "A fixed weekly salary"],
+  "Flat rate pays the guide time for a job, so efficient, accurate work earns more.");
+q("1.1", "Which résumé line best shows results to a shop owner?",
+  ["Completed about 40 oil services per week with no comebacks", "Responsible for doing oil changes, tire rotations and other shop duties", "Hard worker who likes cars a lot", "Was in auto class for two years"],
+  "Specific, measurable results tell an employer what you can actually do.");
+q("1.1", "What's the best habit for a technician who wants to keep up as vehicles change every year?",
+  ["Keep training and recertifying", "Rely on what worked on older models", "Only work on one brand forever", "Wait for the shop to require it"],
+  "New systems (electronics, emissions, EVs) appear constantly; lifelong learning keeps a tech employable.");
+
+// 1.2 Leadership and Communications
+q("1.2", "What are the three Cs written on a repair order?",
+  ["Concern, cause, correction", "Cost, condition, completion", "Customer, car, charge", "Check, clean, close"],
+  "Concern is the complaint, cause is what was found, correction is the repair done.");
+q("1.2", "A customer says, \"It squeals when I stop.\" Where does this go on the repair order?",
+  ["Concern, in the customer's words", "Cause, once the tech has verified what's wrong", "Correction, once it's fixed", "Nowhere until a code is found"],
+  "The concern records the customer's complaint as they describe it.");
+q("1.2", "How should a tech explain worn brake pads to a customer?",
+  ["The pads that squeeze the brake rotor are almost worn out", "Your friction material is below minimum spec on the front axle", "The calipers need new consumables per spec", "It's a 4.2 on the brake job chart"],
+  "Plain language helps the customer understand and trust the recommendation.");
+q("1.2", "Which note helps the next tech the most?",
+  ["Found loose ground at left headlamp; cleaned and retightened; lights verified", "Fixed it", "Lights OK now", "Customer was wrong, nothing found"],
+  "Clear cause and correction notes create a useful vehicle history.");
+q("1.2", "Who usually talks with the customer and writes up the repair order?",
+  ["The service writer (advisor)", "The parts counter clerk who orders the parts", "The lot porter", "The shop's accountant"],
+  "Service writers handle customer communication and create the RO; techs diagnose and repair.");
+
+// 1.3 Business Ethics and Law
+q("1.3", "During a brake job, a tech notices a leaking water pump. What's the ethical next step?",
+  ["Report it so the customer can approve or decline the repair", "Replace it and add it to the bill, since it obviously needs to be done", "Ignore it since it wasn't on the order", "Tell the customer it's an emergency to make the sale"],
+  "Customers must authorize work beyond the estimate. Honest reporting lets them decide.");
+q("1.3", "What certification does a tech need to service vehicle A/C refrigerant?",
+  ["EPA Section 609", "OSHA 10", "ASE G1", "DOT medical card"],
+  "Federal rules require Section 609 certification to service motor vehicle A/C systems.");
+q("1.3", "How must a shop handle used engine oil?",
+  ["Store it for recycling", "Pour it down a floor drain", "Mix it into the trash dumpster", "Spread it on gravel to control dust"],
+  "Used oil is recycled; dumping it pollutes water and breaks environmental law.");
+q("1.3", "A customer leaves a phone and wallet in the truck. What should the tech do?",
+  ["Leave them alone and secure the vehicle", "Look through them to find the owner's info", "Move them to the shop's break room", "Charge the phone with the shop's cable"],
+  "Respecting customer property and privacy is part of professional ethics.");
+q("1.3", "Which is an example of a conflict of interest?",
+  ["Recommending a part because the tech gets a personal kickback", "Using the brand of parts the customer specifically asked the shop for", "Following the warranty procedure", "Showing the customer the old part"],
+  "Recommendations should be based on the vehicle's needs, not personal gain.");
+
+// 1.4 Knowledge Management and IT
+q("1.4", "How many characters are in a modern vehicle identification number (VIN)?",
+  ["17", "11", "12", "21"],
+  "Since 1981, VINs are 17 characters and encode the manufacturer, model year, engine and more.");
+q("1.4", "Before spending hours diagnosing a common problem, a tech should check for:",
+  ["Technical service bulletins (TSBs)", "The customer's driving history and past tickets", "A newer model of scan tool", "The labor rate at other shops"],
+  "TSBs describe known problems and the manufacturer's fix, saving diagnosis time.");
+q("1.4", "Where should a tech find the correct torque spec for cylinder head bolts?",
+  ["The manufacturer's service information", "A generic torque chart that covers all engines", "A generic chart for all engines", "The parts box label"],
+  "Specs vary by engine; always use the official service information.");
+q("1.4", "What's the main difference between a recall and a TSB?",
+  ["A recall is a required free safety repair", "A TSB is always free and must be done by law first", "Recalls only apply to heavy trucks", "There is no difference"],
+  "Recalls address safety and must be repaired at no charge; TSBs are repair guidance.");
+q("1.4", "A scan tool is used mainly to:",
+  ["Read trouble codes and live data from vehicle computers", "Measure tire tread depth", "Check the coolant's freeze point", "Torque wheel lug nuts"],
+  "Scan tools communicate with the vehicle's control modules.");
+
+// 1.5 Global Environment
+q("1.5", "Why can a parts shortage in another country delay repairs in an Ohio shop?",
+  ["Vehicle parts come from a global supply chain", "Ohio law bans domestic parts", "Shops must order through the federal government", "Every part is built in one country"],
+  "Parts and materials come from many countries, so disruptions anywhere ripple outward.");
+q("1.5", "A 13 mm wrench is closest to which standard size, and should you swap them?",
+  ["1/2 in, but you shouldn't swap them", "3/4 in, and you can always swap them on any fastener", "1/4 in, and it fits better", "5/8 in, with no difference"],
+  "13 mm is close to 1/2 in, but using the wrong system can round off fasteners.");
+q("1.5", "Which organization sets standards like oil viscosity grades used worldwide?",
+  ["SAE", "OSHA", "EPA", "FMCSA"],
+  "The Society of Automotive Engineers (SAE) publishes many vehicle standards, including viscosity grades.");
+q("1.5", "Torque specs in newton-meters (N·m) use which system?",
+  ["Metric", "Standard (imperial)", "Binary", "Hydraulic"],
+  "Newton-meters are metric; foot-pounds are the standard equivalent.");
+q("1.5", "Why does cultural awareness matter in a busy shop?",
+  ["Customers and coworkers come from many backgrounds", "It's only needed for shops that ship parts overseas regularly", "It replaces technical training", "It matters only for managers"],
+  "Respectful, clear communication keeps teams effective and customers comfortable.");
+
+// 1.6 Business Literacy
+q("1.6", "A shop takes in $50,000 in a month and spends $42,000. What is its profit?",
+  ["$8,000", "$50,000", "$42,000", "$92,000"],
+  "Profit = revenue − expenses = $50,000 − $42,000.");
+q("1.6", "Rent, utilities and insurance are examples of:",
+  ["Overhead", "Revenue", "Profit", "Markup"],
+  "Overhead is the cost of running the business regardless of how many jobs are done.");
+q("1.6", "Why are comebacks costly for a shop?",
+  ["The shop redoes work without new pay and loses trust", "Customers have to pay double the labor rate the second time", "They count as new revenue", "They reduce the parts inventory"],
+  "A comeback ties up a bay and a tech for free and hurts the shop's reputation.");
+q("1.6", "A shop buys a filter for $6 and sells it for $10. The $4 difference is:",
+  ["Markup", "Overhead", "Labor", "Tax"],
+  "Markup is the amount added to the part's cost.");
+q("1.6", "Why do fleet customers care so much about downtime?",
+  ["A parked truck isn't earning money", "Fleets are paid by the hour of repair", "Downtime lowers their fuel cost", "It improves their safety rating"],
+  "For delivery and trucking companies, every hour a vehicle sits costs revenue.");
+
+// 1.7 Entrepreneurship
+q("1.7", "What document explains how a new mobile diesel repair business will operate and make money?",
+  ["Business plan", "Repair order", "Safety data sheet", "Warranty claim"],
+  "A business plan covers services, customers, costs and how the business will profit.");
+q("1.7", "Which business type protects the owners' personal assets from business debts?",
+  ["LLC", "Sole proprietorship", "General partnership", "Hobby business"],
+  "A limited liability company separates personal and business liability.");
+q("1.7", "Which is a startup cost for a new repair shop?",
+  ["Buying lifts and scan tools", "Monthly profit", "Customer tips", "Warranty reimbursements"],
+  "Startup costs are what you spend before opening: equipment, insurance, licenses.");
+q("1.7", "An entrepreneur accepts financial risk in exchange for:",
+  ["Keeping the business's profits", "A guaranteed salary from the bank that funded the shop", "No responsibility for losses", "Free equipment from suppliers"],
+  "Owners risk their money and earn the rewards if the business succeeds.");
+q("1.7", "A business that only services electric delivery vans is focusing on a:",
+  ["Niche market", "Franchise", "Monopoly", "Nonprofit"],
+  "A niche is a specialized segment of the market.");
+
+// 1.8 Operations Management
+q("1.8", "What's the main risk of stocking far more parts than the shop needs?",
+  ["Money is tied up in shelves of unused parts", "Jobs get delayed because techs can't find the right parts", "Techs work slower", "Labor rates go down"],
+  "Excess inventory costs money and space; too little delays jobs. The goal is balance.");
+q("1.8", "In the 5S system, what does \"set in order\" mean?",
+  ["A place for every tool, and every tool in its place", "Throwing away every tool that hasn't been used in a month", "Cleaning the floors weekly", "Writing a safety policy"],
+  "Set in order organizes tools and supplies so they're easy to find and return.");
+q("1.8", "A fleet schedules oil changes every 25,000 miles for each truck. This is a:",
+  ["Preventive maintenance (PM) schedule", "Warranty claim", "Recall campaign", "Comeback"],
+  "PM schedules plan service by miles, hours or time to prevent breakdowns.");
+q("1.8", "When should quality control checks happen on a repair?",
+  ["Before the vehicle is returned to the customer", "Only after the customer calls back to complain about the work", "Once a month for all jobs", "Only on warranty jobs"],
+  "Checking work before delivery prevents comebacks and safety problems.");
+q("1.8", "The time between ordering a part and receiving it is called:",
+  ["Lead time", "Down payment", "Flat rate", "Cycle count"],
+  "Lead time affects how shops schedule jobs and stock inventory.");
+
+// 1.10 Sales and Marketing
+q("1.10", "What's the most trustworthy way to recommend new tires to a customer?",
+  ["Show the measured tread depth and photos", "Say every customer is buying them this week", "Tell them the car is unsafe to drive home", "Offer a discount only if they decide now"],
+  "Evidence-based recommendations build trust; pressure tactics destroy it.");
+q("1.10", "When listing recommended repairs, which should come first?",
+  ["Safety items like brakes and tires", "Whatever item has the highest markup for the shop", "The most expensive items", "Whatever has the highest markup"],
+  "Prioritizing safety helps customers decide and keeps them safe.");
+q("1.10", "A checklist inspection done during every service is a:",
+  ["Multi-point inspection", "Recall", "Road test", "Warranty audit"],
+  "Multi-point inspections find needs early and give customers clear information.");
+q("1.10", "Which action best improves customer retention?",
+  ["Having the vehicle ready when promised and calling if plans change", "Lowering prices on every job", "Avoiding phone calls with customers", "Only recommending work customers ask about"],
+  "Reliability and communication keep customers coming back.");
+q("1.10", "Sending reminders when a vehicle is due for service is an example of:",
+  ["Marketing", "Overhead", "Warranty", "Inventory control"],
+  "Service reminders are a marketing tool that brings customers back.");
+
+// 2.1 Facility Safety
+q("2.1", "What does PASS stand for when using a fire extinguisher?",
+  ["Pull, aim, squeeze, sweep", "Point, activate, spray, stop", "Press, aim, spray, smother", "Pull, alert, shut off, sweep"],
+  "Pull the pin, aim at the base of the fire, squeeze the handle, sweep side to side.");
+q("2.1", "A gasoline spill catches fire. Which extinguisher class is designed for it?",
+  ["Class B", "Class A", "Class D", "Class K"],
+  "Class B covers flammable liquids such as gasoline, diesel and oil.");
+q("2.1", "Where do you find a chemical's hazards, required PPE and first aid steps?",
+  ["Its safety data sheet (SDS)", "The shop's labor guide", "The vehicle's owner's manual", "The parts invoice"],
+  "OSHA requires SDS sheets for hazardous chemicals in the workplace.");
+q("2.1", "Before walking under a vehicle on a two-post lift, you should:",
+  ["Lower it onto the mechanical safety locks", "Check that the lift motor is still running", "Ask someone to hold the lift switch", "Put a floor jack under the bumper"],
+  "Safety locks hold the load mechanically if hydraulic pressure is lost.");
+q("2.1", "Why must exhaust extraction hoses be used when running engines indoors?",
+  ["Carbon monoxide is odorless and deadly", "It's needed so the scan tool can read engine trouble codes", "Exhaust stains the shop walls", "It's needed to read trouble codes"],
+  "CO builds up without warning; extraction removes it at the tailpipe.");
+q("2.1", "Where should oily shop rags be stored?",
+  ["In a closed, approved metal container", "In the regular trash can along with paper waste", "Under the workbench in a pile", "In the trash can with paper waste"],
+  "Oily rags can spontaneously ignite; covered metal cans cut off oxygen.");
+q("2.1", "What should you do first after an oil spill in a walkway?",
+  ["Clean it up right away with absorbent", "Put a cone by it and finish your job before cleaning", "Spread it thin so it dries faster", "Wait for the end-of-day cleanup"],
+  "Spills cause slips; clean them immediately.");
+q("2.1", "How long should you flush an eye splashed with battery acid at an eyewash station?",
+  ["At least 15 minutes", "About 30 seconds", "Until it stops stinging", "Two minutes, then rub it dry"],
+  "Flush for at least 15 minutes and get medical help.");
+q("2.1", "Which is the correct place to lift a vehicle on a lift?",
+  ["The manufacturer's specified lift points", "Wherever the frame looks strongest to the technician", "Under the oil pan for balance", "On the suspension control arms"],
+  "Using the wrong points can damage the vehicle or let it fall.");
+
+// 2.2 Personal Safety
+q("2.2", "When should safety glasses be worn in the shop?",
+  ["Any time you're in the work area", "Only when grinding", "Only under a vehicle", "Only when the instructor is watching"],
+  "Eye hazards (fluids, debris, springs) can happen anywhere in the shop.");
+q("2.2", "Which marking shows eyewear is rated as safety glasses?",
+  ["ANSI Z87.1", "DOT 3", "SAE J1939", "UL 94"],
+  "ANSI Z87.1 is the safety eyewear standard.");
+q("2.2", "Which gloves are best for draining used oil?",
+  ["Nitrile gloves", "Cotton gloves", "Leather welding gloves", "No gloves, so you can feel the plug"],
+  "Nitrile resists oil and chemicals and protects skin from used oil.");
+q("2.2", "Why shouldn't you wear gloves when using a drill press?",
+  ["Gloves can catch and pull your hand into the bit", "Gloves wear out too fast and the shop has to buy more of them", "It makes holes less accurate", "They slow down the cut"],
+  "Rotating equipment can grab loose material and pull you in.");
+q("2.2", "What's the safe way to lift a heavy brake drum from the floor?",
+  ["Bend your knees and keep it close to your body", "Bend at the waist with straight legs so your back does the work", "Twist as you lift to save time", "Lift with one arm to keep the other free"],
+  "Using your legs and keeping the load close protects your back.");
+q("2.2", "Why should you never open a radiator cap on a hot engine?",
+  ["The pressurized coolant can spray and scald you", "It lets air into the oil and the engine will lose oil pressure", "It resets the thermostat", "It causes the fan to stop"],
+  "Hot coolant under pressure can flash to steam and cause serious burns.");
+q("2.2", "Which is unsafe use of shop compressed air?",
+  ["Blowing dust off your clothes", "Running an air ratchet", "Inflating a tire with a chuck", "Drying a cleaned part with a nozzle"],
+  "Compressed air can force debris or air into skin, causing serious injury.");
+
+// 2.3 Tool and Equipment Preventive Maintenance
+q("2.3", "How should a click-type torque wrench be stored?",
+  ["Set to its lowest setting", "Set to its highest setting", "Locked at the last value used", "Taken apart in the drawer"],
+  "Leaving the spring compressed changes its calibration over time.");
+q("2.3", "Which tool should never be used to break loose a stuck bolt?",
+  ["A torque wrench", "A breaker bar", "An impact wrench", "A 6-point socket"],
+  "Using a torque wrench as a breaker bar damages its accuracy.");
+q("2.3", "What daily care do most air tools need?",
+  ["A few drops of air-tool oil", "A coat of grease on the outside", "Soaking in solvent", "Running them without air"],
+  "Oiling the air inlet keeps the internal motor lubricated.");
+q("2.3", "Why do air compressor tanks need to be drained regularly?",
+  ["Water collects and causes rust and damages tools", "It raises the tank pressure so the compressor runs more often", "It cools the compressor motor", "It's needed to reset the regulator"],
+  "Moisture condenses in the tank; draining prevents corrosion and wet air.");
+q("2.3", "Which socket should be used on an impact gun?",
+  ["A black impact-rated socket", "A thin chrome hand socket", "Any socket that fits", "A spark plug socket"],
+  "Impact sockets are made to handle hammering forces; chrome sockets can shatter.");
+q("2.3", "A floor jack is leaking fluid and won't hold. What should happen?",
+  ["Tag it out of service until it's repaired", "Use it quickly before it drops, then report it at the end of the day", "Add jack stands under the jack", "Keep using it only for light cars"],
+  "Damaged equipment is tagged \"Do Not Use\" until repaired.");
+q("2.3", "Why should a torque wrench be calibration checked?",
+  ["To make sure it tightens to the correct value", "To meet the warranty paperwork rules for the tool's manufacturer", "To match it to a socket set", "To meet warranty paperwork only"],
+  "An inaccurate torque wrench can over- or under-tighten critical fasteners.");
+
+// 2.4 General Maintenance
+q("2.4", "Where is the correct tire pressure for a car listed?",
+  ["On the driver's door jamb placard", "On the tire sidewall as the max pressure", "On the wheel rim", "On the air compressor"],
+  "The placard gives the manufacturer's recommended cold pressure.");
+q("2.4", "How should engine oil level be checked?",
+  ["Vehicle level, engine off a few minutes, read the dipstick", "Right after a long drive, while revving the engine so oil circulates", "Right after a long drive, revving the engine", "With the vehicle tilted on a ramp"],
+  "Letting oil drain back to the pan on level ground gives an accurate reading.");
+q("2.4", "In the oil grade 5W-30, what does the 5W describe?",
+  ["How the oil flows in cold (winter) conditions", "The oil's weight in pounds", "The number of quarts needed", "The oil change interval in thousands of miles"],
+  "The W number is the cold viscosity; the second number is the hot viscosity.");
+q("2.4", "What's the safe way to check coolant level?",
+  ["Check the overflow reservoir with the engine cool", "Open the radiator cap while the engine is hot and running", "Squeeze the upper hose while running", "Pull the thermostat"],
+  "The reservoir shows level safely; never open a hot radiator cap.");
+q("2.4", "A serpentine belt has many cracks across the ribs. What should you do?",
+  ["Recommend replacing the belt", "Spray it with belt dressing", "Tighten it until it squeals less", "Ignore it until it breaks"],
+  "Cracked or glazed belts can fail and disable the alternator, water pump and power steering.");
+q("2.4", "A coolant hose feels soft and swollen when squeezed. This means:",
+  ["The hose is weak and should be replaced", "The hose is in perfect condition and just needs cleaning", "The thermostat is stuck open", "The coolant is too cold"],
+  "Soft or swollen hoses can burst; good hoses feel firm.");
+q("2.4", "What happens if the engine air filter is badly clogged?",
+  ["The engine is starved of air and loses power", "The engine burns less fuel because less air is coming in", "Oil pressure goes up", "The A/C blows colder"],
+  "A restricted air filter limits airflow, reducing power and efficiency.");
+q("2.4", "Which driving counts as severe service and needs shorter intervals?",
+  ["Towing and lots of short trips", "Highway cruising in mild weather", "Driving only on weekends", "Using premium fuel"],
+  "Towing, short trips, dust and heavy idling wear fluids and filters faster.");
+q("2.4", "What is a zerk fitting used for?",
+  ["Pumping grease into a chassis joint", "Draining coolant from the bottom of the radiator", "Bleeding brake fluid", "Checking transmission fluid"],
+  "Grease fittings let you lubricate suspension and steering joints.");
+q("2.4", "Which fluid is unique to most modern diesel trucks?",
+  ["Diesel exhaust fluid (DEF)", "Brake fluid", "Windshield washer fluid", "Power steering fluid"],
+  "DEF is used by the SCR emissions system on most modern diesels.");
+q("2.4", "Wiper blades leave streaks across the windshield. What's the fix?",
+  ["Replace the wiper blades", "Add more washer fluid", "Tighten the wiper arm nut", "Replace the wiper motor"],
+  "Worn rubber leaves streaks; blades are a routine wear item.");
+q("2.4", "Why is overfilling engine oil a problem?",
+  ["The crankshaft can whip it into foam, hurting lubrication", "It makes the oil pressure gauge read zero until some oil burns off", "It increases fuel mileage too much", "It cools the engine too quickly"],
+  "Too much oil can aerate, lowering its ability to lubricate and causing leaks.");
+
+// ============================================================
+//  OHIO TRANSPORTATION WEBXAM — original practice bank, Strand 3
+// ============================================================
+
+// 3.1 Engine Cylinder Head and Block Assemblies
+q("3.1", "What is the correct order of the four-stroke cycle?",
+  ["Intake, compression, power, exhaust", "Compression, intake, exhaust, power", "Power, intake, compression, exhaust", "Intake, power, compression, exhaust"],
+  "Air comes in, gets squeezed, burns and pushes the piston, then exhaust is pushed out.");
+q("3.1", "During the compression stroke, the valves are:",
+  ["Both closed", "Both open", "Intake open, exhaust closed", "Intake closed, exhaust open"],
+  "Both valves seal the cylinder so the piston can squeeze the air.");
+q("3.1", "How many crankshaft revolutions does one complete four-stroke cycle take?",
+  ["Two", "One", "Four", "Half"],
+  "Each stroke is half a turn, so four strokes take two revolutions; the camshaft turns once.");
+q("3.1", "What does the head gasket seal?",
+  ["The joint between the cylinder head and the block", "The joint between the turbocharger and the exhaust manifold", "The valve cover to the head", "The turbo to the exhaust manifold"],
+  "It seals combustion pressure, coolant and oil passages between head and block.");
+q("3.1", "What part opens and closes the valves at the right time?",
+  ["The camshaft", "The crankshaft", "The flywheel", "The oil pump"],
+  "Cam lobes push the valves open, directly or through lifters, pushrods and rockers.");
+q("3.1", "Which tool checks a cylinder head for warpage?",
+  ["A straightedge and feeler gauge", "A torque wrench set to the head bolt spec", "A multimeter", "A tire depth gauge"],
+  "Lay the straightedge across the head and try feeler blades in any gap.");
+q("3.1", "Many heavy diesel engines use replaceable sleeves the pistons ride in. These are called:",
+  ["Cylinder liners", "Valve guides", "Main caps", "Wrist pins"],
+  "Liners (wet or dry) can be replaced during overhaul instead of machining the block.");
+q("3.1", "Why are diesel compression ratios much higher than gasoline engines?",
+  ["Compressed air must get hot enough to ignite the fuel", "Diesel fuel is thinner than gasoline, so it needs more squeezing", "Higher ratios make the engine quieter", "It lets diesels skip the cooling system"],
+  "Diesels rely on the heat of compression (about 15–22:1) instead of a spark.");
+q("3.1", "Why are torque-to-yield head bolts usually replaced instead of reused?",
+  ["They stretch permanently when tightened", "They're too short to reach the threads a second time", "Their threads are left-handed", "Reusing them voids the VIN"],
+  "TTY bolts are tightened into their yield range and won't clamp correctly again.");
+
+// 3.2 Computerized Engine Controls
+q("3.2", "Which of these is an output (actuator) controlled by the ECM?",
+  ["Fuel injector", "Coolant temperature sensor", "Crankshaft position sensor", "Accelerator pedal sensor"],
+  "The ECM reads sensors and commands actuators like injectors and valves.");
+q("3.2", "A scan tool shows a trouble code for a sensor circuit. What should the tech do next?",
+  ["Check live data and test the wiring and sensor", "Replace the sensor right away, since the code names it", "Clear the code and return the truck", "Replace the ECM"],
+  "A code points to a circuit; testing confirms whether it's the sensor, wiring or something else.");
+q("3.2", "Many engine sensors receive what reference voltage from the ECM?",
+  ["5 volts", "12 volts", "24 volts", "120 volts"],
+  "A 5 V reference is common; the sensor returns a varying signal voltage.");
+q("3.2", "Which sensor tells the ECM engine speed and piston position?",
+  ["Crankshaft position sensor", "Fuel level sender", "Oil pressure switch", "Intake air temperature sensor"],
+  "The crankshaft position sensor is key for injection and ignition timing.");
+q("3.2", "Heavy trucks commonly report faults using which standard?",
+  ["SAE J1939 (SPN and FMI codes)", "OBD-I blink codes only", "Morse code on the dash", "USB error numbers"],
+  "J1939 is the heavy-duty network standard; faults use SPN and FMI numbers.");
+q("3.2", "What does freeze-frame data show?",
+  ["Conditions recorded when a code set", "A picture of the engine bay taken by the scan tool", "The last time the oil was changed", "The ECM's software version"],
+  "Freeze frame captures speed, temperature and load at the moment of the fault.");
+q("3.2", "Why is clearing codes without a repair a bad idea?",
+  ["The fault remains and the evidence is erased", "It voids the factory warranty automatically on the engine", "It voids the factory warranty automatically", "It resets the odometer"],
+  "Clearing hides the symptom and loses freeze-frame data needed for diagnosis.");
+q("3.2", "Which input helps the ECM decide how much fuel a diesel needs when the driver presses the pedal?",
+  ["Accelerator pedal position sensor", "Fuel gauge sender", "Cabin temperature sensor", "Turn signal switch"],
+  "Pedal position tells the ECM the driver's request; it then sets fuel quantity.");
+q("3.2", "The MIL (check engine light) comes on mainly for faults related to:",
+  ["Emissions", "Radio reception", "Seat adjustment", "Window tint"],
+  "The malfunction indicator lamp warns of emissions-related problems.");
+
+// 3.3 Ignition System
+q("3.3", "What ignites the fuel in a diesel engine?",
+  ["Heat from compressing the air", "A spark plug", "A glow plug firing every stroke", "The alternator"],
+  "Diesels are compression-ignition engines; hot compressed air lights the injected fuel.");
+q("3.3", "What is the main job of glow plugs?",
+  ["Heat the combustion chamber for cold starts", "Create a spark that ignites the fuel on every power stroke", "Measure cylinder pressure", "Open the injectors"],
+  "Glow plugs are heaters that help a cold diesel reach ignition temperature.");
+q("3.3", "In a diesel, what plays the role that spark timing plays in a gasoline engine?",
+  ["Injection timing", "Valve lash", "Belt tension", "Oil viscosity"],
+  "When fuel is injected determines when combustion starts.");
+q("3.3", "A cold diesel cranks and blows white smoke before it runs rough. A likely cause is:",
+  ["Weak glow plugs or intake heater", "Too much DEF in the DEF tank for the temperature", "Too much DEF in the tank", "A worn clutch disc"],
+  "Fuel isn't igniting fully in cold cylinders, so it leaves as white smoke.");
+q("3.3", "Some heavy-truck engines use a grid heater in the intake instead of glow plugs. It's called an:",
+  ["Intake air heater", "Exhaust brake", "Air dryer", "Oil cooler"],
+  "The intake air heater warms incoming air to help cold starts.");
+q("3.3", "How does a diesel engine control its power output?",
+  ["By changing the amount of fuel injected", "By opening the throttle plate wider to let in more air", "By changing spark plug gap", "By changing battery voltage"],
+  "Diesels take in unthrottled air; fuel quantity sets power.");
+q("3.3", "What does a block heater do?",
+  ["Keeps the coolant warm overnight for easier starts", "Heats the cab while driving so the defroster works faster", "Burns soot out of the DPF", "Charges the batteries"],
+  "Plugged into a wall outlet, it warms the engine before cold starts.");
+q("3.3", "Injection timing set too early in a diesel typically causes:",
+  ["Knocking and higher NOx", "More black smoke and low power only", "No change at all", "Lower cylinder pressure"],
+  "Early injection raises combustion pressure and temperature; late timing causes smoke and low power.");
+q("3.3", "How can a glow plug be checked electrically?",
+  ["Measure its resistance with an ohmmeter", "Look for a spark across its tip while cranking the engine", "Look for spark across it", "Smell it after the engine runs"],
+  "An open (infinite resistance) glow plug is burned out.");
+
+// 3.4 Fuel, Air Induction and Exhaust System
+q("3.4", "In a diesel common-rail system, which part creates the very high fuel pressure?",
+  ["The high-pressure pump", "The lift pump", "The fuel tank vent", "The water separator"],
+  "The lift pump supplies fuel; the high-pressure pump raises it for the rail.");
+q("3.4", "Which aftertreatment device traps soot from diesel exhaust?",
+  ["Diesel particulate filter (DPF)", "Selective catalytic reduction (SCR)", "Charge air cooler", "EGR cooler"],
+  "The DPF filters soot and is cleaned by regeneration.");
+q("3.4", "What does diesel exhaust fluid (DEF) help the SCR system reduce?",
+  ["NOx", "Soot", "Carbon dioxide", "Water vapor"],
+  "DEF (urea solution) reacts in the SCR catalyst to turn NOx into nitrogen and water.");
+q("3.4", "Why should a diesel's water separator be drained regularly?",
+  ["Water in fuel damages injectors and pumps", "It increases fuel pressure too much for the common rail", "It keeps the DEF from freezing", "It cleans the DPF"],
+  "Precision injection parts are easily damaged by water.");
+q("3.4", "What drives a turbocharger?",
+  ["Exhaust gas flow", "A belt from the crankshaft", "An electric motor powered by the battery", "Fuel pressure"],
+  "Exhaust spins the turbine, which turns the compressor that pushes air in.");
+q("3.4", "Why does a turbo system use a charge air cooler (intercooler)?",
+  ["Cooler air is denser, so more oxygen enters", "It warms the air so the fuel will ignite more easily", "It filters dirt from the intake", "It quiets the turbo whistle"],
+  "Compressing air heats it; cooling it packs more oxygen into each cylinder.");
+q("3.4", "Black smoke from a diesel under load usually means:",
+  ["Too much fuel or not enough air", "Burning engine oil", "Coolant in the cylinder", "A perfect fuel mixture"],
+  "Incomplete burning from a rich condition makes black soot.");
+q("3.4", "What does EGR do?",
+  ["Sends some exhaust back to the intake to lower NOx", "Sprays diesel exhaust fluid into the exhaust stream ahead of the SCR", "Adds boost pressure", "Cleans the fuel filter"],
+  "Inert exhaust gas lowers combustion temperature, which reduces NOx.");
+q("3.4", "What is DPF regeneration?",
+  ["Burning trapped soot out of the filter", "Refilling the DEF tank", "Replacing the fuel filters", "Draining water from the fuel"],
+  "High exhaust temperature oxidizes the soot to clean the filter.");
+q("3.4", "After changing diesel fuel filters, why might the system need to be primed?",
+  ["To remove air so the engine will start and run smoothly", "To raise the coolant level after the filters are drained of fuel", "To reset the oil life monitor", "To recharge the A/C"],
+  "Air in the fuel system can prevent starting or cause rough running.");
+q("3.4", "A driver accidentally pours DEF into the diesel fuel tank. Why is this serious?",
+  ["DEF in fuel can damage the fuel system", "It makes the engine run richer and blow black smoke", "It turns the smoke blue", "It's harmless and burns off"],
+  "DEF is not fuel; in the fuel system it can destroy pumps and injectors.");
+
+// 3.5 Lubrication and Cooling Systems
+q("3.5", "What does the thermostat do?",
+  ["Stays closed until the engine reaches operating temperature", "Pumps coolant through the block and head whenever the engine is running", "Measures oil pressure", "Cools the transmission"],
+  "It blocks flow to the radiator until the engine warms up, then opens.");
+q("3.5", "An engine overheats and the upper radiator hose stays cool. A likely cause is:",
+  ["A thermostat stuck closed", "A thermostat stuck open", "Too much oil", "A new radiator cap"],
+  "If coolant can't flow to the radiator, the engine overheats and the hose stays cool.");
+q("3.5", "Why does the cooling system run under pressure?",
+  ["Pressure raises the coolant's boiling point", "Pressure lowers the freezing point so antifreeze isn't needed", "It makes the water pump unnecessary", "It reduces oil consumption"],
+  "The radiator cap holds pressure so coolant can run hotter without boiling.");
+q("3.5", "Which tool tests coolant freeze protection?",
+  ["Refractometer", "Compression gauge", "Dial indicator", "Feeler gauge"],
+  "A refractometer reads the coolant's concentration and freeze point.");
+q("3.5", "Milky, light-brown engine oil most likely means:",
+  ["Coolant is mixing with the oil", "The oil is brand new", "The oil is too thick", "Fuel is too clean"],
+  "Coolant contamination can come from a head gasket or oil cooler leak.");
+q("3.5", "What is a common oil viscosity for heavy-duty diesel engines?",
+  ["15W-40", "0W-8", "80W-90", "ATF Type F"],
+  "15W-40 is widely used in heavy diesel engines (always check the spec).");
+q("3.5", "The low oil pressure light comes on while driving. What should the driver do?",
+  ["Stop the engine as soon as it's safe", "Keep driving to the next scheduled service", "Rev the engine to raise pressure", "Turn on the heater"],
+  "Running without oil pressure can destroy bearings within minutes.");
+q("3.5", "What problem do coolant additives help prevent in wet-sleeve diesel engines?",
+  ["Cavitation pitting of the cylinder liners", "Glow plug burnout", "Turbo lag", "Clutch chatter"],
+  "Collapsing bubbles can pit liners through to the oil side; additives protect them.");
+q("3.5", "Sending a used oil sample to a lab can reveal:",
+  ["Coolant, fuel or metal wear in the oil", "The engine's horsepower and torque at full load", "The battery's state of charge", "Tire wear patterns"],
+  "Oil analysis spots internal problems before they become failures.");
+q("3.5", "Which part circulates coolant through the engine?",
+  ["The water pump", "The thermostat", "The radiator cap", "The heater core"],
+  "The water pump moves coolant; the thermostat only controls where it flows.");
+
+// ============================================================
+//  OHIO TRANSPORTATION WEBXAM — original practice bank, Strands 4 and 5
+// ============================================================
+
+// 4.1 Hydraulic Brake Systems
+q("4.1", "A brake pedal feels soft and spongy. What's the most likely cause?",
+  ["Air in the brake lines", "Brand-new brake pads", "Too much brake fluid in the reservoir", "A tight wheel bearing"],
+  "Air compresses, so pedal force is lost; bleeding removes it.");
+q("4.1", "Which part converts pedal force into hydraulic pressure?",
+  ["Master cylinder", "Brake rotor", "Wheel speed sensor", "Parking brake cable"],
+  "The master cylinder pushes fluid to the calipers and wheel cylinders.");
+q("4.1", "Which brake fluid must never be mixed with DOT 3 or DOT 4?",
+  ["DOT 5 (silicone)", "DOT 5.1", "Another bottle of DOT 4", "DOT 3 from a new bottle"],
+  "DOT 5 is silicone-based; DOT 3, 4 and 5.1 are glycol-based.");
+q("4.1", "Why should brake fluid be replaced periodically?",
+  ["It absorbs moisture from the air", "It gets thicker every month", "It evaporates quickly", "It changes color to warn of low pads"],
+  "Water lowers the boiling point and causes corrosion.");
+q("4.1", "What does ABS prevent during hard braking?",
+  ["Wheels locking up and skidding", "Brake pads from wearing", "The need for brake fluid", "The pedal from moving"],
+  "ABS pulses brake pressure so the driver can keep steering control.");
+
+// 4.2 Drum and Disc
+q("4.2", "Which component is part of a disc brake?",
+  ["Caliper", "Wheel cylinder", "Brake shoe", "Return spring"],
+  "Calipers clamp pads onto the rotor; wheel cylinders and shoes are drum parts.");
+q("4.2", "A driver feels pulsation in the brake pedal when stopping. What's the likely cause?",
+  ["Rotors with uneven thickness or runout", "Air trapped in the A/C system pushing on the brake booster", "A weak battery", "Air in the A/C system"],
+  "Uneven rotor surfaces push the pads in and out, felt as pulsation.");
+q("4.2", "Why shouldn't brake dust be blown off with compressed air?",
+  ["The dust can be harmful to breathe", "It wastes compressed air and makes the compressor run more", "It wastes compressed air", "It removes the brake fluid"],
+  "Use wet cleaning or a brake washer to keep dust out of the air.");
+q("4.2", "Where is the minimum (discard) thickness for a rotor usually found?",
+  ["Stamped on the rotor itself", "On the tire placard", "On the brake fluid cap", "On the caliper bolt"],
+  "Rotors and drums are marked with their discard specs.");
+q("4.2", "Why are brake pads replaced on both wheels of an axle at the same time?",
+  ["To keep braking even side to side", "Because pads only come in boxes of eight for each axle", "It's required for the ABS sensor", "To keep the fluid level the same"],
+  "Mismatched friction makes the vehicle pull while braking.");
+q("4.2", "A vehicle pulls to the right only when braking. A possible cause is:",
+  ["A sticking caliper or contaminated pad", "A low coolant level causing the engine to run hot", "A worn wiper blade", "An oil change overdue"],
+  "Uneven braking force side to side causes a brake pull.");
+q("4.2", "Which tool measures rotor runout?",
+  ["Dial indicator", "Refractometer", "Battery tester", "Feeler gauge only"],
+  "A dial indicator shows side-to-side wobble as the rotor turns.");
+q("4.2", "Which statement about disc brakes compared with drums is true?",
+  ["Discs release heat better and resist fade", "Discs need manual adjusters, just like older drum brakes", "Discs use wheel cylinders", "Discs cannot be used on trucks"],
+  "Open rotors cool faster, so discs fade less under heavy use.");
+
+// 4.3 Air Brake Systems
+q("4.3", "What happens to the spring brakes if a truck loses all its air pressure?",
+  ["They apply and stop the truck", "They release completely", "They lock the steering", "Nothing changes"],
+  "Air holds the springs back; without air, the springs apply the brakes.");
+q("4.3", "Which part controls when the air compressor pumps air into the tanks?",
+  ["Governor", "Slack adjuster", "Brake chamber", "Glad hand"],
+  "The governor cuts the compressor out at the high setting and back in at the low setting.");
+q("4.3", "What does the air dryer do?",
+  ["Removes moisture from the compressed air", "Adds a little oil to the brake chambers to keep them lubricated", "Adds oil to the brake chambers", "Measures brake stroke"],
+  "Dry air prevents corrosion and freezing in valves and lines.");
+q("4.3", "Before servicing a spring brake chamber, a tech must:",
+  ["Cage the spring and chock the wheels", "Raise the air pressure to maximum so the spring stays compressed", "Remove the slack adjuster first", "Drain the fuel tank"],
+  "The spring stores enough force to cause serious injury if released.");
+q("4.3", "What links the brake chamber pushrod to the S-cam?",
+  ["Slack adjuster", "Air dryer", "Governor", "Treadle valve"],
+  "The slack adjuster is a lever that turns the S-cam and maintains shoe clearance.");
+q("4.3", "Why are air tanks drained?",
+  ["To remove water and oil that collect inside", "To lower the governor's cut-out pressure for the next trip", "To test the horn", "To cool the compressor"],
+  "Contaminants cause corrosion and can freeze in winter.");
+
+// 4.5 Electrical and Electronic Systems
+q("4.5", "Using Ohm's law, a 12-volt circuit with 4 ohms of resistance draws how much current?",
+  ["3 amps", "48 amps", "16 amps", "8 amps"],
+  "I = E ÷ R = 12 ÷ 4 = 3 A.");
+q("4.5", "How is a multimeter connected to measure current?",
+  ["In series, so current flows through the meter", "In parallel across the load, the same way you measure voltage", "With the circuit powered off", "Between the battery terminals directly"],
+  "Ammeters go in the circuit path; voltmeters connect across.");
+q("4.5", "A circuit with a broken wire and no current flow has a(n):",
+  ["Open", "Short to ground", "Parallel path", "Overcharge"],
+  "An open is a break in the path.");
+q("4.5", "A fuse keeps blowing as soon as the circuit is switched on. A likely cause is:",
+  ["A short to ground", "An open switch", "A burned-out bulb", "Low tire pressure"],
+  "A short creates an extra path with little resistance, so current spikes.");
+q("4.5", "A headlight is dim. A voltage drop test on its ground shows 1.5 volts. What does this mean?",
+  ["High resistance in the ground connection", "The battery is overcharged and pushing too much voltage", "The battery is overcharged", "The bulb is the wrong color"],
+  "A good connection drops only a few tenths of a volt; 1.5 V means corrosion or looseness.");
+q("4.5", "Why do many circuits use a relay?",
+  ["A small switch current can control a large load current", "Relays make bulbs brighter by raising the voltage they receive", "They replace fuses", "They convert AC to DC"],
+  "Relays protect switches and allow short, heavy-gauge feed wires.");
+q("4.5", "When measuring resistance with an ohmmeter, the circuit should be:",
+  ["Powered off", "Fully powered", "Running at idle", "Connected to a charger"],
+  "Ohmmeters supply their own small current; outside voltage gives false readings and can damage the meter.");
+
+// 4.6 Batteries
+q("4.6", "A fully charged 12-volt battery at rest reads about:",
+  ["12.6 volts", "10.5 volts", "14.5 volts", "9.0 volts"],
+  "About 12.6 V is 100% charge; around 12.2 V is roughly half.");
+q("4.6", "When removing a battery, which cable comes off first?",
+  ["Negative", "Positive", "Either one", "Both at the same time"],
+  "Removing negative first prevents sparks if a wrench touches the frame.");
+q("4.6", "Why are sparks and flames dangerous near a charging battery?",
+  ["Batteries give off explosive hydrogen gas", "Heat from sparks lowers the battery's voltage permanently", "Heat lowers the voltage", "The case is flammable plastic only"],
+  "Hydrogen can ignite and make the battery explode.");
+q("4.6", "Two 12-volt batteries connected in parallel produce:",
+  ["12 volts with more capacity", "24 volts", "6 volts", "36 volts"],
+  "Parallel keeps the voltage and adds capacity; series adds voltage.");
+q("4.6", "The CCA rating on a battery describes:",
+  ["Its ability to crank an engine in the cold", "How long it takes to fully recharge from completely dead", "How long it takes to charge", "Its number of cells"],
+  "Cold cranking amps measure starting current at 0°F.");
+q("4.6", "A truck's battery is dead every morning even though it tests good. What should be checked?",
+  ["Parasitic draw with the key off", "Tire pressure", "Coolant freeze point", "Brake pad thickness"],
+  "Something drawing current while parked can drain a healthy battery.");
+
+// 4.7 Starting and Charging Systems
+q("4.7", "What does the alternator do?",
+  ["Charges the battery and powers the vehicle while it runs", "Cranks the engine to start it, then shuts off once the engine is running", "Stores electrical energy", "Controls engine timing"],
+  "The starter cranks; the alternator generates electricity once running.");
+q("4.7", "Normal charging voltage on a running 12-volt system is about:",
+  ["13.5–14.5 volts", "10–11 volts", "12.0 volts", "18–20 volts"],
+  "The voltage regulator holds output above battery voltage to recharge it.");
+q("4.7", "You turn the key and hear a single click but the engine doesn't crank. Check first:",
+  ["Battery charge and cable connections", "Spark plug gap and ignition coil resistance", "Transmission fluid level", "Coolant level"],
+  "Low voltage or poor connections are the most common causes of click-no-crank.");
+q("4.7", "Which part inside the alternator converts AC to DC?",
+  ["Diodes (rectifier)", "Brushes", "Pulley", "Fan"],
+  "The rectifier's diodes let current flow only one way.");
+q("4.7", "What does the starter solenoid do?",
+  ["Closes the heavy-current contacts and engages the drive gear", "Regulates the alternator's charging voltage while the engine is running", "Stores power for the next start", "Cools the starter motor"],
+  "The solenoid is an electromagnetic switch and shifter on the starter.");
+q("4.7", "The battery warning light comes on while driving. What does it usually mean?",
+  ["The charging system isn't keeping up", "The battery is overcharged and completely full", "Oil pressure is low", "The parking brake is on"],
+  "Common causes are a failed alternator, loose belt or wiring problem.");
+
+// 4.8 Lighting and Accessories
+q("4.8", "The left turn signal suddenly flashes much faster than normal. The most likely cause is:",
+  ["A burned-out bulb on the left side", "A bad battery", "Low brake fluid", "A loose gas cap"],
+  "Less current through the flasher circuit makes it flash fast (hyperflash).");
+q("4.8", "Why shouldn't you touch a halogen bulb's glass with bare fingers?",
+  ["Skin oil creates hot spots that shorten bulb life", "The bulb can give you an electric shock through the glass", "It changes the bulb's color", "It voids the vehicle warranty"],
+  "Oil residue causes uneven heating and early failure.");
+q("4.8", "One tail light is dim and flickers when you tap the housing. Check first:",
+  ["The ground connection", "The alternator output", "The A/C refrigerant", "The tire pressure"],
+  "A loose or corroded ground causes high resistance and flicker.");
+q("4.8", "After replacing a headlight assembly, what should be checked?",
+  ["Headlight aim", "Oil level", "Brake pad thickness", "Fuel filter"],
+  "Misaimed headlights can blind other drivers or light the road poorly.");
+q("4.8", "Every light on the same circuit stops working at once. A good first check is:",
+  ["The fuse for that circuit", "Each bulb's filament", "The alternator belt", "The coolant temperature"],
+  "One shared protection device failing kills everything on that circuit.");
+q("4.8", "Which connector is the common standard for trailer lights and brakes?",
+  ["7-way connector", "OBD-II port", "USB-C", "RJ-45"],
+  "The 7-way plug carries lighting, brake and power circuits.");
+q("4.8", "Which type of lighting lasts longest and uses the least power?",
+  ["LED", "Halogen", "Incandescent", "Sealed-beam tungsten"],
+  "Light-emitting diodes are efficient and long-lived.");
+
+// 4.9 HVAC
+q("4.9", "Where does a vehicle's heater get its heat?",
+  ["Hot engine coolant through the heater core", "The A/C compressor running in reverse to make heat", "The alternator", "The exhaust pipe directly"],
+  "Coolant warmed by the engine flows through the heater core in the dash.");
+q("4.9", "Which A/C component releases heat outside the vehicle?",
+  ["Condenser", "Evaporator", "Heater core", "Blend door"],
+  "The condenser, usually in front of the radiator, gives off heat.");
+q("4.9", "Which refrigerant is used in most newer vehicles?",
+  ["R-1234yf", "R-12", "Propane", "Nitrogen"],
+  "R-1234yf replaced R-134a in most new vehicles; they aren't interchangeable.");
+q("4.9", "Airflow from the vents is weak on every fan speed. A likely cause is:",
+  ["A clogged cabin air filter", "Low engine oil", "A bad turn signal flasher", "A worn clutch disc"],
+  "A restricted cabin filter blocks airflow into the cab.");
+q("4.9", "What must a tech do with refrigerant removed from a system?",
+  ["Recover it with approved equipment", "Vent it outdoors where it can't harm anyone", "Pour it into the coolant", "Store it in an open container"],
+  "Venting refrigerant is illegal; it must be recovered and recycled.");
+
+// 5.3 Clutches
+q("5.3", "Engine RPM rises when accelerating but the truck doesn't speed up. What's likely happening?",
+  ["The clutch is slipping", "The clutch is dragging", "The brakes are dragging", "The battery is low"],
+  "A slipping clutch can't transfer full engine power to the transmission.");
+q("5.3", "Which clutch part is splined to the transmission input shaft?",
+  ["Clutch disc", "Flywheel", "Pressure plate cover", "Starter drive"],
+  "The disc slides on the input shaft splines and is clamped by the pressure plate.");
+q("5.3", "A noise appears only when the clutch pedal is pressed. Which part is suspect?",
+  ["Release (throw-out) bearing", "Clutch disc lining", "Transmission fluid", "Rear axle"],
+  "The release bearing only spins under load when the pedal is pressed.");
+q("5.3", "What happens if a clutch has too little pedal free play?",
+  ["It may slip because it never fully engages", "It grinds into every gear because it never fully releases", "It grinds into every gear", "It makes the engine overheat"],
+  "Without free play, the release bearing keeps partially releasing the clutch.");
+q("5.3", "In a hydraulic clutch, which part moves the release fork?",
+  ["Slave cylinder", "Master cylinder reservoir cap", "Brake booster", "Pitman arm"],
+  "The master cylinder sends fluid to the slave cylinder, which moves the fork.");
+q("5.3", "What is a clutch brake used for on heavy trucks?",
+  ["Stopping the input shaft so you can shift into gear when stopped", "Slowing the truck on long downgrades so the service brakes don't overheat", "Slowing the truck on downgrades", "Cooling the clutch disc"],
+  "It's applied at the end of pedal travel to stop gear clash when starting out.");
+
+// 5.5 Steering
+q("5.5", "Which alignment angle has the biggest effect on tire wear?",
+  ["Toe", "Caster", "Steering axis inclination", "Thrust angle only"],
+  "Incorrect toe scrubs the tires sideways as they roll.");
+q("5.5", "Most passenger cars use which steering design?",
+  ["Rack and pinion", "Recirculating ball with drag link", "Kingpin gearbox", "Tiller steering"],
+  "Trucks often use gearboxes; cars mostly use rack and pinion.");
+q("5.5", "Viewed from the front, the inward or outward tilt of a wheel is called:",
+  ["Camber", "Toe", "Caster", "Scrub radius"],
+  "Camber is tilt from the front; caster is steering-axis tilt from the side.");
+q("5.5", "During inspection, a tie rod end has noticeable play. What should be done?",
+  ["Replace it; it's a safety part", "Grease it and ignore the play", "Tighten the lug nuts", "Increase tire pressure"],
+  "Worn steering joints can separate and cause loss of control.");
+q("5.5", "Steering suddenly becomes very hard on a vehicle with hydraulic power steering. Check first:",
+  ["Power steering fluid level and the belt", "Tire tread depth on the front steer tires", "Headlight aim", "Coolant freeze point"],
+  "Low fluid or a slipping belt reduces hydraulic assist.");
+
+// 5.8 Wheels and Tires
+q("5.8", "In the tire size P225/60R16, what does 60 mean?",
+  ["Sidewall height is 60% of the tread width", "Maximum inflation pressure is 60 psi when the tire is cold", "Maximum pressure is 60 psi", "Speed limit of 60 mph"],
+  "60 is the aspect ratio.");
+q("5.8", "A tire is worn on both outer edges but fine in the center. The likely cause is:",
+  ["Underinflation", "Overinflation", "Perfect alignment", "New shocks"],
+  "Low pressure makes the edges carry the load.");
+q("5.8", "In P225/60R16, what does the 16 refer to?",
+  ["Rim diameter in inches", "Tread depth in 32nds", "Load index", "Ply count"],
+  "The last number is the wheel (rim) diameter.");
+q("5.8", "What is the minimum tread depth commonly required on a truck's steer tires?",
+  ["4/32 inch", "2/32 inch", "1/32 inch", "8/32 inch"],
+  "Steer tires need 4/32 in; other truck tires and car tires commonly need 2/32 in.");
+q("5.8", "How should wheel lug nuts be tightened?",
+  ["In a star pattern to spec with a torque wrench", "In a circle, with an impact gun on full power until each nut stops", "With an impact gun on full power only", "Top nut only, then the rest by hand"],
+  "A star pattern seats the wheel evenly; torque specs prevent warping and loosening.");
+q("5.8", "A tire's DOT code ends in 3524. When was it made?",
+  ["The 35th week of 2024", "March 5, 2024", "2035, week 24", "Lot 35, plant 24"],
+  "The last four digits are the week and year of manufacture.");
+q("5.8", "Why are tires rotated?",
+  ["To even out tread wear", "To raise tire pressure", "To balance the wheels", "To reset the TPMS"],
+  "Different positions wear differently; rotation spreads the wear.");
+q("5.8", "When inflating a tire on a multi-piece (split-rim) wheel, a tech must:",
+  ["Use a safety cage or restraining device", "Stand directly over the tire", "Inflate it on the vehicle without checking", "Overinflate to seat it quickly"],
+  "Multi-piece rims can separate violently; OSHA requires restraints.");
+
+// generated by translib/gen.py
+const DOMAINS = [{"n": 1, "name": "Business Operations / 21st Century Skills", "tag": "workplace", "w": 11}, {"n": 2, "name": "Safety and General Maintenance", "tag": "safety", "w": 20}, {"n": 3, "name": "Engines and Engine Systems", "tag": "engines", "w": 69}];
+const OBJ = {"1.1": "Employability Skills", "1.2": "Leadership and Communications", "1.3": "Business Ethics and Law", "1.4": "Knowledge Management and Information Technology", "1.5": "Global Environment", "1.6": "Business Literacy", "1.7": "Entrepreneurship", "1.8": "Operations Management", "1.10": "Sales and Marketing", "2.1": "Facility Safety", "2.2": "Personal Safety", "2.3": "Tool and Equipment Preventive Maintenance", "2.4": "General Maintenance", "3.1": "Engine Cylinder Head and Block Assemblies", "3.2": "Computerized Engine Controls", "3.3": "Ignition System", "3.4": "Fuel, Air Induction and Exhaust System", "3.5": "Lubrication and Cooling Systems"};
+const WX_W = {"1.1": 1.01, "1.2": 2.02, "1.3": 1.01, "1.4": 2.02, "1.5": 1.01, "1.6": 1.01, "1.7": 1.01, "1.8": 1.01, "1.10": 1.01, "2.1": 5.05, "2.2": 5.05, "2.3": 6.06, "2.4": 4.04, "3.1": 11.11, "3.2": 12.12, "3.3": 12.12, "3.4": 19.19, "3.5": 14.14};
+// ---------- transportation sorting and ordering games ----------
+const SORT = {
+  fireclass: { title: "Which fire class?", choices: ["Class A", "Class B", "Class C", "Class D", "Class K"], items: [["Pile of oily cardboard boxes", 0], ["Spilled gasoline burning", 1], ["Smoking battery charger still plugged in", 2], ["Magnesium wheel shavings", 3], ["Break-room deep fryer", 4], ["Diesel fuel fire", 1], ["Shop rags and paper towels", 0]] },
+  ppe: { title: "Pick the protection", choices: ["Safety glasses", "Face shield", "Nitrile gloves", "Hearing protection", "Steel-toe boots"], items: [["Any time you're in the shop", 0], ["Using a bench grinder", 1], ["Draining used engine oil", 2], ["Running an impact gun all day", 3], ["Moving brake drums and rotors", 4], ["Handling brake cleaner", 2]] },
+  toolpm: { title: "Right or wrong tool care?", choices: ["Right", "Wrong"], items: [["Oiling air tools daily", 0], ["Draining the compressor tank", 0], ["Using a torque wrench as a breaker bar", 1], ["Storing a click torque wrench at its lowest setting", 0], ["Chrome sockets on an impact gun", 1], ["Tagging out a lift with a frayed cable", 0], ["Using a cracked socket \"just once\"", 1]] },
+  sensors: { title: "Sensor (input) or actuator (output)?", choices: ["Sensor (input)", "Actuator (output)"], items: [["Crankshaft position", 0], ["Fuel injector", 1], ["Coolant temperature", 0], ["EGR valve", 1], ["Boost pressure", 0], ["Cooling fan clutch", 1], ["Accelerator pedal position", 0], ["Glow plug", 1]] },
+  ignition: { title: "Gasoline or diesel?", choices: ["Gasoline (spark)", "Diesel (compression)"], items: [["Spark plugs", 0], ["Glow plugs", 1], ["Compression ratio about 18:1", 1], ["Power controlled by a throttle plate", 0], ["Power controlled by fuel quantity", 1], ["Coil-on-plug ignition coils", 0], ["Uses DEF in the exhaust", 1]] },
+  aftertreat: { title: "What does it do?", choices: ["Traps soot", "Cuts NOx with DEF", "Burns CO and HC", "Lowers combustion temp", "Adds more air"], items: [["DPF", 0], ["SCR", 1], ["DOC", 2], ["EGR", 3], ["Turbocharger", 4], ["Regeneration cleans this", 0]] },
+  discdrum: { title: "Disc brake or drum brake part?", choices: ["Disc", "Drum"], items: [["Caliper", 0], ["Shoes", 1], ["Rotor", 0], ["Wheel cylinder", 1], ["Pads", 0], ["S-cam", 1], ["Return springs", 1]] },
+  meters: { title: "How do you hook up the meter?", choices: ["In parallel (across)", "In series (in the path)", "Power OFF"], items: [["Measuring battery voltage", 0], ["Measuring current draw", 1], ["Measuring resistance", 2], ["Voltage drop on a cable", 0], ["Checking a fuse with an ohmmeter", 2], ["Parasitic draw test", 1]] },
+  lights: { title: "Most likely cause?", choices: ["Burned-out bulb", "Bad ground", "Blown fuse", "Needs aiming"], items: [["Left turn signal flashes fast", 0], ["One tail light is dim and flickers", 1], ["Every light on one circuit is dead", 2], ["Headlights glare at oncoming drivers after a repair", 3], ["Only one brake light out", 0], ["Lights get brighter when you wiggle a wire to the frame", 1]] },
+  tiresize: { title: "Decode P225/60R16 97H", choices: ["Width (mm)", "Aspect ratio", "Construction", "Rim diameter", "Load / speed"], items: [["225", 0], ["60", 1], ["R", 2], ["16", 3], ["97H", 4]] },
+};
+const STEPS = {
+  oilchange: { title: "Oil and filter change in order", win: "Drain, replace, refill, check.", items: ["Look up the oil type and capacity", "Lift the vehicle safely", "Drain the oil into a drain pan", "Remove the old filter and lube the new gasket", "Install the filter and drain plug to spec", "Refill with the specified oil", "Run the engine and check for leaks", "Check the level on the dipstick"] },
+  fourstroke: { title: "Four-stroke cycle in order", win: "Suck, squeeze, bang, blow.", items: ["Intake", "Compression", "Power", "Exhaust"] },
+  coolpath: { title: "Coolant flow in order", win: "Pump, engine, thermostat, radiator.", items: ["Water pump", "Engine block", "Cylinder head", "Thermostat", "Radiator", "Back to the water pump"] },
+  airbrake: { title: "Air supply path in order", win: "Make it, control it, dry it, store it, use it.", items: ["Compressor", "Governor", "Air dryer", "Reservoir tanks", "Foot (treadle) valve", "Brake chambers"] },
+  battery: { title: "Jump-start in order", win: "Positive first, ground last.", items: ["Red clamp on the dead battery positive", "Red clamp on the good battery positive", "Black clamp on the good battery negative", "Black clamp on bare metal away from the dead battery", "Start the good vehicle, then the dead one"] },
+};
+const TIPS = [
+  ["Read every answer", "Scan all four choices before picking. \"Most likely\" and \"first\" questions often have two true answers but only one best one."],
+  ["Safety first", "If one answer is the safe step (lock the lift, chock wheels, wear glasses), it's usually right."],
+  ["Customer's words", "Questions about repair orders usually want concern, cause, correction in that order."],
+  ["Spec, not guess", "Answers that say \"look it up in the service information\" beat answers that rely on memory or \"tight enough.\""],
+  ["Simple causes first", "For diagnosis questions, check the easy, common things first: fluid level, battery, fuse, connection."],
+];
+
+// ============================================================
+//  OHIO TRANSPORTATION WEBXAM — shared lessons, Strands 1 and 2
+// ============================================================
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+
+L("1.1", {
+  big: "Shops hire techs they can trust: on time, honest about mistakes, safe, and always learning. Certifications like ASE and a clean driving record open doors.",
+  body: `<ul><li><b>Work ethic:</b> show up on time, clean your bay, finish the job you start, ask when you're unsure instead of guessing on a customer's vehicle.</li><li><b>Honesty:</b> if you scratch a fender or forget a drain plug, tell your lead right away. Hiding it costs far more.</li><li><b>Résumé:</b> one page; list certifications (ASE Entry-Level, OSHA 10, state inspection), shop experience, and results ("did 40 oil services a week").</li><li><b>Interview:</b> research the shop, dress neat and clean, bring your own basic tool list, follow up with a thank-you.</li><li><b>Driving record:</b> many shops need techs to road-test vehicles, so tickets and accidents can cost you a job.</li><li><b>Lifelong learning:</b> vehicles change every model year; good techs keep training and recertifying.</li></ul>`,
+  terms: [["ASE", "National Institute for Automotive Service Excellence: the main tech certification"], ["Soft skills", "Communication, teamwork, attitude"], ["Flat rate", "Pay per job based on a labor guide time, not hours on the clock"], ["Apprentice", "Learning the trade on the job under a skilled tech"], ["Reference", "Someone who can vouch for your work"], ["Professional development", "Ongoing training and certification"]],
+  traps: ["Skill alone rarely keeps a tech employed if they're unreliable.", "Owning up to a mistake fast is always the professional choice.", "A bad driving record can block a shop job."],
+});
+L("1.2", {
+  big: "Techs explain problems to customers in plain words, write clear repair orders, and work as a team with service writers and parts staff.",
+  body: `<ul><li><b>The 3 Cs of a repair order:</b> <b>Concern</b> (what the customer says), <b>Cause</b> (what you found), <b>Correction</b> (what you did).</li><li><b>Plain language:</b> "the pads that squeeze the brake rotor are worn out" works better than "pads are at 2 mm, rotors below discard."</li><li><b>Active listening:</b> let the customer describe the noise, ask when it happens (cold? turning? braking?), repeat it back.</li><li><b>Teamwork:</b> service writer talks to the customer, parts counter gets parts, tech diagnoses and repairs. Clear notes keep everyone on the same page.</li><li><b>Leadership:</b> lead techs model safe habits, train new techs, give credit and take responsibility.</li></ul>`,
+  terms: [["Repair order (RO)", "The work order for a vehicle: concern, cause, correction"], ["Service writer / advisor", "Talks to customers and writes up the RO"], ["Concern", "The customer's complaint in their words"], ["Cause", "What the tech found was wrong"], ["Correction", "The repair performed"], ["Active listening", "Listen fully, then confirm what you heard"]],
+  traps: ["Shop jargon confuses customers; translate it.", "Notes like \"fixed it\" don't tell the next tech anything.", "The concern is written in the customer's words, not the tech's guess."],
+});
+L("1.3", {
+  big: "Be honest with customers, only do work they approve, protect their property and information, and follow environmental and labor laws.",
+  body: `<ul><li><b>Authorization:</b> get the customer's OK before doing work beyond the estimate. Doing unapproved work is unethical and often illegal.</li><li><b>Honest recommendations:</b> recommend what the vehicle needs, not what pays the most.</li><li><b>Old parts:</b> many states let customers ask for their replaced parts back.</li><li><b>Warranty:</b> follow the manufacturer's procedures and don't bill twice.</li><li><b>Environmental law:</b> used oil, coolant, refrigerant and batteries must be recycled or disposed of properly (EPA rules). Refrigerant work needs EPA Section 609 certification.</li><li><b>Customer privacy:</b> don't go through glove boxes, phones or personal items.</li></ul>`,
+  terms: [["Estimate", "The expected cost the customer approves"], ["Authorization", "Customer permission to do the work"], ["Warranty", "Promise that covers certain repairs for a time"], ["EPA", "Environmental Protection Agency"], ["Section 609", "EPA certification required to service vehicle A/C refrigerant"], ["Liability", "Legal responsibility for damage or injury"]],
+  traps: ["Doing extra work without approval isn't \"good service.\"", "Pouring used oil or coolant down a drain breaks environmental law.", "Venting refrigerant on purpose is illegal."],
+});
+L("1.4", {
+  big: "Modern shops run on information: service manuals, wiring diagrams, technical service bulletins and shop software. Finding the right information fast is a core skill.",
+  body: `<ul><li><b>Service information:</b> manufacturer procedures, specs and torque values, often in online systems (subscription databases).</li><li><b>VIN:</b> the 17-character vehicle identification number tells you make, model year, engine and more, so you look up the right specs.</li><li><b>TSB (technical service bulletin):</b> the manufacturer's fix for a known problem. Check TSBs before a long diagnosis.</li><li><b>Recalls:</b> safety fixes the manufacturer must do for free.</li><li><b>Shop management software:</b> repair orders, parts, labor times, vehicle history.</li><li><b>Scan tools</b> read codes and live data from vehicle computers.</li></ul>`,
+  terms: [["VIN", "17-character vehicle identification number"], ["TSB", "Technical service bulletin: manufacturer's fix for a known issue"], ["Recall", "Required free safety repair"], ["Service manual", "Official procedures and specifications"], ["Labor guide", "Standard time allowed for a job"], ["Vehicle history", "Record of past services and repairs"]],
+  traps: ["Guessing specs from memory leads to wrong torque or fluid.", "A TSB is not a recall; recalls are safety-related and free.", "Always use the VIN to match parts and procedures."],
+});
+L("1.5", {
+  big: "The transportation industry is global: parts come from many countries, vehicles are sold worldwide, and techs work with metric and standard units.",
+  body: `<ul><li><b>Global supply chain:</b> one truck can have parts from a dozen countries; shortages anywhere can delay repairs.</li><li><b>Metric and standard:</b> most vehicles use metric fasteners (mm, N·m) but many heavy trucks still use standard (inches, ft·lb). Know both.</li><li><b>Cultural awareness:</b> customers and coworkers come from many backgrounds; respect and clear communication matter.</li><li><b>Standards:</b> SAE (Society of Automotive Engineers) and ISO set standards so parts and oils work across brands.</li></ul>`,
+  terms: [["Supply chain", "Every step from raw material to finished part"], ["Metric system", "Millimeters, liters, newton-meters"], ["SAE", "Society of Automotive Engineers: sets standards like oil grades"], ["ISO", "International Organization for Standardization"], ["Import / export", "Buying from / selling to other countries"], ["Tariff", "Tax on imported goods"]],
+  traps: ["A 13 mm wrench is not the same as a 1/2 in wrench, close isn't good enough.", "Oil grades like 15W-40 are SAE standards, used worldwide."],
+});
+L("1.6", {
+  big: "Business literacy means understanding how a shop makes money: labor, parts markup, overhead and profit, and why efficiency and comebacks matter.",
+  body: `<ul><li><b>Revenue:</b> money coming in from labor and parts sales.</li><li><b>Expenses:</b> rent, utilities, tools, insurance, wages (overhead).</li><li><b>Profit</b> = revenue − expenses.</li><li><b>Labor rate:</b> what the shop charges per hour of labor. Flat-rate techs are paid by guide time, so working efficiently pays.</li><li><b>Parts markup:</b> the shop sells parts for more than it pays.</li><li><b>Comebacks:</b> a vehicle returning for the same problem costs the shop time and reputation.</li><li><b>Fleet customers</b> (delivery companies, school buses) bring steady work and care about downtime.</li></ul>`,
+  terms: [["Revenue", "Money coming in"], ["Overhead", "Costs of running the business"], ["Profit", "Revenue minus expenses"], ["Markup", "Amount added to a part's cost"], ["Comeback", "Vehicle returning for the same unfixed problem"], ["Downtime", "Time a vehicle can't be used"]],
+  traps: ["Revenue isn't profit; expenses come out first.", "A cheap fast fix that comes back costs more than doing it right."],
+});
+L("1.7", {
+  big: "Entrepreneurs start and run their own businesses, like an independent repair shop or mobile diesel service, taking the risk to earn the rewards.",
+  body: `<ul><li><b>Business plan:</b> services offered, target customers, location, equipment costs, how you'll make a profit.</li><li><b>Startup costs:</b> lifts, tools, scan tools, insurance, licenses, a building or service truck.</li><li><b>Risk and reward:</b> owners take financial risk but keep the profits.</li><li><b>Business types:</b> sole proprietorship, partnership, LLC, corporation.</li><li><b>Niches:</b> mobile tire service, fleet maintenance, diesel performance, EV service.</li></ul>`,
+  terms: [["Entrepreneur", "Person who starts and runs a business"], ["Business plan", "Written plan for how a business will work and profit"], ["Startup costs", "Money needed to open the business"], ["LLC", "Business type that protects owners' personal assets"], ["Niche", "A specialized market"], ["Franchise", "Business using an established brand's system"]],
+  traps: ["An LLC protects personal assets; a sole proprietor is personally liable.", "Owning a shop means managing money and people, not just fixing vehicles."],
+});
+L("1.8", {
+  big: "Operations management keeps work flowing: scheduling bays and techs, ordering parts, controlling inventory and keeping quality high.",
+  body: `<ul><li><b>Scheduling:</b> match jobs to bays and tech skill; quick services fill the gaps between big jobs.</li><li><b>Inventory:</b> stock common parts (filters, oil, wipers); order the rest. Too much ties up money, too little delays jobs.</li><li><b>Preventive maintenance (PM) programs:</b> fleets schedule service by miles, hours or time to avoid breakdowns.</li><li><b>Quality control:</b> check work before the vehicle leaves; road test when needed.</li><li><b>Lean / 5S:</b> sort, set in order, shine, standardize, sustain. A clean, organized shop is faster and safer.</li></ul>`,
+  terms: [["Workflow", "How jobs move through the shop"], ["Inventory", "Parts and supplies on hand"], ["PM schedule", "Planned maintenance by miles, hours or time"], ["Quality control", "Checking work meets standards"], ["5S", "Sort, set in order, shine, standardize, sustain"], ["Lead time", "Time from ordering a part to receiving it"]],
+  traps: ["Overstocking parts wastes money just like running out wastes time.", "Quality checks happen before the customer picks up, not after a complaint."],
+});
+L("1.10", {
+  big: "Selling service is about trust: explain what the vehicle needs and why, show the evidence, and let the customer decide.",
+  body: `<ul><li><b>Needs-based selling:</b> recommend based on inspection findings, mileage and the maintenance schedule.</li><li><b>Show the evidence:</b> photos or videos of worn parts, measured tread depth, a dirty filter.</li><li><b>Prioritize:</b> safety items first (brakes, tires), then items that prevent bigger repairs, then convenience.</li><li><b>Customer service:</b> clear estimates, call when the job changes, have the vehicle ready when promised.</li><li><b>Marketing:</b> reviews, reminders for scheduled service, fleet contracts.</li></ul>`,
+  terms: [["Upsell", "Recommending additional work or products"], ["Multi-point inspection", "Checklist inspection done during service"], ["Customer retention", "Keeping customers coming back"], ["Estimate", "Expected cost given before work"], ["Fleet account", "Business customer with many vehicles"], ["Word of mouth", "Customers recommending the shop"]],
+  traps: ["Pressure selling destroys trust; evidence builds it.", "Safety items come first in recommendations."],
+});
+
+// ---------------- Strand 2: safety and general maintenance ----------------
+L("2.1", {
+  big: "A shop has fire, chemical, lifting and exhaust hazards. Know where the safety gear is, read the labels and SDS, use lifts correctly, and keep the floor clean.",
+  body: `<table><tr><th>Fire class</th><th>Fuel</th><th>Shop example</th></tr><tr><td>A</td><td>Ordinary combustibles</td><td>Rags, cardboard, wood</td></tr><tr><td>B</td><td>Flammable liquids</td><td>Gasoline, diesel, oil, solvents</td></tr><tr><td>C</td><td>Energized electrical</td><td>Battery charger, shop wiring</td></tr><tr><td>D</td><td>Combustible metals</td><td>Magnesium parts</td></tr><tr><td>K</td><td>Cooking oils</td><td>Break room fryer</td></tr></table>
+<ul><li><b>PASS</b> for extinguishers: <b>P</b>ull the pin, <b>A</b>im at the base, <b>S</b>queeze, <b>S</b>weep side to side.</li><li><b>SDS (safety data sheet):</b> hazards, PPE, first aid and spill steps for every chemical. Required by OSHA's Hazard Communication rule.</li><li><b>Lifts:</b> use the manufacturer's lift points, raise slightly and shake-check, then lock the safety locks before going under.</li><li><b>Exhaust:</b> carbon monoxide is odorless and deadly. Use exhaust extraction hoses when running engines indoors.</li><li><b>Housekeeping:</b> clean spills immediately, keep walkways and exits clear, store oily rags in a closed metal can.</li></ul>`,
+  terms: [["SDS", "Safety data sheet: hazard info for a chemical"], ["OSHA", "Occupational Safety and Health Administration"], ["PASS", "Pull, Aim, Squeeze, Sweep"], ["Carbon monoxide (CO)", "Odorless, deadly exhaust gas"], ["Lift points", "Manufacturer's approved places to lift a vehicle"], ["Eyewash station", "Flushes chemicals from eyes for at least 15 minutes"]],
+  traps: ["Water on a gasoline (Class B) fire spreads it.", "Never work under a vehicle held only by a jack; use jack stands or a locked lift.", "CO has no smell; you can't rely on noticing it."],
+  widget: "fireclass",
+});
+L("2.2", {
+  big: "Personal safety starts with the right PPE and safe habits: eye protection always, gloves for chemicals, no loose clothing or jewelry, and safe lifting.",
+  body: `<ul><li><b>Eye protection:</b> safety glasses (ANSI Z87.1) any time you're in the shop; face shield for grinding.</li><li><b>Gloves:</b> nitrile for oil and chemicals; mechanic's gloves for handling; never gloves near spinning drills or lathes.</li><li><b>Hearing:</b> earplugs or muffs around air tools and impact guns.</li><li><b>Clothing:</b> no loose sleeves, no jewelry, long hair tied back; steel-toe boots.</li><li><b>Lifting:</b> bend your knees, keep the load close, don't twist; get help or a hoist for heavy parts like transmissions.</li><li><b>Hot parts:</b> exhaust, radiators and turbos burn. Never open a hot radiator cap.</li><li><b>Air:</b> never point compressed air at skin or use it to blow off clothing.</li></ul>`,
+  terms: [["PPE", "Personal protective equipment"], ["ANSI Z87.1", "Safety standard printed on approved eyewear"], ["Nitrile gloves", "Chemical-resistant disposable gloves"], ["Steel-toe boots", "Protect feet from heavy objects"], ["Hearing protection", "Earplugs or earmuffs"], ["Ergonomics", "Working in ways that prevent strain injuries"]],
+  traps: ["Prescription glasses aren't safety glasses unless rated Z87.1.", "Gloves can catch in rotating tools and pull your hand in.", "A hot cooling system is under pressure and can spray scalding coolant."],
+  widget: "ppe",
+});
+L("2.3", {
+  big: "Tools and equipment last longer and work safer when you inspect, clean, lubricate and store them properly, and remove damaged ones from service.",
+  body: `<ul><li><b>Hand tools:</b> wipe clean, store in the box, replace cracked sockets or rounded wrenches. Use 6-point sockets on tight fasteners.</li><li><b>Air tools:</b> a few drops of air-tool oil daily; drain water from the compressor tank; check hoses for cracks.</li><li><b>Torque wrenches:</b> store at the lowest setting (click type), never use as a breaker bar, have calibration checked.</li><li><b>Impact sockets</b> (black) go on impact guns; chrome hand sockets can shatter.</li><li><b>Lifts and jacks:</b> daily visual check of arms, pads, cables and locks; annual inspection; tag out anything damaged.</li><li><b>Electrical tools:</b> check cords and plugs; use GFCI outlets around water.</li><li><b>Tag out:</b> broken equipment gets a "DO NOT USE" tag until repaired.</li></ul>`,
+  terms: [["Torque wrench", "Tightens fasteners to an exact spec"], ["Impact socket", "Thick black socket rated for impact tools"], ["Calibration", "Checking a tool measures accurately"], ["GFCI", "Ground fault circuit interrupter: shock protection outlet"], ["Tag out", "Labeling equipment as unsafe to use"], ["Preventive maintenance", "Service done before something fails"]],
+  traps: ["A torque wrench is not for breaking bolts loose.", "Chrome sockets on an impact gun can shatter.", "Storing a click torque wrench at a high setting ruins its accuracy."],
+  widget: "toolpm",
+});
+L("2.4", {
+  big: "General maintenance keeps vehicles safe and reliable: check fluids, filters, belts, hoses, wipers, lights and tires on schedule, and follow the manufacturer's maintenance intervals.",
+  body: `<ul><li><b>Engine oil:</b> check level on the dipstick with the vehicle level (engine off a few minutes); change oil and filter at the recommended interval. Use the specified viscosity (like 0W-20 or 15W-40).</li><li><b>Filters:</b> oil, engine air, cabin air, fuel. A clogged air filter starves the engine of air.</li><li><b>Fluids to check:</b> coolant (in the overflow reservoir, engine cold), brake fluid, power steering, transmission, windshield washer, and on diesels, DEF.</li><li><b>Belts:</b> look for cracks, glazing, missing chunks; check tensioner. A serpentine belt drives several accessories.</li><li><b>Hoses:</b> squeeze when cool; replace if soft, swollen, cracked or leaking.</li><li><b>Wipers and lights:</b> streaking blades and burned-out bulbs are safety items.</li><li><b>Tires:</b> pressure (cold, from the door placard, not the tire sidewall max), tread depth, rotation.</li><li><b>Lubrication:</b> grease chassis fittings (zerks) where equipped.</li><li><b>Severe service:</b> towing, short trips, dusty roads or idling call for shorter intervals.</li></ul>`,
+  terms: [["Viscosity", "How thick a fluid is; 5W-30 means thin cold, 30 weight hot"], ["Dipstick", "Gauge for checking fluid level"], ["Serpentine belt", "One long belt driving several accessories"], ["Grease fitting (zerk)", "Nipple for pumping grease into a joint"], ["Maintenance interval", "Miles or time between services"], ["Severe service", "Hard use needing more frequent maintenance"]],
+  traps: ["Correct tire pressure is on the door placard, not the max on the sidewall.", "Never open a radiator cap on a hot engine; check coolant in the reservoir.", "Overfilling oil is a problem too, not just low oil."],
+  widget: "oilchange",
+});
+
+// ============================================================
+//  OHIO TRANSPORTATION WEBXAM — shared lessons, Strand 3 (engines)
+// ============================================================
+L("3.1", {
+  big: "The engine block holds the cylinders and crankshaft; the cylinder head holds the valves. Four strokes, intake, compression, power, exhaust, turn fuel into motion, and precise measurements keep it all sealed.",
+  body: `<ul><li><b>Four-stroke cycle:</b> <b>intake</b> (piston down, intake valve open), <b>compression</b> (both valves closed, piston up), <b>power</b> (fuel burns, piston pushed down), <b>exhaust</b> (exhaust valve open, piston up). Two crankshaft turns per cycle.</li><li><b>Block parts:</b> cylinders, pistons and rings, connecting rods, crankshaft, main bearings. Many diesels use replaceable <b>cylinder liners</b> (wet or dry sleeves).</li><li><b>Head parts:</b> intake and exhaust valves, springs, camshaft (overhead cam) or pushrods and rocker arms (cam in block), head gasket between head and block.</li><li><b>Valve lash:</b> the small clearance in the valve train; adjusted with a feeler gauge on many diesels.</li><li><b>Measuring:</b> micrometers (crank journals), bore gauges (cylinders), straightedge and feeler gauge (head warpage), Plastigage (bearing clearance).</li><li><b>Compression ratio:</b> gasoline about 9–12:1; diesel about 15–22:1, high enough for heat alone to ignite the fuel.</li><li><b>Torque sequence:</b> head bolts are tightened in a specified pattern and steps, often with torque-to-yield (angle) bolts that can't be reused.</li></ul>`,
+  terms: [["Crankshaft", "Turns the pistons' up-and-down motion into rotation"], ["Camshaft", "Opens the valves at the right time"], ["Head gasket", "Seals between cylinder head and block"], ["Cylinder liner", "Replaceable sleeve the piston rides in"], ["Valve lash", "Clearance in the valve train"], ["Compression ratio", "Cylinder volume at bottom vs top of the stroke"]],
+  traps: ["The crankshaft turns twice for every camshaft turn in a four-stroke.", "Torque-to-yield head bolts are usually replaced, not reused.", "Diesels have higher compression ratios than gasoline engines, not lower."],
+  widget: "fourstroke",
+});
+L("3.2", {
+  big: "The engine control module (ECM) reads sensors, decides, and commands actuators like injectors and the turbo. When it sees a problem it sets a diagnostic trouble code you read with a scan tool.",
+  body: `<ul><li><b>Inputs (sensors):</b> crankshaft position, camshaft position, coolant temperature, intake air temperature, mass airflow, boost/manifold pressure, throttle/accelerator pedal position, oxygen or NOx sensors, fuel rail pressure.</li><li><b>Processing:</b> the ECM (also called ECU or PCM) compares inputs to programmed maps.</li><li><b>Outputs (actuators):</b> fuel injectors, fuel pressure regulator, variable geometry turbo, EGR valve, cooling fan, glow plugs or intake heater, warning lamps.</li><li><b>Reference voltage:</b> many sensors get a 5-volt reference from the ECM and send back a varying signal.</li><li><b>Diagnostic trouble codes (DTCs):</b> OBD-II codes on cars and light trucks (like P0300); heavy trucks use SAE J1939 SPN/FMI codes.</li><li><b>Diagnosis:</b> read codes and freeze-frame data, check live data, then test wiring and the component. A code points to a circuit or system, not always the bad part.</li><li><b>MIL / check engine light</b> comes on for emissions-related faults.</li></ul>`,
+  terms: [["ECM", "Engine control module: the engine's computer"], ["Sensor", "Input device that measures a condition"], ["Actuator", "Output device the ECM controls"], ["DTC", "Diagnostic trouble code"], ["Scan tool", "Reads codes and live data from the ECM"], ["J1939", "Heavy-duty truck network and code standard"]],
+  traps: ["A code tells you where to look; it doesn't prove which part failed.", "Sensors are inputs; injectors and valves are outputs.", "Clearing codes without fixing the fault just hides it."],
+  widget: "sensors",
+});
+L("3.3", {
+  big: "Gasoline engines use a spark plug to light the fuel. Diesels have no spark: high compression heats the air so much that injected fuel ignites by itself, with glow plugs or intake heaters helping cold starts.",
+  body: `<table><tr><th></th><th>Spark ignition (gasoline)</th><th>Compression ignition (diesel)</th></tr><tr><td>What lights the fuel</td><td>Spark plug</td><td>Hot compressed air</td></tr><tr><td>Timing set by</td><td>When the spark fires</td><td>When fuel is injected</td></tr><tr><td>Cold-start help</td><td>Richer fuel mixture</td><td>Glow plugs or intake air heater, block heater</td></tr><tr><td>Compression ratio</td><td>About 9–12:1</td><td>About 15–22:1</td></tr><tr><td>Power controlled by</td><td>Throttle (amount of air)</td><td>Amount of fuel injected</td></tr></table>
+<ul><li><b>Glow plugs</b> heat each combustion chamber before and during cold starts. Test with an ohmmeter or by checking current draw.</li><li><b>Intake air heaters</b> warm the incoming air on many heavy-truck engines.</li><li><b>Block heaters</b> plug into a wall outlet to keep the engine warm overnight.</li><li><b>Injection timing</b> is the diesel's "ignition timing." Too early: knock and high NOx. Too late: smoke and low power.</li><li><b>Cold-start smoke:</b> white smoke on a cold diesel is often unburned fuel from weak glow plugs or low compression.</li><li><b>Gasoline ignition parts:</b> coil-on-plug coils, spark plugs, crankshaft position sensor for timing.</li></ul>`,
+  terms: [["Compression ignition", "Fuel ignited by the heat of compressed air"], ["Glow plug", "Heater in the combustion chamber for cold starts"], ["Intake air heater", "Grid heater that warms incoming air"], ["Injection timing", "When fuel enters the cylinder"], ["Block heater", "Electric heater keeping engine coolant warm"], ["Spark plug", "Makes the spark in a gasoline engine"]],
+  traps: ["Diesels don't have spark plugs; glow plugs are only heaters.", "A diesel controls power with fuel quantity, not a throttle plate.", "White smoke on a cold start often means fuel isn't burning, not a head gasket."],
+  widget: "ignition",
+});
+L("3.4", {
+  big: "The engine needs clean fuel, plenty of clean air, and a way to get exhaust out cleanly. Diesels add high-pressure injection, a turbocharger, and aftertreatment (DOC, DPF, SCR with DEF) to cut emissions.",
+  body: `<ul><li><b>Diesel fuel system:</b> tank → <b>lift/transfer pump</b> → <b>fuel filters and water separator</b> → <b>high-pressure pump</b> → <b>common rail</b> → electronically controlled <b>injectors</b>. Rail pressure can exceed 25,000 psi.</li><li><b>Water in fuel</b> damages injectors; drain the water separator regularly.</li><li><b>Bleeding / priming:</b> after a filter change or running out of fuel, air must be purged from the system.</li><li><b>Air induction:</b> air filter → <b>turbocharger</b> compressor → <b>charge air cooler</b> (intercooler) → intake manifold. The turbo is spun by exhaust gas; the cooler makes the air denser.</li><li><b>EGR (exhaust gas recirculation):</b> sends some cooled exhaust back into the intake to lower combustion temperature and NOx.</li><li><b>DOC (diesel oxidation catalyst):</b> burns off CO and hydrocarbons.</li><li><b>DPF (diesel particulate filter):</b> traps soot; cleaned by <b>regeneration</b> (burning the soot off) and periodic ash cleaning.</li><li><b>SCR (selective catalytic reduction):</b> <b>DEF</b> (urea and water) is sprayed into the exhaust to turn NOx into nitrogen and water.</li><li><b>Smoke colors:</b> black = too much fuel or not enough air; blue = burning oil; white = unburned fuel or coolant.</li><li><b>Gasoline basics:</b> low-pressure electric pump, port or direct injection, throttle body, catalytic converter, oxygen sensors.</li></ul>`,
+  terms: [["Common rail", "High-pressure fuel tube feeding all injectors"], ["Turbocharger", "Exhaust-driven pump that forces more air in"], ["Charge air cooler", "Cools compressed air from the turbo"], ["EGR", "Exhaust gas recirculation: lowers NOx"], ["DPF", "Diesel particulate filter: traps soot"], ["DEF", "Diesel exhaust fluid used by the SCR system"]],
+  traps: ["DEF never goes in the fuel tank; it has its own blue-capped tank.", "Black smoke usually means too much fuel or too little air, not burning oil.", "The DPF traps soot; SCR with DEF handles NOx."],
+  widget: "aftertreat",
+});
+L("3.5", {
+  big: "Oil keeps moving parts apart and carries heat away; coolant keeps the engine at operating temperature. Use the specified fluids, test them, and keep both systems sealed and clean.",
+  body: `<ul><li><b>Oil's jobs:</b> lubricate, cool, clean (holds soot and dirt), seal rings, prevent corrosion.</li><li><b>Lubrication path:</b> oil pan → pickup → <b>oil pump</b> → filter → oil galleries → bearings, cam, turbo. Many diesels also have an <b>oil cooler</b>.</li><li><b>Oil specs:</b> viscosity (15W-40 common for heavy diesels) plus an API service category for diesel engines (C-series, like CK-4).</li><li><b>Oil analysis:</b> a lab test of a used oil sample can show coolant, fuel or metal, catching problems early.</li><li><b>Low oil pressure:</b> shut down immediately; possible causes include low level, worn bearings, a bad pump or the wrong oil.</li><li><b>Cooling path:</b> <b>water pump</b> → block and head → <b>thermostat</b> (opens at operating temp) → <b>radiator</b> → back to pump. The <b>radiator cap</b> holds pressure to raise the boiling point.</li><li><b>Coolant:</b> usually a 50/50 mix of antifreeze and water. Test freeze point with a refractometer; heavy-duty diesels also need correct additive levels to prevent <b>cavitation</b> (liner pitting).</li><li><b>Fan:</b> a fan clutch or electric fan pulls air through the radiator at low speed.</li><li><b>Overheating causes:</b> low coolant, stuck-closed thermostat, clogged radiator, bad fan clutch, failed water pump, head gasket.</li></ul>`,
+  terms: [["Oil pump", "Pushes oil through the engine under pressure"], ["Thermostat", "Valve that opens when the engine reaches operating temperature"], ["Radiator cap", "Holds pressure, raising the coolant's boiling point"], ["Refractometer", "Tests coolant freeze protection"], ["Cavitation", "Tiny collapsing bubbles that pit diesel cylinder liners"], ["Oil analysis", "Lab test of used oil to spot problems"]],
+  traps: ["A thermostat stuck closed causes overheating; stuck open causes running cold.", "Milky oil can mean coolant in the oil (head gasket, oil cooler).", "Mixing incompatible coolant types can cause gelling and corrosion."],
+  widget: "coolpath",
+});
+
+// ============================================================
+//  OHIO TRANSPORTATION WEBXAM — shared lessons, Strands 4 and 5
+// ============================================================
+L("4.1", {
+  big: "Hydraulic brakes use brake fluid to carry pedal force from the master cylinder to the wheels. Fluid can't compress, so any air or leak gives a soft pedal.",
+  body: `<ul><li><b>Path:</b> pedal → <b>brake booster</b> (vacuum or hydraulic assist) → <b>master cylinder</b> → brake lines and hoses → calipers or wheel cylinders.</li><li><b>Dual (split) system:</b> two separate circuits so one leak doesn't take out all braking.</li><li><b>Brake fluid:</b> DOT 3, DOT 4 and DOT 5.1 are glycol-based and absorb water over time; DOT 5 is silicone and must not be mixed with them. Fluid damages paint.</li><li><b>Bleeding:</b> removes air, usually starting at the wheel farthest from the master cylinder.</li><li><b>ABS:</b> wheel speed sensors and a hydraulic modulator pulse the brakes to stop wheels from locking.</li><li><b>Symptoms:</b> spongy pedal = air; pedal sinks slowly = internal master cylinder leak or external leak.</li></ul>`,
+  terms: [["Master cylinder", "Converts pedal force into hydraulic pressure"], ["Brake booster", "Multiplies the driver's pedal force"], ["Brake fluid", "Hydraulic fluid that carries brake pressure"], ["Bleeding", "Removing air from brake lines"], ["ABS", "Anti-lock brake system"], ["Wheel speed sensor", "Tells the ABS how fast each wheel turns"]],
+  traps: ["Never mix DOT 5 silicone fluid with DOT 3/4/5.1.", "A spongy pedal usually means air in the lines.", "Brake fluid absorbs moisture, so it needs periodic replacement."],
+});
+L("4.2", {
+  big: "Disc brakes squeeze a rotor with pads in a caliper; drum brakes push shoes outward against a drum. Inspect, measure against spec, and replace or machine parts in axle sets.",
+  body: `<table><tr><th>Disc brake</th><th>Drum brake</th></tr><tr><td>Caliper with piston(s)</td><td>Wheel cylinder (hydraulic) or S-cam (air)</td></tr><tr><td>Pads</td><td>Shoes</td></tr><tr><td>Rotor</td><td>Drum</td></tr><tr><td>Self-adjusting by design</td><td>Needs an adjuster (manual or automatic slack adjuster)</td></tr><tr><td>Better heat release, less fade</td><td>Cheaper, easy parking brake</td></tr></table>
+<ul><li><b>Measure:</b> pad or lining thickness; rotor thickness and runout (dial indicator); drum diameter. Discard specs are stamped on the rotor or drum.</li><li><b>Warped/uneven rotor:</b> pulsation in the pedal or steering wheel when braking.</li><li><b>Squeal:</b> often wear indicators, glazing or missing hardware.</li><li><b>Pull to one side:</b> stuck caliper, contaminated pad, or a collapsed hose.</li><li><b>Brake dust</b> can contain harmful fibers: wet-clean or use a brake washer, never blow it off with compressed air.</li><li><b>Replace in axle sets</b> (both sides) so braking stays even.</li></ul>`,
+  terms: [["Caliper", "Clamps pads onto the rotor"], ["Rotor", "Spinning disc the pads squeeze"], ["Drum", "Spinning cup the shoes press against"], ["Lining", "Friction material on pads or shoes"], ["Runout", "Side-to-side wobble of a rotor"], ["Discard spec", "Minimum safe thickness or maximum diameter"]],
+  traps: ["Don't blow brake dust off with compressed air.", "Replacing pads on only one side causes a pull.", "Pedal pulsation points to rotors or drums, not the master cylinder."],
+  widget: "discdrum",
+});
+L("4.3", {
+  big: "Heavy trucks use compressed air for brakes. Air pressure applies the service brakes, and powerful springs apply the parking brakes when air is released, so losing air stops the truck.",
+  body: `<ul><li><b>Supply:</b> engine-driven <b>compressor</b> → <b>governor</b> (cuts out around 125 psi, cuts back in around 100 psi) → <b>air dryer</b> → <b>reservoirs (tanks)</b>.</li><li><b>Application:</b> foot (treadle) valve → relay valves → <b>brake chambers</b> → pushrod → <b>slack adjuster</b> → S-cam → shoes against the drum.</li><li><b>Spring brakes:</b> held off by air; a strong spring applies them when air is lost or the parking brake knob is pulled.</li><li><b>Slack adjusters:</b> automatic ones should not need routine manual adjustment; excessive pushrod stroke signals a problem.</li><li><b>Drain tanks</b> to remove water and oil (automatic drains or pull cords).</li><li><b>Pre-trip checks:</b> pressure build-up time, governor cut-in/cut-out, leak-down rate, low-air warning (must come on before pressure drops below 60 psi).</li><li><b>Safety:</b> chock wheels and cage spring brakes before working on chambers; the spring has deadly stored force.</li></ul>`,
+  terms: [["Compressor", "Engine-driven pump that makes air pressure"], ["Governor", "Controls when the compressor pumps"], ["Air dryer", "Removes moisture from compressed air"], ["Brake chamber", "Turns air pressure into pushrod force"], ["Slack adjuster", "Lever linking pushrod to the S-cam; sets shoe clearance"], ["Spring brake", "Parking/emergency brake applied by a spring when air is released"]],
+  traps: ["Losing air applies the spring brakes; it doesn't release them.", "Never disassemble a spring brake chamber without caging the spring.", "Water in air tanks freezes and corrodes valves; drain it."],
+  widget: "airbrake",
+});
+L("4.5", {
+  big: "Electricity needs a complete circuit. Ohm's law (volts = amps × ohms) and a digital multimeter let you find opens, shorts and high resistance.",
+  body: `<ul><li><b>Voltage (V):</b> electrical pressure. <b>Current (A):</b> flow. <b>Resistance (Ω):</b> opposition. <b>Ohm's law:</b> E = I × R.</li><li><b>Circuit parts:</b> power source, protection (fuse or breaker), control (switch or relay), load (bulb, motor), ground return.</li><li><b>Series vs parallel:</b> series has one path (one break stops everything); vehicle lighting is mostly parallel (each load has its own path).</li><li><b>Faults:</b> <b>open</b> (broken path, no current), <b>short to ground</b> (blows fuses), <b>high resistance</b> (corroded connection, dim bulb).</li><li><b>Multimeter:</b> voltage measured in parallel (across); current measured in series (meter in the path); resistance with power off.</li><li><b>Voltage drop test:</b> measures loss across a wire or connection while the circuit works; more than a few tenths of a volt points to a bad connection.</li><li><b>Relays</b> let a small switch current control a big load current.</li><li><b>Networks:</b> modules talk over data buses (CAN on cars; J1939 on heavy trucks).</li></ul>`,
+  terms: [["Ohm's law", "Volts = amps × ohms"], ["Open circuit", "A break that stops current flow"], ["Short circuit", "Unintended path, often to ground"], ["Voltage drop", "Voltage lost across part of a circuit"], ["Relay", "Electrically operated switch"], ["Digital multimeter (DMM)", "Measures volts, amps and ohms"]],
+  traps: ["Measure current in series, voltage in parallel.", "Never measure resistance on a powered circuit.", "A replacement fuse of higher rating can let wiring overheat."],
+  widget: "meters",
+});
+L("4.6", {
+  big: "The battery stores energy as chemical energy. Check state of charge, load-test it, clean the terminals, and handle it safely because it can explode and contains acid.",
+  body: `<ul><li><b>12-volt battery:</b> six cells of about 2.1 V each; fully charged reads about 12.6 V at rest. Heavy trucks often connect several 12 V batteries in parallel.</li><li><b>Ratings:</b> <b>CCA</b> (cold cranking amps) and <b>reserve capacity</b>.</li><li><b>Testing:</b> open-circuit voltage for state of charge; load or conductance tester for health.</li><li><b>Connections:</b> series adds voltage (two 12 V = 24 V); parallel adds capacity at the same voltage.</li><li><b>Safety:</b> hydrogen gas is explosive; no sparks or flames. Wear eye protection. Disconnect the <b>negative cable first</b>, reconnect it last.</li><li><b>Jump-starting:</b> positive to positive, negative to a ground point away from the battery last.</li><li><b>Parasitic draw:</b> something drawing current with the key off drains the battery overnight.</li></ul>`,
+  terms: [["CCA", "Cold cranking amps: starting power at 0°F"], ["State of charge", "How charged the battery is"], ["Load test", "Checks the battery can supply current under load"], ["Parasitic draw", "Current drain with the vehicle off"], ["Series connection", "Adds voltages together"], ["Parallel connection", "Adds capacity, same voltage"]],
+  traps: ["Disconnect negative first to avoid sparks against the frame.", "12.6 V at rest is fully charged; 12.0 V is only about half.", "Wiring batteries in series doubles voltage, which can damage a 12 V system."],
+  widget: "battery",
+});
+L("4.7", {
+  big: "The starting system cranks the engine using a high-current starter motor; the charging system (alternator) recharges the battery and powers the vehicle while it runs.",
+  body: `<ul><li><b>Starting circuit:</b> key or button → neutral safety switch → starter relay → <b>solenoid</b> (closes the heavy contacts and pushes the drive gear) → starter motor turns the flywheel.</li><li><b>No-crank checks:</b> battery state, cable connections, voltage drop on cables, then starter and solenoid.</li><li><b>Click but no crank:</b> often low battery or a bad connection.</li><li><b>Charging:</b> belt-driven <b>alternator</b> makes AC, internal <b>diodes</b> rectify it to DC, a <b>voltage regulator</b> holds output around 13.5–14.5 V on a 12 V system.</li><li><b>Charging test:</b> engine running, check voltage at the battery; then load test for amperage output.</li><li><b>Battery light on</b> while driving usually means the charging system isn't keeping up (bad alternator, loose belt, wiring).</li></ul>`,
+  terms: [["Starter motor", "High-torque electric motor that cranks the engine"], ["Solenoid", "Electromagnetic switch on the starter"], ["Alternator", "Generates electricity while the engine runs"], ["Diode", "Lets current flow one way; converts AC to DC"], ["Voltage regulator", "Controls alternator output"], ["Flywheel ring gear", "Gear the starter drive engages"]],
+  traps: ["An alternator does not start the engine; it recharges after start.", "A slow crank is often battery or cables before it's the starter.", "Running output of about 12.4 V means it isn't charging."],
+});
+L("4.8", {
+  big: "Lighting and accessories, from headlights and turn signals to wipers, power windows and horns, are mostly simple circuits: power, fuse, switch, load, ground.",
+  body: `<ul><li><b>Required lights:</b> headlights (high/low), tail, brake, turn/hazard, reverse, license plate, marker and clearance lights on trucks and trailers.</li><li><b>Bulb types:</b> halogen, LED, HID. Don't touch halogen glass with bare fingers; skin oil causes hot spots.</li><li><b>Fast turn-signal flashing</b> usually means a burned-out bulb on that side.</li><li><b>Dim or flickering lights:</b> bad ground or high resistance.</li><li><b>Trailer connector:</b> a standard 7-way connector carries lights, brakes and power.</li><li><b>Headlight aim</b> should be checked after replacing a headlight assembly or suspension work.</li><li><b>Accessories:</b> wipers, horn, power windows, mirrors, seats; most run through fuses and relays.</li></ul>`,
+  terms: [["Halogen bulb", "Incandescent bulb with halogen gas"], ["LED", "Light-emitting diode: efficient, long life"], ["Ground", "Return path to the battery negative"], ["Flasher", "Makes turn signals blink"], ["Headlight aim", "Adjusting where headlights point"], ["7-way connector", "Standard trailer wiring plug"]],
+  traps: ["Hyperflash usually means a bulb is out, not a bad switch.", "Bare fingers on halogen glass shorten bulb life.", "One dim light with others fine often points to its ground."],
+  widget: "lights",
+});
+L("4.9", {
+  big: "HVAC keeps the cab comfortable and windows clear. The A/C moves heat out using refrigerant, and the heater uses engine coolant.",
+  body: `<ul><li><b>A/C cycle:</b> <b>compressor</b> (squeezes low-pressure gas into high-pressure hot gas) → <b>condenser</b> (front of vehicle, releases heat, gas becomes liquid) → <b>expansion valve or orifice tube</b> (pressure drop) → <b>evaporator</b> (in the dash, absorbs cab heat) → back to compressor.</li><li><b>Refrigerants:</b> R-134a on older vehicles; R-1234yf on most new ones. Never mix them; each has its own fittings.</li><li><b>Certification:</b> EPA Section 609 required to buy and handle refrigerant; recover it, never vent.</li><li><b>Heater:</b> hot coolant flows through the <b>heater core</b>; a blend door mixes hot and cold air.</li><li><b>Cabin air filter:</b> clogged filter = weak airflow.</li><li><b>Defrost</b> often runs the A/C to dry the air.</li></ul>`,
+  terms: [["Compressor", "Pumps and pressurizes refrigerant"], ["Condenser", "Releases heat from refrigerant outside"], ["Evaporator", "Absorbs heat inside the cab"], ["Heater core", "Small radiator in the dash for heat"], ["R-1234yf", "Refrigerant used in most new vehicles"], ["Section 609", "EPA certification for vehicle A/C work"]],
+  traps: ["The heater uses engine coolant, not the A/C system.", "Venting refrigerant is illegal.", "R-134a and R-1234yf aren't interchangeable."],
+});
+L("5.3", {
+  big: "The clutch connects and disconnects the engine from the transmission. Releasing the pedal clamps the disc between flywheel and pressure plate; pressing it releases the clamp.",
+  body: `<ul><li><b>Parts:</b> <b>flywheel</b>, <b>clutch disc</b> (friction lining, splined to the transmission input shaft), <b>pressure plate</b> (spring clamp), <b>release (throw-out) bearing</b>, linkage (cable, hydraulic or mechanical).</li><li><b>Hydraulic clutch:</b> master and slave cylinders, bled like brakes.</li><li><b>Free play:</b> slight pedal movement before the clutch starts releasing; too little causes slipping, too much causes hard shifting.</li><li><b>Heavy trucks:</b> often two-plate clutches and a <b>clutch brake</b> that stops the input shaft for shifting into gear when stopped.</li><li><b>Symptoms:</b> slipping (engine revs, truck doesn't speed up), chatter (shudder on takeoff), grinding into gear (clutch not releasing), noise when pedal pressed (release bearing).</li></ul>`,
+  terms: [["Clutch disc", "Friction plate splined to the transmission input shaft"], ["Pressure plate", "Spring assembly that clamps the disc"], ["Release bearing", "Pushes on the pressure plate to release the clutch"], ["Free play", "Pedal travel before release begins"], ["Slave cylinder", "Hydraulic piston that moves the release fork"], ["Clutch brake", "Stops the input shaft on heavy trucks"]],
+  traps: ["Slipping is often from too little free play or worn lining.", "Noise only when the pedal is pressed points to the release bearing.", "Riding the clutch wears it fast."],
+});
+L("5.5", {
+  big: "Steering turns the driver's input into wheel movement through a steering gear or rack and linkage. Looseness or binding is a safety issue.",
+  body: `<ul><li><b>Systems:</b> <b>rack-and-pinion</b> (most cars), <b>steering gearbox</b> with pitman arm and drag link (trucks), power assist by hydraulic pump or electric motor (EPS).</li><li><b>Linkage parts:</b> tie rods and tie rod ends, idler arm, drag link, kingpins (heavy trucks).</li><li><b>Inspection:</b> check for free play at the steering wheel, worn tie rod ends, leaks, and loose mounting.</li><li><b>Alignment angles:</b> <b>toe</b> (in/out when viewed from above; biggest effect on tire wear), <b>camber</b> (tilt in/out viewed from the front), <b>caster</b> (tilt of the steering axis viewed from the side; affects stability and return).</li><li><b>Symptoms:</b> wander (worn parts or alignment), hard steering (low fluid, bad pump), pull (alignment, tire, brake drag).</li></ul>`,
+  terms: [["Rack and pinion", "Steering where a gear moves a toothed rack"], ["Tie rod end", "Joint connecting steering linkage to the knuckle"], ["Kingpin", "Pivot pin for steering on heavy axles"], ["Toe", "Wheels pointing in or out viewed from above"], ["Camber", "Wheel tilt viewed from the front"], ["Caster", "Steering axis tilt viewed from the side"]],
+  traps: ["Toe has the biggest effect on tire wear.", "Free play in steering is a safety item, not comfort.", "A pull can come from tires or brakes, not just alignment."],
+});
+L("5.8", {
+  big: "Tires are the only contact with the road. Read the sidewall, set pressure cold to the placard, measure tread, rotate, balance and torque lug nuts correctly.",
+  body: `<ul><li><b>Sidewall example P225/60R16 97H:</b> P = passenger, 225 = width in mm, 60 = aspect ratio (sidewall height is 60% of width), R = radial, 16 = rim diameter in inches, 97 = load index, H = speed rating.</li><li><b>DOT date code:</b> last four digits = week and year (2324 = 23rd week of 2024).</li><li><b>Pressure:</b> check cold, set to the door placard (or truck manufacturer's spec), not the sidewall maximum.</li><li><b>Tread depth:</b> measured in 32nds of an inch. Common legal minimums: 2/32 in on cars; on trucks 4/32 in on steer tires and 2/32 in on others.</li><li><b>Wear patterns:</b> center = overinflated; both edges = underinflated; one edge = camber; feathered = toe; cupping = worn shocks or imbalance.</li><li><b>Rotation</b> evens wear; <b>balancing</b> stops vibration; <b>TPMS</b> sensors warn of low pressure.</li><li><b>Lug nuts:</b> tighten in a star pattern with a torque wrench to spec; re-check after the first miles on heavy trucks.</li><li><b>Never inflate a split-rim or multi-piece wheel</b> without a safety cage.</li></ul>`,
+  terms: [["Aspect ratio", "Sidewall height as a percent of tread width"], ["Load index", "Number showing how much weight the tire can carry"], ["TPMS", "Tire pressure monitoring system"], ["Balancing", "Adding weights so the wheel spins smoothly"], ["Rotation", "Moving tires to different positions to even wear"], ["Star pattern", "Criss-cross order for tightening lug nuts"]],
+  traps: ["Sidewall max pressure is not the recommended pressure.", "Underinflation wears both edges; overinflation wears the center.", "Steer tires on trucks need more tread (4/32 in) than drive or trailer tires."],
+  widget: "tiresize",
+});
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o.split(".")[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} ${CFG.pet.hint || `See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.`}</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>
