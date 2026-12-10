@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security+ Practice Lab (SY0-701)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">Security<span>+</span> Practice Lab</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+// ============================================================
+//  SECURITY+ PRACTICE BANK — original questions written to the public
+//  SY0-701 exam objectives. Not actual exam items.
+//  q(objective, question, [correct, wrong1, wrong2, wrong3], explanation)
+//  The first two questions of each objective are the check-up questions.
+// ============================================================
+const BANK = [];
+function q(o, text, opts, why) { BANK.push({ id: "s" + (BANK.length + 1), o, text, opts, why }); }
+
+// ---------------- 1.0 GENERAL SECURITY CONCEPTS ----------------
+q("1.1", "A company installs cameras in its parking lot and posts signs saying the area is recorded. The signs are mainly which type of control?",
+  ["Deterrent", "Corrective", "Compensating", "Detective"],
+  "Signs discourage an attacker from trying, which makes them deterrent. The recordings themselves would be detective.");
+q("1.1", "A security team writes a policy that requires all employees to lock their screens when they walk away. Which control category is the policy?",
+  ["Managerial", "Technical", "Physical", "Operational"],
+  "Policies and other governance documents are managerial controls. A screen-lock setting enforced by Group Policy would be technical.");
+q("1.1", "Which of these is a detective control?",
+  ["Reviewing firewall logs each day", "A badge reader on the server room", "A warning banner at sign-in", "Restoring files from a backup"],
+  "Log review finds events after they happen. The badge reader is preventive, the banner is deterrent, and restoring a backup is corrective.");
+q("1.1", "A legacy machine can't be patched, so the team places it on an isolated network segment with strict ACLs. What type of control is the segmentation?",
+  ["Compensating", "Directive", "Deterrent", "Preventive only"],
+  "A compensating control is an alternative used when the normal control (patching) isn't possible.");
+q("1.1", "After ransomware hits a file server, the team rebuilds it and restores the data from backups. Which control type is this?",
+  ["Corrective", "Detective", "Deterrent", "Compensating"],
+  "Corrective controls restore systems after an incident.");
+q("1.1", "Security guards who check visitors at the front desk are an example of which control category?",
+  ["Operational", "Managerial", "Technical", "Compensating"],
+  "Operational controls are carried out by people, such as guards and procedures. (Some sources also call guards physical; on the exam, people performing a duty point to operational.)");
+q("1.1", "A sign on a data center door reads \"Authorized personnel only.\" Which control type is this?",
+  ["Directive", "Corrective", "Detective", "Compensating"],
+  "Directive controls tell people what they must or must not do.");
+
+q("1.2", "An employee digitally signs a contract so she can't later claim she never agreed to it. Which concept does this provide?",
+  ["Non-repudiation", "Availability", "Authorization", "Data obfuscation"],
+  "Non-repudiation is proof that someone performed an action, so they can't deny it. Digital signatures provide it.");
+q("1.2", "A company stops trusting any device just because it's on the internal network, and checks identity and device health on every request. Which model is this?",
+  ["Zero Trust", "Defense in depth", "Implicit trust zones", "Air gapping"],
+  "Zero Trust means never trust, always verify, no matter where the request comes from.");
+q("1.2", "In a Zero Trust architecture, which component actually allows or blocks the connection between a user and a resource?",
+  ["Policy enforcement point", "Policy engine", "Policy administrator", "Control plane administrator"],
+  "The policy enforcement point (in the data plane) enforces the decision. The policy engine decides and the policy administrator passes the decision along.");
+q("1.2", "A security team places a fake file named \"passwords.xlsx\" on a file server and alerts if anyone opens it. What is this?",
+  ["Honeyfile", "Honeynet", "Honeypot", "Honeytoken"],
+  "A honeyfile is a decoy file. A honeypot is a decoy system, a honeynet is a network of them, and a honeytoken is fake data such as a fake credential or record.");
+q("1.2", "Which physical control stops a vehicle from being driven into a building's entrance?",
+  ["Bollards", "Access control vestibule", "Pressure sensors", "Fencing"],
+  "Bollards are short, strong posts that block vehicles. A vestibule (mantrap) controls people one at a time.");
+q("1.2", "Two locked doors where only one can open at a time, so a person can be checked between them, is called what?",
+  ["Access control vestibule", "Bollard system", "Badge reader", "Turnstile with badge reader"],
+  "An access control vestibule (formerly mantrap) stops tailgating by holding one person at a time.");
+q("1.2", "A company compares its current security controls against a framework to see what's missing. What is this called?",
+  ["Gap analysis", "Penetration test", "Tabletop exercise", "Risk transfer"],
+  "A gap analysis compares where you are to where you need to be.");
+q("1.2", "Which sensor type detects a person by the heat of their body?",
+  ["Infrared", "Pressure", "Ultrasonic", "Microwave"],
+  "Infrared sensors detect body heat. Pressure sensors detect weight; microwave and ultrasonic sensors bounce signals to detect movement.");
+
+q("1.3", "Before a firewall upgrade, the change request lists exactly how to return to the old configuration if something goes wrong. What is this called?",
+  ["Backout plan", "Impact analysis", "Maintenance window", "Change approval"],
+  "A backout plan restores the previous state if a change fails.");
+q("1.3", "Why do organizations schedule changes during a maintenance window?",
+  ["To limit disruption when downtime occurs", "To skip the approval process", "To avoid documenting the change afterward", "To test in production first"],
+  "Maintenance windows are planned times, often overnight, when downtime affects the fewest users.");
+q("1.3", "A team wants to know which other systems will be affected if a database server is restarted. Which change management activity is this?",
+  ["Impact analysis", "Version control", "Backout planning", "Ownership assignment"],
+  "Impact analysis identifies what a change will affect, including dependencies and downtime.");
+q("1.3", "After a network change is completed, which documentation should be updated?",
+  ["Network diagrams and procedures", "Only the purchase records", "The employee handbook", "The company's mission statement"],
+  "Changes should be reflected in diagrams, policies and procedures so documentation matches reality.");
+q("1.3", "Which tool keeps track of every change to configuration files and lets the team roll back to an earlier version?",
+  ["Version control", "An allow list", "A deny list", "A change log review"],
+  "Version control (such as Git) records each change and who made it, and allows rollback.");
+q("1.3", "An update requires restarting a service that an old, unsupported application depends on. Which technical concern does this describe?",
+  ["Dependencies and legacy applications", "Approval by stakeholders", "Change ownership", "Writing a standard operating procedure"],
+  "Legacy applications and dependencies are technical implications that can break when related services restart.");
+
+q("1.4", "Which algorithm is a symmetric encryption standard commonly used to encrypt data at rest?",
+  ["AES", "RSA", "SHA-256", "ECC"],
+  "AES is symmetric (one shared key). RSA and ECC are asymmetric, and SHA-256 is a hash, not encryption.");
+q("1.4", "A website stores password hashes, and adds a random value to each password before hashing so identical passwords produce different hashes. What is the random value?",
+  ["A salt", "A digital signature", "A private key", "A certificate"],
+  "Salting defeats precomputed rainbow tables by making each hash unique.");
+q("1.4", "Alice sends Bob a message encrypted so that only Bob can read it. Which key does Alice use?",
+  ["Bob's public key", "Bob's private key", "Alice's private key", "Alice's public key"],
+  "Encrypt with the recipient's public key; only the recipient's private key can decrypt it.");
+q("1.4", "To create a digital signature, which key does the sender use?",
+  ["The sender's private key", "The sender's public key", "The receiver's public key", "A shared symmetric key"],
+  "The sender signs with their private key, and anyone can verify the signature with the sender's public key.");
+q("1.4", "Which hardware component on a laptop's motherboard securely stores encryption keys for full-disk encryption?",
+  ["TPM", "HSM", "CRL", "OCSP"],
+  "A Trusted Platform Module (TPM) is a chip in the device. An HSM is a separate appliance or card that manages keys for servers and CAs.");
+q("1.4", "A browser needs to check, in real time, whether a website's certificate has been revoked. Which protocol does it use?",
+  ["OCSP", "CSR", "A CRL", "Key escrow"],
+  "OCSP (Online Certificate Status Protocol) checks one certificate's status in real time. A CRL is a downloaded list of revoked certificates.");
+q("1.4", "A company needs one certificate that works for www.example.com, mail.example.com and shop.example.com. What type should it buy?",
+  ["Wildcard certificate", "Self-signed certificate", "Root certificate", "Code-signing certificate"],
+  "A wildcard certificate (*.example.com) covers all subdomains at one level.");
+q("1.4", "A payment system replaces card numbers with random values and keeps the real numbers in a secure vault. What technique is this?",
+  ["Tokenization", "Steganography", "Key stretching", "Hashing"],
+  "Tokenization swaps sensitive data for a token that has no meaning outside the vault.");
+q("1.4", "Hiding a secret message inside the pixels of an ordinary image is called what?",
+  ["Steganography", "Tokenization", "Key stretching", "Salting"],
+  "Steganography hides the existence of data inside other data, such as an image or audio file.");
+
+// ---------------- 2.0 THREATS, VULNERABILITIES, AND MITIGATIONS ----------------
+q("2.1", "A well-funded group backed by a government spends months quietly stealing defense research. Which threat actor is this most likely?",
+  ["Nation-state", "Hacktivist", "Unskilled attacker", "Shadow IT"],
+  "Nation-states have huge resources and high sophistication, and their usual motives are espionage or war.");
+q("2.1", "A group defaces a company's website to protest the company's environmental record. Which threat actor fits best?",
+  ["Hacktivist", "Organized crime", "Nation-state", "Insider threat"],
+  "Hacktivists are motivated by ideology or a cause.");
+q("2.1", "An employee who was passed over for promotion copies customer lists before quitting. What type of threat actor is this?",
+  ["Insider threat", "Unskilled attacker", "Hacktivist", "Nation-state"],
+  "Insiders already have legitimate access. Revenge is a common motivation.");
+q("2.1", "A department buys and uses a cloud file-sharing service without telling the IT department. What is this called?",
+  ["Shadow IT", "Insider espionage", "Supply chain attack", "Watering hole"],
+  "Shadow IT is technology used without IT's knowledge or approval, which creates unmanaged risk.");
+q("2.1", "Which threat actor is usually motivated mainly by money, for example through ransomware and fraud?",
+  ["Organized crime", "Hacktivist", "Nation-state", "Unskilled attacker"],
+  "Organized crime groups are financially motivated and often well resourced.");
+q("2.1", "Someone with little skill downloads a ready-made attack tool and runs it against a school website. Which threat actor is this?",
+  ["Unskilled attacker", "Nation-state", "Organized crime", "Shadow IT employee"],
+  "Unskilled attackers (formerly \"script kiddies\") use tools others wrote and have few resources.");
+q("2.1", "An attacker steals data from a company and threatens to publish it unless paid. Which motivation is this?",
+  ["Blackmail", "Espionage", "Ethical", "Chaos"],
+  "Threatening to release information unless paid is blackmail (extortion).");
+
+q("2.2", "An employee gets a text message saying their package is delayed, with a link to \"reschedule delivery.\" What type of attack is this?",
+  ["Smishing", "Vishing", "Watering hole", "Typosquatting"],
+  "Smishing is phishing by SMS text message. Vishing is by voice call.");
+q("2.2", "Attackers register \"amaz0n-support.com\" hoping people mistype or misread the real address. What is this?",
+  ["Typosquatting", "Pretexting", "Watering hole", "Vishing"],
+  "Typosquatting uses look-alike domain names to catch typos and trick users.");
+q("2.2", "Attackers infect a website that a target company's engineers visit often, waiting for them to come to it. What is this attack?",
+  ["Watering hole", "Smishing", "Brand impersonation", "Pretexting"],
+  "A watering hole attack compromises a site the victims already trust and visit.");
+q("2.2", "A finance clerk receives an email from the CEO's real, hacked account asking for an urgent wire transfer to a new vendor. What is this?",
+  ["Business email compromise", "Typosquatting", "Watering hole", "Brand impersonation email"],
+  "BEC uses a compromised or spoofed business email account to trick employees into sending money or data.");
+q("2.2", "A caller says she's from the bank's fraud department and needs to \"verify\" your account number. The made-up story is an example of what?",
+  ["Pretexting", "Typosquatting", "Shadow IT", "Watering hole"],
+  "Pretexting is inventing a believable scenario to get the victim to share information.");
+q("2.2", "An attacker gets into a company through the remote-management tool of the managed service provider (MSP) it uses. Which attack surface was exploited?",
+  ["Supply chain", "Removable media", "Default credentials", "Open ports"],
+  "MSPs, vendors and suppliers are part of the supply chain. A breach at the MSP can reach all of its customers.");
+q("2.2", "USB drives labeled \"Salaries 2026\" are left in a company parking lot. Which threat vector is being used?",
+  ["Removable media", "Image-based", "Voice call", "Unsecured Bluetooth"],
+  "Dropping infected USB drives relies on curiosity and the removable media vector.");
+q("2.2", "A scan shows a server still running Windows Server 2008, which no longer gets security updates. Which attack surface does this describe?",
+  ["Unsupported systems", "Shadow IT", "Message-based vectors", "Supply chain"],
+  "Unsupported (end-of-life) systems no longer get patches, so known vulnerabilities stay open.");
+
+q("2.3", "A login form passes user input straight into a database command, and an attacker types ' OR 1=1 -- to log in. What vulnerability is this?",
+  ["SQL injection", "Cross-site scripting", "Buffer overflow", "Race condition"],
+  "SQL injection inserts SQL code into input that the application runs against the database.");
+q("2.3", "An attacker posts a comment containing a script that runs in the browsers of everyone who views the page. What vulnerability is this?",
+  ["Cross-site scripting (XSS)", "SQL injection", "Directory traversal", "Cross-site request forgery"],
+  "XSS injects scripts into web pages that other users' browsers then run.");
+q("2.3", "A program writes more data into a memory area than it can hold, overwriting nearby memory. What vulnerability is this?",
+  ["Buffer overflow", "Race condition", "Side loading", "Misconfiguration"],
+  "A buffer overflow can crash the program or let an attacker run their own code.");
+q("2.3", "Two processes check and then use the same file, and an attacker swaps the file in between. What vulnerability is this?",
+  ["Race condition (TOCTOU)", "Buffer overflow", "SQL injection", "Memory injection attack"],
+  "A race condition, such as time-of-check to time-of-use (TOCTOU), exploits the gap between checking something and using it.");
+q("2.3", "Malware inside a virtual machine breaks out and gains access to the host hypervisor. What is this called?",
+  ["VM escape", "Resource reuse", "Side loading", "Zero-day"],
+  "VM escape is breaking out of a guest VM to reach the hypervisor or other VMs.");
+q("2.3", "An employee installs an app on a company phone from a website instead of the official app store. What is this called?",
+  ["Side loading", "Jailbreaking", "VM escape", "Typosquatting"],
+  "Side loading installs apps from outside the official store, skipping its security checks. Jailbreaking removes the OS's built-in restrictions.");
+q("2.3", "Attackers exploit a flaw that the software vendor doesn't know about yet, so no patch exists. What is this?",
+  ["Zero-day vulnerability", "Misconfiguration", "Legacy hardware", "End-of-life software flaw"],
+  "A zero-day is unknown to the vendor, so there are zero days of warning and no patch.");
+q("2.3", "A cloud storage bucket holding customer records was left set to public access. Which vulnerability type is this?",
+  ["Misconfiguration", "Zero-day", "Buffer overflow", "Malicious update"],
+  "Wrong settings, like public buckets or default settings, are misconfiguration vulnerabilities.");
+
+q("2.4", "Files on a file server suddenly have a new extension and can't be opened, and a ransom note appears in every folder. What is this?",
+  ["Ransomware", "Spyware", "Rootkit", "Cryptojacking"],
+  "Ransomware encrypts files and demands payment for the key.");
+q("2.4", "A user's account logs in from New York and then from Singapore 15 minutes later. Which indicator is this?",
+  ["Impossible travel", "Out-of-cycle logging", "Resource inaccessibility", "Blocked content"],
+  "No one can travel that far that fast, so the login likely uses stolen credentials.");
+q("2.4", "Malware spreads from computer to computer across the network on its own, without anyone opening a file. What is it?",
+  ["Worm", "Trojan", "Logic bomb", "Keylogger"],
+  "Worms self-replicate across networks. Viruses need a user to run an infected file.");
+q("2.4", "Malicious code in a payroll program is set to delete records if a certain employee is ever removed from the system. What is this?",
+  ["Logic bomb", "Worm", "Rootkit", "Trojan horse"],
+  "A logic bomb waits for a specific condition or date before it activates.");
+q("2.4", "An attacker tries the password \"Winter2026!\" against hundreds of accounts, one attempt each, to avoid lockouts. What attack is this?",
+  ["Password spraying", "Brute force", "Credential replay", "Birthday attack"],
+  "Spraying tries one common password across many accounts. Brute force tries many passwords on one account.");
+q("2.4", "A web request contains ../../../etc/passwd in the file path. Which attack is being attempted?",
+  ["Directory traversal", "Cross-site request forgery", "Replay attack", "Downgrade attack"],
+  "Directory traversal uses ../ to climb out of the web folder and read other files.");
+q("2.4", "Malware hides deep in the operating system and hides its own processes from the antivirus. What is it?",
+  ["Rootkit", "Bloatware", "Adware", "Worm"],
+  "Rootkits get high-level (root) access and conceal themselves and other malware.");
+q("2.4", "An attacker forces a connection to use an older, weaker version of TLS so it's easier to break. What attack is this?",
+  ["Downgrade attack", "Collision attack", "Password spraying", "Privilege escalation"],
+  "Downgrade attacks trick systems into using weaker protocols or ciphers.");
+q("2.4", "A server's security logs have a two-hour gap during the night, right when unusual traffic was seen. What does this most likely indicate?",
+  ["Missing logs from an attacker", "A normal maintenance window", "An impossible travel event", "A false positive from the SIEM"],
+  "Attackers often delete or stop logs to hide what they did. Missing logs are an indicator of compromise.");
+
+q("2.5", "After a breach, a company separates its payment systems onto their own network that other departments can't reach. Which mitigation is this?",
+  ["Segmentation", "Decommissioning", "Isolation", "Patching"],
+  "Segmentation divides the network to limit how far an attacker can move.");
+q("2.5", "A kiosk computer is set so it can only run five approved programs, and everything else is blocked. What is this?",
+  ["Application allow list", "Application deny list", "Host firewall", "Data loss prevention tool"],
+  "An allow list permits only approved applications; everything else is blocked by default.");
+q("2.5", "An infected laptop is moved to a quarantine VLAN with no access to other systems. Which mitigation is this?",
+  ["Isolation", "Patching", "Encryption", "Hardening"],
+  "Isolation cuts a compromised or risky system off from the rest of the network.");
+q("2.5", "Which is a hardening step for a new server?",
+  ["Remove unneeded software and services", "Enable every port in case it's needed", "Keep the default admin password", "Turn off host-based firewalls"],
+  "Hardening reduces the attack surface: remove what isn't needed, disable unused ports, change defaults and turn on protections.");
+q("2.5", "A host-based intrusion prevention system (HIPS) is installed on each workstation. What does it do?",
+  ["Detects and blocks attacks on that host", "Encrypts the hard drive", "Filters spam email arriving on the server", "Balances network traffic"],
+  "HIPS monitors activity on the host and blocks suspicious behavior.");
+q("2.5", "Old servers being retired are wiped, removed from inventory and their accounts disabled. Which mitigation is this?",
+  ["Decommissioning", "Segmentation", "Configuration drift", "Isolation"],
+  "Decommissioning properly retires systems so forgotten machines don't become easy targets.");
+q("2.5", "A company uses automated tools to make sure every server's settings match the approved baseline and fixes any drift. What is this?",
+  ["Configuration enforcement", "Decommissioning", "Isolation", "Application allow listing"],
+  "Configuration enforcement keeps systems at their secure baseline.");
+
+// ---------------- 3.0 SECURITY ARCHITECTURE ----------------
+q("3.1", "A company moves its email to a SaaS provider. Under the shared responsibility model, which task is still the customer's job?",
+  ["Managing user accounts and access", "Patching the mail server's OS", "Securing the physical data center", "Maintaining the provider's hardware"],
+  "In SaaS the provider runs the infrastructure and application. The customer still controls who has access and how data is used.");
+q("3.1", "Developers write configuration files that automatically build identical servers, networks and firewalls every time. What is this?",
+  ["Infrastructure as code", "Serverless function apps", "Microservices", "Air gapping"],
+  "Infrastructure as code (IaC) defines infrastructure in files, making deployments consistent and repeatable.");
+q("3.1", "A power plant's control network has no physical or wireless connection to any other network. What is this?",
+  ["Air-gapped", "Logically segmented", "Software-defined", "Hybrid cloud"],
+  "An air gap physically separates a network. Logical segmentation uses VLANs or firewalls on shared hardware.");
+q("3.1", "Which systems monitor and control physical industrial processes such as pipelines and water treatment?",
+  ["ICS/SCADA", "SDN controllers", "Microservices", "SASE"],
+  "Industrial control systems (ICS) and SCADA run physical processes and are often hard to patch.");
+q("3.1", "An app is split into many small, independent services that each do one job and talk through APIs. What architecture is this?",
+  ["Microservices", "Monolithic design", "Serverless", "Air-gapped"],
+  "Microservices let each piece be updated and scaled separately.");
+q("3.1", "Which type of operating system is built to respond within strict timing limits, such as in a car's anti-lock brakes?",
+  ["RTOS", "Hypervisor", "Container OS", "Desktop OS"],
+  "A real-time operating system (RTOS) guarantees responses within set time limits.");
+q("3.1", "Applications are packaged with their libraries and share the host's OS kernel, making them lighter than VMs. What are these?",
+  ["Containers", "Virtual machines", "Microservices", "SASE"],
+  "Containers share the host kernel. Each VM runs its own full operating system.");
+q("3.1", "A network where routing and security policies are managed in software from a central controller, separate from the hardware, is called what?",
+  ["SDN", "SD-WAN", "SASE", "ICS"],
+  "Software-defined networking (SDN) separates the control plane from the data plane so the network can be managed centrally.");
+
+q("3.2", "A company puts its public web server in a network zone between the internet and the internal network. What is this zone called?",
+  ["Screened subnet (DMZ)", "Air gap", "Intranet", "Internal VLAN segment"],
+  "A screened subnet holds public-facing servers so a breach there doesn't give direct access to the internal network.");
+q("3.2", "If a firewall fails, it's set to block all traffic rather than let everything through. What failure mode is this?",
+  ["Fail-closed", "Fail-open", "Inline", "Passive mode"],
+  "Fail-closed favors security over availability. Fail-open keeps traffic flowing but unprotected.");
+q("3.2", "Which device should sit inline so it can block attacks in real time?",
+  ["IPS", "IDS on a tap", "Network sensor", "SIEM"],
+  "An intrusion prevention system sits inline and drops malicious traffic. An IDS on a tap or SPAN port only sees copies and alerts.");
+q("3.2", "Administrators must first connect to one hardened server before they can reach the servers in a secure zone. What is that server called?",
+  ["Jump server", "Proxy server", "Load balancer", "Honeypot"],
+  "A jump server (jump box) is the single, controlled entry point into a secure zone.");
+q("3.2", "A switch port only allows a device to connect after it authenticates through a RADIUS server. Which standard is this?",
+  ["802.1X", "802.11ax", "SNMP", "IPsec"],
+  "802.1X is port-based network access control, using EAP and usually RADIUS.");
+q("3.2", "Which firewall type is designed specifically to protect web applications from attacks like SQL injection and XSS?",
+  ["WAF", "Layer 4 firewall", "Host firewall", "UTM"],
+  "A web application firewall (WAF) inspects HTTP traffic at Layer 7 for web attacks.");
+q("3.2", "A company with many remote workers combines SD-WAN-style networking with cloud-delivered security like secure web gateways and Zero Trust access. What is this?",
+  ["SASE", "SCADA", "SDN", "NAC"],
+  "Secure Access Service Edge (SASE) delivers networking and security together from the cloud.");
+q("3.2", "Which VPN protocol suite works at the network layer and can build site-to-site tunnels between offices?",
+  ["IPsec", "SSH", "HTTPS", "SNMP"],
+  "IPsec secures IP traffic at Layer 3 and is common for site-to-site VPNs. TLS-based VPNs are common for remote users.");
+
+q("3.3", "A database replaces all but the last four digits of social security numbers with asterisks on screen. What technique is this?",
+  ["Masking", "Tokenization", "Hashing", "Steganography"],
+  "Masking hides part of the data from view.");
+q("3.3", "Data being processed in a computer's memory right now is in which state?",
+  ["In use", "At rest", "In transit", "Archived"],
+  "Data in use is being processed in RAM or the CPU. At rest is stored; in transit is moving across a network.");
+q("3.3", "A law requires that citizens' personal data be stored only on servers inside that country. Which concept is this?",
+  ["Data sovereignty", "Data masking", "Data classification", "Tokenization"],
+  "Data sovereignty means data is subject to the laws of the country where it's stored.");
+q("3.3", "A company's secret recipe for its best-selling product is which data type?",
+  ["Trade secret", "Regulated data", "Public data", "Legal data"],
+  "Trade secrets give a business an advantage and are protected because they're kept secret.");
+q("3.3", "Which classification is usually used for information that can be shared freely, such as a press release?",
+  ["Public", "Restricted", "Confidential", "Sensitive"],
+  "Public data causes no harm if disclosed. Confidential and restricted data need protection.");
+q("3.3", "A streaming service blocks access to some content based on where the user is connecting from. What method is this?",
+  ["Geographic restrictions", "Tokenization", "Data masking", "Data loss prevention rules"],
+  "Geographic restrictions (geofencing) control access based on location.");
+q("3.3", "Health records and payment card data are examples of which data type?",
+  ["Regulated", "Public", "Trade secret", "Open data"],
+  "Regulated data is controlled by laws or standards such as HIPAA or PCI DSS.");
+
+q("3.4", "A business needs a backup location that can take over within minutes, with live copies of systems and data. Which site type fits?",
+  ["Hot site", "Warm site", "Cold site", "Mobile office"],
+  "A hot site is fully equipped and current, so it's ready fastest and costs the most.");
+q("3.4", "Which recovery site is the cheapest, with power and space but no equipment or data ready?",
+  ["Cold site", "Hot site", "Warm site", "Cloud replica"],
+  "A cold site needs everything brought in and set up, so recovery takes the longest.");
+q("3.4", "Traffic for a busy website is spread across six web servers so no single server is overloaded. What is this?",
+  ["Load balancing", "Clustering", "Database replication", "Snapshots"],
+  "Load balancing distributes requests across many servers. Clustering makes servers act as one system with failover.");
+q("3.4", "The team meets in a conference room and talks through what each person would do if ransomware hit. What kind of test is this?",
+  ["Tabletop exercise", "Failover test", "Parallel processing", "Simulation"],
+  "A tabletop exercise is a discussion-based walkthrough with no real systems affected.");
+q("3.4", "A company uses both AWS and Azure so an outage at one provider doesn't take everything down. What is this?",
+  ["Multi-cloud", "Hybrid cloud", "Platform diversity", "Hot site"],
+  "Multi-cloud uses more than one cloud provider to avoid depending on any single one.");
+q("3.4", "Which device gives servers short-term battery power during an outage until a generator starts?",
+  ["UPS", "PDU", "Load balancer", "Surge protector"],
+  "An uninterruptible power supply (UPS) bridges the gap until generators come online.");
+q("3.4", "Which backup method captures the exact state of a virtual machine at a point in time so it can be rolled back quickly?",
+  ["Snapshot", "Journaling", "Tape rotation", "Replication"],
+  "A snapshot records a system's state at a moment so you can return to it. Replication continuously copies data to another location.");
+q("3.4", "Why should backups be encrypted?",
+  ["Stolen backup media can't be read", "It makes backups finish faster", "It replaces the need to test them", "It shrinks the size of backups"],
+  "Backups hold the same sensitive data as production, so they need the same protection.");
+
+// ---------------- 4.0 SECURITY OPERATIONS ----------------
+q("4.1", "A company lets employees use their personal phones for work email, managed by an MDM app. Which deployment model is this?",
+  ["BYOD", "COPE", "CYOD", "COBO"],
+  "Bring Your Own Device: employees use personal devices. COPE is company-owned, personally enabled; CYOD lets employees pick from approved company devices.");
+q("4.1", "Before rolling out new laptops, IT creates a standard secure configuration that every laptop must match. What is this?",
+  ["Secure baseline", "Asset inventory", "Site survey", "Sandbox"],
+  "A secure baseline is the approved starting configuration that is deployed and maintained on every system.");
+q("4.1", "Before installing new wireless access points, a technician walks the building measuring signal strength and interference. What is this?",
+  ["Site survey", "Penetration test", "Code signing", "Tabletop exercise"],
+  "A site survey, often shown as a heat map, finds the best AP placement and dead spots.");
+q("4.1", "A web form rejects any input that isn't a five-digit number in the ZIP code field. Which application security technique is this?",
+  ["Input validation", "Code signing", "Sandboxing", "Static code analysis"],
+  "Input validation checks that data is the expected type and format, which blocks many injection attacks.");
+q("4.1", "Software developers digitally sign their apps so users can confirm who made them and that they haven't been changed. What is this?",
+  ["Code signing", "Sandboxing", "Input validation", "Secure cookies"],
+  "Code signing uses a certificate to prove the publisher and the code's integrity.");
+q("4.1", "An analyst runs a suspicious attachment in an isolated virtual environment to watch what it does. What is this?",
+  ["Sandboxing", "Hardening", "Static analysis", "Jailbreaking"],
+  "A sandbox lets untrusted code run where it can't harm real systems.");
+q("4.1", "Which wireless setup gives each employee their own login, checked by a central RADIUS server?",
+  ["WPA3-Enterprise", "WPA3-Personal", "WPA2-Personal PSK", "WEP"],
+  "Enterprise mode uses 802.1X and RADIUS for individual credentials. Personal mode uses one shared passphrase.");
+
+q("4.2", "Old hard drives with customer data are being thrown out. What is the most secure way to handle them?",
+  ["Physical destruction with a certificate", "Delete the files and recycle them", "Quick-format the drives", "Store them in a locked closet indefinitely"],
+  "Destruction (shredding or degaussing) with a certificate of destruction proves the data can't be recovered. Deleting or quick-formatting leaves data recoverable.");
+q("4.2", "Why does every company laptop get an assigned owner in the asset inventory?",
+  ["Someone is accountable for it", "It makes the laptop faster", "It needs no encryption", "Owners don't need to patch it"],
+  "Assignment and accounting make a specific person responsible for each asset.");
+q("4.2", "Scanning the network to discover every connected device, including ones not in the inventory, is called what?",
+  ["Enumeration", "Sanitization", "Procurement", "Classification"],
+  "Enumeration finds and lists assets, which helps catch unknown or shadow devices.");
+q("4.2", "Overwriting a drive's data so it can't be recovered, while keeping the drive usable, is called what?",
+  ["Sanitization", "Destruction", "Retention", "Encryption at rest"],
+  "Sanitization (secure wiping) removes data but keeps the hardware. Destruction makes the hardware unusable.");
+q("4.2", "Legal requires that some financial records be kept for seven years before disposal. Which concept is this?",
+  ["Data retention", "Sanitization", "Enumeration", "Asset assignment"],
+  "Retention policies define how long data must be kept before it can be destroyed.");
+q("4.2", "Security reviews a vendor's product before the company buys it. Which asset-management stage is this?",
+  ["Procurement", "Disposal", "Enumeration", "Retention"],
+  "Building security into the procurement (buying) process stops risky assets before they arrive.");
+
+q("4.3", "A vulnerability scan reports a flaw on a server, but investigation shows the server isn't affected. What is this result?",
+  ["False positive", "False negative", "True positive", "Zero-day"],
+  "A false positive flags a problem that isn't really there. A false negative misses a real problem.");
+q("4.3", "Which system gives each publicly known vulnerability a unique ID, such as CVE-2024-3094?",
+  ["CVE", "CVSS", "SCAP", "OSINT"],
+  "CVE (Common Vulnerabilities and Exposures) identifies vulnerabilities. CVSS scores how severe they are.");
+q("4.3", "A team uses scores from 0 to 10 to decide which vulnerabilities to fix first. Which system provides these scores?",
+  ["CVSS", "CVE", "STIX", "SNMP"],
+  "The Common Vulnerability Scoring System (CVSS) rates severity, which helps prioritize.");
+q("4.3", "A company pays outside researchers who report security flaws in its website. What is this program called?",
+  ["Bug bounty", "Tabletop exercise", "Right-to-audit", "Threat hunting"],
+  "Bug bounty programs reward responsible disclosure of vulnerabilities.");
+q("4.3", "A critical patch can't be installed for 30 days because it breaks a key app, so the team adds extra monitoring and firewall rules meanwhile. What is this?",
+  ["A compensating control", "Risk avoidance", "A false negative", "Risk transference policy"],
+  "Compensating controls reduce risk when the normal fix (the patch) isn't possible yet.");
+q("4.3", "After patching a vulnerability, what should the team do to confirm the fix worked?",
+  ["Rescan the system", "Close the ticket right away", "Delete the scan report", "Disable vulnerability scanning"],
+  "Validation, such as rescanning, confirms the vulnerability is actually gone.");
+q("4.3", "Analysts gather information about threats from public news, forums and social media. What is this source called?",
+  ["OSINT", "Dark web feeds only", "A paid threat feed", "Internal audit"],
+  "Open-source intelligence (OSINT) comes from publicly available sources.");
+q("4.3", "A scanner logs into systems with an account to check installed software and settings in detail. What type of scan is this?",
+  ["Credentialed scan", "Non-credentialed scan", "Passive reconnaissance", "Port scan only"],
+  "Credentialed scans see much more detail and produce fewer false positives than non-credentialed scans.");
+
+q("4.4", "Which tool collects logs from many systems, correlates them and raises alerts in one place?",
+  ["SIEM", "DLP", "NetFlow", "SCAP"],
+  "A security information and event management (SIEM) system aggregates and correlates logs.");
+q("4.4", "Analysts are overwhelmed by thousands of harmless alerts each day. What should they do?",
+  ["Tune the alert rules", "Turn off the SIEM", "Ignore all low alerts", "Delete older logs"],
+  "Alert tuning adjusts rules and thresholds to cut false positives while keeping real alerts.");
+q("4.4", "A network device sends an immediate message to the management server when a fan fails. What is this message called?",
+  ["SNMP trap", "NetFlow record", "Syslog archive", "SCAP benchmark"],
+  "SNMP traps are alerts sent by a device on its own, without waiting to be asked.");
+q("4.4", "Which tool shows who talked to whom on the network, how much data moved and when, without capturing the full packets?",
+  ["NetFlow", "Packet capture", "DLP", "Antivirus"],
+  "NetFlow records traffic metadata (source, destination, ports, volume). A packet capture records the full contents.");
+q("4.4", "Which tool detects and blocks sensitive data, like credit card numbers, from leaving the organization?",
+  ["DLP", "SIEM", "SNMP", "NetFlow"],
+  "Data loss prevention (DLP) watches data in motion, at rest and in use and blocks unauthorized transfers.");
+q("4.4", "Which set of standards lets security tools automatically check systems against configuration benchmarks?",
+  ["SCAP", "SNMP", "CVE", "SAML"],
+  "SCAP (Security Content Automation Protocol) standardizes how tools check compliance and vulnerabilities.");
+q("4.4", "An infected endpoint is automatically moved to a network with no access to other systems. Which monitoring response is this?",
+  ["Quarantine", "Archiving", "Aggregation", "Reporting"],
+  "Quarantine isolates a compromised system so the threat can't spread.");
+
+q("4.5", "A domain owner publishes a DNS record listing the mail servers allowed to send email for that domain. Which technology is this?",
+  ["SPF", "DKIM", "DMARC", "DNSSEC"],
+  "SPF lists authorized sending servers. DKIM adds a signature to each message, and DMARC says what to do when SPF or DKIM checks fail.");
+q("4.5", "Which email technology tells receiving servers whether to reject or quarantine messages that fail SPF and DKIM checks, and sends reports?",
+  ["DMARC", "SPF", "DKIM", "S/MIME"],
+  "DMARC sets the policy and reporting built on SPF and DKIM.");
+q("4.5", "Devices that try to join the network are checked for up-to-date antivirus and patches before they're allowed on. What is this?",
+  ["NAC", "DLP", "FIM", "UBA"],
+  "Network access control (NAC) checks a device's health and identity before allowing it on.");
+q("4.5", "Which tool alerts when critical system files like the Windows registry or /etc/passwd are changed?",
+  ["File integrity monitoring", "DNS filtering", "Web filter", "Endpoint antivirus scanning"],
+  "FIM compares files against known-good hashes and alerts on changes.");
+q("4.5", "Which technology monitors endpoints for suspicious behavior, records activity and can automatically respond, such as killing a process?",
+  ["EDR", "NAC", "SPF", "UTM"],
+  "Endpoint detection and response (EDR) goes beyond antivirus with behavior monitoring and response. XDR extends it across more sources.");
+q("4.5", "A school blocks students from reaching gambling websites by refusing to resolve those domain names. What is this?",
+  ["DNS filtering", "DKIM", "Port security", "Geofencing"],
+  "DNS filtering blocks access by refusing to resolve known-bad or disallowed domains.");
+q("4.5", "Which Windows feature lets administrators push security settings, like password rules, to every computer in the domain?",
+  ["Group Policy", "SELinux", "SNMP", "Local firewall"],
+  "Group Policy centrally enforces settings on Windows systems. SELinux enforces mandatory access control on Linux.");
+q("4.5", "An analytics tool learns each user's normal behavior and alerts when an account suddenly downloads 50 GB at 3 a.m. What is this?",
+  ["User behavior analytics", "File integrity monitoring", "DNS filtering", "Port security"],
+  "UBA (UEBA) detects anomalies compared with a user's normal baseline.");
+
+q("4.6", "A user signs in once and can reach the company's email, HR and file-sharing apps without signing in again. What is this?",
+  ["Single sign-on", "MFA", "Identity proofing", "Just-in-time access"],
+  "SSO uses one authentication for many services, often through SAML or OAuth/OpenID Connect.");
+q("4.6", "Access is granted based on a person's job, so every nurse gets the same permissions. Which access control model is this?",
+  ["Role-based (RBAC)", "Mandatory (MAC)", "Discretionary (DAC)", "Attribute-based (ABAC)"],
+  "RBAC assigns permissions to roles, and users get them through their role.");
+q("4.6", "Files are labeled Secret or Top Secret, and users can only open files at or below their clearance, set by the system. Which model is this?",
+  ["Mandatory (MAC)", "Discretionary (DAC)", "Role-based (RBAC)", "Rule-based"],
+  "MAC uses labels and clearances that users can't change.");
+q("4.6", "A user's fingerprint is which authentication factor?",
+  ["Something you are", "Something you know", "Something you have", "Somewhere you are"],
+  "Biometrics are the inherence factor: something you are.");
+q("4.6", "An app asks for permission to read your calendar using your Google account, without ever seeing your Google password. Which standard makes this possible?",
+  ["OAuth", "LDAP", "RADIUS", "Kerberos"],
+  "OAuth is for authorization: it gives an app limited access with a token instead of your password.");
+q("4.6", "An administrator gets admin rights only for the two hours needed to finish a task, and then they're removed automatically. What is this?",
+  ["Just-in-time permissions", "Password vaulting", "Federation", "Role-based access control"],
+  "Just-in-time access grants privileges only when needed, which reduces standing admin access.");
+q("4.6", "When an employee leaves the company, what should happen to their accounts right away?",
+  ["They're de-provisioned", "They're shared with the team", "They're left active for a year", "Their password is emailed to IT"],
+  "De-provisioning removes access promptly so former employees can't get back in.");
+q("4.6", "Two companies let each other's employees sign in to shared apps using their home company's credentials. What is this?",
+  ["Federation", "Least privilege", "Password spraying", "Identity proofing"],
+  "Federation links trust between organizations so one identity works across them.");
+q("4.6", "A password plus a PIN is used to log in. Why is this NOT multifactor authentication?",
+  ["Both are something you know", "PINs are too short to count", "Passwords can't be combined", "It needs a security key"],
+  "MFA needs factors from different categories. A password and a PIN are both knowledge factors.");
+
+q("4.7", "A script automatically creates accounts, groups and access for new hires on their first day. What is this an example of?",
+  ["Automation of provisioning", "Risk transference", "Penetration testing", "Manual identity verification"],
+  "Automating user provisioning saves time and makes access consistent.");
+q("4.7", "Which is a benefit of security automation?",
+  ["Faster, more consistent reactions", "No need for any staff", "No setup cost", "It removes all complexity from IT"],
+  "Automation speeds response and enforces consistent baselines. It still costs money, adds complexity and needs people.");
+q("4.7", "A company's automation relies on one script server; if it fails, nothing gets provisioned. What concern is this?",
+  ["Single point of failure", "Technical debt only", "Workforce multiplier effect", "Enforced baseline"],
+  "Centralizing automation can create a single point of failure.");
+q("4.7", "Automated rules stop developers from creating cloud storage that's open to the public. What are these rules called?",
+  ["Guardrails", "Playbooks", "Honeytokens", "Exceptions"],
+  "Guardrails are automated limits that keep people from making insecure changes.");
+q("4.7", "Quick, undocumented automation scripts pile up over the years and become hard to maintain. What is this called?",
+  ["Technical debt", "Continuous integration", "Workforce multiplier", "Orchestration"],
+  "Technical debt is the future cost of shortcuts taken now.");
+q("4.7", "Code changes are automatically built and tested each time a developer submits them. What is this?",
+  ["Continuous integration", "Change advisory board", "Manual quality assurance", "Version rollback"],
+  "Continuous integration (CI) automatically tests every change, catching problems early.");
+
+q("4.8", "What is the correct order of the incident response process?",
+  ["Preparation, detection, analysis, containment, eradication, recovery, lessons learned", "Detection, preparation, containment, analysis, recovery, eradication, lessons learned", "Preparation, containment, detection, analysis, eradication, lessons learned, recovery", "Analysis, detection, preparation, eradication, containment, recovery, lessons learned"],
+  "Prepare, detect, analyze, contain, eradicate, recover, then hold a lessons-learned review.");
+q("4.8", "An analyst confirms malware on a laptop and unplugs it from the network so it can't spread. Which phase is this?",
+  ["Containment", "Eradication", "Recovery", "Preparation"],
+  "Containment limits the damage. Eradication removes the malware; recovery returns systems to normal.");
+q("4.8", "After an incident is resolved, the team meets to discuss what went well and what to improve. Which phase is this?",
+  ["Lessons learned", "Detection", "Containment", "Recovery and restore"],
+  "The lessons-learned phase improves future response and prevention.");
+q("4.8", "Evidence is handed from an analyst to law enforcement. What document records who handled it, when and why?",
+  ["Chain of custody", "Legal hold", "Service level agreement", "Rules of engagement"],
+  "Chain of custody proves evidence wasn't tampered with.");
+q("4.8", "Lawyers tell the company to preserve all emails related to a lawsuit and suspend normal deletion. What is this?",
+  ["Legal hold", "E-discovery", "Chain of custody", "Data masking"],
+  "A legal hold preserves potentially relevant data. E-discovery is collecting and reviewing it for the case.");
+q("4.8", "Analysts proactively search the network for signs of attackers that haven't triggered any alerts. What is this?",
+  ["Threat hunting", "Tabletop exercise", "Vulnerability scan", "Alert tuning"],
+  "Threat hunting assumes a breach may already exist and searches for it.");
+q("4.8", "The team works out that a missing patch on a VPN gateway let attackers in. What is this activity?",
+  ["Root cause analysis", "Chain of custody", "Containment", "Threat intelligence"],
+  "Root cause analysis finds the underlying cause so it can be fixed for good.");
+q("4.8", "When collecting digital evidence, why is a forensic copy (image) made of a drive instead of working on the original?",
+  ["To preserve the original unchanged", "Because copies run faster", "To remove the malware more quickly", "So the drive can be reused"],
+  "Preservation means the original stays untouched. Analysts work on a verified copy, checked with hashes.");
+
+q("4.9", "An analyst wants to see the exact contents of suspicious traffic sent to a server. Which data source is best?",
+  ["Packet capture", "NetFlow summary", "Dashboard", "Vulnerability scan"],
+  "Packet captures record full packet contents. NetFlow only shows metadata.");
+q("4.9", "Which log would show that a connection from an outside IP address to port 3389 was blocked?",
+  ["Firewall log", "Application log", "Metadata from photos", "Vulnerability scan"],
+  "Firewall logs record allowed and denied connections by IP and port.");
+q("4.9", "Windows records failed sign-in attempts in which log?",
+  ["OS security log", "Firewall log", "Application log", "NetFlow"],
+  "The operating system's security log (Windows Security event log) records authentication events.");
+q("4.9", "An investigator checks a photo's file properties to find when and where it was taken. What data is this?",
+  ["Metadata", "Packet capture", "Firewall log", "IPS signature"],
+  "Metadata is data about data, such as timestamps, GPS location and author.");
+q("4.9", "Managers want a quick visual summary of open incidents and alert trends. Which source fits best?",
+  ["Dashboard", "Raw packet capture", "Full system image", "Endpoint memory dump"],
+  "Dashboards summarize data visually for quick decisions.");
+q("4.9", "Which log would show that an IPS dropped traffic matching a known exploit signature?",
+  ["IPS/IDS log", "OS security log", "Application log", "Metadata"],
+  "IPS/IDS logs record detections and blocks based on signatures or anomalies.");
+
+// ---------------- 5.0 SECURITY PROGRAM MANAGEMENT AND OVERSIGHT ----------------
+q("5.1", "Employees must agree to a document that lists what they may and may not do with company computers. What is it?",
+  ["Acceptable use policy", "Business continuity plan", "Service level agreement", "Incident response plan"],
+  "An AUP defines acceptable behavior on company systems.");
+q("5.1", "Which document type is mandatory and sets specific requirements, such as \"passwords must be at least 14 characters\"?",
+  ["Standard", "Guideline", "MOU", "Playbook"],
+  "Standards are mandatory specifics that support a policy. Guidelines are recommendations.");
+q("5.1", "A step-by-step checklist the security team follows when a phishing email is reported is called what?",
+  ["Playbook", "Policy", "Guideline", "Standard"],
+  "Playbooks are procedures for specific situations, often used in incident response.");
+q("5.1", "Which role is accountable for a set of data and decides how it is classified, usually a senior manager?",
+  ["Data owner", "Data custodian", "Data processor", "Data subject"],
+  "The owner is accountable and decides classification. The custodian handles day-to-day care.");
+q("5.1", "Which role handles daily tasks like backups and applying permissions to data, as directed by the owner?",
+  ["Data custodian/steward", "Data owner", "Data controller", "Data protection officer"],
+  "Custodians (stewards) carry out the owner's decisions.");
+q("5.1", "Under privacy law, a cloud payroll company that processes employee data on behalf of a school is called what?",
+  ["Processor", "Controller", "Data owner", "Data subject"],
+  "The processor handles data for the controller, which decides why and how it's used.");
+q("5.1", "Steps for setting up accounts and equipment for new hires and removing access when they leave are part of which procedures?",
+  ["Onboarding/offboarding", "Change management", "Disaster recovery", "Vendor risk monitoring"],
+  "Onboarding and offboarding procedures make access start and end correctly.");
+
+q("5.2", "A laptop is worth $2,000, and losing one costs the full value. The company expects to lose 3 laptops per year. What is the annualized loss expectancy (ALE)?",
+  ["$6,000", "$2,000", "$667", "$3,000"],
+  "ALE = SLE × ARO. SLE is $2,000 per loss and ARO is 3 per year, so ALE = $6,000.");
+q("5.2", "A company buys cyber insurance to cover the cost of a breach. Which risk strategy is this?",
+  ["Transfer", "Accept", "Avoid", "Mitigate"],
+  "Transferring shifts the financial impact to another party, such as an insurer.");
+q("5.2", "A company decides to stop offering a risky online feature altogether. Which risk strategy is this?",
+  ["Avoid", "Transfer", "Accept", "Mitigate"],
+  "Avoidance removes the risk by stopping the activity.");
+q("5.2", "In risk analysis, what does SLE stand for?",
+  ["Single loss expectancy", "Standard loss estimate", "Security level exposure", "Single likelihood event"],
+  "SLE is the cost of one occurrence: asset value × exposure factor.");
+q("5.2", "Which value describes the maximum amount of data loss, measured in time, that a business can tolerate?",
+  ["RPO", "RTO", "MTTR", "MTBF"],
+  "Recovery point objective is how far back you can afford to restore from. RTO is how fast you must be back up.");
+q("5.2", "A business says its ordering system must be back online within four hours of an outage. Which metric is this?",
+  ["RTO", "RPO", "MTBF", "ARO"],
+  "Recovery time objective is the target time to restore a system.");
+q("5.2", "Which document lists identified risks, their owners, ratings and how each will be handled?",
+  ["Risk register", "Service level agreement", "Acceptable use policy", "Chain of custody"],
+  "A risk register tracks risks, owners, key risk indicators and responses.");
+q("5.2", "Rating risks as high, medium or low using expert judgment rather than dollar amounts is which type of analysis?",
+  ["Qualitative", "Quantitative", "Continuous", "One-time"],
+  "Qualitative analysis uses categories and judgment. Quantitative uses numbers like SLE and ALE.");
+q("5.2", "Which metric measures the average time a system runs before it fails?",
+  ["MTBF", "MTTR", "RPO", "RTO"],
+  "Mean time between failures measures reliability. MTTR is the mean time to repair.");
+
+q("5.3", "Which agreement defines measurable service levels, such as 99.9% uptime, between a provider and a customer?",
+  ["SLA", "MOU", "NDA", "BPA"],
+  "A service level agreement sets measurable performance targets and penalties.");
+q("5.3", "Two organizations sign a document stating their shared goals, but it isn't legally binding. What is this?",
+  ["MOU", "SLA", "MSA", "SOW"],
+  "A memorandum of understanding expresses intent without binding legal obligations.");
+q("5.3", "A contract clause lets a company inspect its vendor's security controls. What is this called?",
+  ["Right-to-audit clause", "Non-disclosure clause", "Rules of engagement", "Service credit"],
+  "A right-to-audit clause allows the customer to verify the vendor's security.");
+q("5.3", "Before hiring a new vendor, a company researches its security practices, finances and reputation. What is this?",
+  ["Due diligence", "Risk acceptance", "Attestation", "E-discovery"],
+  "Due diligence is investigating a vendor before selecting it.");
+q("5.3", "Which document describes the specific tasks, deliverables and timeline for one project under a larger contract?",
+  ["Statement of work", "Master service agreement", "Memorandum of agreement", "Non-disclosure agreement"],
+  "An SOW (work order) details a specific job. The MSA sets general terms for all future work.");
+q("5.3", "Which document defines what a penetration tester is allowed to test, when and how?",
+  ["Rules of engagement", "Service level agreement", "Acceptable use policy", "Business partners agreement"],
+  "Rules of engagement set the scope, timing and limits of testing.");
+q("5.3", "A company sends a vendor a list of security questions to answer before signing a contract. What is this?",
+  ["A questionnaire", "A penetration test", "An SLA", "A legal hold"],
+  "Security questionnaires are a common way to assess vendor risk.");
+
+q("5.4", "A company that fails to follow a data privacy regulation may face which consequence?",
+  ["Fines and sanctions", "Faster network speeds", "Lower insurance claims", "Automatic certification"],
+  "Non-compliance can bring fines, sanctions, reputational damage, loss of license and contract problems.");
+q("5.4", "Under GDPR, a person asks a company to delete all of their personal data. Which right is this?",
+  ["Right to be forgotten", "Right to audit", "Data sovereignty", "Right to data portability"],
+  "The right to be forgotten (right to erasure) lets data subjects ask for their data to be deleted.");
+q("5.4", "Under privacy laws, the person whose personal data is being collected is called what?",
+  ["Data subject", "Data processor", "Data custodian", "Data controller"],
+  "The data subject is the individual the data is about.");
+q("5.4", "Why should a company keep a data inventory?",
+  ["To know what personal data it holds", "To speed up its internet", "To avoid writing policies", "To skip the yearly compliance audits"],
+  "You can't protect or report on data you don't know you have.");
+q("5.4", "A company formally confirms in writing to regulators that it meets the required controls. What is this called?",
+  ["Attestation", "Due diligence", "Exception", "Decommissioning"],
+  "Attestation is a formal declaration that requirements are met.");
+q("5.4", "A company must send a yearly compliance report to a government regulator. What type of reporting is this?",
+  ["External reporting", "Internal reporting", "Self-assessment only", "Threat hunting"],
+  "Reports to regulators or outside parties are external. Reports to management or the board are internal.");
+
+q("5.5", "A penetration tester is given full network diagrams and source code before testing. What kind of test is this?",
+  ["Known environment", "Unknown environment", "Gray box test", "Passive reconnaissance"],
+  "A known-environment (white box) test gives full information. An unknown-environment (black box) test gives none.");
+q("5.5", "A tester researches a company only through public websites and social media, never touching its systems. What is this?",
+  ["Passive reconnaissance", "Active reconnaissance", "Defensive testing", "Integrated testing plan"],
+  "Passive recon gathers information without interacting with the target. Port scanning would be active.");
+q("5.5", "An outside firm hired to check a company's security controls against a standard is performing what?",
+  ["Third-party audit", "Self-assessment", "Tabletop exercise", "Threat hunt"],
+  "External, independent audits give an unbiased view.");
+q("5.5", "A tester tries to walk into the building behind employees to reach the server room. What kind of penetration test is this?",
+  ["Physical", "Defensive", "Passive", "Integrated"],
+  "Physical penetration tests check locks, guards, tailgating and other physical defenses.");
+q("5.5", "A tester is given only the company name and a few IP ranges, but no credentials or diagrams. What kind of test is this?",
+  ["Partially known environment", "Known environment", "Unknown environment", "Internal self-assessment audit"],
+  "Partially known (gray box) means some information is shared.");
+q("5.5", "Which group inside an organization oversees internal audits and reports to the board?",
+  ["Audit committee", "Help desk", "Change advisory board", "Red team"],
+  "The audit committee provides oversight of internal and external audits.");
+
+q("5.6", "IT sends fake phishing emails to employees and tracks who clicks, then gives extra training. What is this?",
+  ["Phishing campaign", "Watering hole attack", "Vishing", "Red team exercise"],
+  "Simulated phishing campaigns measure and improve employees' ability to spot phishing.");
+q("5.6", "An employee receives a suspicious email. What is the BEST action?",
+  ["Report it using the company process", "Forward it to coworkers to warn them", "Reply asking if it's real", "Click the link to check it"],
+  "Reporting through the official process lets the security team investigate and protect everyone.");
+q("5.6", "Training teaches employees not to post photos of their badges or desk screens on social media. Which topic is this?",
+  ["Operational security", "Change management", "Risk transfer", "Removable media policy"],
+  "OPSEC means protecting small details that attackers could piece together.");
+q("5.6", "An employee who never works late suddenly logs in at midnight and copies large amounts of data. Security training would call this what?",
+  ["Anomalous behavior", "Normal variance", "Shadow IT", "Expected usage pattern"],
+  "Training teaches people to notice and report risky or unexpected behavior.");
+q("5.6", "Why do security awareness programs include training for remote and hybrid workers?",
+  ["Home networks bring new risks", "Remote work removes all risk", "It's only needed for executives", "Remote workers don't need passwords"],
+  "Home Wi-Fi, shared devices and public places create risks that office workers don't face.");
+q("5.6", "Which metric best shows that a security awareness program is working over time?",
+  ["Fewer clicks in phishing tests", "More training videos produced", "Longer training sessions", "More security policies written"],
+  "Measuring behavior, like falling phishing click rates and rising report rates, shows real improvement.");
+
+// ============================================================
+//  SECURITY+ SY0-701 — domains, objective short names, tips, look-alikes
+// ============================================================
+const DOMAINS = [
+  { n: 1, name: "General Security Concepts", w: 12, exam: 11 },
+  { n: 2, name: "Threats, Vulnerabilities, and Mitigations", w: 22, exam: 20 },
+  { n: 3, name: "Security Architecture", w: 18, exam: 16 },
+  { n: 4, name: "Security Operations", w: 28, exam: 25 },
+  { n: 5, name: "Security Program Management and Oversight", w: 20, exam: 18 },
+];
+const OBJ = {
+  "1.1": "Security controls", "1.2": "Fundamental security concepts", "1.3": "Change management", "1.4": "Cryptographic solutions",
+  "2.1": "Threat actors and motivations", "2.2": "Threat vectors and attack surfaces", "2.3": "Vulnerability types", "2.4": "Indicators of malicious activity", "2.5": "Mitigation techniques",
+  "3.1": "Architecture models", "3.2": "Securing enterprise infrastructure", "3.3": "Protecting data", "3.4": "Resilience and recovery",
+  "4.1": "Securing computing resources", "4.2": "Asset management", "4.3": "Vulnerability management", "4.4": "Alerting and monitoring", "4.5": "Enterprise security capabilities",
+  "4.6": "Identity and access management", "4.7": "Automation and orchestration", "4.8": "Incident response", "4.9": "Data sources for investigations",
+  "5.1": "Security governance", "5.2": "Risk management", "5.3": "Third-party risk", "5.4": "Compliance", "5.5": "Audits and assessments", "5.6": "Security awareness",
+};
+const EXAM = { code: "SY0-701", name: "Security+", max: 90, mins: 90, pass: 750 };
+
+const TIPS = [
+  ["Every wrong answer looks right", "All four options are real security terms that fit the topic. You can't throw out answers because they sound silly. You have to know why the right one fits <i>this</i> scenario."],
+  ["Most questions are scenarios", "Expect \"A security analyst notices…\" or \"A company wants to…\". Read the last sentence first so you know what's being asked, then read the scenario for clues."],
+  ["Watch the key words: BEST, FIRST, MOST likely, NEXT", "Several answers can be true. The question wants the best one for this situation. In incident response the order matters, and in mitigation the best answer usually fixes the cause, not the symptom."],
+  ["Find the clue words", "Scenarios hide a giveaway: \"can't deny\" means non-repudiation, \"from two countries ten minutes apart\" means impossible travel, \"cheapest after a disaster\" means a cold site. Underline them."],
+  ["Expect performance-based questions (PBQs)", "The exam also has hands-on tasks: matching items, ordering steps, reading logs or firewall rules. They often come first. If one is slow, flag it and come back. The lessons' games and the ordering questions here are the best practice for them."],
+  ["Don't leave anything blank", "There's no penalty for guessing. Answer every question."],
+  ["Pace yourself", "Up to 90 questions in 90 minutes is about a minute each, and PBQs take longer. Flag anything slow and return at the end."],
+  ["Know the score scale", "CompTIA reports a scaled score from 100 to 900, and 750 passes. It isn't a percentage, so aim for 85% or better in practice for a cushion."],
+];
+
+// Terms the exam loves to put side by side.
+const LOOKALIKES = [
+  ["Preventive vs. detective vs. corrective", "Preventive stops it (a firewall rule, a lock). Detective notices it (logs, cameras, IDS). Corrective fixes things afterward (restoring a backup, patching)."],
+  ["Deterrent vs. preventive", "Deterrent discourages (a warning sign, visible cameras, lighting). Preventive physically or technically blocks (a bollard, an ACL)."],
+  ["Compensating vs. directive", "Compensating is a substitute when the normal control isn't possible (isolating a system that can't be patched). Directive tells people what to do (a policy, a sign that says authorized staff only)."],
+  ["Hashing vs. encryption", "Hashing is one-way and proves integrity. Encryption is two-way (with a key) and protects confidentiality."],
+  ["Symmetric vs. asymmetric", "Symmetric uses one shared key and is fast (AES). Asymmetric uses a public/private key pair and solves key exchange and signatures (RSA, ECC)."],
+  ["Tokenization vs. masking", "Tokenization swaps the value for a random token stored in a vault and can be reversed by the vault. Masking hides part of it (****1234)."],
+  ["IDS vs. IPS", "IDS detects and alerts (often passive, on a tap). IPS sits inline and blocks."],
+  ["Vulnerability scan vs. penetration test", "A scan finds and lists weaknesses. A pen test actually tries to exploit them."],
+  ["False positive vs. false negative", "False positive: an alert when nothing bad happened. False negative: something bad happened and no alert fired (worse)."],
+  ["RTO vs. RPO", "RTO: how long until it's back up. RPO: how much data (measured in time) you can afford to lose."],
+  ["MTBF vs. MTTR", "MTBF: average time between failures (reliability). MTTR: average time to repair."],
+  ["Hot vs. warm vs. cold site", "Hot: ready to run now (most expensive). Warm: hardware but needs data and setup. Cold: space and power only (cheapest, slowest)."],
+  ["Load balancing vs. clustering", "Load balancing spreads traffic across many servers. Clustering makes several servers act as one, with failover."],
+  ["Data owner vs. custodian", "The owner (a senior manager) is accountable and decides classification. The custodian/steward handles it day to day (backups, permissions)."],
+  ["Controller vs. processor", "The controller decides why and how personal data is used. The processor handles the data on the controller's behalf."],
+  ["MOU vs. SLA vs. NDA", "MOU: a non-binding statement of intent. SLA: measurable service levels (uptime). NDA: keep shared information secret."],
+  ["Risk transfer vs. acceptance vs. avoidance vs. mitigation", "Transfer: insurance or outsourcing. Accept: live with it. Avoid: stop the risky activity. Mitigate: add controls to reduce it."],
+  ["Phishing vs. vishing vs. smishing", "Email vs. voice call vs. SMS text."],
+  ["Worm vs. virus vs. trojan", "A worm spreads by itself across networks. A virus needs a user to run an infected file. A trojan pretends to be useful software."],
+  ["Containment vs. eradication vs. recovery", "Containment stops the spread (isolate the host). Eradication removes the cause (delete malware, close the hole). Recovery restores normal operation."],
+  ["SAML vs. OAuth vs. LDAP", "SAML: federated SSO for web apps (XML assertions). OAuth: authorization, letting an app access your data without your password. LDAP: directory lookups (Active Directory)."],
+  ["RBAC vs. ABAC vs. MAC vs. DAC", "Role-based: by job role. Attribute-based: by many attributes (department, location, time). Mandatory: labels and clearances set by the system. Discretionary: the owner decides."],
+];
+
+// ============================================================
+//  TECH+ PRACTICE LAB — app
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = "sp.v1", EXAM_KEY = "sp.exam", T_KEY = "sp.teacher";
+const EXAM_MIN = 90;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+const dom = (o) => +o[0];
+const LETTERS = "ABCD";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", q: {}, exams: [] }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+function record(id, ok) { const r = S.q[id] || (S.q[id] = { n: 0, r: 0, last: 0 }); r.n++; if (ok) r.r++; r.last = ok ? 1 : 0; save(); }
+function statsFor(filter) {
+  let n = 0, r = 0, seen = 0, total = 0;
+  BANK.forEach((b) => { if (!filter(b)) return; total++; const s = S.q[b.id]; if (s) { seen++; n += s.n; r += s.r; } });
+  return { n, r, seen, total, pct: n ? Math.round(100 * r / n) : null };
+}
+const missedIds = () => BANK.filter((b) => S.q[b.id] && S.q[b.id].last === 0).map((b) => b.id);
+const level = (pct) => pct == null ? "none" : pct >= 80 ? "good" : pct >= 65 ? "mid" : "low";
+const pill = (st) => `<span class="pill ${level(st.pct)}">${st.pct == null ? "not started" : st.pct + "%"}</span>`;
+
+// ---------- question rendering (shared) ----------
+// order = shuffled option indexes for this attempt; index 0 in the bank is the correct answer
+function optButtons(q, order, opts) {
+  const { picked = null, reveal = false, act = "pick", sel = null } = opts;
+  return `<div class="opts">${order.map((j, k) => {
+    let cls = "opt";
+    if (reveal) { if (j === 0) cls += " right"; else if (j === picked) cls += " wrong"; }
+    else if (j === sel) cls += " sel";
+    return `<button class="${cls}" data-act="${act}" data-j="${j}" ${reveal ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`;
+  }).join("")}</div>`;
+}
+
+// ---------- practice ----------
+let P = null;
+function startPractice(title, ids, back) {
+  if (!ids.length) { toast("Nothing to practice here yet."); return; }
+  P = { title, ids: shuffle(ids), i: 0, orders: {}, picked: null, right: 0, back: back || "#practice" };
+  location.hash = "#drill"; route();
+}
+function viewPracticePick() {
+  const missN = missedIds().length;
+  return `<section class="page-head"><div class="eyebrow">Practice</div><h2>Practice by topic</h2>
+    <p>Pick a whole domain or one objective. You'll see the answer and an explanation after each question. Answer order changes every time.</p></section>
+    <div class="row" style="margin-bottom:16px"><button class="btn primary" data-act="prac-all">Mixed: 20 random questions</button>${missN ? `<button class="btn amber" data-act="prac-missed">Retry missed (${missN})</button>` : ""}</div>
+    ${DOMAINS.map((d) => {
+      const st = statsFor((b) => dom(b.o) === d.n);
+      const objs = Object.keys(OBJ).filter((o) => dom(o) === d.n);
+      return `<div class="card"><div class="dom-top"><h3>${d.n}.0 ${d.name}</h3><span class="weight">${d.w}% of exam</span></div>
+        <div class="row small muted">${pill(st)} <span>${st.seen}/${st.total} questions tried</span>
+        <button class="btn sm" data-act="prac-dom" data-d="${d.n}" style="margin-left:auto">Practice all ${st.total}</button></div>
+        <div class="obj-list">${objs.map((o) => { const so = statsFor((b) => b.o === o); return `<button class="obj-btn" data-act="prac-obj" data-o="${o}"><span class="obj-num">${o}</span><span>${OBJ[o]}</span><span class="obj-acc">${so.total} q · ${so.pct == null ? "–" : so.pct + "%"}</span></button>`; }).join("")}</div></div>`;
+    }).join("")}`;
+}
+function viewDrill() {
+  if (!P) return viewPracticePick();
+  if (P.i >= P.ids.length) {
+    const pct = Math.round(100 * P.right / P.ids.length);
+    return `<section class="page-head"><div class="eyebrow">Practice set done</div><h2>${esc(P.title)}</h2></section>
+      <div class="card qcard"><div class="big-score">${P.right}/${P.ids.length}</div><p class="muted">${pct}% correct. ${pct >= 80 ? "Strong. Try a timed practice exam next." : pct >= 65 ? "Close. Read the topic notes, then retry the ones you missed." : "Keep going: read the explanations and topic notes, then try this set again."}</p>
+      <div class="row"><button class="btn primary" data-act="prac-again">Same topic again</button>${missedIds().length ? `<button class="btn amber" data-act="prac-missed">Retry missed (${missedIds().length})</button>` : ""}<a class="btn" href="${P.back}">Back</a></div></div>`;
+  }
+  const id = P.ids[P.i], q = BY_ID[id];
+  const order = P.orders[id] || (P.orders[id] = shuffle([0, 1, 2, 3]));
+  const done = P.picked !== null, ok = P.picked === 0;
+  return `<section class="page-head"><div class="eyebrow">Practice</div><h2>${esc(P.title)}</h2></section>
+    <div class="qcard"><div class="progress"><i style="width:${100 * P.i / P.ids.length}%"></i></div>
+    <div class="card"><div class="qmeta"><span>Question ${P.i + 1} of ${P.ids.length}</span><span class="tag">Objective ${q.o} · ${OBJ[q.o]}</span></div>
+    <p class="qtext">${esc(q.text)}</p>
+    ${optButtons(q, order, { picked: P.picked, reveal: done })}
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${esc(q.why)}</div>` : ""}
+    <div class="qfoot"><span class="small muted">Score so far: ${P.right}/${P.i + (done ? 1 : 0)}</span>
+    ${done ? `<button class="btn primary" data-act="prac-next">${P.i + 1 < P.ids.length ? "Next question →" : "See results"}</button>` : `<a class="btn ghost sm" href="${P.back}">Quit set</a>`}</div></div></div>`;
+}
+
+// ---------- timed exam ----------
+let E = null, TICK = null;
+try { const raw = localStorage.getItem(EXAM_KEY); if (raw) E = JSON.parse(raw); } catch (e) {}
+function saveExam() { try { if (E) localStorage.setItem(EXAM_KEY, JSON.stringify(E)); else localStorage.removeItem(EXAM_KEY); } catch (e) {} }
+function buildExam() {
+  let ids = [];
+  DOMAINS.forEach((d) => { ids = ids.concat(shuffle(BANK.filter((b) => dom(b.o) === d.n).map((b) => b.id)).slice(0, d.exam)); });
+  ids = shuffle(ids);
+  const orders = {}; ids.forEach((id) => (orders[id] = shuffle([0, 1, 2, 3])));
+  return { ids, orders, ans: {}, flag: {}, i: 0, end: Date.now() + EXAM_MIN * 60000, done: false };
+}
+function examLeft() { return Math.max(0, E.end - Date.now()); }
+const fmtTime = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function startTick() {
+  clearInterval(TICK);
+  TICK = setInterval(() => {
+    if (!E || E.done) { clearInterval(TICK); return; }
+    const left = examLeft(), t = $("#timer");
+    if (t) { t.textContent = fmtTime(left); t.classList.toggle("low", left < 5 * 60000); }
+    if (left <= 0) { finishExam(true); }
+  }, 500);
+}
+function finishExam(timeUp) {
+  clearInterval(TICK);
+  const byDom = {}; let right = 0;
+  E.ids.forEach((id) => { const q = BY_ID[id], d = dom(q.o), ok = E.ans[id] === 0; byDom[d] = byDom[d] || [0, 0]; byDom[d][1]++; if (ok) { byDom[d][0]++; right++; } if (E.ans[id] !== undefined) record(id, ok); else record(id, false); });
+  E.done = true; E.timeUp = !!timeUp; E.right = right; E.byDom = byDom; E.used = Math.min(EXAM_MIN * 60000, EXAM_MIN * 60000 - examLeft());
+  S.exams.push({ date: today(), right, total: E.ids.length, dom: byDom, mins: Math.round(E.used / 60000) }); save();
+  E.filter = "all"; saveExam();
+  location.hash = "#exam"; route();
+  if (timeUp) toast("Time's up. Your exam was submitted.");
+}
+function viewExam() {
+  if (!E) return `<section class="page-head"><div class="eyebrow">Timed practice exam</div><h2>Full-length practice exam</h2>
+    <p>Set up like the real SY0-701 exam: 90 questions, 90 minutes, with each domain weighted the way CompTIA weights it. (The real exam also has performance-based questions; these are all multiple choice.)</p></section>
+    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Domain</th><th>Exam weight</th><th>Questions here</th></tr></thead><tbody>
+    ${DOMAINS.map((d) => `<tr><td>${d.n}.0 ${d.name}</td><td>${d.w}%</td><td>${d.exam}</td></tr>`).join("")}<tr><td><b>Total</b></td><td>100%</td><td><b>90</b></td></tr></tbody></table></div>
+    <ul class="small"><li>The timer keeps running if you leave this page or reload it.</li><li>You can skip, flag questions and come back before you submit.</li><li>No answers are shown until you submit, just like the real exam.</li><li>Each attempt draws a new mix of questions from the bank.</li></ul>
+    <button class="btn primary" data-act="exam-start">Start the 90-minute exam</button></div>`;
+  if (E.done) return viewExamResults();
+  const id = E.ids[E.i], q = BY_ID[id], nAns = Object.keys(E.ans).length;
+  return `<div class="exam-bar"><span class="timer" id="timer">${fmtTime(examLeft())}</span><span class="small muted">${nAns}/${E.ids.length} answered</span>
+    <button class="btn sm" data-act="exam-submit" style="margin-left:auto">Submit exam</button></div>
+    <div id="submit-box"></div>
+    <div class="exam-wrap"><div class="card"><div class="qmeta"><span>Question ${E.i + 1} of ${E.ids.length}</span>
+      <button class="btn sm flagbtn ${E.flag[id] ? "on" : ""}" data-act="exam-flag">${E.flag[id] ? "⚑ Flagged" : "⚐ Flag for review"}</button></div>
+      <p class="qtext">${esc(q.text)}</p>
+      ${optButtons(q, E.orders[id], { act: "exam-pick", sel: E.ans[id] ?? null })}
+      <div class="qfoot"><button class="btn" data-act="exam-go" data-i="${E.i - 1}" ${E.i === 0 ? "disabled" : ""}>← Back</button>
+      <button class="btn primary" data-act="exam-go" data-i="${E.i + 1}" ${E.i + 1 >= E.ids.length ? "disabled" : ""}>Next →</button></div></div>
+    <div class="card"><h4>Questions</h4><div class="qgrid">${E.ids.map((x, k) => `<button class="qg${E.ans[x] !== undefined ? " ans" : ""}${E.flag[x] ? " flag" : ""}${k === E.i ? " cur" : ""}" data-act="exam-go" data-i="${k}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>
+      <div class="legend"><span>▢ blank</span><span style="color:var(--navy2)">■ answered</span><span style="color:var(--flag)">● flagged</span></div></div></div>`;
+}
+function viewExamResults() {
+  const pct = Math.round(100 * E.right / E.ids.length), f = E.filter || "all";
+  const list = E.ids.map((id, k) => [id, k]).filter(([id]) => f === "all" || (f === "missed" && E.ans[id] !== 0) || (f === "flagged" && E.flag[id]));
+  return `<section class="page-head"><div class="eyebrow">Practice exam results</div><h2>${pct >= 80 ? "Ready-looking result" : pct >= 65 ? "Getting close" : "More practice needed"}</h2>
+    <p>${E.timeUp ? "Time ran out, so the exam was submitted automatically. " : ""}Time used: ${Math.round(E.used / 60000)} of ${EXAM_MIN} minutes.</p></section>
+    <div class="grid2"><div class="card"><div class="big-score">${pct}%</div><p class="muted">${E.right} of ${E.ids.length} correct.</p>
+      <p class="small muted">This is a simple percentage. The real exam uses a scaled score from 100 to 900 (750 passes), which isn't a percentage. Aim for 85% here for a safe cushion.</p></div>
+    <div class="card"><h4>By domain</h4><div class="dom-rows">${DOMAINS.map((d) => { const [r, t] = E.byDom[d.n] || [0, 0], p = t ? Math.round(100 * r / t) : 0; return `<div class="dom-row"><span class="small">${d.n}.0 ${d.name}</span><span class="small" style="text-align:right">${r}/${t}</span><div class="bar ${level(p)}"><i style="width:${p}%"></i></div></div>`; }).join("")}</div></div></div>
+    <div class="row" style="margin-bottom:14px"><button class="btn primary" data-act="exam-new">Take another exam</button>${missedIds().length ? `<button class="btn amber" data-act="prac-missed">Practice what I missed</button>` : ""}</div>
+    <div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Review</h3>
+      ${["all", "missed", "flagged"].map((x) => `<button class="btn sm ${f === x ? "primary" : ""}" data-act="exam-filter" data-f="${x}">${x === "all" ? "All" : x === "missed" ? "Wrong or blank" : "Flagged"}</button>`).join("")}</div>
+    ${list.length ? list.map(([id, k]) => { const q = BY_ID[id], a = E.ans[id], ok = a === 0; return `<div class="review-item"><div class="tag">Q${k + 1} · Objective ${q.o} · ${ok ? "✔ correct" : a === undefined ? "✖ left blank" : "✖ wrong"}${E.flag[id] ? " · ⚑ flagged" : ""}</div>
+      <div style="margin-top:4px"><b>${esc(q.text)}</b></div><div class="ri-ans">${a !== undefined && !ok ? `<div style="color:var(--bad)">Your answer: ${esc(q.opts[a])}</div>` : ""}<div style="color:var(--ok)">Correct answer: ${esc(q.opts[0])}</div></div><div class="small muted">${esc(q.why)}</div></div>`; }).join("") : `<p class="muted">Nothing in this list.</p>`}</div>`;
+}
+
+// ---------- missed review ----------
+function viewMissed() {
+  const ids = missedIds();
+  return `<section class="page-head"><div class="eyebrow">Review</div><h2>Questions to retry</h2>
+    <p>Any question you got wrong the last time you saw it, in practice or on an exam. Get it right and it leaves this list.</p></section>
+    ${ids.length ? `<div class="row" style="margin-bottom:14px"><button class="btn amber" data-act="prac-missed">Retry all ${ids.length}</button></div>
+    <div class="card">${ids.map((id) => { const q = BY_ID[id]; return `<div class="review-item"><div class="tag">Objective ${q.o} · ${OBJ[q.o]}</div><div>${esc(q.text)}</div></div>`; }).join("")}</div>`
+    : `<div class="card"><p>Nothing to retry right now. Questions you miss will show up here.</p><a class="btn primary" href="#practice">Go practice</a></div>`}`;
+}
+
+// ---------- notes and tips ----------
+function viewNotes() {
+  return `<section class="page-head"><div class="eyebrow">Study notes</div><h2>Look-alike terms</h2>
+    <p>Security+ loves to put two similar terms side by side as answer choices. Know the difference between each pair.</p></section>
+    ${LOOKALIKES.map(([t, b]) => `<div class="card note"><h3>${t}</h3><div>${b}</div></div>`).join("")}`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2>
+    <p>Knowing the facts is half of it. The other half is reading questions the way CompTIA writes them.</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>
+    <div class="card"><h3>Same fact, two ways to ask</h3><div class="grid2">
+      <div class="sample"><b>Easy version</b><p>What does a firewall do?</p><ol type="A"><li>Filters network traffic</li><li>Cooks food</li><li>Prints documents</li><li>Charges batteries</li></ol><p class="small muted">Three answers are obviously silly, so you don't need to know anything.</p></div>
+      <div class="sample"><b>Exam-style version</b><p>A legacy machine can't be patched, so the team places it on an isolated segment with strict ACLs. What type of control is the segmentation?</p><ol type="A"><li>Directive</li><li>Compensating</li><li>Deterrent</li><li>Preventive only</li></ol><p class="small muted">Every option is a real control type. You have to know which one fits.</p></div></div></div>`;
+}
+
+// ---------- home ----------
+function viewHome() {
+  const all = statsFor(() => true), last = S.exams[S.exams.length - 1];
+  return `<section class="hero"><h2>Security+ Practice Lab</h2>
+    <p>${BANK.length} practice questions for CompTIA Security+ (SY0-701), written the way the real exam asks: short scenarios where every answer choice is a real option.</p>
+    <div class="facts"><div class="fact"><b>90</b><small>questions, max</small></div><div class="fact"><b>90</b><small>minutes</small></div><div class="fact"><b>750</b><small>to pass, out of 900</small></div><div class="fact"><b>5</b><small>domains</small></div></div>
+    <div class="row"><a class="btn amber" href="#practice">Practice by topic</a><a class="btn" href="#exam">Timed practice exam</a></div></section>
+    <div class="card row"><div><b>${all.seen}</b> of ${BANK.length} questions tried${all.pct != null ? ` · <b>${all.pct}%</b> correct overall` : ""}${last ? ` · last exam <b>${Math.round(100 * last.right / last.total)}%</b>` : ""}</div>
+      ${missedIds().length ? `<button class="btn sm amber" data-act="prac-missed" style="margin-left:auto">Retry missed (${missedIds().length})</button>` : ""}</div>
+    <h3 style="margin:22px 0 10px">Your domains</h3>
+    <div class="grid2">${DOMAINS.map((d) => { const st = statsFor((b) => dom(b.o) === d.n); return `<div class="card dom-card"><div class="dom-top"><h4>${d.n}.0 ${d.name}</h4><span class="weight">${d.w}%</span></div>
+      <div class="bar ${level(st.pct)}"><i style="width:${st.total ? 100 * st.seen / st.total : 0}%"></i></div>
+      <div class="row small muted"><span>${st.seen}/${st.total} tried</span>${pill(st)}<button class="btn sm" data-act="prac-dom" data-d="${d.n}" style="margin-left:auto">Practice</button></div></div>`; }).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>Before test day</h3><ol class="small" style="margin:0;padding-left:20px">
+      <li>Read <a href="#tips">How the exam asks questions</a> and the <a href="#notes">Look-alike terms</a>.</li>
+      <li>Practice every domain until each one shows 85% or better.</li>
+      <li>Take the timed practice exam. Retry what you missed. Repeat until you're consistently at 85%+.</li></ol></div>`;
+}
+
+// ---------- report ----------
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  const all = statsFor(() => true);
+  const lines = [`TECH+ PRACTICE LAB progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Questions tried: ${all.seen}/${BANK.length}   Overall accuracy: ${all.pct == null ? "-" : all.pct + "%"}`, ""];
+  DOMAINS.forEach((d) => { const st = statsFor((b) => dom(b.o) === d.n); lines.push(`${d.n}.0 ${d.name}: ${st.seen}/${st.total} tried, ${st.pct == null ? "-" : st.pct + "%"} correct`); });
+  lines.push("", `Practice exams taken: ${S.exams.length}`);
+  S.exams.slice(-5).forEach((x) => lines.push(`  ${x.date}: ${x.right}/${x.total} (${Math.round(100 * x.right / x.total)}%) in ${x.mins} min`));
+  lines.push(`Questions still to retry: ${missedIds().length}`);
+  return lines.join("\n");
+}
+function viewReport() {
+  const all = statsFor(() => true);
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Progress report</h2><p>Copy this and send it to your teacher if they ask for it.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="Your name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy report</button></div>
+    <textarea id="report-box" hidden readonly></textarea></div>
+    <div class="card"><h3>By objective</h3><div class="tbl-wrap"><table><thead><tr><th>Obj.</th><th>Topic</th><th>Tried</th><th>Accuracy</th></tr></thead><tbody>
+    ${Object.keys(OBJ).map((o) => { const st = statsFor((b) => b.o === o); return `<tr><td><code>${o}</code></td><td>${OBJ[o]}</td><td>${st.seen}/${st.total}</td><td>${pill(st)}</td></tr>`; }).join("")}</tbody></table></div></div>
+    <div class="card"><h3>Practice exams</h3>${S.exams.length ? `<table><thead><tr><th>Date</th><th>Score</th><th>Time</th></tr></thead><tbody>${S.exams.slice().reverse().map((x) => `<tr><td>${x.date}</td><td>${x.right}/${x.total} (${Math.round(100 * x.right / x.total)}%)</td><td>${x.mins} min</td></tr>`).join("")}</tbody></table>` : `<p class="muted">None yet.</p>`}</div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases all your practice history and exam scores on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>A practice bank and timed exam for CompTIA Security+ (SY0-701).</p></section>
+  <div class="card prose">
+    <h3>Why this exists</h3><p>The Tech+ results showed that a study guide with easy, two-per-objective practice questions doesn't prepare students for CompTIA's scenario-style questions. This lab gives Security+ students ${BANK.length} questions written the way the exam asks (short scenarios, four plausible options, "BEST/FIRST/MOST likely" wording) and a full-length timed exam weighted by domain.</p>
+    <h3>Important: these are original questions</h3><p>Every question was written from the <b>public SY0-701 exam objectives</b>. None are real exam items, braindumps or CertMaster content. Treat scores as a readiness signal, not a guarantee.</p>
+    <h3>Suggested use</h3><ol>
+      <li>Have students read <b>How the exam asks questions</b> first (5 minutes). It changes how they read every question.</li>
+      <li>Practice by domain until every domain shows 85% or better. Assign the <b>Look-alike terms</b> page alongside.</li>
+      <li>Take the timed exam (90 minutes). Retry missed questions, then take it again. Each attempt draws a different mix.</li>
+      <li>Collect the <b>Progress report</b> (students copy and send it). It shows accuracy by domain and every exam score.</li></ol>
+    <h3>Coverage by objective</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Obj.</th><th>Topic</th><th>Questions</th></tr></thead><tbody>
+    ${Object.keys(OBJ).map((o) => `<tr><td><code>${o}</code></td><td>${OBJ[o]}</td><td>${BANK.filter((b) => b.o === o).length}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Questions per domain: ${DOMAINS.map((d) => `${d.n}.0 = ${BANK.filter((b) => dom(b.o) === d.n).length}`).join(", ")}. The 90-question exam draws ${DOMAINS.map((d) => d.exam).join("/")} from domains 1–5, matching the official weights (12/22/18/28/20%).</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>Exam facts used here: SY0-701, up to 90 questions (multiple choice and performance-based), 90 minutes, passing score 750 on a 100–900 scale. SY0-701 (English) is scheduled to retire June 11, 2027, after SY0-801 launched November 17, 2026. Check CompTIA's site before students book.</li>
+      <li>Performance-based questions (matching, ordering, reading logs and firewall rules) can't be fully recreated here. The Security+ Study Guide's ordering game and risk calculator help with those.</li>
+      <li>The practice exam reports a plain percentage. CompTIA's scaled score isn't a percentage and isn't published as one, so 85% here is a suggested target, not an official conversion.</li>
+      <li>Answer positions are shuffled on every attempt, and the correct answer is never written as the longest option, so students can't pass by guessing patterns.</li>
+      <li>Objective names in the lab are shortened. The official wording is in CompTIA's exam objectives PDF.</li></ul>
+    <h3>Hosting</h3><ul><li>One HTML file. Upload it to your site like the other courses. It works offline except for optional web fonts.</li><li>Progress is saved in each student's own browser. Clearing browser data erases it.</li></ul>
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const all = statsFor(() => true), m = missedIds().length;
+  $("#hdr").innerHTML = (E && !E.done ? `<a class="hdr-stat exam" href="#exam" style="color:#fff;text-decoration:none">⏱ Exam live</a>` : "") +
+    `<span class="hdr-stat hide-sm">Tried <b>${all.seen}/${BANK.length}</b></span><span class="hdr-stat">Accuracy <b>${all.pct == null ? "–" : all.pct + "%"}</b></span>` + (m ? `<span class="hdr-stat hide-sm">Retry <b>${m}</b></span>` : "");
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#practice" && h === "#drill"); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const m = missedIds().length;
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Study</div>` + navItem("#tips", "🧭", "How the exam asks") + navItem("#notes", "📝", "Look-alike terms") +
+    `<div class="nav-sec">Practice</div>` + navItem("#practice", "🎯", "Practice by topic") + navItem("#exam", "⏱", "Timed practice exam", E && !E.done ? `<span class="ni-badge">live</span>` : "") +
+    navItem("#missed", "🔁", "Retry missed", m ? `<span class="ni-badge">${m}</span>` : "") + `<div class="nav-sec">More</div>` + navItem("#report", "📊", "Progress report") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  const views = { practice: viewPracticePick, drill: viewDrill, exam: viewExam, missed: viewMissed, notes: viewNotes, tips: viewTips, report: viewReport, teacher: viewTeacher };
+  $("#main").innerHTML = (views[h] || viewHome)();
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  if (h === "exam" && E && !E.done) startTick();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "prac-all") startPractice("Mixed practice", shuffle(BANK.map((x) => x.id)).slice(0, 20));
+  else if (act === "prac-dom") { const d = +b.dataset.d, D = DOMAINS.find((x) => x.n === d); startPractice(`${d}.0 ${D.name}`, BANK.filter((x) => dom(x.o) === d).map((x) => x.id)); }
+  else if (act === "prac-obj") { const o = b.dataset.o; startPractice(`${o} ${OBJ[o]}`, BANK.filter((x) => x.o === o).map((x) => x.id)); }
+  else if (act === "prac-missed") startPractice("Retry missed questions", missedIds(), "#missed");
+  else if (act === "prac-again") { P.i = 0; P.right = 0; P.picked = null; P.orders = {}; P.ids = shuffle(P.ids); rerender(); }
+  else if (act === "pick") { if (!P || P.picked !== null) return; const j = +b.dataset.j; P.picked = j; if (j === 0) P.right++; record(P.ids[P.i], j === 0); rerender(); }
+  else if (act === "prac-next") { P.i++; P.picked = null; route(); window.scrollTo(0, 0); }
+  else if (act === "exam-start" || act === "exam-new") { E = buildExam(); saveExam(); route(); window.scrollTo(0, 0); }
+  else if (act === "exam-pick") { if (!E || E.done) return; E.ans[E.ids[E.i]] = +b.dataset.j; saveExam(); rerender(); }
+  else if (act === "exam-flag") { const id = E.ids[E.i]; if (E.flag[id]) delete E.flag[id]; else E.flag[id] = 1; saveExam(); rerender(); }
+  else if (act === "exam-go") { const i = +b.dataset.i; if (i < 0 || i >= E.ids.length) return; E.i = i; saveExam(); rerender(); }
+  else if (act === "exam-submit") {
+    const blank = E.ids.filter((id) => E.ans[id] === undefined).length, fl = Object.keys(E.flag).length;
+    $("#submit-box").innerHTML = `<div class="confirm"><b>Submit now?</b> ${blank ? `${blank} question${blank > 1 ? "s are" : " is"} still blank (blank counts as wrong). ` : ""}${fl ? `${fl} flagged. ` : ""}You can't change answers after submitting.
+      <div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="exam-confirm">Yes, submit</button><button class="btn sm" data-act="exam-cancel">Keep working</button></div></div>`;
+  }
+  else if (act === "exam-cancel") $("#submit-box").innerHTML = "";
+  else if (act === "exam-confirm") { finishExam(false); window.scrollTo(0, 0); }
+  else if (act === "exam-filter") { E.filter = b.dataset.f; saveExam(); rerender(); }
+  else if (act === "copy-report") { const t = reportText(), box = $("#report-box"); box.value = t; box.hidden = false; try { navigator.clipboard.writeText(t).then(() => toast("Report copied."), () => box.select()); } catch (err) { box.select(); } }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); E = null; P = null; save(); saveExam(); route(); toast("Progress reset."); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>secplus.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line;
+  }
+  else if (act === "copy-pass") { try { navigator.clipboard.writeText($("#pass-out").dataset.line).then(() => toast("Copied.")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+if (E && !E.done && examLeft() <= 0) finishExam(true); else route();
+
+</script>
+</body>
+</html>
