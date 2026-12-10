@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security+ Gap Finder (SY0-701)</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --panel2:#1c232c; --line:#2a333e; --text:#e6edf3; --dim:#93a1b0;
+          --accent:#e5533d; --good:#3fb950; --warn:#d29922; --bad:#f85149; --blue:#58a6ff; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 18px 50px; }
+  header { padding: 30px 0 18px; }
+  h1 { margin:0 0 6px; font-size:28px; } h1 span { color:var(--accent); }
+  .sub { color:var(--dim); margin:0; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 16px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  .primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:16px 0; }
+  .domains { display:grid; gap:10px; margin:14px 0; }
+  .dom { display:flex; align-items:center; gap:12px; justify-content:space-between; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .dom b { display:block; } .dom small { color:var(--dim); }
+  input[type=text] { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; width:min(320px,100%); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .progress { height:6px; background:var(--panel2); border-radius:99px; overflow:hidden; margin:6px 0 16px; }
+  .progress div { height:100%; background:var(--accent); width:0; transition:width .2s; }
+  .qmeta { color:var(--dim); font-size:14px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .qtext { font-size:18px; margin:10px 0 14px; }
+  .opts { display:grid; gap:8px; }
+  .opt { text-align:left; padding:12px 14px; }
+  .opt[aria-pressed="true"] { border-color:var(--accent); background:#2a1a17; }
+  .nav { display:flex; justify-content:space-between; margin-top:16px; gap:10px; }
+  .bar { display:grid; grid-template-columns: 1fr 60px; gap:10px; align-items:center; margin:8px 0; }
+  .bar .track { height:12px; background:var(--panel2); border-radius:99px; overflow:hidden; }
+  .bar .fill { height:100%; border-radius:99px; }
+  .label { font-size:14px; margin-bottom:2px; }
+  .pct { text-align:right; font-weight:700; }
+  .big { font-size:40px; font-weight:800; margin:0; }
+  .verdict { font-weight:700; }
+  .miss { border-left:4px solid var(--bad); background:var(--panel2); border-radius:8px; padding:12px 14px; margin:10px 0; }
+  .miss.ok { border-left-color:var(--good); }
+  .miss .obj { color:var(--dim); font-size:13px; }
+  .miss p { margin:6px 0; }
+  .tip { color:#ffd8a8; }
+  .note { color:var(--dim); font-size:13px; }
+  footer { color:var(--dim); font-size:13px; text-align:center; margin-top:30px; }
+  @media print { body { background:#fff; color:#000; } .noprint { display:none !important; } .card, .miss { border-color:#bbb; background:#fff; } .tip { color:#7a4a00; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Security+ <span>Gap Finder</span></h1>
+    <p class="sub">CompTIA Security+ SY0-701 · 6 exam-style questions per domain · finds the exact objectives to study next</p>
+  </header>
+
+  <section id="start" class="card">
+    <div class="row">
+      <label for="name">Name</label>
+      <input id="name" type="text" placeholder="Your name (shows on your results)">
+    </div>
+    <p class="note">Pick one domain for a quick checkup, or take all 30 for a full gap report. Answers are shuffled every time. You won't see right or wrong until the end, just like the real exam.</p>
+    <div class="domains" id="domList"></div>
+    <div class="row"><button class="primary" type="button" id="startAll">Full checkup (all 5 domains, 30 questions)</button></div>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <div class="qmeta"><span id="qDomain"></span><span id="qCount"></span></div>
+    <div class="progress"><div id="prog"></div></div>
+    <div class="qtext" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="nav">
+      <button type="button" id="prev">← Back</button>
+      <button type="button" class="primary" id="next">Next →</button>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><div class="note" id="rWho"></div><p class="big" id="rScore"></p><div class="verdict" id="rVerdict"></div></div>
+        <div class="row noprint">
+          <button type="button" id="retryMissed">Retake missed only</button>
+          <button type="button" id="print">Print / save PDF</button>
+          <button type="button" id="home">Back to start</button>
+        </div>
+      </div>
+      <p class="note" id="rNote"></p>
+      <div id="rBars"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 4px">Your gaps</h2>
+      <p class="note">Each one names the SY0-701 objective, so you can find it in your book or CertMaster.</p>
+      <div id="rMissed"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 4px">What you got right</h2>
+      <div id="rRight"></div>
+    </div>
+  </section>
+
+  <footer>Practice questions written for classroom use. Not affiliated with CompTIA. A high score here is a good sign, not a guarantee.</footer>
+</div>
+
+<script>
+const DOMAINS = [
+  { n: 1, name: "General Security Concepts", weight: 12 },
+  { n: 2, name: "Threats, Vulnerabilities & Mitigations", weight: 22 },
+  { n: 3, name: "Security Architecture", weight: 18 },
+  { n: 4, name: "Security Operations", weight: 28 },
+  { n: 5, name: "Security Program Management & Oversight", weight: 20 },
+];
+
+// a = correct answer (always listed first here; shuffled on screen)
+const Q = [
+  { d: 1, obj: "1.1 Security controls",
+    q: "A legacy manufacturing app cannot support MFA. Until it is replaced, the admin moves it to an isolated VLAN, adds extra logging, and limits access to two jump boxes. What type of control are these extra measures?",
+    o: ["Compensating", "Corrective", "Directive", "Detective"],
+    why: "They stand in for a control that can't be used (MFA). That is the definition of a compensating control. Logging alone would be detective, but the set of measures exists to make up for the missing control.",
+    tip: "Know the categories (technical, managerial, operational, physical) and the types (preventive, deterrent, detective, corrective, compensating, directive)." },
+  { d: 1, obj: "1.2 Zero trust",
+    q: "In a zero trust architecture, which component evaluates the user, device and context and makes the final grant-or-deny decision?",
+    o: ["Policy engine", "Policy enforcement point", "Policy administrator", "Implicit trust zone"],
+    why: "The policy engine decides. The policy administrator carries out the decision by setting up or tearing down the session, and the policy enforcement point is where traffic is actually allowed or blocked.",
+    tip: "Learn the control plane (policy engine, policy administrator, adaptive identity) versus the data plane (subject, PEP, implicit trust zones)." },
+  { d: 1, obj: "1.2 Deception technology",
+    q: "A security team plants a fake cloud access key in an internal code repository. It grants nothing, but any attempt to use it fires an alert. What is this?",
+    o: ["Honeytoken", "Honeypot", "Honeynet", "DNS sinkhole"],
+    why: "A honeytoken is a fake piece of data (a credential, record or file) that alerts when touched. A honeypot is a fake system, a honeynet is a network of them, and a DNS sinkhole redirects malicious domain lookups.",
+    tip: "Compare honeypot, honeynet, honeyfile and honeytoken: system, network, file, data." },
+  { d: 1, obj: "1.3 Change management",
+    q: "The change advisory board will not approve a database patch until the team documents exactly how they will return the server to its previous state if the patch causes an outage. What document are they asking for?",
+    o: ["Backout plan", "Impact analysis", "Maintenance window", "Standard operating procedure"],
+    why: "A backout plan is the documented way to undo a change. Impact analysis predicts what the change will affect, but it doesn't describe how to roll it back.",
+    tip: "Review the change process: ownership, stakeholders, impact analysis, test results, backout plan, maintenance window, SOP, plus technical effects like restarts and dependencies." },
+  { d: 1, obj: "1.4 Cryptographic solutions",
+    q: "A developer must store user passwords so a stolen database is hard to crack, and two users with the same password don't get the same stored value. What is the best approach?",
+    o: ["Salted hashing with a key-stretching algorithm", "AES-256 encryption with the key on the same server",
+        "SHA-256 hashing with no salt for faster logins", "Tokenization with the token vault on the web server"],
+    why: "Passwords should be hashed, not encrypted. A salt makes identical passwords hash differently, and key stretching (bcrypt, PBKDF2) slows down cracking. An unsalted hash allows rainbow tables, and encryption is reversible if the key is stolen.",
+    tip: "Know hashing vs encryption vs tokenization, plus salting, key stretching, and why speed is bad for password hashes." },
+  { d: 1, obj: "1.4 Digital signatures / PKI",
+    q: "Maria digitally signs an email to Dev. Which key does Dev's mail client use to verify the signature?",
+    o: ["Maria's public key", "Maria's private key", "Dev's private key", "Dev's public key"],
+    why: "The sender signs with their own private key, and anyone verifies with the sender's public key. Encryption runs the other way: encrypt with the recipient's public key, decrypt with the recipient's private key.",
+    tip: "Drill the four combinations: sign/verify and encrypt/decrypt, and whose key each one uses." },
+
+  { d: 2, obj: "2.1 Threat actors",
+    q: "Investigators find that attackers kept quiet, persistent access to a defense contractor's network for 14 months, stealing design files, using custom tools and well-funded infrastructure. Which actor is most likely?",
+    o: ["Nation-state", "Organized crime", "Hacktivist", "Unskilled attacker"],
+    why: "Long-term stealth, custom tools, high funding and espionage against defense targets point to a nation-state (often called an APT). Organized crime usually wants fast money, such as ransomware.",
+    tip: "Match each actor to its resources, sophistication and motivation (espionage, financial, ideological, revenge, disruption)." },
+  { d: 2, obj: "2.2 Threat vectors",
+    q: "Employees receive a text message saying a package is held at the depot, with a link to 'confirm your address and pay a $1.99 fee.' What attack is this?",
+    o: ["Smishing", "Vishing", "Pretexting", "Watering hole"],
+    why: "Phishing over SMS is smishing. Vishing is over voice calls. Pretexting is the made-up story behind any social engineering, but the vector being tested here is SMS.",
+    tip: "Review the human vectors: phishing, vishing, smishing, misinformation, impersonation, BEC, pretexting, watering hole, brand impersonation, typosquatting." },
+  { d: 2, obj: "2.3 Application vulnerabilities",
+    q: "A web server log shows this request: GET /download?file=../../../../etc/passwd. What attack was attempted?",
+    o: ["Directory traversal", "Command injection", "Cross-site scripting", "Buffer overflow"],
+    why: "The ../ sequences climb out of the intended folder to read a file elsewhere on the server. That is directory (path) traversal.",
+    tip: "Recognize attack strings on sight: ../ (traversal), ' OR 1=1 (SQLi), <script> (XSS), ; or | with OS commands (command injection)." },
+  { d: 2, obj: "2.4 Indicators of malicious activity",
+    q: "A user's account signs in from Wooster, Ohio at 9:02 a.m. and from Singapore at 9:15 a.m. the same day. Which indicator does this match?",
+    o: ["Impossible travel", "Concurrent session usage", "Account lockout", "Resource consumption"],
+    why: "Nobody can travel that far in 13 minutes, so this is impossible travel. Concurrent session usage is two active sessions at once; it can overlap, but the location and timing are the key clue here.",
+    tip: "Know the indicator list: account lockout, concurrent sessions, blocked content, impossible travel, resource consumption, missing logs, out-of-cycle logging." },
+  { d: 2, obj: "2.4 Password attacks",
+    q: "Logs show 4,000 different accounts, each with exactly one failed login over two hours, all using the password 'Winter2026!'. What attack is this?",
+    o: ["Password spraying", "Brute force", "Credential replay", "Dictionary attack"],
+    why: "Spraying tries one or a few common passwords across many accounts to stay under lockout limits. Brute force and dictionary attacks hammer one account with many passwords.",
+    tip: "Contrast spraying (many accounts, few passwords) with brute force (one account, many passwords)." },
+  { d: 2, obj: "2.5 Mitigation techniques",
+    q: "After a ransomware scare, leadership wants to make sure that if one workstation is infected, the malware can't easily spread from the front office to the production servers. What should the team do first?",
+    o: ["Segment the network", "Enable full-disk encryption", "Decommission old workstations", "Turn on configuration enforcement"],
+    why: "Segmentation limits lateral movement between parts of the network. Full-disk encryption protects lost devices, not live infections.",
+    tip: "Review mitigations: segmentation, access control, allow lists, isolation, patching, encryption, monitoring, least privilege, hardening." },
+
+  { d: 3, obj: "3.1 Cloud responsibility",
+    q: "Your school runs a web app on IaaS virtual machines from a cloud provider. Who is responsible for patching the operating system on those VMs?",
+    o: ["The customer", "The cloud provider", "The hardware manufacturer", "The provider's third-party auditor"],
+    why: "In IaaS the provider secures the physical hosts and hypervisor, and the customer manages everything from the guest OS up. In PaaS and SaaS the provider takes over more.",
+    tip: "Draw the shared responsibility model for IaaS, PaaS and SaaS and know where the line falls in each." },
+  { d: 3, obj: "3.2 Secure infrastructure",
+    q: "A company is adding a public web server that people on the internet must reach. Where should it be placed?",
+    o: ["Screened subnet", "Internal server VLAN", "Air-gapped network", "Management network"],
+    why: "A screened subnet (DMZ) holds internet-facing systems so a compromise doesn't land the attacker directly on the internal network.",
+    tip: "Know device placement, security zones, and where firewalls, proxies, jump servers and load balancers go." },
+  { d: 3, obj: "3.2 Failure modes",
+    q: "An inline intrusion prevention system protects a 24/7 call center. Management decides that if the IPS crashes, calls and traffic must keep flowing even without inspection. How should the IPS be configured?",
+    o: ["Fail-open", "Fail-closed", "Active/passive", "Passive tap"],
+    why: "Fail-open lets traffic pass when the device fails, choosing availability over security. Fail-closed blocks everything, choosing security over availability.",
+    tip: "Know fail-open vs fail-closed, active vs passive, inline vs tap/monitor, and when each is the right choice." },
+  { d: 3, obj: "3.3 Data protection",
+    q: "A store's payment system replaces each card number with a random value. The real number is kept only in a separate, secured vault that maps the two. What technique is this?",
+    o: ["Tokenization", "Data masking", "Hashing", "Asymmetric encryption"],
+    why: "Tokenization swaps sensitive data for a meaningless token and keeps the mapping in a vault. Masking hides part of the value (like ****1234) but doesn't map it back.",
+    tip: "Compare encryption, hashing, masking, tokenization and obfuscation, and data states (at rest, in transit, in use)." },
+  { d: 3, obj: "3.4 Resilience and recovery",
+    q: "A backup site has power, network connections and some hardware, but the company must restore recent data and set up systems, so it takes a day or two to go live. What kind of site is this?",
+    o: ["Warm site", "Hot site", "Cold site", "Geographically dispersed site"],
+    why: "Hot sites are ready almost immediately, cold sites are basically empty space, and a warm site sits in between: partly equipped, ready in hours to days.",
+    tip: "Know hot, warm and cold sites, plus geographic dispersion, platform diversity, and high availability." },
+  { d: 3, obj: "3.4 Backups",
+    q: "A full backup runs Sunday night. Every other night, the backup copies all changes made since Sunday's full backup. To restore on Thursday, which backups are needed?",
+    o: ["Sunday's full and Wednesday night's differential", "Sunday's full and every incremental from Monday to Wednesday",
+        "Only Wednesday night's backup", "Sunday's full and a snapshot from Monday"],
+    why: "Backing up all changes since the last full backup is a differential. A restore needs the full plus the most recent differential. Incrementals would need every one in the chain.",
+    tip: "Know full vs incremental vs differential, how many backups each restore needs, and snapshots, replication and journaling." },
+
+  { d: 4, obj: "4.1 Wireless security",
+    q: "A school wants staff Wi-Fi where each person signs in with their own directory account, and access can be cut off for one person without changing a shared password. What should they use?",
+    o: ["WPA3-Enterprise with 802.1X/RADIUS", "WPA3-Personal with SAE", "WPA2-Personal with a long passphrase", "WPS push-button setup"],
+    why: "Enterprise mode uses 802.1X with a RADIUS server, so each user authenticates individually. Personal mode, even with SAE, uses one shared passphrase.",
+    tip: "Know WPA3 Personal vs Enterprise, SAE, 802.1X, RADIUS, and EAP." },
+  { d: 4, obj: "4.3 Vulnerability management",
+    q: "A vulnerability scan flags a critical flaw on a server. The admin checks and finds the vendor patch for that flaw was installed last month. What is this finding?",
+    o: ["False positive", "False negative", "True positive", "Compensating control"],
+    why: "The scanner reported a problem that isn't there, which is a false positive. A false negative is a real problem the scanner missed, which is the more dangerous mistake.",
+    tip: "Know true/false positives and negatives, and how credentialed scans reduce false positives." },
+  { d: 4, obj: "4.3 Prioritizing vulnerabilities",
+    q: "The team has 300 open vulnerabilities and needs a standard 0–10 rating to decide which to fix first. What should they use?",
+    o: ["CVSS", "CVE", "STIX", "SCAP benchmark"],
+    why: "CVSS gives the severity score. CVE is just the ID (like CVE-2024-12345) that names a vulnerability. STIX is a format for sharing threat intelligence.",
+    tip: "Know CVE (name), CVSS (score), and how exposure, environment and risk tolerance change priority." },
+  { d: 4, obj: "4.5 Email security",
+    q: "Attackers are sending email that pretends to come from your domain. Which DNS record lists the mail servers allowed to send email for your domain?",
+    o: ["SPF", "DKIM", "DMARC", "MX"],
+    why: "SPF lists allowed sending servers. DKIM adds a digital signature to each message. DMARC tells receivers what to do when SPF or DKIM fails. MX says where to deliver incoming mail.",
+    tip: "Know SPF, DKIM and DMARC together and what each one proves." },
+  { d: 4, obj: "4.6 Identity and access management",
+    q: "Students log in once with their school account and can then open the grade portal, email and the learning platform without signing in again. The apps trust the school's identity provider through SAML. What is this?",
+    o: ["Single sign-on through federation", "Multifactor authentication", "Role-based access control", "Privileged access management"],
+    why: "One login trusted by many apps is SSO, made possible by federation protocols like SAML or OpenID Connect. MFA is about how many factors you use, not how many apps you reach.",
+    tip: "Know SSO, federation, SAML, OAuth, OpenID, and the access control models (RBAC, ABAC, MAC, DAC, rule-based)." },
+  { d: 4, obj: "4.8 Incident response",
+    q: "A responder has just isolated an infected laptop from the network. According to the incident response process, what is the next phase?",
+    o: ["Eradication", "Recovery", "Lessons learned", "Analysis"],
+    why: "Isolating the laptop is containment. Next comes eradication (removing the malware and its cause), then recovery, then lessons learned.",
+    tip: "Memorize the order: preparation, detection, analysis, containment, eradication, recovery, lessons learned." },
+
+  { d: 5, obj: "5.2 Risk analysis",
+    q: "A server is worth $50,000. A flood would destroy 40% of its value, and a flood is expected once every two years. What is the annualized loss expectancy (ALE)?",
+    o: ["$10,000", "$20,000", "$25,000", "$40,000"],
+    why: "SLE = asset value × exposure factor = $50,000 × 0.40 = $20,000. ALE = SLE × ARO = $20,000 × 0.5 = $10,000. $20,000 is the SLE, a common trap.",
+    tip: "Practice SLE = AV × EF and ALE = SLE × ARO until they're automatic. Once every two years means ARO = 0.5." },
+  { d: 5, obj: "5.2 Risk management strategies",
+    q: "After a risk review, a small business buys a cyber insurance policy to cover losses from a data breach. Which risk strategy is this?",
+    o: ["Transfer", "Accept", "Avoid", "Mitigate"],
+    why: "Insurance shifts the financial impact to another party, which is transfer. Mitigate reduces the likelihood or impact, avoid stops the risky activity, and accept lives with it.",
+    tip: "Know transfer, accept (and exceptions/exemptions), avoid and mitigate, plus risk appetite, tolerance and the risk register." },
+  { d: 5, obj: "5.3 Third-party risk",
+    q: "A hosting contract promises 99.9% uptime and gives the school a refund if the vendor misses it. Which agreement spells this out?",
+    o: ["Service-level agreement (SLA)", "Memorandum of understanding (MOU)", "Non-disclosure agreement (NDA)", "Master service agreement (MSA)"],
+    why: "An SLA defines measurable service levels and penalties. An MSA sets general terms for a long relationship, an MOU is a less formal statement of intent, and an NDA covers confidentiality.",
+    tip: "Know SLA, MOA, MOU, MSA, WO/SOW, NDA and BPA, and what vendor due diligence and right-to-audit clauses do." },
+  { d: 5, obj: "5.1 Data roles",
+    q: "Who is responsible for deciding how sensitive a set of data is and who should be allowed to access it?",
+    o: ["Data owner", "Data custodian", "Data processor", "Data subject"],
+    why: "The owner (usually a senior business leader) classifies data and approves access. The custodian handles day-to-day care like backups and permissions as the owner directs.",
+    tip: "Know owner, controller, processor, custodian/steward and data subject." },
+  { d: 5, obj: "5.5 Audits and assessments",
+    q: "Penetration testers are given full network diagrams, IP ranges and application source code before testing begins. What kind of test is this?",
+    o: ["Known environment", "Partially known environment", "Unknown environment", "Passive reconnaissance"],
+    why: "Full information up front is a known environment (white box). Unknown is black box with no information, and partially known is in between.",
+    tip: "Know known, partially known and unknown environments, plus offensive, defensive and integrated testing, and the rules of engagement." },
+  { d: 5, obj: "5.6 Security awareness",
+    q: "A company wants to know whether its security awareness program is actually changing behavior. Which measure is most useful?",
+    o: ["Phishing-simulation click and report rates tracked over time", "Total hours of training assigned to staff",
+        "Number of security policies published this year", "Percentage of staff who signed the acceptable use policy"],
+    why: "Click and report rates measure what people actually do. Hours assigned, policies published and signatures only show the program exists, not that it works.",
+    tip: "Review phishing campaigns, recognizing anomalous behavior, reporting and monitoring, and how to develop and run an awareness program." },
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let set = [], answers = [], pos = 0, mode = "";
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function drawStart() {
+  $("domList").innerHTML = DOMAINS.map(d => `<div class="dom"><div><b>Domain ${d.n}: ${esc(d.name)}</b>
+    <small>${d.weight}% of the exam · 6 questions</small></div><button type="button" data-d="${d.n}">Check this domain</button></div>`).join("");
+  $("domList").querySelectorAll("button").forEach(b => b.onclick = () => begin(Q.filter(q => q.d === +b.dataset.d), "domain"));
+}
+
+function begin(questions, m) {
+  mode = m;
+  set = questions.map(q => ({ ...q, shown: shuffle(q.o) }));
+  answers = new Array(set.length).fill(null);
+  pos = 0;
+  $("start").hidden = true; $("results").hidden = true; $("quiz").hidden = false;
+  drawQ();
+  window.scrollTo(0, 0);
+}
+
+function drawQ() {
+  const q = set[pos], d = DOMAINS[q.d - 1];
+  $("qDomain").textContent = `Domain ${d.n}: ${d.name}`;
+  $("qCount").textContent = `Question ${pos + 1} of ${set.length}`;
+  $("prog").style.width = (pos / set.length * 100) + "%";
+  $("qText").textContent = q.q;
+  $("qOpts").innerHTML = q.shown.map((t, i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="${answers[pos] === t}">${String.fromCharCode(65 + i)}. ${esc(t)}</button>`).join("");
+  $("qOpts").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    answers[pos] = q.shown[+b.dataset.i];
+    $("qOpts").querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x === b));
+  });
+  $("prev").disabled = pos === 0;
+  $("next").textContent = pos === set.length - 1 ? "See my results" : "Next →";
+}
+
+function finish() {
+  $("quiz").hidden = true; $("results").hidden = false;
+  const name = $("name").value.trim();
+  const right = set.map((q, i) => answers[i] === q.o[0]);
+  const total = right.filter(Boolean).length;
+  const doms = DOMAINS.map(d => {
+    const idx = set.map((q, i) => i).filter(i => set[i].d === d.n);
+    return { ...d, n_q: idx.length, n_right: idx.filter(i => right[i]).length };
+  }).filter(d => d.n_q);
+
+  $("rWho").textContent = (name ? name + " · " : "") + new Date().toLocaleDateString() + " · " + (mode === "full" ? "Full checkup" : mode === "retry" ? "Retake of missed questions" : "Domain checkup");
+  $("rScore").textContent = `${total} / ${set.length}`;
+
+  let verdict, color;
+  if (mode === "full") {
+    const weighted = doms.reduce((s, d) => s + d.n_right / d.n_q * d.weight, 0);
+    const w = Math.round(weighted);
+    if (w >= 85) { verdict = `Weighted readiness ${w}%: looking strong. Take a full-length practice exam next.`; color = "var(--good)"; }
+    else if (w >= 70) { verdict = `Weighted readiness ${w}%: close. Close the gaps below before you book.`; color = "var(--warn)"; }
+    else { verdict = `Weighted readiness ${w}%: not ready yet. Work the gaps below, then retake.`; color = "var(--bad)"; }
+    $("rNote").textContent = "Weighted readiness counts each domain by how much of the real exam it is (Security Operations is 28%, General Concepts is 12%). It is a study guide, not a predicted exam score.";
+  } else {
+    const p = Math.round(total / set.length * 100);
+    verdict = p >= 84 ? "Solid on this set." : p >= 67 ? "A few gaps to close." : "This area needs work.";
+    color = p >= 84 ? "var(--good)" : p >= 67 ? "var(--warn)" : "var(--bad)";
+    $("rNote").textContent = "";
+  }
+  $("rVerdict").textContent = verdict; $("rVerdict").style.color = color;
+
+  $("rBars").innerHTML = doms.map(d => {
+    const p = Math.round(d.n_right / d.n_q * 100);
+    const c = p >= 84 ? "var(--good)" : p >= 67 ? "var(--warn)" : "var(--bad)";
+    return `<div class="label">Domain ${d.n}: ${esc(d.name)} <span class="note">(${d.weight}% of exam)</span></div>
+      <div class="bar"><div class="track"><div class="fill" style="width:${p}%;background:${c}"></div></div><div class="pct">${d.n_right}/${d.n_q}</div></div>`;
+  }).join("");
+
+  const block = (q, i, ok) => `<div class="miss${ok ? " ok" : ""}"><div class="obj">Domain ${q.d} · Objective ${esc(q.obj)}</div>
+    <p><b>${esc(q.q)}</b></p>
+    ${ok ? "" : `<p>Your answer: ${answers[i] ? esc(answers[i]) : "<i>skipped</i>"}</p>`}
+    <p>Correct answer: <b>${esc(q.o[0])}</b></p><p>${esc(q.why)}</p>${ok ? "" : `<p class="tip">Study next: ${esc(q.tip)}</p>`}</div>`;
+  const missed = set.map((q, i) => right[i] ? "" : block(q, i, false)).join("");
+  $("rMissed").innerHTML = missed || `<p>No gaps on this set. Nice work.</p>`;
+  $("rRight").innerHTML = set.map((q, i) => right[i] ? block(q, i, true) : "").join("") || `<p class="note">None yet. Every question you miss is listed above with what to study.</p>`;
+  $("retryMissed").hidden = total === set.length;
+  $("retryMissed").onclick = () => begin(set.filter((q, i) => !right[i]).map(({ shown, ...q }) => q), "retry");
+  window.scrollTo(0, 0);
+}
+
+$("prev").onclick = () => { if (pos > 0) { pos--; drawQ(); } };
+let skipWarned = -1;
+$("next").onclick = () => {
+  if (answers[pos] === null && skipWarned !== pos) {
+    skipWarned = pos;
+    $("next").textContent = "Skip (counts as wrong) →";
+    return;
+  }
+  skipWarned = -1;
+  if (pos < set.length - 1) { pos++; drawQ(); } else finish();
+};
+$("startAll").onclick = () => begin(Q, "full");
+$("print").onclick = () => window.print();
+$("home").onclick = () => { $("results").hidden = true; $("start").hidden = false; window.scrollTo(0, 0); };
+drawStart();
+</script>
+</body>
+</html>
