@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebXam Core and Sustainable Construction Gap Finder (178000)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+.legal { max-width: 1180px; margin: 0 auto; padding: 14px 18px 28px; font-size: 11.5px; line-height: 1.5; color: #6b7280; text-align: center; border-top: 1px solid rgba(127,127,127,.25); }
+.legal:empty { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">WebXam <span>Core Construction</span> Gap Finder</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<footer class="legal"></footer>
+<div id="toast"></div>
+<script>
+// WebXam 178000 Core and Sustainable Construction
+const MASCOT_HERO = `<svg viewBox="0 0 300 300" class="lobster rhino" aria-hidden="true"><g stroke="#0e0f12" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="150" cy="288" rx="112" ry="10" fill="#000" opacity=".35" stroke="none"/>
+<path d="M34 292 Q32 204 100 182 L150 194 L200 182 Q268 204 266 292 Z" fill="#f26a1b"/>
+<path d="M100 182 L126 292 M200 182 L174 292" stroke="#0e0f12" stroke-width="3"/>
+<path d="M44 246 L120 246 M180 246 L256 246" stroke="#d9dde2" stroke-width="9"/>
+<path d="M44 246 L120 246 M180 246 L256 246" stroke="#0e0f12" stroke-width="1.2" fill="none"/>
+<path d="M104 182 Q150 210 196 182 L192 156 Q150 176 108 156 Z" fill="#5f6469"/>
+<g class="arm arm-l"><path d="M102 92 Q72 66 80 34 Q104 50 116 80 Z" fill="#6c7176"/><path d="M90 50 Q100 62 106 76" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M198 92 Q228 66 220 34 Q196 50 184 80 Z" fill="#6c7176"/><path d="M210 50 Q200 62 194 76" fill="none" stroke-width="2"/></g>
+<path d="M150 64 Q206 64 216 106 Q224 142 212 170 Q198 202 150 206 Q102 202 88 170 Q76 142 84 106 Q94 64 150 64 Z" fill="#7d8287"/>
+<path d="M96 132 Q104 142 102 156 M204 132 Q196 142 198 156 M120 80 Q150 72 180 80" fill="none" stroke="#4d5156" stroke-width="2.4"/>
+<path d="M98 108 L136 120 M202 108 L164 120" stroke="#0e0f12" stroke-width="9"/>
+<path d="M106 124 L132 127 Q120 134 106 124 Z M194 124 L168 127 Q180 134 194 124 Z" fill="#e2552f"/>
+<circle cx="120" cy="127" r="2.4" fill="#000" stroke="none"/><circle cx="180" cy="127" r="2.4" fill="#000" stroke="none"/>
+<path d="M102 152 Q150 138 198 152 Q208 190 150 204 Q92 190 102 152 Z" fill="#91969b"/>
+<path d="M124 186 Q132 180 138 188 M176 186 Q168 180 162 188" fill="none" stroke-width="3"/>
+<path d="M118 198 Q150 192 182 198" fill="none" stroke-width="3.6"/>
+<path d="M126 156 Q138 96 158 38 Q162 98 174 156 Q150 166 126 156 Z" fill="#e9e1cc"/>
+<path d="M140 146 Q148 112 156 74" fill="none" stroke="#b9ae93" stroke-width="2.2"/></g></svg>`;
+
+const RHINO_PET_SVG = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#0e0f12" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect class="lg2" x="30" y="56" width="14" height="32" rx="3" fill="#5f6469"/><rect class="lg1" x="92" y="56" width="14" height="32" rx="3" fill="#5f6469"/>
+<g class="claw"><path d="M22 40 Q12 46 12 60 L16 60 Q17 50 24 46 Z" fill="#6c7176"/><path d="M10 60 l3 7 l5 -6 Z" fill="#2a2522"/></g>
+<path d="M20 44 Q20 22 52 20 L98 20 Q124 22 126 44 Q124 64 104 66 L40 66 Q20 66 20 44 Z" fill="#7d8287"/>
+<path d="M44 46 l78 0" stroke="#f26a1b" stroke-width="7"/><path d="M44 46 l78 0" stroke="#d9dde2" stroke-width="2.4"/>
+<path d="M60 24 Q62 40 58 58 M84 22 Q88 40 84 60" fill="none" stroke="#5f6469" stroke-width="1.8"/>
+<rect class="lg2" x="44" y="56" width="14" height="32" rx="3" fill="#7d8287"/><rect class="lg1" x="106" y="56" width="14" height="32" rx="3" fill="#7d8287"/>
+<path d="M112 30 Q118 18 134 20 Q150 24 156 42 Q158 56 146 60 Q128 62 116 52 Q108 42 112 30 Z" fill="#7d8287"/>
+<path d="M120 22 L114 8 L128 18 Z" fill="#6c7176"/>
+<path d="M144 36 Q148 18 156 6 Q156 22 154 40 Z" fill="#e9e1cc"/><path d="M134 32 Q136 24 140 18 Q142 26 142 34 Z" fill="#e9e1cc"/>
+<path d="M124 32 l9 4" stroke-width="3"/><circle cx="129" cy="35" r="1.8" fill="#e2552f" stroke="#000" stroke-width=".8"/>
+<path d="M145 53 L157 51" fill="none" stroke-width="2.4"/><circle cx="153" cy="44" r="1.6" fill="#120f0d" stroke="none"/></g></svg>`;
+
+const RHINO_PET = { svg: RHINO_PET_SVG, noun: "rhino", emoji: "🦏", he: "he", He: "He", him: "him",
+  hint: "That rhino in the corner is yours. Every outcome you turn green makes him bigger.",
+  stages: [[1, "Legend"], [0.8, "Iron Rhino"], [0.55, "Bulldozer"], [0.35, "Heavy Hitter"], [0.15, "Young Bull"], [0.0001, "Rookie"], [0, "Off Shift"]] };
+
+const RHINO_CSS = `#pet .claw { transform-origin: 23px 44px; }
+.rhino .arm-l { transform-origin: 108px 86px; } .rhino .arm-r { transform-origin: 192px 86px; }
+.cele-lob:has(.rhino) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }`;
+
+const CON_TEACHER = (name, n) => `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 4 questions for each of the ${n} blueprint outcomes (${n * 4} total), one strand at a time. Every student gets the same questions, so results compare fairly. "I don't know" keeps students from guessing past gaps.</li>
+      <li><b>Map:</b> each outcome becomes <b>Gap</b> (0–1 of 4 right), <b>Shaky</b> (2 of 4) or <b>Knows it</b> (3–4 of 4). The study path starts with gaps, then the outcomes worth the most on the blueprint.</li>
+      <li><b>Lessons:</b> the big idea, details, flip cards, exam traps, a sorting or ordering game for many outcomes, and a 7-question mastery check. 80% or more turns the tile green.</li>
+      <li><b>The rhino:</b> grows as tiles turn green.</li></ol>
+    <h3>Suggested plan</h3><ol>
+      <li>Students take the check-up and send you their progress code.</li>
+      <li>Paste the codes above. Teach the top rows of <b>Teach these first</b> to the whole class.</li>
+      <li>Students work their own study path. Collect new codes weekly.</li></ol>
+    <h3>About the WebXam</h3><p>The ${name} WebXam draws its questions from a larger item bank. Outcome weights come from the public blueprint at webxam.org; they describe the item bank, so a given test form can lean a little differently. Outcome content follows Ohio's Construction Technologies career field technical content standards.</p>
+    <h3>The construction set</h3><p>There are four guides: Core and Sustainable Construction (178000), Structural Systems (178003), Structural Coverings and Finishes (178004) and Construction Safety and Crew Leadership (178018). Outcomes that appear on more than one test share questions, so practice in one guide helps in the others. Each guide keeps its own progress and codes.</p>
+    <h3>Accuracy notes</h3><ul><li>All questions are original practice questions written to the blueprint outcomes and Ohio's competency statements. They are not WebXam items.</li><li>Code values (fall protection height, stair limits, trench depth) follow OSHA and the IRC as commonly taught. Check your local code edition for exact numbers.</li><li>Codes are a light check-sum, not real security.</li></ul>`;
+
+const TIPS = [
+  ["Read the last line first", "Find the real ask (\"FIRST,\" \"BEST,\" \"MOST likely\") before reading the choices."],
+  ["Write the formula down", "Cubic yards = cubic feet ÷ 27, board feet = T × W × L ÷ 12, treads = risers − 1, 3-4-5 for square. Write it, plug in, check units."],
+  ["Safety answers come first", "When a choice protects people (call 811, shore the trench, tag out the machine, report the hazard), it is usually the best answer."],
+  ["Water runs downhill", "Flashing, house wrap and roofing questions: the upper layer always laps over the lower one."],
+  ["Know the pairs", "King vs jack stud, fascia vs soffit, NEC vs 70E, FIFO vs JIT, feature vs benefit, natural gas vs propane, Type A vs Type C soil."],
+];
+
+const POOL = {};
+function P(key, text, opts, why) { (POOL[key] = POOL[key] || []).push({ text, opts, why }); }
+
+// ===== 1.1 Employability Skills =====
+P("1.1", "A framing crew starts at 7:00 a.m. Which habit shows the strongest work ethic?",
+  ["Arriving early, tools ready to go", "Arriving at 7:10 with a good excuse", "Arriving on time but leaving tools in the truck", "Arriving whenever the foreman arrives"],
+  "Dependability is the trait employers value most. Being early and ready shows respect for the crew's time.");
+P("1.1", "An apprentice cuts a header 2 inches short. What is the most accountable response?",
+  ["Tell the lead and recut it", "Hide it in the scrap pile", "Install it and shim the gap", "Blame the cut list for the error"],
+  "Owning mistakes builds trust. Hiding or covering errors creates safety and quality problems later.");
+P("1.1", "Which path lets a student earn a wage while learning a building trade under a journeyman?",
+  ["A registered apprenticeship", "A four-year liberal arts degree", "An unpaid summer vacation", "A short online typing course"],
+  "Registered apprenticeships combine paid on-the-job training with classroom instruction.");
+P("1.1", "A superintendent says your cuts are rough and asks for cleaner work. What is the best reply?",
+  ["Ask what standard he wants and fix it", "Say the drywall will cover it anyway", "Point out that others cut worse", "Say nothing and keep cutting the same"],
+  "Accepting feedback well means clarifying the expectation and then meeting it.");
+P("1.1", "Which activity is an example of professional networking in construction?",
+  ["Talking with contractors at a home show", "Watching framing videos alone at night", "Reading a tool catalog at lunch", "Practicing nail placement on scrap"],
+  "Networking builds relationships with people who hire or can refer you: trade shows, associations, SkillsUSA and job fairs.");
+P("1.1", "A concrete pour is running late and the crew is stressed. Which response best handles workplace stress?",
+  ["Stay focused and talk through the plan", "Yell so people move faster", "Leave the site to cool off for an hour", "Skip safety checks to catch up"],
+  "Calm communication keeps people safe and productive under pressure. Skipping safety is never the fix.");
+P("1.1", "A job posting asks for a valid driver's license, OSHA 10 card and reliable transportation. These are best described as:",
+  ["Job requirements", "Employee benefits", "Union dues", "Payroll deductions"],
+  "Requirements are what an applicant must have. Read them before applying and gather proof of each.");
+
+// ===== 1.2 Leadership and Communication =====
+P("1.2", "A crew lead gives instructions for setting forms. What best confirms the crew understood?",
+  ["Have a worker repeat the steps back", "Speak louder the second time around", "Hand out the plans and walk away", "Assume silence means agreement"],
+  "Asking listeners to restate directions checks understanding before mistakes are built in.");
+P("1.2", "Two carpenters argue over who uses the only miter saw. What should the lead do first?",
+  ["Hear both sides, then set a schedule", "Give it to the more senior worker", "Take the saw away from both of them", "Tell them to settle it on their own"],
+  "Conflict resolution starts with listening to each side and finding a fair solution.");
+P("1.2", "Which is an example of active listening?",
+  ["Nodding and asking a follow-up question", "Planning your own reply while they talk", "Checking your phone while they are talking", "Finishing the speaker's sentences"],
+  "Active listening means full attention, body language that shows interest, and clarifying questions.");
+P("1.2", "A lead lets an experienced crew decide how to frame a wall with little direction. This is closest to which style?",
+  ["Laissez-faire", "Autocratic", "Transactional", "Micromanaging"],
+  "Laissez-faire leaders give experienced workers freedom. Autocratic leaders make all the decisions.");
+P("1.2", "What is a drawback of giving a crew important changes only by text message?",
+  ["Tone and details can be missed", "Texts can't be saved or reread", "Texts cost more than phone calls", "Texts require a written signature"],
+  "Digital messages leave a record, but they lose tone and can be misread. Big changes deserve a conversation too.");
+P("1.2", "After a near miss on site, the foreman fills out a written report. This is an example of:",
+  ["Technical writing", "Persuasive advertising", "Informal small talk", "Creative storytelling"],
+  "Technical writing records facts clearly: who, what, when, where and corrective action.");
+P("1.2", "Before remodeling a school hallway, a contractor asks teachers and the custodian for input. These people are:",
+  ["Stakeholders", "Subcontractors", "Suppliers", "Inspectors"],
+  "Stakeholders are anyone affected by the project. Seeking their input prevents surprises.");
+
+// ===== 1.3 Business Ethics and Law =====
+P("1.3", "Which federal agency sets and enforces workplace safety rules on construction sites?",
+  ["OSHA", "EPA", "FTC", "IRS"],
+  "OSHA (Occupational Safety and Health Administration) covers worker safety. EPA covers the environment.");
+P("1.3", "A contractor dumps leftover paint thinner in a storm drain. Which agency's rules does this mainly break?",
+  ["The EPA's", "The FTC's", "The IRS's", "The FAA's"],
+  "Hazardous waste disposal is an environmental issue regulated by the EPA and state agencies.");
+P("1.3", "A worker paid hourly works 46 hours in one week. Under federal wage law, how are the extra 6 hours usually paid?",
+  ["At 1.5 times the regular rate", "At the regular hourly rate only", "As unpaid volunteer time", "At double the regular hourly rate"],
+  "The Fair Labor Standards Act requires overtime at time-and-a-half for non-exempt workers past 40 hours.");
+P("1.3", "A contractor advertises a cheap deck price, then says that deal is 'sold out' and pushes a costly one. This is:",
+  ["Bait and switch", "Fair competition", "Value engineering", "A change order"],
+  "Bait and switch is a deceptive practice banned by consumer protection laws.");
+P("1.3", "An estimator gives a supply contract to his brother's company without telling his boss. This is:",
+  ["A conflict of interest", "Smart networking for the firm", "Standard purchasing practice", "Normal brand marketing"],
+  "Undisclosed personal interests in business decisions are conflicts of interest.");
+P("1.3", "Where does a worker find the hazards, PPE and first aid for a chemical like concrete sealer?",
+  ["Its Safety Data Sheet", "The building permit", "The paint store receipt", "The job schedule"],
+  "Every hazardous chemical must have a Safety Data Sheet (SDS) available to workers.");
+P("1.3", "A company installs one licensed copy of estimating software on ten office computers. This most likely:",
+  ["Violates the license", "Is legal because they paid once", "Is required by OSHA", "Saves on property taxes"],
+  "Software licenses limit installs. Copying beyond the license is an intellectual property violation.");
+
+// ===== 1.4 Knowledge Management and Information Technology =====
+P("1.4", "An estimator wants to total lumber costs and recalculate when prices change. Which software fits best?",
+  ["A spreadsheet", "A slideshow", "A photo editor", "A web browser"],
+  "Spreadsheets use formulas that update totals automatically when a price changes.");
+P("1.4", "A contractor needs to search every past job by client, address and date. What tool does this best?",
+  ["A database", "A paper calendar", "A word processor", "A sticky-note wall"],
+  "Databases store records in fields so they can be searched, sorted and filtered.");
+P("1.4", "Why should a company back up its project files to a second location?",
+  ["So data survives a crash or theft", "So files load faster each morning", "So the files take up less space", "So nobody needs a password"],
+  "Backups protect against hardware failure, theft, fire and ransomware.");
+P("1.4", "A foreman wants the whole crew to see task lists and due dates on their phones. Which tool fits?",
+  ["A project management app", "A basic desktop calculator", "A printed phone directory", "A fax machine in the trailer"],
+  "Productivity and project apps share tasks, schedules and updates in real time.");
+P("1.4", "Which is good network etiquette when emailing a client?",
+  ["Clear subject line and polite tone", "All capital letters for emphasis", "Slang and emojis throughout", "No greeting or signature"],
+  "Professional emails are clear, polite and easy to scan. All caps reads as shouting.");
+P("1.4", "The office policy says not to plug unknown USB drives into company computers. The main reason is:",
+  ["They can carry malware", "They slow down the printer", "They void the warranty", "They use too much power"],
+  "Following security rules for technology protects company data from malware.");
+P("1.4", "A site laptop keeps freezing when it runs 3D plan software. What is the most likely fix?",
+  ["Hardware that meets the software's needs", "A brighter screen and display setting", "A new wireless mouse and keyboard", "A longer power cord to the outlet"],
+  "Software has minimum hardware requirements (memory, processor, graphics). Hardware must support it.");
+
+// ===== 1.5 Global Environment =====
+P("1.5", "A crew includes workers who speak Spanish, Ukrainian and English. What best improves safety communication?",
+  ["Signs and talks in each crew language", "English-only signs posted once", "Telling workers to learn English first", "Skipping safety talks to save time"],
+  "Cultural intelligence means adjusting communication so every worker understands hazards.");
+P("1.5", "How does bias on a jobsite affect a company?",
+  ["It lowers morale and productivity", "It raises quality and profit margins", "It speeds up permits and inspections", "It has little effect on the business"],
+  "Bias and discrimination hurt teamwork, raise turnover and can bring legal costs.");
+P("1.5", "A worker avoids eye contact when the boss speaks. A culturally aware lead would:",
+  ["Not assume it means disrespect", "Write the worker up for rudeness", "Demand eye contact from now on", "Move the worker to another crew"],
+  "Body language means different things in different cultures. Recognize barriers before judging.");
+P("1.5", "A lumber shortage overseas raises local framing prices. This shows that construction is affected by:",
+  ["Globalization", "Local zoning only", "Weather on site only", "The crew's schedule"],
+  "Materials move through global supply chains, so world events change local prices.");
+P("1.5", "Which describes cultural intelligence?",
+  ["Adapting to work with people from other backgrounds", "Memorizing the capitals and flags of many countries", "Speaking one language very well and only that one", "Avoiding coworkers whose habits are different"],
+  "Cultural intelligence (CQ) is the ability to work effectively across cultures.");
+P("1.5", "A multicultural crew brings different building methods from other countries. The best way to view this is:",
+  ["As a source of new ideas", "As a problem to eliminate", "As a reason to split the crew", "As something to keep quiet about"],
+  "Diverse teams bring more problem-solving ideas and can open new markets.");
+P("1.5", "A contractor is planning work for a client from another culture. What is a smart first step?",
+  ["Ask about preferences and customs", "Assume their needs match yours", "Avoid meeting the client face to face", "Use only written contracts, no talks"],
+  "Looking at a task from another cultural perspective helps avoid misunderstandings.");
+
+// ===== 1.6 Business Literacy =====
+P("1.6", "Why does a new roofing company write a business plan?",
+  ["To set goals, costs and a plan for customers", "To replace the need for a contractor's license", "To lower the taxes the company owes each year", "To guarantee the company will turn a profit"],
+  "A business plan maps goals, market, costs and funding. Lenders usually require one.");
+P("1.6", "Housing demand rises but few framers are available. What usually happens to framing prices?",
+  ["They rise", "They fall", "They stay fixed by law", "They drop to zero"],
+  "When demand rises faster than supply, prices go up.");
+P("1.6", "On a paycheck, the amount left after taxes and deductions is called:",
+  ["Net pay", "Gross pay", "Overtime", "A bonus"],
+  "Gross pay is the total earned. Net pay is what remains after deductions.");
+P("1.6", "A chart showing the owner, project managers, superintendents and crews is called:",
+  ["An org chart", "A Gantt chart of tasks", "A pie chart of costs", "A site plan of the lot"],
+  "An org chart shows the structure and who reports to whom.");
+P("1.6", "A remodeler focuses only on accessible bathrooms for older homeowners. This focus is called:",
+  ["A niche market", "A local monopoly", "A franchise", "An import tariff"],
+  "A niche is a small, specific segment of the market a business targets.");
+P("1.6", "Which is an employee benefit rather than a deduction?",
+  ["Paid time off", "Federal income tax", "Social Security tax", "Medicare tax"],
+  "Benefits add value for the employee. Taxes are deductions from gross pay.");
+P("1.6", "A job is running over budget halfway through. What should the project manager do?",
+  ["Find the cause and adjust spending", "Wait until the job ends to look at it", "Pay the suppliers later than agreed", "Cut back on safety equipment"],
+  "Staying within budget means tracking costs and correcting early.");
+
+// ===== 1.7 Entrepreneurship/Entrepreneurs =====
+P("1.7", "Which ownership type has one owner who is personally liable for all business debts?",
+  ["Sole proprietorship", "Corporation", "Limited liability company", "Nonprofit"],
+  "A sole proprietor and the business are legally the same, so personal assets are at risk.");
+P("1.7", "A carpenter forms an LLC for her deck business. The main advantage is:",
+  ["It protects personal assets from business debts", "It removes the need for any business insurance", "It eliminates all of the taxes the business owes", "It guarantees a steady flow of new customers"],
+  "An LLC gives limited liability while keeping management simpler than a corporation.");
+P("1.7", "In a market economy, what is the main incentive for someone to start a contracting business?",
+  ["Profit", "Government orders", "Free materials", "Guaranteed wages"],
+  "Profit rewards entrepreneurs for taking risks.");
+P("1.7", "A new contractor is setting up. Which step comes from the list of first steps for a business?",
+  ["Get a tax ID, licenses and insurance", "Buy the biggest truck available", "Design a logo before anything else", "Hire ten workers on day one"],
+  "First steps include registering the business, a tax ID, permits, licensing and insurance.");
+P("1.7", "A builder invents a new type of stair bracket. What protects the invention?",
+  ["A patent", "A trademark", "A copyright", "A permit"],
+  "Patents protect inventions. Trademarks protect brand names and logos; copyrights protect creative works.");
+P("1.7", "Which personal trait helps an entrepreneur most when a big bid is lost?",
+  ["Persistence", "Impatience", "Stubbornness about prices", "Avoiding feedback"],
+  "Entrepreneurs face setbacks. Persistence and learning from losses lead to success.");
+P("1.7", "Where could a new contractor find free help writing a business plan?",
+  ["The Small Business Administration", "The National Weather Service office", "A tool rental store's front counter", "The state highway patrol"],
+  "The SBA and local Small Business Development Centers offer free advice and resources.");
+
+// ===== 1.8 Operations Management =====
+P("1.8", "A lumberyard sells its oldest stock first so it doesn't warp in storage. This method is:",
+  ["FIFO", "LIFO", "JIT", "CPM"],
+  "First In, First Out moves older inventory out first.");
+P("1.8", "Trusses are delivered the morning they will be set, not weeks early. This is:",
+  ["Just-in-time delivery", "First in, first out", "Last in, first out", "Bulk stockpiling"],
+  "JIT cuts storage space, theft and damage but needs reliable suppliers.");
+P("1.8", "What is a risk of just-in-time delivery on a jobsite?",
+  ["A late truck can stop work", "Too much material piles up", "Storage costs go way up", "Materials sit and get wet"],
+  "With no stockpile, one late delivery can idle a crew.");
+P("1.8", "Lean construction mainly aims to:",
+  ["Cut waste in time and materials", "Use the most workers possible", "Buy only the cheapest tools", "Work longer hours every day"],
+  "Lean thinking removes waste: waiting, extra moves, rework and excess inventory.");
+P("1.8", "A drywall crew is behind schedule while the trim crew is idle. A good manager would:",
+  ["Shift workers to the drywall", "Wait and see what happens next", "Send everyone home early", "Buy more trim material"],
+  "Analyze performance and reallocate resources when goals aren't met.");
+P("1.8", "Storing too much material on site increases:",
+  ["Carrying costs and damage risk", "The speed of every task on site", "Company profit margins overall", "Crew safety and site access"],
+  "Excess inventory ties up cash and invites theft, weather damage and clutter.");
+P("1.8", "Changing the oil in the company's skid steer every 250 hours is part of:",
+  ["Routine maintenance", "Sales and marketing plans", "Business licensing", "Cash flow reporting"],
+  "Operations includes scheduled maintenance of facilities and equipment.");
+
+// ===== 1.9 Financial Management =====
+P("1.9", "Which financial document shows income, expenses and profit over a period?",
+  ["An income statement", "A balance sheet", "A bill of lading", "A building permit"],
+  "The income statement (profit and loss) covers a period. The balance sheet is a snapshot of assets and debts.");
+P("1.9", "A contractor's excavator loses value each year. Recording that loss on taxes is called:",
+  ["Depreciation", "Appreciation", "Inflation", "Interest"],
+  "Depreciation spreads an asset's cost over its useful life and lowers taxable income.");
+P("1.9", "Which insurance pays medical bills and lost wages for workers hurt on the job?",
+  ["Workers' compensation", "Term life insurance", "Builder's risk", "Commercial auto insurance"],
+  "Workers' comp covers job injuries. Builder's risk covers the structure under construction.");
+P("1.9", "A worker wants a loan for a work truck. What most affects the interest rate offered?",
+  ["Their credit score", "Their shoe size", "Their favorite brand", "Their crew size"],
+  "Credit history and ability to repay drive loan approval and rates.");
+P("1.9", "A small contractor must hold back and send which taxes from employee paychecks?",
+  ["Income and payroll taxes", "Property taxes on the shop", "Import tariffs on materials", "Sales tax on every invoice"],
+  "Employers withhold income tax and Social Security/Medicare (FICA) from wages.");
+P("1.9", "Which is the best first step to avoid falling into debt?",
+  ["Track income and spending in a budget", "Open several new store credit cards", "Pay only the minimum due each month", "Borrow money to cover regular bills"],
+  "A budget shows where money goes so spending stays below income.");
+P("1.9", "Which choice usually offers higher long-term growth but more risk?",
+  ["Investing in stocks", "A savings account", "Cash at home", "A checking account"],
+  "Investments can grow more but can lose value. Savings accounts are safer with lower returns.");
+
+// ===== 1.10 Sales and Marketing =====
+P("1.10", "A siding salesperson says, 'This siding never needs painting, so you save money.' The savings is a:",
+  ["Benefit", "Feature", "Warranty", "Distribution channel"],
+  "A feature is what the product is or has. A benefit is what it does for the customer.");
+P("1.10", "Before suggesting a kitchen layout, what should a remodeler do first?",
+  ["Ask how the family uses the kitchen", "Show the most expensive cabinets first", "Talk about their own kitchen", "Hand over a price right away"],
+  "Good selling starts by identifying the customer's needs.");
+P("1.10", "A builder emails homeowners a survey after each job. The purpose is to:",
+  ["Measure customer satisfaction", "Collect overdue payments", "Schedule the next inspection", "Advertise to competitors"],
+  "Feedback shows what to improve and builds repeat business and referrals.");
+P("1.10", "A manufacturer sells windows to a lumberyard, which sells them to contractors. This is:",
+  ["An indirect channel", "A direct sales channel", "A franchise agreement", "A local monopoly"],
+  "Indirect channels use middlemen. Direct means selling straight to the end customer.");
+P("1.10", "A company's name, logo, truck wraps and reputation together make up its:",
+  ["Brand", "Inventory", "Payroll", "Overhead"],
+  "Branding builds recognition and trust through consistent messaging and quality.");
+P("1.10", "A contractor prices well above competitors and stresses top craftsmanship. This pricing strategy is:",
+  ["Premium positioning", "Penetration pricing", "Loss leading", "Bait pricing"],
+  "Price signals position. High prices paired with high quality position the company as premium.");
+P("1.10", "What is a written promise to repair a roof if it leaks within 10 years?",
+  ["A warranty", "A lien", "A bid", "A permit"],
+  "Warranties state what the seller will fix or replace and for how long.");
+
+// ===== 1.11 Principles of Business Economics =====
+P("1.11", "Why might a truss plant locate near major highways and lumber suppliers?",
+  ["To lower shipping and material costs", "To avoid hiring workers from the area", "To stay far away from its customers", "To raise the price of its deliveries"],
+  "Industries locate near materials, labor, transportation and markets to cut costs.");
+P("1.11", "Mortgage interest rates rise sharply. What usually happens to new home construction?",
+  ["It slows down", "It speeds up", "It stays the same", "It stops forever"],
+  "Higher rates make loans costlier, so fewer people build or buy.");
+P("1.11", "Which is a nonmonetary incentive?",
+  ["Recognition for a safe crew", "A cash bonus for a safe month", "A raise in the hourly pay rate", "A gift card for each crew member"],
+  "Nonmonetary incentives include praise, recognition and responsibility.");
+P("1.11", "Economists watch monthly 'housing starts.' This number is an example of:",
+  ["An economic indicator", "A local building code", "A company business plan", "A protected trade secret"],
+  "Indicators like housing starts show trends in the economy and construction demand.");
+P("1.11", "A new tax on imported steel is added. What happens to steel framing costs in the U.S.?",
+  ["They tend to rise", "They tend to fall", "They don't change", "They become illegal"],
+  "Tariffs make imported goods costlier and can raise domestic prices too.");
+P("1.11", "Several new roofing companies open in one town. What usually happens to roofing prices?",
+  ["Competition pushes them down", "They go up for every customer", "The government freezes them", "They double right away"],
+  "More competition gives customers choices and pressures prices lower.");
+P("1.11", "Building with energy-efficient, low-waste methods to help the economy, people and the environment is called:",
+  ["Sustainability", "Overproduction", "Recession", "Deflation"],
+  "Sustainability balances economic, social and environmental needs.");
+
+// ===== 1.12 Cyber Hygiene =====
+P("1.12", "An email from 'the supplier' says to click a link and re-enter the company bank login. This is most likely:",
+  ["Phishing", "A routine update", "A software patch", "Spam filtering"],
+  "Phishing uses fake messages to steal logins. Verify by calling the supplier at a known number.");
+P("1.12", "Which password is strongest?",
+  ["Gravel$Rafter#Pitch9", "construction12345678", "Smith2025", "qwerty"],
+  "Long passphrases with mixed characters are hardest to guess. Never reuse them.");
+P("1.12", "Someone without a badge follows an employee through the office's secure door. This is:",
+  ["Tailgating", "Phishing", "Encryption", "Patching"],
+  "Tailgating is following an authorized person into a secure area.");
+P("1.12", "A stranger in a coffee shop watches you type your password. This is:",
+  ["Shoulder surfing", "Ransomware", "A firewall", "Spoofing a website"],
+  "Shoulder surfing is watching someone's screen or keyboard to steal information.");
+P("1.12", "Which practice is part of a clean desk policy?",
+  ["Locking up client files before leaving", "Leaving passwords on a sticky note on the screen", "Leaving bid sheets out on the front counter", "Keeping the laptop unlocked"],
+  "Clean desk policies keep sensitive papers and devices secured when unattended.");
+P("1.12", "A caller claims to be IT support and asks for your password to 'fix your account.' You should:",
+  ["Refuse and report the call", "Give it since IT asked", "Give only half of it", "Email it to them instead"],
+  "Social engineering tricks people into giving information. Real IT doesn't ask for passwords.");
+P("1.12", "A worker posts a photo of the job trailer online, including the gate code on the whiteboard. The problem is:",
+  ["It shares information that should stay private", "The photo quality is too low to be useful", "Photos are banned on every kind of jobsite", "The trailer isn't finished being set up yet"],
+  "Cyber hygiene includes knowing what is appropriate to share. Codes and client data stay private.");
+
+// ===== 2.1 Site Safety =====
+P("2.1", "OSHA requires construction workers to be protected from falls starting at what height?",
+  ["6 feet", "15 feet", "20 feet", "30 feet"],
+  "In construction, fall protection (guardrails, nets or personal fall arrest) is required at 6 feet or more.");
+P("2.1", "How far should an extension ladder extend above the landing it reaches?",
+  ["3 feet", "6 inches", "1 foot", "8 feet"],
+  "Extend 3 feet above the landing and set the base 1 foot out for every 4 feet of height.");
+P("2.1", "A scaffold must support its own weight plus how many times the maximum intended load?",
+  ["4 times", "1 time", "2 times", "10 times"],
+  "OSHA requires scaffolds to hold their own weight and at least 4 times the maximum intended load.");
+P("2.1", "Which fire extinguisher class is used on burning gasoline or paint thinner?",
+  ["Class B", "Class A", "Class D", "Class K"],
+  "A = ordinary combustibles, B = flammable liquids, C = energized electrical, D = metals, K = cooking oils.");
+P("2.1", "Temporary power cords on a jobsite should be plugged into what to protect against shock?",
+  ["A GFCI", "A light dimmer", "A surge strip", "An extension reel"],
+  "A ground-fault circuit interrupter trips in a fraction of a second when current leaks to ground.");
+P("2.1", "Before rigging a load, a worker finds kinks and broken wires in a wire rope sling. What should happen?",
+  ["Remove it from service", "Use it for lighter loads", "Wrap the damaged area in tape", "Double it up for strength"],
+  "Damaged slings are tagged and removed. Inspect slings before every use.");
+P("2.1", "A crane operator sees a signal person extend an arm, palm down, and swing it back and forth level. This means:",
+  ["Stop", "Hoist", "Lower", "Swing"],
+  "ANSI/ASME hand signals: arm out, palm down, moving level means stop. Both arms means emergency stop.");
+
+// ===== 2.2 Personal Safety =====
+P("2.2", "Which hard hat class protects against high-voltage electrical contact?",
+  ["Class E", "Class C", "Class G", "Class B"],
+  "Class E is tested to 20,000 volts, Class G to 2,200 volts, and Class C gives no electrical protection.");
+P("2.2", "When lifting a heavy bag of mortar mix, what is the correct technique?",
+  ["Bend knees, keep it close, don't twist", "Bend at the waist with straight legs", "Lift fast so it's over quickly", "Hold it at arm's length"],
+  "Lift with your legs, keep loads close to your body, and turn with your feet, not your back.");
+P("2.2", "Under the Right-to-Know (Hazard Communication) standard, workers have the right to:",
+  ["Information about chemical hazards", "Pick their own daily work hours", "Refuse any task they don't enjoy", "Skip safety training if experienced"],
+  "HazCom requires labels, Safety Data Sheets and training on the chemicals workers use.");
+P("2.2", "A worker cuts concrete block with a dry saw. What PPE matters most for the silica dust?",
+  ["A respirator", "Knee pads", "A reflective vest", "Leather gloves"],
+  "Respirable crystalline silica damages lungs. Use water or a vacuum on the saw, plus a respirator when required.");
+P("2.2", "How does working under the influence of alcohol or drugs affect a jobsite?",
+  ["It raises accident risk and costs", "It has little effect on site safety", "It only matters for office work", "It makes workers more careful overall"],
+  "Impairment slows reaction and judgment, which causes injuries, damage and higher insurance costs.");
+P("2.2", "For adult CPR, what is the ratio of chest compressions to rescue breaths?",
+  ["30 to 2", "15 to 1", "5 to 1", "10 to 5"],
+  "Give 30 compressions (about 2 inches deep, 100 to 120 per minute) then 2 breaths.");
+P("2.2", "Why should workers avoid loose clothing and dangling jewelry around power tools?",
+  ["They can catch in moving parts", "They make the tool motor run hotter", "They wear out the batteries faster", "They block the tool's work light"],
+  "Loose items can be pulled into spinning blades, bits and belts.");
+
+// ===== 2.3 Equipment Operation =====
+P("2.3", "Before starting a skid steer at the beginning of a shift, the operator should first:",
+  ["Do a walk-around inspection", "Lift the bucket to full height", "Drive it to the work area", "Check the radio station"],
+  "A pre-operation inspection catches leaks, damage and low fluids before use.");
+P("2.3", "An operator finds the backup alarm on a loader isn't working. What is the right action?",
+  ["Report it and tag the machine", "Use it and back up carefully", "Wait to report it next week", "Turn the radio up instead"],
+  "Report malfunctions and keep defective equipment out of service until repaired.");
+P("2.3", "Where should an operator look for a machine's rated capacity and safe operating limits?",
+  ["The operator's manual", "A coworker's opinion", "The fuel receipt", "The job schedule"],
+  "Manufacturer guidance sets limits, safety rules and maintenance intervals.");
+P("2.3", "When climbing onto equipment, an operator should keep how many points of contact?",
+  ["Three", "One", "Two", "Zero"],
+  "Three points of contact means two hands and one foot, or two feet and one hand.");
+P("2.3", "Before leaving a loader parked, the operator should:",
+  ["Lower the bucket to the ground", "Leave the bucket raised high", "Leave the engine running", "Park it on a steep slope"],
+  "Lower attachments, set the brake, shut off the engine and take the key.");
+P("2.3", "When hooking a trailer to a truck, the safety chains should be:",
+  ["Crossed under the tongue", "Left hanging loose", "Tied to the bumper", "Removed for short trips"],
+  "Crossed chains cradle the tongue if the hitch fails.");
+P("2.3", "Which attachment fits a job of drilling post holes for a deck?",
+  ["An auger", "A pallet fork", "A grapple", "A broom"],
+  "Selecting the right attachment for the task is part of safe equipment use.");
+
+// ===== 2.4 Equipment and Machinery Preventative Maintenance =====
+P("2.4", "Before pumping grease into a fitting (zerk), a technician should:",
+  ["Wipe the fitting clean", "Paint over the fitting", "Heat the fitting up", "Loosen the fitting"],
+  "Wiping off dirt keeps grit from being pushed into the bearing.");
+P("2.4", "A hydraulic hose may have a pinhole leak. How should you check it?",
+  ["Pass cardboard along it", "Run your hand along it", "Squeeze it with fingers", "Look closely with your face"],
+  "High-pressure fluid can inject into skin. Use cardboard or wood, never your hands.");
+P("2.4", "Engine oil level on a mini excavator should be checked with the machine:",
+  ["On level ground", "On a steep hill", "While running fast", "With the bucket up"],
+  "Level ground gives a true dipstick reading.");
+P("2.4", "Why should a radiator cap not be removed while the engine is hot?",
+  ["Hot coolant can spray and burn", "The engine will stall and not restart", "It drains the battery overnight", "The cap threads will rust shut"],
+  "The cooling system is under pressure when hot. Wait until it cools.");
+P("2.4", "A drive belt on a compactor squeals and has too much slack. What is the fix?",
+  ["Adjust the tension", "Spray it with water", "Add more oil to it", "Run it faster"],
+  "Belts are adjusted to the manufacturer's deflection spec, or replaced if worn.");
+P("2.4", "Why does a generator's air filter need regular service?",
+  ["Dirt starves the engine of air", "It makes the generator louder", "It raises the fuel price", "It lowers the voltage rating"],
+  "Clogged filters cut airflow and power and can let dirt into the engine.");
+P("2.4", "Why keep a written log of all maintenance on a machine?",
+  ["To track service and catch patterns", "To make the machine run faster", "To replace the operator's manual", "To skip future safety inspections"],
+  "Records show when service is due, prove care for warranty, and spot recurring problems.");
+
+// ===== 4.3 Codes and Regulations =====
+P("4.3", "A UL, CSA or ETL mark on an extension cord means it was:",
+  ["Tested by a recognized lab", "Made in the United States", "Approved for outdoor use only", "Inspected by OSHA on site"],
+  "Nationally recognized testing laboratories (NRTLs) test products to safety standards.");
+P("4.3", "The National Electrical Code (NEC) is published as which NFPA standard?",
+  ["NFPA 70", "NFPA 70E", "NFPA 101", "NFPA 13"],
+  "NFPA 70 is the NEC (installation rules). NFPA 70E covers electrical safety for workers.");
+P("4.3", "NFPA 70E mainly covers:",
+  ["Electrical safety for workers", "Fire sprinkler system design", "Plumbing pipe sizes and slopes", "Roof snow load limits"],
+  "70E covers arc flash boundaries, PPE, energized work permits and safe work practices.");
+P("4.3", "What is the main job of a circuit breaker or fuse?",
+  ["Protect the wire from overcurrent", "Raise the voltage on the circuit", "Store power for use in an outage", "Bond the metal boxes together"],
+  "Overcurrent devices open the circuit before wires overheat.");
+P("4.3", "Under NFPA 70E, what is the preferred way to work on electrical equipment?",
+  ["De-energize and verify it's dead", "Work on it live, but carefully", "Use one hand only", "Wear rubber boots alone"],
+  "An electrically safe work condition (locked out and tested) comes first. Live work needs justification and a permit.");
+P("4.3", "Which NEC article covers temporary power on construction sites?",
+  ["Article 590", "Article 100", "Article 250", "Article 680"],
+  "Article 590 covers temporary installations. Article 250 is grounding and bonding; 680 is pools.");
+P("4.3", "The wires that run from a panel to outlets and lights are called:",
+  ["Branch circuits", "Service conductors", "Feeders", "Utility lines"],
+  "Service conductors bring power to the building, feeders go between panels, branch circuits feed the loads.");
+
+// ===== 5.8 Water Systems =====
+P("5.8", "What is used to keep dirty water from flowing back into a home's drinking water?",
+  ["A backflow preventer", "A well pressure tank", "A water softener unit", "A drain cleanout plug"],
+  "Air gaps, vacuum breakers and backflow preventers stop contamination from back-siphonage.");
+P("5.8", "Which joining method is correct for PVC or CPVC supply pipe?",
+  ["Primer and solvent cement", "Lead-free solder and flux", "Brazing rod with a torch", "Copper crimp rings"],
+  "Plastic pipe is solvent welded. Copper is soldered or brazed; PEX uses crimp or expansion fittings.");
+P("5.8", "Copper is joined to galvanized steel pipe. What fitting prevents corrosion?",
+  ["A dielectric union", "A standard coupling", "A rubber hose clamp", "A brass cap"],
+  "Dissimilar metals cause galvanic corrosion. A dielectric union separates them.");
+P("5.8", "Which helps prevent water pipes from freezing in an outside wall?",
+  ["Insulating the pipe and walls", "Raising the water pressure", "Using a smaller pipe", "Turning off the water heater"],
+  "Keep pipes in the heated space, insulate, use frost-free hose bibs, or add heat tape.");
+P("5.8", "In a private well system, what turns the pump on and off?",
+  ["A pressure switch", "The water meter", "A dielectric union", "A shutoff valve"],
+  "The pressure switch starts the pump when the pressure tank drops to its cut-in point.");
+P("5.8", "A plumber bores a stud near its edge for a supply pipe. What protects the pipe from drywall screws?",
+  ["A steel nail plate", "Duct tape around it", "Extra caulk on it", "A rubber washer"],
+  "Steel protection plates cover pipes that are close to the face of framing.");
+P("5.8", "Which is a common way to test a new water supply line for leaks?",
+  ["Pressure test and watch the gauge", "Turn it on and leave the job", "Paint the joints and look later", "Check it only after drywall"],
+  "Pressure tests (with water, air or inert gas) and soap solution find leaks before walls close.");
+
+// ===== 5.9 Fuel Piping Systems =====
+P("5.9", "Why is a propane leak in a basement more dangerous than a natural gas leak?",
+  ["Propane is heavier than air and pools", "Propane has no added smell at all", "Propane can't ignite inside a building", "Propane is lighter than air and rises"],
+  "Natural gas is lighter and rises. Propane (LP) sinks and collects in low areas.");
+P("5.9", "How should you check a new gas fitting for leaks?",
+  ["Soap solution or a gas detector", "A lit match held near the joint", "Sniffing closely at each joint", "Tapping it lightly with a hammer"],
+  "Never use a flame. Bubbles in soap solution show a leak.");
+P("5.9", "What is a sediment trap (drip leg) in a gas line for?",
+  ["Catching debris before the appliance", "Raising the gas pressure to the burner", "Venting exhaust gases outside the house", "Measuring how much gas the house uses"],
+  "It catches dirt and moisture so they don't reach the appliance controls.");
+P("5.9", "Natural gas has no smell of its own. What is added so people can detect leaks?",
+  ["Mercaptan", "Chlorine", "Carbon dioxide", "Ammonia"],
+  "Mercaptan gives gas its rotten-egg odor.");
+P("5.9", "Which pipe is commonly used for indoor natural gas lines?",
+  ["Black iron pipe", "PVC drain pipe", "PEX water tubing", "Cast iron soil pipe"],
+  "Black steel (iron) pipe and CSST are common. CSST must be bonded per code.");
+P("5.9", "Each gas appliance needs what nearby so it can be shut off for service?",
+  ["Its own shutoff valve", "A water hammer arrestor", "A pressure tank", "A floor drain"],
+  "An accessible shutoff valve is required near each appliance.");
+P("5.9", "Before appliances are connected, a new gas system is usually tested by:",
+  ["Pressurizing with air and holding a gauge", "Lighting every burner at the same time", "Filling the lines with water to check them", "Waiting to see the first month's gas bill"],
+  "A pressure test proves the piping is tight before gas is introduced.");
+
+// ===== 3.3 Excavation =====
+P("3.3", "At what trench depth does OSHA require a protective system such as shoring, sloping or a trench box?",
+  ["5 feet", "2 feet", "12 feet", "20 feet"],
+  "Trenches 5 feet or deeper need protection unless dug entirely in stable rock. Over 20 feet needs an engineer's design.");
+P("3.3", "Which OSHA soil type is the LEAST stable?",
+  ["Type C", "Type A", "Type B", "Stable rock"],
+  "Type C (sand, gravel, submerged soil) is least stable and needs the flattest slope, 1½ to 1.");
+P("3.3", "Before any digging, what must be done to find buried utilities?",
+  ["Call 811 and wait for marks", "Dig slowly with a shovel", "Ask the neighbor where lines are", "Check an old site photo"],
+  "Calling 811 (Ohio811/OUPS) gets utilities located and marked before excavation.");
+P("3.3", "Excavated soil (spoil) should be kept at least how far from the trench edge?",
+  ["2 feet", "6 inches", "1 foot", "It doesn't matter"],
+  "Spoils at least 2 feet back keep weight off the trench wall and keep dirt from falling in.");
+P("3.3", "Fill is placed in thin layers and compacted at the right moisture. These layers are called:",
+  ["Lifts", "Courses", "Batts", "Plies"],
+  "Compacting in lifts gets proper density. Too dry or too wet soil won't compact well.");
+P("3.3", "A silt fence is installed along the low side of a site. Its purpose is to:",
+  ["Hold back sediment from runoff", "Mark the property line", "Keep workers out of trenches", "Hold up the trench walls"],
+  "Silt fence and other controls keep soil from washing into streets and streams.");
+P("3.3", "Removing trees, stumps and roots to prepare a site for grading is called:",
+  ["Clearing and grubbing", "Compacting the subgrade", "Backfilling the trench", "Finish grading the lot"],
+  "Grubbing removes roots and stumps so organic material doesn't rot under the building.");
+
+// ===== 3.5 Floor Framing =====
+P("3.5", "What is placed between the concrete foundation and the wood sill plate?",
+  ["Sill sealer", "Roofing felt", "Drywall tape", "House wrap"],
+  "A foam sill sealer gasket blocks air and moisture. The sill itself must be pressure-treated.");
+P("3.5", "When installing floor joists, which way should the crown (slight bow) face?",
+  ["Up", "Down", "Toward the rim", "It doesn't matter"],
+  "Crown up lets the load flatten the joist instead of making it sag more.");
+P("3.5", "What is the purpose of bridging between floor joists?",
+  ["Stop joists from twisting and share loads", "Hold up the roof rafters above the floor", "Seal the floor system from ground moisture", "Hold the insulation batts in their place"],
+  "Wood or metal bridging (or solid blocking) stiffens the floor and keeps joists plumb.");
+P("3.5", "Subfloor panels are installed with the long edge running which way?",
+  ["Across the joists", "Parallel to the joists", "Diagonal to the walls", "Any direction"],
+  "Running panels across the joists gives the most strength. Stagger end joints too.");
+P("3.5", "Why leave about a 1/8-inch gap between subfloor panels?",
+  ["To allow for swelling", "To let water drain", "To speed up nailing", "To save material"],
+  "Wood panels expand with moisture. Without gaps they buckle.");
+P("3.5", "Around a stairwell opening in a floor, the joists that run along the sides are doubled. These are:",
+  ["Trimmers", "Cripples", "Ledgers", "Purlins"],
+  "Trimmer joists form the sides; headers run across the ends. Both are doubled to carry the cut joists.");
+P("3.5", "Gluing subfloor to joists in addition to nailing or screwing mainly helps:",
+  ["Reduce squeaks and stiffen the floor", "Make the subfloor fully waterproof", "Replace the need for some joists", "Speed up drying of the panels"],
+  "Construction adhesive makes the subfloor and joists act together, cutting bounce and squeaks.");
+
+// ===== 3.6 Wall Framing =====
+P("3.6", "Studs are commonly laid out how far apart, measured center to center?",
+  ["16 inches", "12 inches", "20 inches", "30 inches"],
+  "16 inches on center is standard (24 is also used). Both divide evenly into 4×8 sheets.");
+P("3.6", "Which framing method has studs running continuously from the sill to the roof?",
+  ["Balloon framing", "Platform framing", "Post-and-beam", "Steel framing"],
+  "Balloon framing uses long studs and needs firestops. Platform framing builds one floor at a time.");
+P("3.6", "In a window rough opening, which short studs support the ends of the header?",
+  ["Jack studs", "King studs", "Cripple studs", "Corner studs"],
+  "Jack studs carry the header. King studs run full height beside them. Cripples are short studs above or below.");
+P("3.6", "What is the main purpose of a header over a door opening?",
+  ["Carry loads across the opening", "Hold the door hinges in line", "Seal out air leaks at the top", "Hide the wiring run above it"],
+  "Headers transfer loads above the opening to the jack studs on each side.");
+P("3.6", "House wrap is lapped so the upper piece overlaps the lower piece. This is done so:",
+  ["Water sheds down and out", "It looks neater to inspectors", "It uses less wrap per wall", "The staples hold better that way"],
+  "Shingle-style lapping lets water run off instead of behind the wrap.");
+P("3.6", "Compared with wood studs, light-gauge steel studs:",
+  ["Won't rot or burn", "Are always cheaper", "Are cut with a handsaw", "Need no fasteners"],
+  "Steel is straight, rot-proof and noncombustible, but conducts heat and needs special tools and screws.");
+P("3.6", "After a wall is stood up, what keeps it plumb until the sheathing and roof are on?",
+  ["Temporary diagonal bracing", "The drywall on the inside", "The baseboard along the floor", "The window and door trim"],
+  "Walls are plumbed and braced right away so wind or bumps can't knock them out of plumb.");
+
+// ===== 3.7 Roof Framing and Finishing =====
+P("3.7", "A roof rises 6 inches for every 12 inches of run. Its pitch is written as:",
+  ["6/12", "12/6", "1/2", "6/24"],
+  "Roof pitch is rise per 12 inches of run.");
+P("3.7", "The notch cut in a rafter so it sits on the wall top plate is the:",
+  ["Birdsmouth", "Ridge cut", "Tail cut", "Dado"],
+  "A birdsmouth has a seat cut and a heel (plumb) cut.");
+P("3.7", "Which rafter runs from the top plate up to the ridge at the outside corner of a hip roof?",
+  ["Hip rafter", "Common rafter", "Valley rafter", "Jack rafter"],
+  "Hip rafters form the outside corners. Valley rafters form inside corners. Jacks are shortened rafters.");
+P("3.7", "A truss bottom chord is in the way of attic stairs. What should the crew do?",
+  ["Get an engineer's repair design", "Cut it and nail a 2×4 across the cut", "Notch it halfway through the chord", "Remove that whole truss from the roof"],
+  "Trusses are engineered as a unit. Never cut or alter one without an engineer's approval.");
+P("3.7", "At the eaves, the drip edge goes in what order with the underlayment?",
+  ["Under the underlayment", "Over the underlayment", "Over the shingles", "Drip edge isn't used there"],
+  "At the eaves, drip edge goes first and underlayment laps over it. At the rakes, drip edge goes over the underlayment.");
+P("3.7", "In cold climates, what goes along the eaves to stop ice dam leaks?",
+  ["Ice and water barrier", "Extra roof vents", "Asphalt shingle caps", "Vinyl soffit"],
+  "Self-adhering ice and water membrane seals around nails where ice dams back water up.");
+P("3.7", "One roofing 'square' covers how much roof area?",
+  ["100 square feet", "10 square feet", "144 square feet", "1,000 square feet"],
+  "Shingles are sold by the square (100 sq ft), usually about 3 bundles per square.");
+
+// ===== 3.8 Exterior Finish Work =====
+P("3.8", "When flashing a window opening with tape, which piece goes on first?",
+  ["The sill", "The head", "The sides", "Any order"],
+  "Sill first, then sides, then head, so each upper piece laps over the lower one.");
+P("3.8", "The board nailed to the ends of rafter tails is the:",
+  ["Fascia", "Soffit", "Frieze", "Jamb"],
+  "Fascia caps the rafter ends. Soffit covers the underside of the overhang.");
+P("3.8", "Vinyl siding should be nailed:",
+  ["Loose, centered in the slot", "Tight against the wall", "Through the face of the panel", "With glue instead of nails"],
+  "Vinyl expands and contracts. Nail in the center of the slot and leave room to move.");
+P("3.8", "What is the main difference between caulk and weatherstripping?",
+  ["Caulk seals fixed joints; weatherstrip seals moving parts", "Caulk is for doors; weatherstripping is for siding joints", "They are the same product sold under two names", "Caulk is only used indoors; weatherstrip is outdoors"],
+  "Caulk fills stationary gaps. Weatherstripping seals parts that open and close.");
+P("3.8", "Gutters should be installed:",
+  ["Sloped toward the downspouts", "Perfectly level", "Sloped away from downspouts", "Above the roof edge"],
+  "A slight slope moves water to the downspouts so it doesn't sit and overflow.");
+P("3.8", "What trim board covers the joint where the wall meets the soffit?",
+  ["Frieze board", "Fascia", "Rake board", "Water table"],
+  "The frieze board finishes the top of the wall under the soffit.");
+P("3.8", "Draft stopping is installed in floor and attic spaces to:",
+  ["Slow fire and smoke in hidden spaces", "Hold up the drywall on the ceiling", "Keep birds and bats out of the soffits", "Increase airflow through the attic"],
+  "Draft stopping divides concealed spaces so fire and smoke can't spread fast.");
+
+// ===== 3.9 Stairs =====
+P("3.9", "A stair has a total rise of 105 inches. With a 7-inch unit rise, how many risers are needed?",
+  ["15", "14", "13", "16"],
+  "105 ÷ 7 = 15 risers.");
+P("3.9", "A straight stair has 15 risers between floors. How many treads does it need?",
+  ["14", "15", "16", "13"],
+  "Treads = risers − 1, because the upper floor acts as the last step.");
+P("3.9", "The notched board that supports the treads and risers is the:",
+  ["Stringer", "Baluster", "Newel", "Nosing"],
+  "Stringers (carriages) carry the treads and risers.");
+P("3.9", "In residential stairs, the vertical posts that support the handrail between newels are:",
+  ["Balusters", "Stringers", "Risers", "Cleats"],
+  "Balusters fill the space under the rail so people (and kids) can't fall through.");
+P("3.9", "What is the minimum headroom over residential stairs under typical code?",
+  ["6 feet 8 inches", "5 feet 6 inches", "6 feet", "8 feet"],
+  "Residential code (IRC) calls for at least 6'-8\" of headroom measured from the tread nosing line.");
+P("3.9", "Why must all risers in a stair be very nearly the same height?",
+  ["Uneven steps trip people", "It saves lumber", "It looks more modern", "It speeds up inspection"],
+  "People expect a steady rhythm. Codes limit how much riser heights may vary.");
+P("3.9", "The large post at the bottom or top of a stair railing is the:",
+  ["Newel post", "King post", "Cripple", "Jack post"],
+  "Newel posts anchor the handrail at the ends and turns.");
+
+// ===== 3.10 Interior Finish Work =====
+P("3.10", "When hanging drywall in a room, what is usually installed first?",
+  ["The ceiling", "The bottom row of walls", "The closets", "The corner bead"],
+  "Ceilings go first so the wall sheets help hold the ceiling edges.");
+P("3.10", "Which drywall is used where a fire rating is needed, like a garage wall next to the house?",
+  ["5/8-inch Type X", "1/4-inch flexible", "1/2-inch standard", "Mold-resistant green board"],
+  "Type X has glass fibers in the core for fire resistance.");
+P("3.10", "A drywall screw is driven correctly when it:",
+  ["Dimples the paper without tearing it", "Sticks out slightly above the surface", "Breaks through the face paper fully", "Goes in at a steep angle to the stud"],
+  "A slight dimple holds mud. Torn paper loses holding power.");
+P("3.10", "In a cold climate like Ohio, the vapor retarder in an exterior wall goes on which side?",
+  ["The warm (interior) side", "The cold (outside) side", "In the middle of the stud", "It's never used"],
+  "Vapor retarders go on the warm-in-winter side to keep moist indoor air out of the wall.");
+P("3.10", "What goes on outside drywall corners before taping and mud?",
+  ["Corner bead", "Paper tape only", "Baseboard", "Caulk"],
+  "Metal or vinyl corner bead makes a straight, dent-resistant edge.");
+P("3.10", "Why leave a small gap between wood or laminate flooring and the walls?",
+  ["For seasonal expansion", "For electrical wires", "To speed up drying", "For a floor drain"],
+  "Wood moves with humidity. Baseboard and shoe molding cover the gap.");
+P("3.10", "Inside corners of baseboard are often joined by shaping one piece to fit the other. This is a:",
+  ["Coped joint", "Butt joint", "Scarf joint", "Dado joint"],
+  "A coped joint stays tight even if walls aren't square. Outside corners are usually mitered.");
+
+// ===== 3.11 Remodeling =====
+P("3.11", "A ceiling has a water stain. Before replacing the drywall, what must be done?",
+  ["Find and fix the source of the leak", "Paint over it with stain-block primer", "Add more insulation above the stain", "Replace the nearby light fixture"],
+  "Diagnose the cause first. Otherwise the new work gets damaged too.");
+P("3.11", "A crew will disturb paint in a house built in 1965. Which EPA rule applies?",
+  ["The lead renovation (RRP) rule", "The clean water discharge rule", "The construction noise rule", "The fuel economy standard"],
+  "Homes built before 1978 may have lead paint. RRP requires certified firms and lead-safe practices.");
+P("3.11", "Before removing a load-bearing wall, the crew must:",
+  ["Install temporary shoring", "Remove the roof framing first", "Cut the floor joists below it", "Paint the new beam"],
+  "Temporary walls or shoring carry the load until the new beam is in.");
+P("3.11", "In an older house, new trim should match the existing trim. This means:",
+  ["Matching profile, size and finish", "Using any trim the yard has in stock", "Using a brighter color to stand out", "Leaving the new pieces unpainted"],
+  "Matching materials to the original keeps the work invisible and true to the house.");
+P("3.11", "When framing an addition onto an old house, why check the existing walls for plumb and level?",
+  ["Older houses are often out of square", "Codes forbid any measuring", "Old lumber is always perfectly true", "It only matters for paint"],
+  "New work must be adjusted to tie in cleanly with settled, imperfect existing structures.");
+P("3.11", "The first step in planning a remodel is to:",
+  ["Learn the customer's needs and budget", "Order the new cabinets the same day", "Tear out the old kitchen first thing", "Hire extra workers for the demo"],
+  "Start with the customer: needs, wants, budget and timeline. Then plan the scope.");
+P("3.11", "What helps protect a family living in the home during a remodel?",
+  ["Dust barriers and secured tools", "Leaving power cords across halls", "Leaving the doors unlocked", "Storing scrap on the stairs"],
+  "Containment, cleanup and secured tools and openings protect occupants.");
+
+// ===== 6.1 Construction Math =====
+P("6.1", "A slab is 20 ft by 30 ft and 4 inches thick. About how much concrete is needed?",
+  ["7.4 cubic yards", "22.2 cubic yards", "200 cubic yards", "2.4 cubic yards"],
+  "20 × 30 × (4 ÷ 12) = 200 cubic feet. 200 ÷ 27 = about 7.4 cubic yards.");
+P("6.1", "How many board feet are in one 2×6 that is 12 feet long?",
+  ["12", "6", "24", "144"],
+  "Board feet = thickness (in) × width (in) × length (ft) ÷ 12 = 2 × 6 × 12 ÷ 12 = 12.");
+P("6.1", "To check a corner for square, a carpenter marks 6 ft on one wall and 8 ft on the other. What should the diagonal be?",
+  ["10 ft", "12 ft", "14 ft", "9 ft"],
+  "6-8-10 is a 3-4-5 right triangle doubled. The Pythagorean theorem checks square.");
+P("6.1", "What is 3/8 inch + 5/16 inch?",
+  ["11/16 inch", "8/24 inch", "1/2 inch", "15/16 inch"],
+  "Convert 3/8 to 6/16, then 6/16 + 5/16 = 11/16.");
+P("6.1", "On a plan drawn at 1/4\" = 1'-0\", a wall measures 3 1/2 inches. How long is the real wall?",
+  ["14 feet", "7 feet", "10 feet", "28 feet"],
+  "Each 1/4 inch is 1 foot, so 3.5 inches × 4 = 14 feet.");
+P("6.1", "A floor is 400 square feet. Adding 10% for waste, how much flooring should be ordered?",
+  ["440 square feet", "410 square feet", "400 square feet", "500 square feet"],
+  "400 × 1.10 = 440 square feet.");
+P("6.1", "A wall is 12 ft long and 8 ft tall. How many 4×8 drywall sheets cover one side, with no openings?",
+  ["3", "2", "4", "6"],
+  "12 × 8 = 96 square feet. Each sheet is 32 square feet. 96 ÷ 32 = 3.");
+
+// ===== 6.2 Construction Drawings =====
+P("6.2", "Which drawing shows the lot lines, setbacks, building location and utilities?",
+  ["Site plan", "Floor plan", "Wall section", "Elevation"],
+  "The site (plot) plan shows the whole property from above.");
+P("6.2", "Which drawing shows the outside of one side of the building, such as the front?",
+  ["An elevation", "A floor plan", "A site plan", "A detail"],
+  "Elevations are exterior views of each side, showing heights, windows and finishes.");
+P("6.2", "Written requirements for materials, quality and methods that go with the drawings are the:",
+  ["Specifications", "Change orders", "Punch list", "Takeoff"],
+  "Specs describe what the drawings can't show: product types, standards and workmanship.");
+P("6.2", "A civil site drawing uses a scale of 1\" = 20'. Which scale is used to read it?",
+  ["Engineer's scale", "Architect's scale", "Metric ruler only", "Framing square"],
+  "Engineer's scales use decimal divisions for site and civil drawings. Architect's scales use feet and inches.");
+P("6.2", "On a site plan, contour lines that are very close together show:",
+  ["Steep ground", "Flat ground", "A property line", "A buried pipe"],
+  "Each line is one elevation. Close spacing means elevation changes quickly.");
+P("6.2", "An accessible (ADA) ramp may have a maximum slope of:",
+  ["1:12", "1:4", "1:6", "1:8"],
+  "1 inch of rise for every 12 inches of run is the ADA maximum for ramps.");
+P("6.2", "A 3D digital model that holds data about every part of a building and finds clashes between trades is:",
+  ["BIM", "CPM", "SDS", "GFCI"],
+  "Building Information Modeling links geometry with data like materials, cost and schedule.");
+
+// ===== 6.4 Construction Scheduling =====
+P("6.4", "A bar chart that shows each task as a bar along a timeline is a:",
+  ["Gantt chart", "Pie chart", "Site plan", "Punch list"],
+  "Gantt charts show task start and finish dates and overlaps.");
+P("6.4", "Windows take 8 weeks to arrive after ordering. When should they be ordered?",
+  ["Early enough to arrive before they're needed", "The day the framing crew finishes the walls", "After the drywall has been hung and taped", "Only after the final inspection is passed"],
+  "Long-lead items are ordered early so they don't hold up the schedule.");
+P("6.4", "How should lumber be stored on a jobsite?",
+  ["Off the ground on blocks, and covered", "Directly on the dirt with no cover", "Stacked against the edge of a trench", "In the street along the front curb"],
+  "Keep lumber flat, off the ground, covered and close to where it will be used.");
+P("6.4", "A contractor has six unused boxes of tile. What is needed to get return credit?",
+  ["Undamaged boxes and the supplier's rules", "Opened boxes with some tile removed", "No receipt or any other paperwork", "Waiting a year or more before returning"],
+  "Suppliers usually require unopened, undamaged stock, a receipt, and a return within their deadline.");
+P("6.4", "Why does the schedule of labor and deliveries affect a project's cash flow?",
+  ["It decides when money is spent and paid", "It changes the size of the building", "It sets which building code applies", "It has little effect on the money side"],
+  "Labor, materials and draws happen on the schedule's timeline, so delays tie up cash.");
+P("6.4", "Drywall can't start until the insulation inspection passes. This relationship is called a:",
+  ["Dependency", "Warranty", "Lien", "Bond"],
+  "Dependencies (predecessors) set the order of tasks in a schedule.");
+P("6.4", "Where is the best place to stage heavy materials like block on a site?",
+  ["Near where it will be used, on firm ground", "Right along the edge of an open trench", "Blocking the main entrance to the site", "On top of the marked buried utility lines"],
+  "Good staging cuts handling and keeps access and excavations clear.");
+
+// ===== 6.5 Field Organization =====
+P("6.5", "In the Critical Path Method, the critical path is:",
+  ["The longest chain of dependent tasks", "The shortest single task on the job", "The route trucks drive through the site", "The group of tasks that costs the most"],
+  "Any delay on the critical path delays the whole project. Those tasks have zero float.");
+P("6.5", "A slump test on fresh concrete measures its:",
+  ["Workability", "Final strength", "Color match", "Air temperature"],
+  "Slump shows how wet and workable the mix is. Cylinders are broken later to test strength.");
+P("6.5", "Near the end of a job, a list of unfinished or defective items to fix is the:",
+  ["Punch list", "Bid sheet", "Material takeoff", "Purchase order"],
+  "A walkthrough produces the punch list. Items are fixed before final payment.");
+P("6.5", "A written agreement that changes a project's scope, price or schedule is a:",
+  ["Change order", "Punch list", "Site plan", "Lien waiver"],
+  "Change orders document approved changes so everyone agrees on cost and time.");
+P("6.5", "What must a building get from the local building department before people can move in?",
+  ["A certificate of occupancy", "A general business license", "A builder's written warranty", "A paid supplier receipt"],
+  "The certificate of occupancy comes after the final inspections pass.");
+P("6.5", "Which inspection order is correct for a typical house?",
+  ["Footing, rough-in, insulation, final", "Final, insulation, rough-in, footing", "Rough-in, footing, final, insulation", "Insulation, footing, final, rough-in"],
+  "Footing and foundation first, then framing and rough MEP, then insulation, then final.");
+P("6.5", "Checking that a new building's HVAC and controls work as designed before handover is called:",
+  ["Commissioning", "Grubbing", "Estimating", "Depreciation"],
+  "Commissioning tests and documents building systems. Recommissioning repeats it later.");
+
+// ===== 6.6 Building Maintenance =====
+P("6.6", "Which two cleaning chemicals must never be mixed because they make a toxic gas?",
+  ["Bleach and ammonia", "Soap and water", "Vinegar and water", "Baking soda and water"],
+  "Bleach plus ammonia makes chloramine gas. Read labels and SDSs.");
+P("6.6", "Which surface is porous?",
+  ["Unsealed concrete", "Glass", "Stainless steel", "Glazed tile"],
+  "Porous surfaces absorb liquids and soil. Nonporous surfaces don't.");
+P("6.6", "For a disinfectant to work, the surface must stay wet for the label's:",
+  ["Dwell (contact) time", "Shelf life", "Dilution ratio only", "Warranty period"],
+  "Wiping it off too soon means germs aren't killed.");
+P("6.6", "Scrubbing and recoating a vinyl tile floor between full strips is:",
+  ["Interim maintenance", "Deconstruction work", "Daily dusting", "Commissioning"],
+  "Interim care extends floor finish life and delays costly stripping.");
+P("6.6", "Integrated pest management starts by:",
+  ["Removing food, water and entry points", "Spraying pesticide in every room", "Ignoring pests until the spring", "Setting out poison bait everywhere"],
+  "IPM prevents and monitors first and uses the least toxic control when needed.");
+P("6.6", "Which practice is part of green cleaning?",
+  ["Microfiber and certified products", "Mixing several strong chemicals", "Using as much cleaner as possible", "Throwing all waste in a single bin"],
+  "Green cleaning uses safer certified products, correct dilution and reusable tools.");
+P("6.6", "When cleaning a restroom, the best order is:",
+  ["High to low, clean to dirty", "Floors first, then mirrors", "Toilets first, then sinks", "Any order is fine"],
+  "Working high to low and clean to dirty avoids re-soiling cleaned areas.");
+
+const LPOOL = {};
+function LP(k, d) { LPOOL[k] = d; }
+
+const SORT = {
+  fire: { title: "Which extinguisher class?", choices: ["A", "B", "C", "D", "K"], items: [["Burning sawdust and scrap lumber", 0], ["Gasoline spill on fire", 1], ["Sparking temporary power panel", 2], ["Burning magnesium shavings", 3], ["Deep fryer grease fire", 4], ["Cardboard packaging", 0], ["Paint thinner", 1]] },
+  ppe: { title: "Match the hazard to the PPE", choices: ["Hard hat", "Safety glasses", "Hearing protection", "Respirator"], items: [["Tools dropped from scaffold above", 0], ["Flying chips from a grinder", 1], ["Running a jackhammer all day", 2], ["Dry-cutting concrete block", 3], ["Nailing overhead", 1], ["Working under a crane load path", 0]] },
+  soil: { title: "Which OSHA soil type?", choices: ["Type A", "Type B", "Type C"], items: [["Stiff, cohesive clay", 0], ["Loose sand", 2], ["Submerged soil with water seeping in", 2], ["Previously disturbed soil", 1], ["Loamy sand", 2], ["Angular gravel or silt", 1]] },
+  owner: { title: "Which business ownership type?", choices: ["Sole proprietorship", "Partnership", "Corporation", "LLC"], items: [["One owner, fully liable for debts", 0], ["Two co-owners share profits and liability", 1], ["Owned by shareholders, can sell stock", 2], ["Limited liability with simple management", 3], ["Easiest and cheapest to start", 0]] },
+  inv: { title: "Which inventory method?", choices: ["FIFO", "LIFO", "JIT"], items: [["Oldest lumber is used first", 0], ["Newest stock goes out first", 1], ["Trusses arrive the day they're set", 2], ["Keeps adhesive from expiring on the shelf", 0], ["Almost no storage on site", 2]] },
+  cyber: { title: "Name the attack", choices: ["Phishing", "Tailgating", "Shoulder surfing", "Social engineering call"], items: [["Fake supplier email asks for the bank login", 0], ["Someone follows you through a badge door", 1], ["A stranger watches you type a PIN", 2], ["'IT' calls asking for your password", 3], ["Text says your account is locked, click here", 0]] },
+  lead: { title: "Which leadership style?", choices: ["Autocratic", "Democratic", "Laissez-faire"], items: [["The lead makes every call alone", 0], ["The crew votes on the layout plan", 1], ["Experienced crew decides with little direction", 2], ["Emergency: the lead gives orders fast", 0], ["The lead asks for ideas, then decides together", 1]] },
+  agency: { title: "Which law or agency?", choices: ["OSHA", "EPA", "FLSA", "Consumer protection"], items: [["Fall protection rules", 0], ["Disposing of used solvents", 1], ["Overtime past 40 hours", 2], ["Bait-and-switch advertising", 3], ["Lead paint renovation rules", 1], ["Trench protective systems", 0]] },
+  wall: { title: "Name the wall part", choices: ["King stud", "Jack stud", "Cripple", "Header"], items: [["Full-height stud beside an opening", 0], ["Short stud that holds up the header", 1], ["Short stud above a header or below a sill", 2], ["Beam that carries loads over an opening", 3]] },
+  trim: { title: "Name the exterior part", choices: ["Fascia", "Soffit", "Frieze board", "Drip edge"], items: [["Caps the rafter tail ends", 0], ["Covers the underside of the overhang", 1], ["Trims the top of the wall under the soffit", 2], ["Metal edge that sheds water off the roof", 3]] },
+  join: { title: "How is it joined?", choices: ["Solder", "Solvent cement", "Crimp ring", "Dielectric union"], items: [["Copper to copper", 0], ["CPVC to CPVC", 1], ["PEX to a brass fitting", 2], ["Copper to galvanized steel", 3], ["PVC to PVC", 1]] },
+  gas: { title: "Natural gas or propane?", choices: ["Natural gas", "Propane (LP)"], items: [["Lighter than air, rises", 0], ["Heavier than air, pools in basements", 1], ["Delivered by a utility main", 0], ["Stored in a tank on the property", 1]] },
+  code: { title: "Which code or standard?", choices: ["NEC (NFPA 70)", "NFPA 70E", "UL / NRTL listing"], items: [["How to install branch circuits", 0], ["Arc flash boundaries and PPE", 1], ["Lab testing of an extension cord", 2], ["Energized work permits", 1], ["Grounding and bonding rules", 0]] },
+  plan: { title: "Which drawing?", choices: ["Site plan", "Floor plan", "Elevation", "Section"], items: [["Lot lines and setbacks", 0], ["Room layout from above", 1], ["Front of the house as seen from the street", 2], ["Slice showing the layers of a wall", 3], ["Contour lines and utilities", 0]] },
+  surf: { title: "Porous or nonporous?", choices: ["Porous", "Nonporous"], items: [["Unsealed concrete", 0], ["Glass", 1], ["Carpet", 0], ["Stainless steel", 1], ["Grout", 0], ["Glazed ceramic tile", 1]] },
+  feat: { title: "Feature or benefit?", choices: ["Feature", "Benefit"], items: [["Fiber cement siding", 0], ["Never needs painting, saving money", 1], ["Triple-pane glass", 0], ["Lower heating bills", 1], ["50-year shingle rating", 0]] },
+  insure: { title: "Which insurance?", choices: ["Workers' comp", "General liability", "Builder's risk"], items: [["Worker hurt on the job", 0], ["A client trips on your extension cord", 1], ["The half-built house burns", 2], ["Fire damages framing before completion", 2]] },
+};
+
+const STEPS = {
+  floor: { title: "Floor framing in order", win: "Sealer, sill, girder, joists, bridging, subfloor.", items: ["Lay sill sealer on the foundation", "Bolt down the sill plate", "Set the girder and columns", "Install rim and floor joists", "Install bridging or blocking", "Glue and fasten the subfloor"] },
+  roof: { title: "Shingle roof layers in order", win: "Eave drip edge, ice barrier, underlayment, rake drip edge, starter, shingles, caps.", items: ["Drip edge at the eaves", "Ice and water barrier along the eaves", "Underlayment over the deck", "Drip edge at the rakes", "Starter strip", "Field shingles", "Ridge caps"] },
+  window: { title: "Window flashing in order", win: "Sill, set the window, sides, head.", items: ["Flash the rough sill", "Set the window and fasten the flange", "Tape the side flanges", "Tape the head flange", "Lap the house wrap flap over the head"] },
+  stair: { title: "Laying out a stair", win: "Total rise, risers, unit rise, treads, total run.", items: ["Measure the total rise", "Divide by about 7.5 to estimate risers", "Round to whole risers and find the unit rise", "Treads = risers − 1", "Total run = treads × tread depth"] },
+  drywall: { title: "Interior finish in order", win: "Insulate, vapor retarder, ceiling, walls, tape, coats, sand, prime.", items: ["Insulation inspection passes", "Vapor retarder installed", "Hang the ceiling", "Hang the walls", "Tape coat", "Second and finish coats", "Sand and prime"] },
+  preop: { title: "Equipment start-up in order", win: "Walk around, fluids, climb on, belt, start, test.", items: ["Walk-around for leaks and damage", "Check fluid levels", "Climb on with three points of contact", "Fasten the seat belt", "Start the engine", "Test brakes, horn and backup alarm"] },
+  build: { title: "House build sequence", win: "Site, foundation, frame, dry-in, rough-in, insulation, finish, final.", items: ["Clear the site and call 811", "Footings and foundation", "Framing", "Roof and windows (dry-in)", "Rough electrical, plumbing and HVAC", "Insulation", "Drywall and finishes", "Final inspection and CO"] },
+  remodel: { title: "Remodel planning in order", win: "Needs, diagnose, plan, protect, demo, build.", items: ["Meet the customer about needs and budget", "Inspect and diagnose existing conditions", "Plan the scope and get permits", "Set up dust barriers and protection", "Shore and demolish", "Build and match the new work"] },
+  cpr: { title: "Responding to a collapsed worker", win: "Scene safe, check, call, compress.", items: ["Make sure the scene is safe", "Check for response and breathing", "Call 911 and get an AED", "Start chest compressions", "Use the AED when it arrives"] },
+};
+
+LP("1.1", {
+  big: "Builders hire people who show up, own their work and keep learning. Skills get you hired; reliability keeps you working.",
+  body: `<ul><li><b>Career paths:</b> apprenticeships, trade school, on-the-job training and certifications such as OSHA 10.</li><li><b>Job search:</b> résumé, references, applications, interviews. Read the job requirements first.</li><li><b>Work ethic:</b> on time, ready to work, and you finish what you start.</li><li><b>Accountability:</b> own mistakes and help fix them.</li><li><b>Feedback:</b> ask for the standard, then meet it.</li><li><b>Networking:</b> trade associations, home shows, SkillsUSA, job fairs.</li><li><b>Stress:</b> stay calm, communicate, never skip safety to catch up.</li></ul>`,
+  terms: [["Apprenticeship", "Paid training under a journeyman plus classes"], ["Journeyman", "Fully trained trade worker"], ["Résumé", "Summary of skills, experience and training"], ["Networking", "Building contacts in the industry"], ["Work ethic", "Dependability and effort"], ["Job requirements", "What an applicant must have"]],
+  traps: ["Being 'almost on time' is late.", "Covering a mistake is worse than the mistake.", "Requirements are not benefits."],
+});
+LP("1.2", {
+  big: "Leaders on site give clear directions, listen, settle conflicts fairly and write things down.",
+  body: `<ul><li><b>Clear directions:</b> say what, where, when, then have the crew repeat it back.</li><li><b>Active listening:</b> eye contact, nods, follow-up questions.</li><li><b>Conflict:</b> hear both sides and find a fair fix.</li><li><b>Styles:</b> autocratic (leader decides), democratic (group input), laissez-faire (crew decides).</li><li><b>Digital messages</b> leave a record but lose tone.</li><li><b>Technical writing:</b> daily logs, incident reports and forms.</li><li><b>Stakeholders:</b> everyone affected by the project.</li></ul>`,
+  widget: "lead",
+  terms: [["Active listening", "Full attention plus clarifying questions"], ["Autocratic", "Leader makes the decisions"], ["Democratic", "Leader seeks group input"], ["Laissez-faire", "Hands-off; crew decides"], ["Stakeholder", "Anyone affected by the work"], ["Consensus", "Agreement the group can support"]],
+  traps: ["Silence doesn't mean understanding.", "Seniority isn't conflict resolution.", "A text can't replace a talk for big changes."],
+});
+LP("1.3", {
+  big: "Contractors follow safety, environmental, labor and consumer laws, and they deal honestly.",
+  body: `<ul><li><b>OSHA:</b> worker safety (falls, trenches, PPE, HazCom).</li><li><b>EPA:</b> environment (hazardous waste, runoff, lead paint).</li><li><b>SDS:</b> chemical hazards, PPE and first aid.</li><li><b>FLSA:</b> minimum wage and overtime at 1.5× past 40 hours.</li><li><b>Consumer protection:</b> no bait and switch or false claims.</li><li><b>Conflict of interest:</b> disclose personal stakes.</li><li><b>Intellectual property:</b> follow software licenses; don't copy plans.</li></ul>`,
+  widget: "agency",
+  terms: [["OSHA", "Workplace safety agency"], ["EPA", "Environmental agency"], ["FLSA", "Wage and overtime law"], ["SDS", "Safety Data Sheet"], ["Bait and switch", "Advertising a deal you won't sell"], ["Conflict of interest", "Personal stake in a business decision"]],
+  traps: ["OSHA = workers; EPA = environment.", "Paying for one license doesn't cover ten computers.", "Overtime is 1.5×, not 2×."],
+});
+LP("1.4", {
+  big: "Use the right software for the job, keep records organized, and follow security rules.",
+  body: `<ul><li><b>Spreadsheets:</b> estimates and cost totals with formulas.</li><li><b>Databases:</b> searchable records of clients and jobs.</li><li><b>Project apps:</b> tasks, schedules and photos shared with the crew.</li><li><b>Backups</b> in a second location protect against loss.</li><li><b>Security rules:</b> no unknown USB drives; strong passwords.</li><li><b>Hardware</b> must meet software requirements.</li><li><b>Netiquette:</b> clear subject, polite tone, no all caps.</li></ul>`,
+  terms: [["Spreadsheet", "Rows and columns with formulas"], ["Database", "Searchable collection of records"], ["Backup", "Copy of data stored elsewhere"], ["Netiquette", "Polite online communication"], ["Malware", "Harmful software"], ["Cloud storage", "Files kept on remote servers"]],
+  traps: ["Word processors don't recalculate costs.", "All caps reads as shouting.", "A backup on the same drive isn't a backup."],
+});
+LP("1.5", {
+  big: "Crews and supply chains are global. Cultural intelligence keeps everyone safe and productive.",
+  body: `<ul><li><b>Cultural intelligence (CQ):</b> adapting to work with people from different backgrounds.</li><li>Use <b>multilingual</b> signs and safety talks.</li><li><b>Body language</b> differs by culture; don't assume disrespect.</li><li><b>Bias</b> lowers morale and productivity and creates legal risk.</li><li><b>Globalization:</b> world events change lumber, steel and equipment prices.</li><li>Diverse teams bring <b>new ideas</b> and new markets.</li></ul>`,
+  terms: [["Cultural intelligence", "Working well across cultures"], ["Globalization", "Worldwide trade and connection"], ["Bias", "Unfair preference or prejudice"], ["Supply chain", "Path materials take to the site"], ["Cross-cultural barrier", "Difference that blocks understanding"], ["Intercultural communication", "Sharing ideas across cultures"]],
+  traps: ["One English-only sign isn't enough for a mixed crew.", "Bias always costs money.", "CQ is a skill, not memorized facts."],
+});
+LP("1.6", {
+  big: "Know how a construction business works: plans, structure, markets, pay and budgets.",
+  body: `<ul><li><b>Business plan:</b> goals, market, costs, funding.</li><li><b>Org chart:</b> who reports to whom.</li><li><b>Supply and demand:</b> more demand or less supply raises prices.</li><li><b>Niche:</b> a focused market segment.</li><li><b>Pay:</b> gross minus deductions = net.</li><li><b>Benefits:</b> paid time off, health insurance, retirement.</li><li><b>Budgets:</b> track costs and fix overruns early.</li></ul>`,
+  terms: [["Gross pay", "Total earned before deductions"], ["Net pay", "Take-home pay"], ["Niche", "Specific target market"], ["Org chart", "Diagram of company structure"], ["Supply and demand", "Forces that set prices"], ["Business plan", "Written roadmap for a business"]],
+  traps: ["Taxes are deductions, not benefits.", "A business plan doesn't guarantee profit.", "Shortage plus demand = higher prices."],
+});
+LP("1.7", {
+  big: "Entrepreneurs take risks for profit. Choose an ownership type, plan, register, insure and protect your ideas.",
+  body: `<ul><li><b>Ownership:</b> sole proprietorship, partnership, corporation, LLC.</li><li><b>Profit</b> is the incentive in a market economy.</li><li><b>First steps:</b> register, get a tax ID (EIN), permits, licenses and insurance.</li><li><b>IP:</b> patent (inventions), trademark (names and logos), copyright (creative works).</li><li><b>Experience:</b> apprenticeship, co-op, internship, job shadowing.</li><li><b>Help:</b> SBA and Small Business Development Centers.</li></ul>`,
+  widget: "owner",
+  terms: [["Sole proprietorship", "One owner, unlimited liability"], ["LLC", "Limited liability company"], ["Patent", "Protects an invention"], ["Trademark", "Protects a brand name or logo"], ["EIN", "Federal tax ID for a business"], ["SBA", "Small Business Administration"]],
+  traps: ["An LLC doesn't remove the need for insurance.", "Logos are trademarks, not patents.", "Sole proprietors risk personal assets."],
+});
+LP("1.8", {
+  big: "Operations management gets the right resources to the right place at the right time with the least waste.",
+  body: `<ul><li><b>FIFO:</b> oldest stock first. <b>LIFO:</b> newest first.</li><li><b>JIT:</b> deliver right when needed; less storage, more risk if late.</li><li><b>Lean:</b> remove waste (waiting, rework, extra moves).</li><li><b>Carrying costs:</b> storage, theft, damage, tied-up cash.</li><li><b>Reallocate</b> crews when one task falls behind.</li><li>Plan <b>routine maintenance</b> for equipment and facilities.</li></ul>`,
+  widget: "inv",
+  terms: [["FIFO", "First in, first out"], ["LIFO", "Last in, first out"], ["JIT", "Just-in-time delivery"], ["Lean", "Eliminating waste"], ["Carrying cost", "Cost of holding inventory"], ["Forecast", "Estimate of future needs"]],
+  traps: ["JIT cuts storage but a late truck stops work.", "More inventory isn't more profit.", "Idle crews are waste."],
+});
+LP("1.9", {
+  big: "Track money in and out, pay taxes, manage credit, and insure against risk.",
+  body: `<ul><li><b>Income statement:</b> revenue, expenses, profit over a period.</li><li><b>Balance sheet:</b> assets, liabilities, equity at one moment.</li><li><b>Taxes:</b> employers withhold income tax and FICA.</li><li><b>Credit score</b> affects loan approval and rates.</li><li><b>Insurance:</b> workers' comp, general liability, builder's risk, auto.</li><li><b>Depreciation</b> spreads equipment cost over its life.</li><li><b>Budget</b> first to avoid debt.</li></ul>`,
+  widget: "insure",
+  terms: [["Income statement", "Profit and loss over time"], ["Balance sheet", "Snapshot of assets and debts"], ["Depreciation", "Asset value lost over time"], ["FICA", "Social Security and Medicare taxes"], ["Workers' comp", "Covers job injuries"], ["Builder's risk", "Covers a structure being built"]],
+  traps: ["Builder's risk covers the building, not people.", "Paying only the minimum grows debt.", "Savings is safe; investing grows more with risk."],
+});
+LP("1.10", {
+  big: "Selling construction work means finding the customer's needs, then showing how you meet them.",
+  body: `<ul><li><b>Feature</b> = what it is. <b>Benefit</b> = what it does for the customer.</li><li>Ask about <b>needs</b> before pitching.</li><li><b>Brand:</b> name, logo, trucks, reputation.</li><li><b>Pricing</b> signals position (premium vs budget).</li><li><b>Channels:</b> direct to customer or indirect through dealers.</li><li><b>Warranties</b> and <b>satisfaction surveys</b> build trust.</li></ul>`,
+  widget: "feat",
+  terms: [["Feature", "Product characteristic"], ["Benefit", "Value to the customer"], ["Brand", "Company identity and reputation"], ["Warranty", "Written repair or replace promise"], ["Indirect channel", "Selling through middlemen"], ["Premium pricing", "High price, high quality position"]],
+  traps: ["'Fiber cement' is a feature; 'never paint' is a benefit.", "Listen first, pitch second.", "A warranty is not a lien."],
+});
+LP("1.11", {
+  big: "Interest rates, competition, tariffs and incentives shape construction demand and prices.",
+  body: `<ul><li>Industries locate near <b>materials, labor, roads and markets</b>.</li><li><b>Higher interest rates</b> slow building.</li><li><b>Indicators:</b> housing starts, permits, unemployment.</li><li><b>Competition</b> pushes prices down.</li><li><b>Tariffs</b> raise import prices.</li><li><b>Incentives:</b> monetary (bonus) and nonmonetary (recognition).</li><li><b>Sustainability:</b> economy, society, environment together.</li></ul>`,
+  terms: [["Economic indicator", "Statistic that shows trends"], ["Housing starts", "New homes begun each month"], ["Tariff", "Tax on imports"], ["Interest rate", "Cost of borrowing"], ["Incentive", "Reason to act"], ["Sustainability", "Meeting needs without harming the future"]],
+  traps: ["Recognition is nonmonetary; gift cards are monetary.", "Rates up → building down.", "More competitors usually means lower prices."],
+});
+LP("1.12", {
+  big: "Most cyber attacks trick people. Strong passwords, suspicion and a clean desk stop most of them.",
+  body: `<ul><li><b>Phishing:</b> fake emails or texts that steal logins.</li><li><b>Passwords:</b> long passphrases, never reused, plus MFA.</li><li><b>Tailgating:</b> following someone through a secure door.</li><li><b>Shoulder surfing:</b> watching your screen or keypad.</li><li><b>Social engineering:</b> pretending to be IT or a boss.</li><li><b>Clean desk:</b> lock files and screens.</li><li>Don't post codes or client info online.</li></ul>`,
+  widget: "cyber",
+  terms: [["Phishing", "Fake message to steal information"], ["Tailgating", "Following someone into a secure area"], ["Shoulder surfing", "Spying on a screen or keypad"], ["Social engineering", "Manipulating people for information"], ["MFA", "Multi-factor authentication"], ["Passphrase", "Long password made of words"]],
+  traps: ["Real IT never asks for your password.", "Call back using a known number, not the one in the email.", "A gate code in a photo is a leak."],
+});
+LP("2.1", {
+  big: "Site safety means controlling hazards for everyone: falls, ladders, scaffolds, electricity, rigging, fire and chemicals.",
+  body: `<ul><li><b>Fall protection</b> at 6 feet in construction (guardrail top rail 42 in).</li><li><b>Ladders:</b> 3 ft above landing, 4:1 angle, three points of contact.</li><li><b>Scaffolds:</b> hold own weight plus 4× intended load.</li><li><b>GFCIs</b> on temporary power; lockout/tagout before service.</li><li><b>Rigging:</b> inspect slings; remove damaged ones; use ANSI hand signals.</li><li><b>Fire:</b> A ordinary, B liquids, C electrical, D metals, K cooking oils. PASS.</li><li><b>Hazmat:</b> label, store and dispose correctly; know eyewash and exits.</li></ul>`,
+  widget: "fire",
+  terms: [["GFCI", "Trips when current leaks to ground"], ["LOTO", "Lockout/tagout energy control"], ["4:1 rule", "1 ft out per 4 ft of ladder height"], ["PASS", "Pull, Aim, Squeeze, Sweep"], ["Sling", "Rope, chain or strap for lifting"], ["Competent person", "Trained to find and fix hazards"]],
+  traps: ["Construction fall protection starts at 6 ft, not 4.", "A damaged sling never goes on 'light duty.'", "Class C is energized electrical."],
+});
+LP("2.2", {
+  big: "Personal safety is your PPE, your body and your choices: know your rights, protect yourself, help others.",
+  body: `<ul><li><b>Right-to-Know:</b> labels, SDSs, training.</li><li><b>PPE:</b> hard hat (Class E = 20,000 V), Z87 glasses, hearing protection, respirators, gloves, boots.</li><li><b>Lifting:</b> legs, close, no twist; get help for heavy loads.</li><li><b>First aid and CPR:</b> 30 compressions, 2 breaths.</li><li><b>Impairment</b> raises accident risk.</li><li><b>Clothing:</b> no loose sleeves or jewelry near tools.</li><li><b>Trenches and utilities:</b> know the hazards.</li></ul>`,
+  widget: "ppe",
+  terms: [["PPE", "Personal protective equipment"], ["Class E hard hat", "Tested to 20,000 volts"], ["Z87.1", "Safety eyewear standard"], ["Silica", "Lung-damaging dust from concrete"], ["HazCom", "Hazard Communication standard"], ["Ergonomics", "Fitting work to the body"]],
+  traps: ["Class C hard hats give no electrical protection.", "Bend your knees, not your back.", "CPR is 30:2."],
+});
+LP("2.3", {
+  big: "Inspect it, know its limits, and operate it by the manual.",
+  body: `<ul><li><b>Select</b> the right machine and attachment.</li><li><b>Manual:</b> rated capacity, limits, maintenance.</li><li><b>Pre- and post-op inspections:</b> report and tag defects.</li><li><b>Three points of contact;</b> seat belt with ROPS.</li><li><b>Parking:</b> attachment down, brake set, engine off, key out.</li><li><b>Trailers:</b> crossed safety chains, lights, load secured.</li></ul>`,
+  widget: "preop",
+  terms: [["Pre-op inspection", "Walk-around before use"], ["Rated capacity", "Max safe load"], ["ROPS", "Rollover protective structure"], ["Attachment", "Tool added to a machine"], ["Spotter", "Person guiding a blind move"], ["Tag out", "Mark equipment as unsafe"]],
+  traps: ["A broken alarm means the machine is down.", "Don't park with the bucket up.", "Chains cross under the tongue."],
+});
+LP("2.4", {
+  big: "Preventive maintenance keeps machines safe and running: grease, fluids, filters, belts, electrical and records.",
+  body: `<ul><li><b>Lubricate:</b> wipe zerks first.</li><li><b>Fluids:</b> check on level ground; coolant only when cool.</li><li><b>Filters:</b> air, fuel, oil, hydraulic.</li><li><b>Adjust</b> belts and chains to spec.</li><li><b>Electrical:</b> fuses and bulbs.</li><li><b>Safety systems:</b> alarms, interlocks, guards.</li><li><b>Hydraulic leaks:</b> cardboard, never hands.</li><li><b>Log</b> every service.</li></ul>`,
+  terms: [["Zerk", "Grease fitting"], ["PM", "Preventive maintenance"], ["Deflection", "How far a belt presses in"], ["Injection injury", "Fluid forced through skin"], ["Service interval", "Hours or time between service"], ["Maintenance log", "Record of service"]],
+  traps: ["Never open a hot radiator.", "Never feel for hydraulic leaks.", "No record means it didn't happen."],
+});
+LP("3.3", {
+  big: "Locate utilities, protect the trench, manage soil and water, and set grades accurately.",
+  body: `<ul><li><b>Call 811</b> before digging; respect the paint colors.</li><li><b>Protective systems</b> at 5 ft: sloping, shoring, trench box.</li><li><b>Soil:</b> Type A most stable, C least.</li><li>Spoils <b>2 ft</b> back; ladder within 25 ft in trenches 4 ft deep.</li><li><b>Fill</b> in compacted lifts at the right moisture; geotextile separates layers.</li><li><b>Runoff:</b> silt fence and drainage control.</li><li><b>Grades:</b> clearing and grubbing, subgrade, finish grade, stakes marked cut or fill.</li></ul>`,
+  widget: "soil",
+  terms: [["Shoring", "Supports that hold trench walls"], ["Lift", "Layer of compacted fill"], ["Grubbing", "Removing stumps and roots"], ["Subgrade", "Prepared soil under a slab"], ["Cut / Fill", "Remove / add soil to reach grade"], ["Spoil", "Excavated soil"]],
+  traps: ["Protection at 5 ft, not 10.", "Type C is the weakest.", "811 first, always."],
+});
+LP("3.5", {
+  big: "A floor system carries loads to the foundation: sill, girder, joists, bridging and subfloor.",
+  body: `<ul><li><b>Sill sealer</b> plus pressure-treated sill on anchor bolts.</li><li><b>Girders, beams, columns</b> carry joists mid-span.</li><li><b>Joists:</b> crown up, laid out on center, with rim joist.</li><li><b>Openings:</b> doubled headers and trimmers.</li><li><b>Bridging</b> or blocking stiffens joists.</li><li><b>Subfloor:</b> glue plus fasteners, long side across joists, 1/8 in gaps, staggered joints.</li></ul>`,
+  widget: "floor",
+  terms: [["Sill plate", "Wood plate on the foundation"], ["Girder", "Main beam under joists"], ["Rim joist", "Joist around the outside edge"], ["Trimmer", "Doubled joist at an opening side"], ["Bridging", "Bracing between joists"], ["Crown", "Natural bow in a board"]],
+  traps: ["Crown up, always.", "Panels run across the joists.", "No gap = buckled subfloor."],
+});
+LP("3.6", {
+  big: "Walls carry roof and floor loads and frame every opening. Lay out, assemble, plumb and brace.",
+  body: `<ul><li><b>Platform</b> (floor by floor) vs <b>balloon</b> (studs run full height).</li><li><b>Layout:</b> 16 or 24 in on center from plates.</li><li><b>Openings:</b> king studs, jack studs, header, cripples, rough sill.</li><li><b>Plates:</b> bottom plate and double top plate.</li><li><b>Brace</b> walls plumb right away.</li><li><b>Sheathing</b> and house wrap lapped shingle-style.</li><li><b>Steel studs:</b> won't rot or burn; need screws and snips.</li></ul>`,
+  widget: "wall",
+  terms: [["On center (OC)", "Center-to-center spacing"], ["King stud", "Full stud beside an opening"], ["Jack stud", "Supports the header"], ["Cripple", "Short stud above or below an opening"], ["Header", "Beam over an opening"], ["Plumb", "Perfectly vertical"]],
+  traps: ["Jacks hold the header; kings don't.", "Upper wrap over lower.", "Balloon framing = continuous studs."],
+});
+LP("3.7", {
+  big: "Roofs start with pitch and rafters (or trusses) and end with weather-tight layers lapped to shed water.",
+  body: `<ul><li><b>Pitch:</b> rise per 12 in of run.</li><li><b>Rafters:</b> common, hip, valley, jack; birdsmouth on the plate; ridge board on top.</li><li><b>Trusses:</b> engineered; never cut without an engineer.</li><li><b>Sheathing</b> staggered; frame dormers and saddles.</li><li><b>Layers:</b> eave drip edge, ice and water barrier, underlayment, rake drip edge, starter, shingles, caps.</li><li><b>Square</b> = 100 sq ft; vent soffit to ridge.</li></ul>`,
+  widget: "roof",
+  terms: [["Pitch", "Rise per 12 in of run"], ["Birdsmouth", "Seat notch on a rafter"], ["Hip rafter", "Outside corner rafter"], ["Valley rafter", "Inside corner rafter"], ["Square", "100 sq ft of roofing"], ["Saddle (cricket)", "Diverts water behind a chimney"]],
+  traps: ["Eave drip edge under underlayment; rake drip edge over it.", "Never cut a truss.", "6/12 is rise over run."],
+});
+LP("3.8", {
+  big: "The exterior keeps water out: windows, doors, flashing, trim and siding, all lapped and sealed.",
+  body: `<ul><li><b>Windows and doors:</b> flash sill, sides, then head.</li><li><b>Caulk</b> fixed joints; <b>weatherstrip</b> moving parts.</li><li><b>Fascia</b> on rafter ends, <b>soffit</b> under the overhang, <b>frieze</b> at the wall top.</li><li><b>Siding:</b> vinyl nailed loose in slot centers.</li><li><b>Accessories:</b> gutters sloped to downspouts, shutters, railings.</li><li><b>Draft stopping</b> limits fire in hidden spaces.</li></ul>`,
+  widget: "trim",
+  terms: [["Fascia", "Board on rafter ends"], ["Soffit", "Underside of the overhang"], ["Frieze board", "Trim at the wall top"], ["Flashing", "Material that directs water out"], ["Casing", "Trim around an opening"], ["Draft stopping", "Barrier in concealed spaces"]],
+  traps: ["Flash the sill first.", "Vinyl nailed tight will buckle.", "Gutters must slope."],
+});
+LP("3.9", {
+  big: "Stairs are math: total rise ÷ riser height, then treads and run. Every step must match.",
+  body: `<ul><li><b>Parts:</b> stringer, tread, riser, nosing, handrail, baluster, newel, skirt board.</li><li><b>Risers</b> = total rise ÷ unit rise (round to whole numbers).</li><li><b>Treads</b> = risers − 1.</li><li><b>Total run</b> = treads × tread depth.</li><li><b>Typical code:</b> 7¾ in max riser, 10 in min tread, 6'-8\" headroom, 4 in sphere rule for balusters.</li><li><b>Prefab</b> and attic drop-down stairs install per manufacturer.</li></ul>`,
+  widget: "stair",
+  terms: [["Stringer", "Notched support for treads"], ["Riser", "Vertical part of a step"], ["Tread", "Horizontal part you step on"], ["Nosing", "Front edge of a tread"], ["Baluster", "Vertical rail support"], ["Newel", "Main post at the rail's end"]],
+  traps: ["Treads = risers − 1.", "Uneven risers cause trips.", "Headroom is 6'-8\", not 6'."],
+});
+LP("3.10", {
+  big: "Interior finish turns a frame into rooms: insulation, drywall, ceilings, floors, doors, trim, paint and cabinets.",
+  body: `<ul><li><b>Insulation</b> and vapor retarder on the warm side.</li><li><b>Drywall:</b> ceiling first; Type X for fire; screws dimpled; corner bead on outside corners; tape, fill, finish coats.</li><li><b>Ceilings:</b> suspended grid on a level wall angle.</li><li><b>Floors:</b> prep subfloor; expansion gap for wood.</li><li><b>Doors:</b> prehung, shimmed plumb.</li><li><b>Trim:</b> casing, baseboard with coped inside corners.</li><li><b>Finishes:</b> prime new drywall; stain, varnish, paint.</li></ul>`,
+  widget: "drywall",
+  terms: [["Type X", "Fire-rated drywall"], ["Corner bead", "Edge for outside corners"], ["Vapor retarder", "Slows moisture into walls"], ["Coped joint", "Shaped inside-corner joint"], ["Casing", "Trim around doors and windows"], ["Prehung door", "Door already hung in its frame"]],
+  traps: ["Torn paper = no hold.", "Vapor retarder goes on the warm side in Ohio.", "Ceilings before walls."],
+});
+LP("3.11", {
+  big: "Remodeling starts with the customer and the cause of the problem, then works safely inside an existing house.",
+  body: `<ul><li><b>Customer needs</b> and budget first.</li><li><b>Diagnose</b> damage and its source.</li><li><b>Lead (pre-1978):</b> EPA RRP rule; test for asbestos.</li><li><b>Shore</b> before removing load-bearing walls.</li><li><b>Integrate</b> new work with out-of-square old work.</li><li><b>Match</b> existing materials.</li><li><b>Protect</b> occupants with dust barriers and secured tools.</li></ul>`,
+  widget: "remodel",
+  terms: [["RRP rule", "EPA lead-safe renovation rule"], ["Shoring", "Temporary support"], ["Load-bearing wall", "Wall that carries loads"], ["Deconstruction", "Careful removal for reuse"], ["Scope", "What work will be done"], ["Containment", "Dust barriers around the work"]],
+  traps: ["Fix the leak before the ceiling.", "1978 is the lead paint cutoff.", "Shore before you cut."],
+});
+LP("4.3", {
+  big: "Electrical work follows the NEC for installation, NFPA 70E for worker safety, and uses listed products.",
+  body: `<ul><li><b>NRTLs</b> (UL, CSA, ETL) test and list products.</li><li><b>NEC = NFPA 70:</b> service conductors, feeders, branch circuits, overcurrent, grounding and bonding (Art. 250), temporary power (Art. 590).</li><li><b>Overcurrent devices</b> protect wire.</li><li><b>NFPA 70E:</b> electrically safe work condition first; arc flash boundaries; energized work permits; training.</li><li><b>Current-limiting fuses</b> reduce arc flash energy.</li></ul>`,
+  widget: "code",
+  terms: [["NEC", "National Electrical Code (NFPA 70)"], ["NFPA 70E", "Workplace electrical safety"], ["NRTL", "Recognized testing lab"], ["Branch circuit", "Panel to outlets and lights"], ["Feeder", "Between panels"], ["Arc flash", "Explosive electrical energy release"]],
+  traps: ["70 = installation; 70E = worker safety.", "Breakers protect wire, not people.", "Dead and verified beats careful live work."],
+});
+LP("5.8", {
+  big: "Clean water flows from source to fixture under pressure. Protect it from contamination, freezing and damage.",
+  body: `<ul><li><b>Path:</b> main or well, meter, main shutoff, water heater, distribution, fixtures.</li><li><b>Backflow</b> protection: air gap, vacuum breaker, backflow preventer.</li><li><b>Wells:</b> pump, pressure tank and pressure switch; disinfect with chlorine.</li><li><b>Joining:</b> copper solder or braze, PVC/CPVC solvent cement, PEX crimp, dielectric union for dissimilar metals.</li><li><b>Freeze</b> protection and nail plates.</li><li><b>Test</b> for leaks before walls close.</li></ul>`,
+  widget: "join",
+  terms: [["Backflow", "Water flowing backward into supply"], ["Air gap", "Open space that stops back-siphonage"], ["Dielectric union", "Separates dissimilar metals"], ["Pressure switch", "Turns a well pump on and off"], ["Nail plate", "Steel guard over a pipe"], ["Solvent weld", "Chemical joint for plastic pipe"]],
+  traps: ["PVC isn't soldered.", "Copper to galvanized needs a dielectric union.", "Test before drywall."],
+});
+LP("5.9", {
+  big: "Fuel gas must stay in the pipe. Know the fuel, use the right pipe, and test every joint.",
+  body: `<ul><li><b>Natural gas</b> is lighter than air; <b>propane</b> is heavier and pools.</li><li><b>Mercaptan</b> gives the odor.</li><li><b>Pipe:</b> black iron, CSST (bonded), copper where allowed.</li><li><b>Sediment trap</b> and <b>shutoff valve</b> at each appliance.</li><li><b>Test:</b> pressure test and soap solution; never a flame.</li></ul>`,
+  widget: "gas",
+  terms: [["Mercaptan", "Odorant added to gas"], ["LP", "Liquefied petroleum (propane)"], ["CSST", "Corrugated stainless steel tubing"], ["Sediment trap", "Drip leg that catches debris"], ["Black iron", "Steel gas pipe"], ["Pressure test", "Holding pressure to prove tightness"]],
+  traps: ["Propane sinks.", "Never use a flame to find a leak.", "Each appliance needs its own shutoff."],
+});
+LP("6.1", {
+  big: "Construction math is area, volume, fractions, scale and right triangles. Write the formula, then check units.",
+  body: `<ul><li><b>Area</b> = L × W. <b>Volume</b> = L × W × H.</li><li><b>Cubic yards</b> = cubic feet ÷ 27 (convert inches to feet first).</li><li><b>Board feet</b> = T(in) × W(in) × L(ft) ÷ 12.</li><li><b>3-4-5</b> (or 6-8-10) checks square.</li><li><b>Fractions:</b> common denominator, usually 16ths.</li><li><b>Scale:</b> 1/4\" = 1'-0\" means 4 ft per inch.</li><li><b>Waste:</b> multiply by 1.10 for 10%.</li></ul>`,
+  terms: [["Cubic yard", "27 cubic feet"], ["Board foot", "144 cubic inches of lumber"], ["3-4-5 rule", "Right triangle check for square"], ["Takeoff", "List of quantities from plans"], ["Waste factor", "Extra for cuts and mistakes"], ["Scale", "Drawing size compared with real size"]],
+  traps: ["4 inches is 1/3 ft, not 4 ft.", "Yards = feet³ ÷ 27, not ÷ 3.", "Add waste after the base quantity."],
+});
+LP("6.2", {
+  big: "Drawings and specs tell you what to build. Know each view, the scales and the symbols.",
+  body: `<ul><li><b>Site plan:</b> lot, setbacks, utilities, contours.</li><li><b>Floor plan:</b> rooms from above.</li><li><b>Elevation:</b> outside views.</li><li><b>Section and details:</b> cut views and close-ups.</li><li><b>Specifications:</b> written requirements.</li><li><b>Scales:</b> architect's (feet-inches) vs engineer's (decimal).</li><li><b>ADA:</b> 1:12 ramps, 32 in door clearance, 60 in turning circle.</li><li><b>BIM</b> and CAD 3D views.</li></ul>`,
+  widget: "plan",
+  terms: [["Site plan", "Whole-property view"], ["Elevation", "Exterior side view"], ["Section", "Cut-through view"], ["Specifications", "Written requirements"], ["Contour line", "Line of equal elevation"], ["BIM", "Building Information Modeling"]],
+  traps: ["Close contours = steep.", "Civil drawings use an engineer's scale.", "ADA ramps max 1:12."],
+});
+LP("6.4", {
+  big: "Schedules order labor, deliveries and materials so work flows and cash isn't wasted.",
+  body: `<ul><li><b>Gantt chart:</b> tasks as bars on a timeline.</li><li><b>Dependencies:</b> what must finish first.</li><li><b>Long-lead items</b> ordered early.</li><li><b>Storage:</b> off the ground, covered, near the point of use.</li><li><b>Cash flow</b> follows the schedule.</li><li><b>Returns:</b> undamaged stock, receipt, supplier rules.</li></ul>`,
+  terms: [["Gantt chart", "Bar chart schedule"], ["Dependency", "Task that waits on another"], ["Lead time", "Time from order to delivery"], ["Staging", "Placing materials for use"], ["Cash flow", "Money in and out over time"], ["Return credit", "Refund for unused material"]],
+  traps: ["Order windows before framing ends.", "Never stage near a trench edge.", "Opened boxes often can't be returned."],
+});
+LP("6.5", {
+  big: "Field organization sequences the work, tests materials, documents changes and closes out the job.",
+  body: `<ul><li><b>CPM:</b> the critical path is the longest dependent chain.</li><li><b>Tests:</b> slump, cylinders, soil compaction, hardness, tensile.</li><li><b>Commissioning</b> verifies systems.</li><li><b>Walkthrough and punch list</b> before final payment.</li><li><b>Change orders</b> document scope, price and time changes.</li><li><b>Inspections:</b> footing, rough-in, insulation, final, then CO.</li><li><b>Roles:</b> owner, architect, engineer, contractor, supplier, building official. LEED certifies green buildings.</li></ul>`,
+  widget: "build",
+  terms: [["Critical path", "Longest chain; zero float"], ["Float", "Slack before a delay matters"], ["Slump test", "Concrete workability check"], ["Punch list", "Final fix-it list"], ["Change order", "Written contract change"], ["CO", "Certificate of occupancy"]],
+  traps: ["Slump isn't strength.", "Critical = longest, not shortest.", "No CO, no move-in."],
+});
+LP("6.6", {
+  big: "Building maintenance keeps a finished building clean, safe and efficient with the right products and a plan.",
+  body: `<ul><li><b>Porous vs nonporous</b> surfaces need different cleaners.</li><li><b>Never mix</b> bleach and ammonia.</li><li><b>Disinfect:</b> follow dwell time.</li><li><b>Floors:</b> daily dust mop, interim scrub and recoat, strip and refinish; carpet vacuum and extraction.</li><li><b>Restrooms:</b> high to low, clean to dirty.</li><li><b>Green cleaning,</b> recycling and IPM.</li><li><b>Plans:</b> custodial schedule and preventive maintenance in software.</li></ul>`,
+  widget: "surf",
+  terms: [["Porous", "Absorbs liquids"], ["Dwell time", "How long a disinfectant must stay wet"], ["Interim maintenance", "Care between deep cleans"], ["IPM", "Integrated pest management"], ["Green cleaning", "Safer products and methods"], ["CMMS", "Maintenance scheduling software"]],
+  traps: ["Bleach + ammonia = toxic gas.", "Wiping too soon doesn't disinfect.", "IPM prevents before it sprays."],
+});
+
+
+const CFG = {
+  key: "wxcc8", code: "CC1", file: "webxam-core-sustainable-construction-gapfinder.html",
+  domWord: "Strand", objWord: "outcome", objWordCap: "Outcome",
+  domLabel: (d) => `Strand ${d.n}`, domTag: (d) => `${d.w}% of test`,
+  examLine: "The WebXam test for Core and Sustainable Construction (ODE subject code 178000) draws its questions from an item bank written to 19 outcomes. The percentages come from the public WebXam test blueprint, which shows how much of the item bank each outcome covers. The heaviest are Site Safety (13.8%) and Personal Safety (12.8%), then Construction Math (8.5%) and Employability Skills (7.5%).",
+  allGreen: `<p>Every outcome is green. Run the mastery checks again for review, then ask your teacher about scheduling the real WebXam.</p>`,
+  hero: MASCOT_HERO,
+  pet: RHINO_PET,
+  winAll: ["CORE CONSTRUCTION: ALL GREEN", "Every outcome on the 178000 blueprint is known. You're ready for the WebXam."],
+  winDom: (d) => [`STRAND ${d.n} CONQUERED`, `${d.name} is all green.`],
+  winObj: "OUTCOME MASTERED",
+  css: RHINO_CSS,
+  teacherIntro: "Find exactly which outcomes of Core and Sustainable Construction (ODE 178000) each student is missing before the WebXam, then let them close the gaps one lesson at a time.",
+  teacherBody: CON_TEACHER("Core and Sustainable Construction (178000)", 19),
+};
+const DOMAINS = [{"n": 1, "name": "Business Operations / 21st Century Skills", "w": 42.5}, {"n": 2, "name": "Safety, Tools and Equipment", "w": 26.6}, {"n": 6, "name": "Construction Management and Jobsite Maintenance", "w": 30.8}];
+const OBJ = {"1.1": "Employability Skills", "1.2": "Leadership and Communication", "1.3": "Business Ethics and Law", "1.4": "Knowledge Management and Information Technology", "1.5": "Global Environment", "1.6": "Business Literacy", "1.7": "Entrepreneurship/Entrepreneurs", "1.8": "Operations Management", "1.9": "Financial Management", "1.10": "Sales and Marketing", "1.11": "Principles of Business Economics", "1.12": "Cyber Hygiene", "2.1": "Site Safety", "2.2": "Personal Safety", "6.1": "Construction Math", "6.2": "Construction Drawings", "6.4": "Construction Scheduling", "6.5": "Field Organization", "6.6": "Building Maintenance"};
+const WX_W = {"1.1": 7.45, "1.2": 6.38, "1.3": 3.19, "1.4": 2.13, "1.5": 3.19, "1.6": 3.19, "1.7": 3.19, "1.8": 3.19, "1.9": 3.19, "1.10": 3.19, "1.11": 1.06, "1.12": 3.19, "2.1": 13.83, "2.2": 12.77, "6.1": 8.51, "6.2": 6.38, "6.4": 6.38, "6.5": 6.38, "6.6": 3.19};
+const MAP = {"1.1": "1.1", "1.2": "1.2", "1.3": "1.3", "1.4": "1.4", "1.5": "1.5", "1.6": "1.6", "1.7": "1.7", "1.8": "1.8", "1.9": "1.9", "1.10": "1.10", "1.11": "1.11", "1.12": "1.12", "2.1": "2.1", "2.2": "2.2", "6.1": "6.1", "6.2": "6.2", "6.4": "6.4", "6.5": "6.5", "6.6": "6.6"};
+const BANK = [];
+const LESSONS = {};
+for (const o of Object.keys(OBJ)) {
+  for (const it of POOL[MAP[o]]) BANK.push({ id: "m" + (BANK.length + 1), o, text: it.text, opts: it.opts, why: it.why });
+  LESSONS[o] = LPOOL[MAP[o]];
+}
+
+// ============================================================
+//  CELEBRATIONS — fireworks and explosions when students win
+//  level 1: objective mastered · level 2: domain conquered · level 3: whole map green
+// ============================================================
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    // chunky debris for the explosion feel
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  // opening blast behind the title
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+// Compare the map before and after something changed and fire the biggest earned celebration.
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+// ============================================================
+//  THE PET — lives in the corner and grows as topics turn green (CFG.pet; none if null)
+// ============================================================
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return; // wait until the fireworks are over so the growth is seen
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+// ============================================================
+//  GAP FINDER — shared app engine (settings come from CFG)
+//  Check-up (find gaps) → map → lessons → mastery checks → code for teacher
+// ============================================================
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o.split(".")[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+// The check-up uses the same two questions per objective for every student, so class results compare fairly.
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 4).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+// ---------- saved progress ----------
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+// status: 0 not checked, 1 gap, 2 shaky, 3 knows it, 4 mastered
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 80) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : d <= 1 ? 1 : d === 2 ? 2 : 3;
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+// ---------- progress code (student → teacher) ----------
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+// ---------- check-up (diagnostic) ----------
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Four questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–25 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 4} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+// ---------- lessons ----------
+let QZ = null; // mastery check in progress: { o, ids, i, orders, picked, right }
+let W = {};    // widget state
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+// ---------- lesson widgets ----------
+// SORT games come from the data file (const SORT = {...}); extra widgets from WIDGETS[kind](el)
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+// ---------- home ----------
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} ${CFG.pet.hint || `See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.`}</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+// ---------- progress code ----------
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+// ---------- teacher guide ----------
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  // keep the last code per student name
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+// ---------- calculator (the real test allows one) ----------
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+// ---------- header, nav, router ----------
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>
