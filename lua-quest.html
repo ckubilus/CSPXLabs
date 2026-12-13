@@ -409,7 +409,7 @@ local game = io.read()
 
 print("Hi " .. name .. "! I like " .. game .. " too.")
 `, "Maya\nMinecraft"],
-    ["p", `Every question is the same two-line pattern: an <code>io.write</code> to ask, then <code>local something = io.read()</code> to store the answer. That pattern is all you need for this unit's project.`],
+    ["p", `Every question is the same two-line pattern: an <code>io.write</code> to ask, then <code>local something = io.read()</code> to store the answer. That pattern is all you need for the Mad Libs mini project.`],
     ["tip", "Good to know", `<code>io.read()</code> always gives back a <b>string</b>, even if the user types <code>17</code>. If you need an actual number, convert it with <code>tonumber(text)</code>. It returns <code>nil</code> if the text isn't a number.`],
   ],
   quiz: [
@@ -3789,7 +3789,6 @@ function unitProgress(u) {
   let done = 0, total = 0;
   u.quiz.forEach((q, i) => { total++; if (S.quiz[qid(u, i)]) done++; });
   u.challenges.forEach((c) => { total++; if (S.ch[c.id]) done++; });
-  if (u.project) { total++; if (S.proj[pid(u)]) done++; }
   return { done, total, pct: total ? Math.round(100 * done / total) : 0, complete: done === total };
 }
 
@@ -4108,7 +4107,7 @@ function reportText() {
     const qd = u.quiz.filter((q, i) => S.quiz[qid(u, i)]).length;
     const cd = u.challenges.filter((c) => S.ch[c.id]).length;
     const peek = u.challenges.filter((c) => S.chSol[c.id]).length;
-    lines.push(`Unit ${u.num} ${u.title}: quiz ${qd}/${u.quiz.length}, challenges ${cd}/${u.challenges.length}${peek ? ` (${peek} solution viewed)` : ""}, project ${S.proj[pid(u)] ? "done" : "not done"}`);
+    lines.push(`Unit ${u.num} ${u.title}: quiz ${qd}/${u.quiz.length}, challenges ${cd}/${u.challenges.length}${peek ? ` (${peek} solution viewed)` : ""}, mini project (optional) ${S.proj[pid(u)] ? "done" : "not done"}`);
   });
   lines.push("");
   CAPSTONES.forEach((c) => lines.push(`Capstone ${c.title}: ${S.proj[c.id] ? "done" : "not done"}`));
@@ -4147,7 +4146,8 @@ function renderNav() {
     h += navItem(`#unit-${u.num}`, u.icon, `${u.num}. ${u.title}`, `<span class="ni-prog ${p.complete ? "done" : ""}">${p.complete ? "✓" : p.pct + "%"}</span>`);
   });
   const capDone = CAPSTONES.filter((c) => S.proj[c.id]).length;
-  h += `<div class="nav-sec">Build</div>` + navItem("#capstone", "🚀", "Capstone", capDone ? `<span class="ni-prog done">✓</span>` : "") + navItem("#playground", "🧪", "Playground");
+  const projUnits = UNITS.filter((u) => u.project), projTotal = projUnits.length, projDone = projUnits.filter((u) => S.proj[pid(u)]).length;
+  h += `<div class="nav-sec">Build</div>` + navItem("#projects", "🛠️", "Mini Projects", projDone ? `<span class="ni-prog">${projDone}/${projTotal}</span>` : "") + navItem("#capstone", "🚀", "Capstone", capDone ? `<span class="ni-prog done">✓</span>` : "") + navItem("#playground", "🧪", "Playground");
   h += `<div class="nav-sec">For teachers</div>` + navItem("#teacher", "🍎", "Teacher Guide");
   $("#nav").innerHTML = h;
 }
@@ -4220,12 +4220,11 @@ function viewUnit(u) {
     <button data-act="jump" data-to="sec-learn">📖 Learn</button>
     <button data-act="jump" data-to="sec-quiz">❓ Quiz</button>
     <button data-act="jump" data-to="sec-ch">🧩 Challenges</button>
-    <button data-act="jump" data-to="sec-proj">🛠️ Project</button>
   </nav>
   <section id="sec-learn" class="lesson">${lessonHTML(u)}</section>
   <section id="sec-quiz"><h2 class="sec-title">❓ Predict the output</h2><p class="muted">10 XP for each question you get right on the first try.</p>${quizHTML(u)}</section>
   <section id="sec-ch"><h2 class="sec-title">🧩 Challenges</h2><p class="muted">Each challenge starts as a template: replace every blank (<span class="tk-blank">____</span>) with code. A blank is about as long as the code that goes there. Then press <b>✓ Check</b> to run the automatic tests. Your code is saved in this browser; <b>↺ Reset</b> brings the template back.</p>${u.challenges.map((c, i) => challengeHTML(c, i + 1)).join("")}</section>
-  <section id="sec-proj"><h2 class="sec-title">🛠️ Mini project</h2>${projectHTML(u.project, pid(u), "project")}</section>
+  ${u.project ? `<p class="muted proj-link">Want more practice? This unit's optional mini project, <b>${u.project.title}</b>, is on the <a href="#projects">Mini Projects</a> page.</p>` : ""}
   <div class="pager">
     ${prev ? `<a class="btn ghost" href="#unit-${prev.num}">← ${prev.num}. ${prev.title}</a>` : `<a class="btn ghost" href="#home">← Home</a>`}
     ${next ? `<a class="btn primary" href="#unit-${next.num}">${next.num}. ${next.title} →</a>` : `<a class="btn primary" href="#capstone">Capstone 🚀</a>`}
@@ -4242,7 +4241,7 @@ function viewHome() {
     <div class="hero-text">
       <div class="eyebrow">An interactive course for programmers who already know Python, Java &amp; SQL</div>
       <h1>Lua Quest</h1>
-      <p>Learn Lua by doing. Every unit has a short lesson with live code, a predict-the-output quiz, auto-checked challenges and a mini project. Earn XP, level up through the phases of the moon, and finish with a capstone.</p>
+      <p>Learn Lua by doing. Every unit has a short lesson with live code, a predict-the-output quiz, auto-checked challenges, plus an optional mini project. Earn XP, level up through the phases of the moon, and finish with a capstone.</p>
       <div class="hero-cta">
         <a class="btn primary big" href="#unit-${nextUnit ? nextUnit.num : 1}">${S.xp ? "Continue" : "Start"}: Unit ${nextUnit ? nextUnit.num : 1} →</a>
         <a class="btn ghost big" href="#cheatsheet">📋 Cheat sheet</a>
@@ -4296,6 +4295,12 @@ function viewCheat() {
   </ol>`;
 }
 
+function viewProjects() {
+  return `
+  <section class="page-head"><div class="eyebrow">Optional</div><h2>🛠️ Mini Projects</h2><p>One small program for each unit, built from that unit's skills. These are extra practice: they're optional and don't count toward unit progress. Most start with a short outline, and you write the code. Tick off the requirements as you finish them.</p></section>
+  ${UNITS.filter((u) => u.project).map((u) => `<section id="proj-${u.num}"><h2 class="sec-title">${u.icon} Unit ${u.num}: ${u.title}</h2>${projectHTML(u.project, pid(u), "project")}</section>`).join("")}`;
+}
+
 function viewCapstone() {
   return `
   <section class="page-head"><div class="eyebrow">Final project</div><h2>🚀 Capstone</h2><p>Choose <b>one</b> (or more, for glory). Each pulls together tables, functions, strings and metatables. LuaQL checks itself automatically; for the others, tick off the requirements and show your teacher a demo.</p></section>
@@ -4325,7 +4330,7 @@ function viewTeacher() {
       <li><b>Real Lua in the browser.</b> Code runs on <a href="https://fengari.io" target="_blank" rel="noopener">Fengari</a>, a Lua 5.3 interpreter written in JavaScript, loaded from the jsDelivr CDN. Everything taught here works the same in Lua 5.4.</li>
       <li><b>Input.</b> <code>io.read()</code> reads lines from the page's <i>Input</i> box. There's no file access in the browser.</li>
       <li><b>Safety.</b> Programs that run longer than 4 seconds are stopped automatically, so an infinite loop won't freeze the page for good.</li>
-      <li><b>Scoring.</b> Quiz: 10 XP on the first try. Challenge: 50 XP (25 if the student viewed the solution first). Project: 75 XP. Capstone: 150 XP. Badges are awarded for finishing units and a few milestones.</li>
+      <li><b>Scoring.</b> Quiz: 10 XP on the first try. Challenge: 50 XP (25 if the student viewed the solution first). Mini project: 75 XP (optional, on the Mini Projects page, and not part of unit progress). Capstone: 150 XP. Badges are awarded for finishing units and a few milestones.</li>
       <li><b>Progress</b> is stored in each student's browser (localStorage). It doesn't sync across devices, and clearing browser data erases it. Students submit with <b>Home → Copy progress report</b>. The report is self-reported, so also collect their project code or a short demo.</li>
     </ul>
     <h3>Hosting it yourself</h3>
@@ -4788,7 +4793,7 @@ function ideInit() {
   });
   document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "`") { e.preventDefault(); sideOpen(); } });
   let was = "0"; try { was = localStorage.getItem("luaquest.side") || "0"; } catch (e) {}
-  if (was === "1" && window.innerWidth >= 1100) sideOpen(true);
+  if (was === "1" && window.innerWidth >= 1000) sideOpen(true);
 }
 
 // ---------- router ----------
@@ -4800,6 +4805,7 @@ function route() {
   if (m && UNITS[+m[1] - 1]) html = viewUnit(UNITS[+m[1] - 1]);
   else if (h === "cheatsheet") html = viewCheat();
   else if (h === "capstone") html = viewCapstone();
+  else if (h === "projects") html = viewProjects();
   else if (h === "playground") html = viewPlayground();
   else if (h === "teacher") html = viewTeacher();
   else html = viewHome();
