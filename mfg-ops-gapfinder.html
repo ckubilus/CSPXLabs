@@ -412,11 +412,13 @@ const MOOSE_HERO = `<svg viewBox="0 0 300 300" class="lobster moose" aria-hidden
 <linearGradient id="mo-ant" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dfb8"/><stop offset="1" stop-color="#c9a66b"/></linearGradient>
 <linearGradient id="mo-snout" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f22"/><stop offset="1" stop-color="#3a2010"/></linearGradient></defs>
 <g stroke="#2a160a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<g class="arm arm-l"><path d="M118 104 Q92 98 78 82 Q60 92 40 84 Q46 72 36 60 Q52 60 56 48 Q66 58 72 44 Q80 58 88 46 Q94 62 102 56 Q104 76 124 92 Z" fill="url(#mo-ant)"/></g>
-<g class="arm arm-r"><path d="M182 104 Q208 98 222 82 Q240 92 260 84 Q254 72 264 60 Q248 60 244 48 Q234 58 228 44 Q220 58 212 46 Q206 62 198 56 Q196 76 176 92 Z" fill="url(#mo-ant)"/></g>
+<g class="ear"><path d="M118 104 Q92 98 78 82 Q60 92 40 84 Q46 72 36 60 Q52 60 56 48 Q66 58 72 44 Q80 58 88 46 Q94 62 102 56 Q104 76 124 92 Z" fill="url(#mo-ant)"/></g>
+<g class="ear"><path d="M182 104 Q208 98 222 82 Q240 92 260 84 Q254 72 264 60 Q248 60 244 48 Q234 58 228 44 Q220 58 212 46 Q206 62 198 56 Q196 76 176 92 Z" fill="url(#mo-ant)"/></g>
 <path d="M60 300 L70 210 Q80 168 150 162 Q220 168 230 210 L240 300 Z" fill="url(#mo-fur)"/>
 <path d="M96 206 Q150 186 204 206" fill="none" stroke="#a87a55" stroke-width="5" opacity=".7"/>
 <path d="M110 238 Q150 252 190 238 M118 266 Q150 278 182 266" fill="none" stroke="#3a2010" stroke-width="4" opacity=".6"/>
+<g class="arm arm-l"><path d="M108 184 Q80 166 52 174 Q34 182 38 204 Q72 216 112 208 Z" fill="url(#mo-fur)"/><path d="M36 200 Q26 162 36 130 L62 132 Q56 164 62 196 Z" fill="#6b3f22"/><ellipse class="bicep" cx="76" cy="180" rx="21" ry="15" fill="#6b3f22"/><path d="M62 172 Q74 166 86 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M32 128 Q28 102 48 98 Q70 98 68 122 Q62 136 48 136 Q36 136 32 128 Z" fill="#6b3f22"/><path d="M40 110 Q50 106 62 110 M38 118 Q50 114 64 118" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M192 184 Q220 166 248 174 Q266 182 262 204 Q228 216 188 208 Z" fill="url(#mo-fur)"/><path d="M264 200 Q274 162 264 130 L238 132 Q244 164 238 196 Z" fill="#6b3f22"/><ellipse class="bicep" cx="224" cy="180" rx="21" ry="15" fill="#6b3f22"/><path d="M238 172 Q226 166 214 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M268 128 Q272 102 252 98 Q230 98 232 122 Q238 136 252 136 Q264 136 268 128 Z" fill="#6b3f22"/><path d="M260 110 Q250 106 238 110 M262 118 Q250 114 236 118" fill="none" stroke-width="2"/></g>
 <path d="M112 96 Q96 104 100 118 Q108 128 118 124 Z" fill="url(#mo-fur)"/><path d="M188 96 Q204 104 200 118 Q192 128 182 124 Z" fill="url(#mo-fur)"/>
 <path d="M120 92 Q150 78 180 92 L186 150 Q190 196 168 214 Q150 224 132 214 Q110 196 114 150 Z" fill="url(#mo-fur)"/>
 <path d="M128 170 Q150 162 172 170 Q182 196 168 214 Q150 226 132 214 Q118 196 128 170 Z" fill="url(#mo-snout)"/>
@@ -451,7 +453,7 @@ const CFG = {
   winDom: (d) => [`STRAND ${d.n} CONQUERED`, `${d.name} is all green. That's about ${d.w}% of the test locked down.`],
   winObj: "OUTCOME MASTERED",
   css: `#pet .claw { transform-origin: 124px 24px; } #pet { width: 14px; }
-.moose .arm-l { transform-origin: 122px 96px; } .moose .arm-r { transform-origin: 178px 96px; }
+.lobster.moose .arm-l { transform-origin: 108px 196px; } .lobster.moose .arm-r { transform-origin: 192px 196px; }
 .cele-lob:has(.moose) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(244,196,48,.4)); }`,
   teacherIntro: "Find out exactly which Manufacturing Operations outcomes each student is missing, then let them close those gaps one lesson at a time.",
   teacherBody: `

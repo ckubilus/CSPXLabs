@@ -316,8 +316,10 @@ const WOLF_HERO = `<svg viewBox="0 0 300 300" class="lobster wolf" aria-hidden="
 <ellipse cx="150" cy="284" rx="100" ry="11" fill="#000" opacity=".35" stroke="none"/>
 <path d="M52 292 Q46 214 84 178 L118 196 L150 186 L182 196 L216 178 Q254 214 248 292 Z" fill="url(#wf-f)"/>
 <path d="M98 292 L112 232 L132 262 L150 222 L168 262 L188 232 L202 292 Z" fill="url(#wf-l)"/>
-<g class="arm arm-l"><path d="M86 112 L66 26 L122 78 Z" fill="url(#wf-f)"/><path d="M84 96 L74 48 L106 80 Z" fill="#2a2c30"/></g>
-<g class="arm arm-r"><path d="M214 112 L234 26 L178 78 Z" fill="url(#wf-f)"/><path d="M216 96 L226 48 L194 80 Z" fill="#2a2c30"/></g>
+<g class="ear"><path d="M86 112 L66 26 L122 78 Z" fill="url(#wf-f)"/><path d="M84 96 L74 48 L106 80 Z" fill="#2a2c30"/></g>
+<g class="ear"><path d="M214 112 L234 26 L178 78 Z" fill="url(#wf-f)"/><path d="M216 96 L226 48 L194 80 Z" fill="#2a2c30"/></g>
+<g class="arm arm-l"><path d="M108 184 Q80 166 52 174 Q34 182 38 204 Q72 216 112 208 Z" fill="url(#wf-f)"/><path d="M36 200 Q26 162 36 130 L62 132 Q56 164 62 196 Z" fill="#8d939b"/><ellipse class="bicep" cx="76" cy="180" rx="21" ry="15" fill="#8d939b"/><path d="M62 172 Q74 166 86 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M32 128 Q28 102 48 98 Q70 98 68 122 Q62 136 48 136 Q36 136 32 128 Z" fill="#8d939b"/><path d="M40 110 Q50 106 62 110 M38 118 Q50 114 64 118" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M192 184 Q220 166 248 174 Q266 182 262 204 Q228 216 188 208 Z" fill="url(#wf-f)"/><path d="M264 200 Q274 162 264 130 L238 132 Q244 164 238 196 Z" fill="#8d939b"/><ellipse class="bicep" cx="224" cy="180" rx="21" ry="15" fill="#8d939b"/><path d="M238 172 Q226 166 214 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M268 128 Q272 102 252 98 Q230 98 232 122 Q238 136 252 136 Q264 136 268 128 Z" fill="#8d939b"/><path d="M260 110 Q250 106 238 110 M262 118 Q250 114 236 118" fill="none" stroke-width="2"/></g>
 <path d="M150 56 Q196 56 214 94 L234 134 L220 146 L240 166 L210 184 L186 214 L150 262 L114 214 L90 184 L60 166 L80 146 L66 134 L86 94 Q104 56 150 56 Z" fill="url(#wf-f)"/>
 <path d="M150 106 Q172 110 180 146 L176 204 L150 246 L124 204 L120 146 Q128 110 150 106 Z" fill="url(#wf-l)"/><path d="M96 184 L120 196 L110 206 Z M204 184 L180 196 L190 206 Z" fill="#e6e2da"/>
 <path d="M98 120 L132 136 L106 140 Z" fill="#f2a516"/><path d="M202 120 L168 136 L194 140 Z" fill="#f2a516"/>
@@ -352,7 +354,7 @@ const CFG = {
   winDom: (d) => [`AREA ${d.n} CONQUERED`, `${d.name} is all green.`],
   winObj: "SKILL MASTERED",
   css: `#pet .claw { transform-origin: 30px 48px; }
-.wolf .arm-l { transform-origin: 100px 100px; } .wolf .arm-r { transform-origin: 200px 100px; }
+.lobster.wolf .arm-l { transform-origin: 108px 196px; } .lobster.wolf .arm-r { transform-origin: 192px 196px; }
 .cele-lob:has(.wolf) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(242,165,22,.4)); }`,
   teacherIntro: "Find out exactly which router skills each student is missing (machine and safety, bits and materials, UcanCam drawing, UcanCam toolpaths, and the RichAuto A11E handheld), then let them close those gaps one lesson at a time.",
   teacherBody: `

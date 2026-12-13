@@ -311,8 +311,10 @@ const MASCOT_HERO = `<svg viewBox="0 0 300 300" class="lobster tiger" aria-hidde
 <path d="M58 292 Q50 210 92 174 L150 190 L208 174 Q250 210 242 292 Z" fill="#e0791f"/>
 <path d="M112 292 Q118 230 150 214 Q182 230 188 292 Z" fill="#f6efe2"/>
 <path d="M76 220 l18 10 M70 250 l22 6 M224 220 l-18 10 M230 250 l-22 6" stroke="#14161a" stroke-width="6"/>
-<g class="arm arm-l"><path d="M84 92 Q70 50 94 44 Q114 46 120 70 Z" fill="#e0791f"/><path d="M90 82 Q84 60 98 58 Q108 62 110 72 Z" fill="#f6efe2"/></g>
-<g class="arm arm-r"><path d="M216 92 Q230 50 206 44 Q186 46 180 70 Z" fill="#e0791f"/><path d="M210 82 Q216 60 202 58 Q192 62 190 72 Z" fill="#f6efe2"/></g>
+<g class="ear"><path d="M84 92 Q70 50 94 44 Q114 46 120 70 Z" fill="#e0791f"/><path d="M90 82 Q84 60 98 58 Q108 62 110 72 Z" fill="#f6efe2"/></g>
+<g class="ear"><path d="M216 92 Q230 50 206 44 Q186 46 180 70 Z" fill="#e0791f"/><path d="M210 82 Q216 60 202 58 Q192 62 190 72 Z" fill="#f6efe2"/></g>
+<g class="arm arm-l"><path d="M108 184 Q80 166 52 174 Q34 182 38 204 Q72 216 112 208 Z" fill="#e0791f"/><path d="M36 200 Q26 162 36 130 L62 132 Q56 164 62 196 Z" fill="#e0791f"/><ellipse class="bicep" cx="76" cy="180" rx="21" ry="15" fill="#e0791f"/><path d="M62 172 Q74 166 86 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M32 128 Q28 102 48 98 Q70 98 68 122 Q62 136 48 136 Q36 136 32 128 Z" fill="#e0791f"/><path d="M40 110 Q50 106 62 110 M38 118 Q50 114 64 118" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M192 184 Q220 166 248 174 Q266 182 262 204 Q228 216 188 208 Z" fill="#e0791f"/><path d="M264 200 Q274 162 264 130 L238 132 Q244 164 238 196 Z" fill="#e0791f"/><ellipse class="bicep" cx="224" cy="180" rx="21" ry="15" fill="#e0791f"/><path d="M238 172 Q226 166 214 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M268 128 Q272 102 252 98 Q230 98 232 122 Q238 136 252 136 Q264 136 268 128 Z" fill="#e0791f"/><path d="M260 110 Q250 106 238 110 M262 118 Q250 114 236 118" fill="none" stroke-width="2"/></g>
 <path d="M150 56 Q212 56 228 112 Q238 156 214 190 Q186 222 150 224 Q114 222 86 190 Q62 156 72 112 Q88 56 150 56 Z" fill="#e0791f"/>
 <path d="M76 140 Q96 150 112 172 L96 196 Q70 170 76 140 Z M224 140 Q204 150 188 172 L204 196 Q230 170 224 140 Z" fill="#f6efe2"/>
 <path d="M150 60 L150 86 M134 62 L140 84 M166 62 L160 84 M86 104 L110 114 M82 124 L104 128 M214 104 L190 114 M218 124 L196 128" stroke="#14161a" stroke-width="5"/>
@@ -344,7 +346,7 @@ const CFG = {
   winDom: (d) => [`STRAND ${d.n} CONQUERED`, `${d.name} is all green.`],
   winObj: "OUTCOME MASTERED",
   css: `#pet .claw { transform-origin: 30px 44px; }
-.tiger .arm-l { transform-origin: 108px 80px; } .tiger .arm-r { transform-origin: 192px 80px; }
+.lobster.tiger .arm-l { transform-origin: 108px 196px; } .lobster.tiger .arm-r { transform-origin: 192px 196px; }
 .qtext pre.code, .lesson pre.code, pre.code { background: #11161d; color: #e6edf3; padding: 10px 12px; border-radius: 8px; font: 13px/1.45 Consolas, "Courier New", monospace; overflow-x: auto; white-space: pre; text-align: left; margin: 8px 0; }
 .cele-lob:has(.tiger) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }`,
   teacherIntro: "Find exactly which Cybersecurity outcomes each student is missing before the WebXam (ODE 146005), then let them close the gaps one lesson at a time.",

@@ -310,8 +310,10 @@ textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 
 const MASCOT_HERO = `<svg viewBox="0 0 300 300" class="lobster ram" aria-hidden="true"><g stroke="#14161a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="150" cy="286" rx="100" ry="10" fill="#000" opacity=".35" stroke="none"/>
 <path d="M62 292 Q54 206 98 174 L202 174 Q246 206 238 292 Z" fill="#8b6b4a"/>
 <path d="M96 196 Q150 184 204 196 M88 236 Q150 222 212 236" fill="none" stroke="#6e5238" stroke-width="2.5"/>
-<g class="arm arm-l"><path d="M112 96 Q60 50 30 96 Q14 138 50 156 Q78 168 90 140 Q70 146 60 130 Q52 106 74 98 Q96 94 104 116 Z" fill="#c9b48a"/><path d="M46 112 Q52 104 62 106 M40 128 Q48 120 58 124 M48 146 Q56 140 66 142" fill="none" stroke="#9c855c" stroke-width="2"/></g>
-<g class="arm arm-r"><path d="M188 96 Q240 50 270 96 Q286 138 250 156 Q222 168 210 140 Q230 146 240 130 Q248 106 226 98 Q204 94 196 116 Z" fill="#c9b48a"/><path d="M254 112 Q248 104 238 106 M260 128 Q252 120 242 124 M252 146 Q244 140 234 142" fill="none" stroke="#9c855c" stroke-width="2"/></g>
+<g class="ear"><path d="M112 96 Q60 50 30 96 Q14 138 50 156 Q78 168 90 140 Q70 146 60 130 Q52 106 74 98 Q96 94 104 116 Z" fill="#c9b48a"/><path d="M46 112 Q52 104 62 106 M40 128 Q48 120 58 124 M48 146 Q56 140 66 142" fill="none" stroke="#9c855c" stroke-width="2"/></g>
+<g class="ear"><path d="M188 96 Q240 50 270 96 Q286 138 250 156 Q222 168 210 140 Q230 146 240 130 Q248 106 226 98 Q204 94 196 116 Z" fill="#c9b48a"/><path d="M254 112 Q248 104 238 106 M260 128 Q252 120 242 124 M252 146 Q244 140 234 142" fill="none" stroke="#9c855c" stroke-width="2"/></g>
+<g class="arm arm-l"><path d="M108 184 Q80 166 52 174 Q34 182 38 204 Q72 216 112 208 Z" fill="#8b6b4a"/><path d="M36 200 Q26 162 36 130 L62 132 Q56 164 62 196 Z" fill="#a8865f"/><ellipse class="bicep" cx="76" cy="180" rx="21" ry="15" fill="#a8865f"/><path d="M62 172 Q74 166 86 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M32 128 Q28 102 48 98 Q70 98 68 122 Q62 136 48 136 Q36 136 32 128 Z" fill="#a8865f"/><path d="M40 110 Q50 106 62 110 M38 118 Q50 114 64 118" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M192 184 Q220 166 248 174 Q266 182 262 204 Q228 216 188 208 Z" fill="#8b6b4a"/><path d="M264 200 Q274 162 264 130 L238 132 Q244 164 238 196 Z" fill="#a8865f"/><ellipse class="bicep" cx="224" cy="180" rx="21" ry="15" fill="#a8865f"/><path d="M238 172 Q226 166 214 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M268 128 Q272 102 252 98 Q230 98 232 122 Q238 136 252 136 Q264 136 268 128 Z" fill="#a8865f"/><path d="M260 110 Q250 106 238 110 M262 118 Q250 114 236 118" fill="none" stroke-width="2"/></g>
 <path d="M150 70 Q194 70 202 112 Q208 152 190 186 Q172 214 150 216 Q128 214 110 186 Q92 152 98 112 Q106 70 150 70 Z" fill="#a8865f"/>
 <path d="M122 186 Q150 176 178 186 Q176 214 150 220 Q124 214 122 186 Z" fill="#e9dcc3"/>
 <path d="M112 120 L138 130 M188 120 L162 130" stroke-width="6"/>
@@ -341,7 +343,7 @@ const CFG = {
   winDom: (d) => [`STRAND ${d.n} CONQUERED`, `${d.name} is all green.`],
   winObj: "OUTCOME MASTERED",
   css: `#pet .claw { transform-origin: 114px 30px; }
-.ram .arm-l { transform-origin: 106px 110px; } .ram .arm-r { transform-origin: 194px 110px; }
+.lobster.ram .arm-l { transform-origin: 108px 196px; } .lobster.ram .arm-r { transform-origin: 192px 196px; }
 .qtext pre.code, .lesson pre.code, pre.code { background: #11161d; color: #e6edf3; padding: 10px 12px; border-radius: 8px; font: 13px/1.45 Consolas, "Courier New", monospace; overflow-x: auto; white-space: pre; text-align: left; margin: 8px 0; }
 .cele-lob:has(.ram) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }`,
   teacherIntro: "Find exactly which Ground Transportation Maintenance outcomes each student is missing before the WebXam (ODE 177000), then let them close the gaps one lesson at a time.",
