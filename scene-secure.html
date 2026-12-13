@@ -509,7 +509,7 @@ const TOOL = {
     stop: "No smoking, eating, drinking, phones or bathrooms inside the tape. <b>Nobody enters without being logged.</b>" },
   teacherIntro: "Scene Secure is a self-paced training on first-responder crime scene procedure for Police Work and Practice (170913).",
   teacher: `<h3>What students learn</h3><p>The order of operations at a scene: safety, life, perimeter, scene log, witnesses, transient evidence, photography (overall, midrange, close-up with scale), triangulation sketching, and choosing a search pattern. One scene is all about contamination by other responders.</p>
-    <h3>Running it (about 40–50 minutes)</h3><ol><li>Modules 1–3 teach the rules and patterns. Scene Runner is the core.</li><li>Certification runs all 6 scenes with no hints and no mistakes.</li><li>Progress reports list practice mistakes and compromised scenes.</li></ol>
+    <h3>Running it (about 40–50 minutes)</h3><ol><li>Modules 1–3 teach the rules and patterns. Scene Runner is the core.</li><li>Certification runs 10 random scenes with no hints. A scene with a mistake doesn't count, and students pass with 7 of 10 (70%). The certificate shows their score.</li><li>Progress reports list practice mistakes and compromised scenes.</li></ol>
     <h3>Accuracy notes</h3><ul><li>Procedures follow common first-responder crime scene guidance (life safety first, scene log, overall-midrange-close-up photography, triangulation). Department policy wins where it differs.</li><li>The scenes are simplified drawings. Victims are drawn as plain shapes, with no injuries shown.</li></ul>`,
   draw: ssDraw,
 };
@@ -646,7 +646,7 @@ const STEPS_HOME = () => [
   ["#know", "2", T.know.title, T.know.blurb, quizDone("know"), T.know.quiz.length],
   ["#drill", "3", T.drill.title, T.drill.blurb, drillDone(), T.drill.rounds.length],
   ["#sim", "4", T.sim.title, T.sim.blurb, levelsDone(), LEVELS.length],
-  ["#cert", "5", "Certification", T.certBlurb, S.cert ? 1 : 0, 1],
+  ["#cert", "5", "Certification", "10 random cases, no hints. Pass with 70%.", S.cert ? 1 : 0, 1],
 ];
 function viewHome() {
   const steps = STEPS_HOME();
@@ -720,7 +720,13 @@ function drillPick(b) {
 }
 
 // ---------- simulator ----------
-let PLAY = null;
+let PLAY = null, RUN = null;
+const CERT_COUNT = 10, CERT_MISSES = 3;
+function certOrder() {
+  const o = shuffle(LEVELS.map((l, i) => i));
+  while (o.length < CERT_COUNT) { const k = Math.floor(Math.random() * LEVELS.length); if (k !== o[o.length - 1]) o.push(k); }
+  return o.slice(0, CERT_COUNT);
+}
 function makePlay(li, cert) {
   const L = LEVELS[li];
   return { li, cert, step: 0, st: JSON.parse(JSON.stringify(L.init || {})), mistakes: 0, used: [], order: null, coach: null, done: false, dead: null };
@@ -742,18 +748,18 @@ function viewSim() {
 function playHTML() {
   const L = LEVELS[PLAY.li], steps = L.steps, P = PLAY;
   const chips = steps.map((s, i) => `<span class="chip${i === P.step && !P.done ? " cur" : ""}${i < P.step || P.done ? " done" : ""}">${i + 1}</span>`).join("");
-  const head = `<div class="play-head"><div><div class="eyebrow">${P.cert ? `Certification · case ${P.li + 1} of ${LEVELS.length}` : `Case ${P.li + 1} of ${LEVELS.length}`}</div><h2>${L.title} <small>${L.sub}</small></h2></div>
+  const head = `<div class="play-head"><div><div class="eyebrow">${P.cert ? `Certification · case ${RUN.pos + 1} of ${RUN.order.length} · misses ${RUN.missed} of ${CERT_MISSES}` : `Case ${P.li + 1} of ${LEVELS.length}`}</div><h2>${L.title} <small>${L.sub}</small></h2></div>
     ${P.cert ? "" : `<button class="btn ghost sm" data-act="lvl-exit">All cases</button>`}</div>
     <div class="case-card"><b>The call:</b> ${L.brief}</div><div class="chips">${chips}</div>`;
   const stage = `<div class="stage">${scene(P.st, L)}</div>`;
   let side;
   if (P.dead) {
     side = `<div class="result bad"><div class="big-ico">${T.deadIcon}</div><h3>${T.deadWord}</h3><p>${P.dead}</p>
-      ${P.cert ? `<button class="btn primary" data-act="lvl-exit">Back to certification</button>` : `<button class="btn primary" data-act="lvl-retry">Run this case again</button>`}</div>`;
+      ${P.cert ? (P.runOver ? `<button class="btn primary" data-act="lvl-exit">Back to certification</button>` : `<button class="btn primary" data-act="cert-next">${RUN.pos === RUN.order.length - 1 ? "Finish certification" : "Next case →"}</button>`) : `<button class="btn primary" data-act="lvl-retry">Run this case again</button>`}</div>`;
   } else if (P.done) {
-    const perfect = P.mistakes === 0, last = PLAY.li === LEVELS.length - 1;
+    const perfect = P.mistakes === 0, last = P.cert ? RUN.pos === RUN.order.length - 1 : PLAY.li === LEVELS.length - 1;
     side = `<div class="result good"><div class="big-ico">${perfect ? "★" : "✓"}</div><h3>${perfect ? "Perfect" : "Case closed"}</h3>
-      <p>${perfect ? "No mistakes." : `${P.mistakes} mistake${P.mistakes === 1 ? "" : "s"}. Run it again for a perfect score.`}</p>
+      <p>${perfect ? "No mistakes." : P.cert ? `This case had a mistake, so it won't count. ${CERT_MISSES - RUN.missed} miss${CERT_MISSES - RUN.missed === 1 ? "" : "es"} left.` : `${P.mistakes} mistake${P.mistakes === 1 ? "" : "s"}. Run it again for a perfect score.`}</p>
       ${P.cert ? `<button class="btn primary" data-act="cert-next">${last ? "Finish certification" : "Next case →"}</button>`
         : `<div class="actions">${perfect ? "" : `<button class="btn ghost" data-act="lvl-retry">Try for perfect</button>`}${last ? `<a class="btn primary" href="#cert">Certification →</a>` : `<button class="btn primary" data-act="lvl-next">Next case →</button>`}</div>`}</div>
       <div class="callout tip"><div class="callout-label">Why it matters</div>${L.fact}</div>`;
@@ -775,7 +781,14 @@ function playHTML() {
 function renderPlay() { $("#main").innerHTML = PLAY.cert ? viewCertPlay() : playHTML(); }
 function mistake(msg, fatal) {
   S.mistakes++; save();
-  if (PLAY.cert) { S.certFails++; save(); PLAY.dead = `Certification needs a clean run. ${msg}`; return; }
+  if (PLAY.cert) {
+    if (PLAY.mistakes === 0) RUN.missed++;
+    PLAY.mistakes++;
+    if (RUN.missed > CERT_MISSES) { S.certFails++; save(); PLAY.runOver = true; PLAY.dead = `This run is over. ${msg} That's ${RUN.missed} cases with mistakes. To pass you need ${CERT_COUNT - CERT_MISSES} of ${CERT_COUNT} right (70%).`; return; }
+    const left = `This case won't count (${RUN.missed} of ${CERT_MISSES} misses used).`;
+    if (fatal) { PLAY.dead = `${msg} ${left}`; return; }
+    PLAY.coach = ["danger", `✖ ${msg} ${left}`]; return;
+  }
   if (fatal) { S.fails++; save(); PLAY.dead = msg; return; }
   PLAY.mistakes++;
   PLAY.coach = ["danger", `✖ ${msg}`];
@@ -815,12 +828,12 @@ function numEnter() {
 function viewCert() {
   if (PLAY && PLAY.cert) return viewCertPlay();
   const ready = certReady();
-  let body = `<section class="page-head"><div class="eyebrow">Module 5</div><h2>Certification</h2><p>${T.certIntro}</p></section>`;
+  let body = `<section class="page-head"><div class="eyebrow">Module 5</div><h2>Certification</h2><p>Ten cases drawn from the ${esc(T.sim.title)}, no hints. A case with any mistake doesn't count. Get at least ${CERT_COUNT - CERT_MISSES} of ${CERT_COUNT} right (70%) to pass.</p></section>`;
   if (S.cert) body += certificate();
   if (!ready) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
     <li class="${quizDone("rules") === T.rules.quiz.length ? "ok" : ""}">${T.rules.title} quiz done (${quizDone("rules")}/${T.rules.quiz.length})</li>
     <li class="${levelsDone() === LEVELS.length ? "ok" : ""}">Every practice case closed (${levelsDone()}/${LEVELS.length})</li></ul></div>`;
-  else body += `<div class="card"><h3>${S.cert ? "Run it again" : "Ready"}</h3><p>All ${LEVELS.length} cases in a row. No hints. One mistake ends the run.</p>
+  else body += `<div class="card"><h3>${S.cert ? "Run it again" : "Ready"}</h3><p>${CERT_COUNT} random cases, no hints. You have ${CERT_MISSES} chances: a 4th case with a mistake ends the run.</p>
     <div class="row"><input id="cert-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">Start certification</button></div><div class="muted" id="cert-msg"></div></div>`;
   return body + `<div class="pager"><a class="btn ghost" href="#sim">← 4. ${T.sim.title}</a><a class="btn primary" href="#checklist">📋 ${T.checklist.title} →</a></div>`;
 }
@@ -828,12 +841,12 @@ function viewCertPlay() { return playHTML(); }
 function certificate() {
   const c = S.cert;
   return `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">${T.logo.join(" ")} · Certified</div><h3>${esc(c.name)}</h3>
-    <p>${T.certLine}</p><div class="cert-meta"><span>Date: ${c.date}</span><span>Code: ${c.code}</span></div></div>
+    <p>${T.certLine}</p><div class="cert-meta"><span>Date: ${c.date}</span>${c.score ? `<span>Score: ${c.score}</span>` : ""}<span>Code: ${c.code}</span></div></div>
     <p class="muted">Show this screen to your teacher, or copy your progress report from the Home page.</p>`;
 }
 function passCert() {
   const name = S.name || "Student", date = today();
-  S.cert = { name, date, code: certCode(name, date) }; save();
+  S.cert = { name, date, code: certCode(name, date), score: `${RUN.order.length - RUN.missed}/${RUN.order.length}` }; save(); RUN = null;
   PLAY = null; addXP(XP.cert, "certified"); location.hash = "#cert"; route();
 }
 
@@ -870,7 +883,7 @@ function reportText() {
     `1. ${T.rules.title}: ${quizDone("rules")}/${T.rules.quiz.length}`, `2. ${T.know.title}: ${quizDone("know")}/${T.know.quiz.length}`,
     `3. ${T.drill.title}: ${drillDone()}/${T.drill.rounds.length}`, `4. ${T.sim.title}: ${levelsDone()}/${LEVELS.length} closed, ${levelsPerfect()} perfect`,
     `   Mistakes in practice: ${S.mistakes}   ${T.deadWord} (case failures): ${S.fails}`,
-    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`].join("\n");
+    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}"${S.cert.score ? `, score ${S.cert.score}` : ""}, code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`].join("\n");
 }
 
 // ---------- events & router ----------
@@ -890,9 +903,9 @@ document.addEventListener("click", (e) => {
   if (act === "hint") { PLAY.showHint = true; return renderPlay(); }
   if (act === "cert-start") {
     const n = $("#cert-name").value.trim(); if (!n) { $("#cert-msg").textContent = "Type your name first."; return; }
-    S.name = n; save(); PLAY = makePlay(0, true); renderPlay(); return window.scrollTo(0, 0);
+    S.name = n; save(); RUN = { order: certOrder(), pos: 0, missed: 0 }; PLAY = makePlay(RUN.order[0], true); renderPlay(); return window.scrollTo(0, 0);
   }
-  if (act === "cert-next") { if (PLAY.li === LEVELS.length - 1) return passCert(); PLAY = makePlay(PLAY.li + 1, true); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "cert-next") { if (RUN.pos === RUN.order.length - 1) return passCert(); RUN.pos++; PLAY = makePlay(RUN.order[RUN.pos], true); renderPlay(); return window.scrollTo(0, 0); }
   if (act === "copy-report") { const box = $("#report-box"); box.value = reportText(); box.hidden = false; box.select(); try { navigator.clipboard.writeText(box.value); toast("Copied. Paste it where your teacher asked."); } catch (err) {} return; }
   if (act === "reset-all") { $("#reset-confirm").hidden = false; return; }
   if (act === "reset-no") { $("#reset-confirm").hidden = true; return; }
@@ -921,7 +934,7 @@ function route(keepScroll) {
 window.addEventListener("hashchange", () => route());
 document.title = T.docTitle;
 route();
-window.__sim = { get S() { return S; }, get PLAY() { return PLAY; }, LEVELS };
+window.__sim = { get S() { return S; }, get PLAY() { return PLAY; }, get RUN() { return RUN; }, LEVELS };
 })();
 
 </script>

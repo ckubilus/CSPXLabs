@@ -726,7 +726,7 @@ function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch
 const RANKS = APP.ranks || [[0, "Trainee"], [150, "Operator"], [400, "Technician"], [800, "Programmer"], [1300, "Lead"], [2000, "Expert"]];
 const rank = () => RANKS.filter(([x]) => S.xp >= x).pop()[1];
 function renderXP() { $("#xp").textContent = `⭐ ${S.xp} XP · ${rank()}`; }
-const unitDone = (u) => (u.missions || []).every((m) => S.missions[m]) && (!u.quiz || (S.quiz[u.id] || 0) >= 0.8);
+const unitDone = (u) => (u.missions || []).every((m) => S.missions[m]) && (!u.quiz || (S.quiz[u.id] || 0) >= 0.7);
 
 // ---------- simulator ----------
 let SIM = null; // current mission state
@@ -883,7 +883,7 @@ function quizHTML(u) {
   const st = QZ[u.id] || (QZ[u.id] = { order: u.quiz.map((q) => shuffle(q.opts.map((_, i) => i))), picks: {} });
   const answered = Object.keys(st.picks).length, right = Object.entries(st.picks).filter(([k, v]) => v === u.quiz[k].a).length;
   return `<h3>✅ Check your knowledge</h3>${u.quiz.map((q, k) => { const p = st.picks[k]; return `<div class="q"><div><b>${k + 1}.</b> ${q.q}</div><div class="opts">${st.order[k].map((j) => `<button class="opt ${p != null ? (j === q.a ? "right" : j === p ? "wrong" : "") : ""}" data-act="qz" data-u="${u.id}" data-k="${k}" data-j="${j}" ${p != null ? "disabled" : ""}>${q.opts[j]}</button>`).join("")}</div>${p != null ? `<div class="why">${p === q.a ? "✔" : "✖"} ${q.why}</div>` : ""}</div>`; }).join("")}
-  ${answered === u.quiz.length ? `<div class="card"><b>${right}/${u.quiz.length}</b> right. ${right / u.quiz.length >= 0.8 ? "Passed! " : "You need 80% to pass. "}<button class="btn sm" data-act="qz-reset" data-u="${u.id}">Try again</button></div>` : ""}`;
+  ${answered === u.quiz.length ? `<div class="card"><b>${right}/${u.quiz.length}</b> right. ${right / u.quiz.length >= 0.7 ? "Passed! " : "You need 70% to pass. "}<button class="btn sm" data-act="qz-reset" data-u="${u.id}">Try again</button></div>` : ""}`;
 }
 
 // ---------- views ----------

@@ -623,7 +623,8 @@ const LEVELS = [
   { name: "Retro PC · DDR2", fact: "Older boards often color-coded the slots that pair up for dual channel.",
     steps: [{ t: "pick", board: "ddr2", pile: ["ddr", "ddr3", "ddr2"] }, { t: "slots", n: 1 }, { t: "latch" }, { t: "align", board: "ddr2", flip: false }, { t: "press", board: "ddr2" }] },
 ];
-const CERT_COUNT = 6;
+const CERT_COUNT = 10;
+const CERT_MISSES = 3;
 function correctSlots(n, filled) { if (filled && filled.length) return ["A1", "B1"]; return n === 1 ? ["A2"] : n === 2 ? ["A2", "B2"] : ["A1", "A2", "B1", "B2"]; }
 
 // ============================================================
@@ -994,11 +995,16 @@ function startLanes(mode) {
 let PLAY = null;
 function makeLevel(idx, cert) {
   const src = LEVELS[idx];
-  const steps = src.steps.map((st) => Object.assign({}, st, st.pile ? { pile: cert ? shuffle(st.pile) : st.pile.slice() } : {}, st.t === "align" && cert ? { flip: Math.random() < 0.5 } : {}));
+  const steps = src.steps.map((st) => Object.assign({}, st, st.pile ? { pile: cert ? shuffle(st.pile) : st.pile.slice() } : {}, st.t === "align" && cert ? { flip: false } : {}));
   return { idx, name: src.name, fact: src.fact, hl: cert ? false : !!src.hl, steps, seed: cert ? String(Math.random()) : "p" + idx };
 }
 function startLevel(idx) { PLAY = { mode: "practice", L: makeLevel(idx, false) }; resetPlay(); renderPlay(); }
-function startCert() { const order = shuffle(LEVELS.map((l, i) => i)).slice(0, CERT_COUNT); PLAY = { mode: "cert", order, pos: 0, L: makeLevel(order[0], true) }; resetPlay(); renderPlay(); }
+function certOrder() {
+  const order = shuffle(LEVELS.map((l, i) => i));
+  while (order.length < CERT_COUNT) { const k = Math.floor(Math.random() * LEVELS.length); if (k !== order[order.length - 1]) order.push(k); }
+  return order.slice(0, CERT_COUNT);
+}
+function startCert() { const order = certOrder(); PLAY = { mode: "cert", order, pos: 0, missed: 0, L: makeLevel(order[0], true) }; resetPlay(); renderPlay(); }
 function resetPlay() { Object.assign(PLAY, { si: 0, mistakes: 0, msg: "", done: false }); enterStep(); }
 function step() { return PLAY.L.steps[PLAY.si]; }
 function enterStep() {
@@ -1040,7 +1046,7 @@ function playHTML() {
   if (P.done) {
     cls = "good";
     const perfect = P.mistakes === 0;
-    coach = cert ? `<b>Done. ${P.pos + 1} of ${P.order.length} jobs complete.</b>` : `<b>${perfect ? "★ Perfect job." : "✓ Job complete."}</b> <span class="fact">${L.fact}</span>`;
+    coach = cert ? `<b>${P.mistakes ? "Done, but this job had a mistake." : "Done right."} ${P.pos + 1} of ${P.order.length} jobs complete.</b>` : `<b>${perfect ? "★ Perfect job." : "✓ Job complete."}</b> <span class="fact">${L.fact}</span>`;
     const lastSeat = L.steps.slice().reverse().find((s) => s.t === "press");
     stage = lastSeat ? `<div class="stage-slot">${slotSVG(lastSeat.board, { stick: lastSeat.board, pos: "in", latchL: true, latchR: true })}</div>` : "";
     actions = cert ? `<button class="btn primary big" data-act="cert-next">Next job →</button>` : (perfect ? "" : `<button class="btn big" data-act="level" data-i="${L.idx}">↺ Replay</button>`) + (L.idx + 1 < LEVELS.length ? `<button class="btn primary big" data-act="level" data-i="${L.idx + 1}">Next level →</button>` : `<a class="btn primary big" href="#cert" data-act="exit-play">Go to certification →</a>`);
@@ -1082,7 +1088,7 @@ function playHTML() {
     stage = choiceArt(st.art);
     actions = seededOrder(st.opts.length, L.seed + "c" + P.si).map((k) => `<button class="btn big opt-btn" data-act="choice" data-k="${k}">${esc(st.opts[k].text)}</button>`).join("");
   }
-  const title = cert ? `Certification · job ${P.pos + 1} of ${P.order.length}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
+  const title = cert ? `Certification · job ${P.pos + 1} of ${P.order.length} · misses ${P.missed} of ${CERT_MISSES}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
   return `<div class="play"><div class="play-head"><div><div class="eyebrow">${title}</div><h2>${esc(L.name)}</h2></div><button class="btn ghost sm" data-act="exit-play">✕ ${cert ? "Quit run" : "All levels"}</button></div>
     <div class="chips">${chips}</div><div class="coach ${cls}" id="coach" aria-live="polite">${coach}${P.msg ? `<div class="coach-msg">${P.msg}</div>` : ""}</div>
     <div class="stage">${stage}</div><div class="actions">${actions}</div></div>`;
@@ -1090,9 +1096,14 @@ function playHTML() {
 function renderPlay() { $("#main").innerHTML = playHTML(); PLAY.msg = ""; }
 function mistake(text) {
   PLAY.mistakes++; if (PLAY.mode === "practice") S.cracked++; save();
+  if (PLAY.mode === "cert" && PLAY.mistakes === 1) PLAY.missed++;
+  if (PLAY.mode === "cert" && PLAY.missed <= CERT_MISSES) {
+    PLAY.msg = `✗ ${text} <b>This job won't count</b> (${PLAY.missed} of ${CERT_MISSES} misses used). Finish it and keep going.`; renderPlay();
+    return false;
+  }
   if (PLAY.mode === "cert") {
     S.certFails++; save();
-    $("#coach").innerHTML = `<b>This run is over.</b> ${text} Certification needs every job right the first time.`;
+    $("#coach").innerHTML = `<b>This run is over.</b> ${text} That's ${PLAY.missed} jobs with mistakes. To pass you need ${CERT_COUNT - CERT_MISSES} of ${CERT_COUNT} right (70%).`;
     $("#coach").className = "coach danger";
     $(".actions").innerHTML = `<button class="btn primary big" data-act="cert-start">Start certification over</button>`;
     return true;
@@ -1141,7 +1152,8 @@ function viewInstall() {
 }
 function passCert() {
   const first = !S.cert, date = today();
-  S.cert = { name: S.name, date, code: certCode(S.name, date) }; save(); PLAY = null;
+  const right = PLAY.order.length - PLAY.missed;
+  S.cert = { name: S.name, date, code: certCode(S.name, date), score: `${right}/${PLAY.order.length}` }; save(); PLAY = null;
   if (first) addXP(XP.cert, "certified"); else checkBadges();
   route();
 }
@@ -1150,15 +1162,15 @@ function viewCert() {
   const ready = certReady();
   let body = "";
   if (S.cert) body += `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">Certificate of completion</div><h3>${esc(S.cert.name)}</h3>
-    <p>is <b>Memory Lane certified</b>: ${CERT_COUNT} memory jobs in a row done right the first time.</p>
+    <p>is <b>Memory Lane certified</b>: ${S.cert.score ? `${S.cert.score} memory jobs done right the first time` : `${CERT_COUNT} memory jobs done right`}.</p>
     <div class="cert-meta"><span>Date: <b>${S.cert.date}</b></span><span>Code: <b>${S.cert.code}</b></span></div></div>`;
   if (!ready) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
     <li class="${quizDone("basics") === QUIZZES.basics.length ? "ok" : ""}">Module 1 quick check (${quizDone("basics")}/${QUIZZES.basics.length})</li>
     <li class="${cnt(S.ids, ID_ROUNDS.length) === ID_ROUNDS.length ? "ok" : ""}">Spot the Generation (${cnt(S.ids, ID_ROUNDS.length)}/${ID_ROUNDS.length})</li>
     <li class="${cnt(S.levels, LEVELS.length) === LEVELS.length ? "ok" : ""}">All practice installs (${cnt(S.levels, LEVELS.length)}/${LEVELS.length})</li></ul></div>`;
-  else body += `<div class="card"><h3>The certification run</h3><ul class="need plain"><li>${CERT_COUNT} random jobs from the simulator, sticks shuffled, some turned around.</li><li>Just like in practice, some jobs might have no matching stick. “None of these fit” is always an option.</li><li>No highlights.</li><li>One mistake ends the run.</li></ul>
+  else body += `<div class="card"><h3>The certification run</h3><ul class="need plain"><li>${CERT_COUNT} random jobs from the simulator, sticks shuffled. Every stick is facing the right way for its slot.</li><li>Just like in practice, some jobs might have no matching stick. “None of these fit” is always an option.</li><li>No highlights.</li><li>A job with any mistake doesn't count. Get ${CERT_COUNT - CERT_MISSES} of ${CERT_COUNT} right (70%) to pass, so you have ${CERT_MISSES} chances.</li></ul>
     <div class="row"><input id="cert-name" type="text" placeholder="Your full name (goes on the certificate)" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">${S.cert ? "Run it again" : "Begin certification"}</button></div><div class="muted" id="cert-msg"></div></div>`;
-  return `<section class="page-head"><div class="eyebrow">Final</div><h2>Certification</h2><p>Prove it: ${CERT_COUNT} memory jobs in a row, each one right the first time.</p></section>${body}`;
+  return `<section class="page-head"><div class="eyebrow">Final</div><h2>Certification</h2><p>Prove it: ${CERT_COUNT} memory jobs. Get at least ${CERT_COUNT - CERT_MISSES} right the first time (70%).</p></section>${body}`;
 }
 
 // ---------- 7. facts ----------
@@ -1205,7 +1217,7 @@ function viewHome() {
     <div class="hero-art">${stickSVG("ddr5", { label: true })}${stickSVG("ddr4", {})}${stickSVG("sdram", {})}</div></section>
   <h2 class="sec-title">Your path</h2>
   <div class="path">${MODULES.map((m) => { const [a, b] = m.items(); return `<a class="step-card${a === b ? " complete" : ""}" href="#${m.id}"><span class="sc-num">${a === b ? "✓" : m.n}</span><div><h3>${m.icon} ${m.title}</h3><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * a / b)}%"></div></div><span>${a}/${b}</span></div></div></a>`; }).join("")}
-    <a class="step-card${S.cert ? " complete" : ""}" href="#cert"><span class="sc-num">${S.cert ? "✓" : "🏅"}</span><div><h3>Certification</h3><p class="muted">${CERT_COUNT} perfect jobs in a row.</p></div></a></div>
+    <a class="step-card${S.cert ? " complete" : ""}" href="#cert"><span class="sc-num">${S.cert ? "✓" : "🏅"}</span><div><h3>Certification</h3><p class="muted">${CERT_COUNT} jobs, pass with 70%.</p></div></a></div>
   <h2 class="sec-title">Badges</h2>
   <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
   <h2 class="sec-title">Turn in your progress</h2>
@@ -1254,6 +1266,7 @@ function viewTeacherInner() {
     <h3>Running it (about 45–60 minutes)</h3><ol>
       <li>Modules 1–3 (identification) and 6 (install simulator) are the core. Certification requires them.</li>
       <li>Modules 4, 5 and 7 (speed/latency, dual channel, RDRAM story) work well as a second session or homework.</li>
+      <li>Certification: ${CERT_COUNT} random jobs, no hints. Sticks are always facing the right way for the slot. A job with any mistake doesn't count, and students pass with ${CERT_COUNT - CERT_MISSES} of ${CERT_COUNT} (70%). The certificate shows their score.</li>
       <li>Sign-off: certificate screen, or the progress report from the Home page. The report shows how many install mistakes they made in practice.</li>
       <li>Follow up at the bench: have students show you the notch and the slot key before they install a real stick.</li></ol>
     <h3>Checking a certificate</h3>
@@ -1276,7 +1289,7 @@ function reportText() {
   const lines = [`MEMORY LANE progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
   MODULES.forEach((m) => { const [a, b] = m.items(); lines.push(`${m.n}. ${m.title}: ${a}/${b}`); });
   lines.push(`   Practice jobs perfect: ${LEVELS.filter((l, i) => S.levels[i] === "perfect").length}/${LEVELS.length}`, `   Install mistakes in practice: ${S.cracked}`);
-  lines.push(`Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`);
+  lines.push(`Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}"${S.cert.score ? `, score ${S.cert.score}` : ""}, code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`);
   return lines.join("\n");
 }
 
