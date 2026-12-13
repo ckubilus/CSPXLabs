@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rights Check: Search, Seizure and Miranda Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+[hidden] { display: none !important; }
+.stage { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0f1318; }
+.stage svg { width: 100%; height: auto; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ask { font: 600 17px/1.35 var(--display); margin: 0 0 10px; }
+.choices { display: grid; gap: 8px; }
+.choice { text-align: left; display: flex; gap: 10px; align-items: center; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; font: 15px/1.35 var(--sans); cursor: pointer; }
+.choice:hover:not(:disabled) { border-color: var(--gold); }
+.choice:disabled { opacity: .45; text-decoration: line-through; cursor: default; }
+.choice .ci { font-size: 20px; flex: none; width: 26px; text-align: center; }
+.numrow { display: flex; gap: 8px; }
+.numrow input { width: 120px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 600 18px var(--mono); }
+.result { text-align: center; padding: 22px 16px; border-radius: 16px; margin: 6px 0 12px; }
+.result.good { background: #4fd08f14; border: 1px solid #4fd08f66; }
+.result.bad { background: #ff6a5c16; border: 2px solid var(--bad); }
+.result h3 { font-size: 26px; margin: 4px 0 8px; } .result .big-ico { font-size: 44px; }
+.result p { max-width: 60ch; margin: 0 auto 12px; }
+.case-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.case-card b { font-family: var(--display); }
+.hintline { margin-top: 8px; font-size: 14px; color: var(--gold2); }
+.drill-q { font-size: 18px; margin: 0 0 12px; font-weight: 500; }
+.drill-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.lock input { max-width: 260px; }
+pre.passline { white-space: pre-wrap; background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); }
+@media (max-width: 900px) { .play-grid { grid-template-columns: 1fr; } }
+
+:root { --gold: #6fb7ff; --gold2: #b8dcff; }
+header::after { background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); }
+.btn.primary { color: #10131a; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home" id="logo"></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// Teacher guide passcode. Default: socket-ram. To change it, use "Change passcode" in the Teacher Guide.
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+// ACCENT #6fb7ff #b8dcff
+// ---------- Rights Check: drawings ----------
+function rcP(x, y, c, s) { s = s || 1; return `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-30" r="9" fill="#e0b48c" stroke="#111"/><rect x="-11" y="-20" width="22" height="34" rx="7" fill="${c}" stroke="#111"/><rect x="-9" y="14" width="7" height="20" fill="#2a2f38"/><rect x="2" y="14" width="7" height="20" fill="#2a2f38"/></g>`; }
+const COP = "#2b4f8f";
+function rcThing(k, x, y) {
+  if (k === "powder") return `<g transform="translate(${x} ${y})"><path d="M-10 -6 h20 l3 12 h-26 Z" fill="#f4f4f4" stroke="#888"/><circle r="15" fill="none" stroke="#ffd34d" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+  if (k === "phone") return `<g transform="translate(${x} ${y})"><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#111" stroke="#9cf"/><rect x="-5" y="-9" width="10" height="16" fill="#5aa0ff"/><circle r="17" fill="none" stroke="#ffd34d" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+  if (k === "bag") return `<g transform="translate(${x} ${y})"><rect x="-12" y="-12" width="24" height="26" rx="5" fill="#a0452f" stroke="#111"/><path d="M-6 -12 q6 -10 12 0" fill="none" stroke="#111" stroke-width="2"/><circle r="20" fill="none" stroke="#ffd34d" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+  if (k === "gun") return `<g transform="translate(${x} ${y})"><path d="M-10 -4 h18 v5 h-10 l-2 7 h-5 l1 -7 h-2 Z" fill="#333" stroke="#000"/><circle r="15" fill="none" stroke="#ffd34d" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+  if (k === "dog") return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="16" ry="8" fill="#6b4a2e" stroke="#111"/><circle cx="16" cy="-6" r="6" fill="#6b4a2e" stroke="#111"/><path d="M-12 6 v10 M10 6 v10" stroke="#6b4a2e" stroke-width="4"/><text x="0" y="-14" text-anchor="middle" font-size="8" fill="#ffd34d" font-family="Arial" font-weight="700">K-9 ALERT</text></g>`;
+  if (k === "speech") return `<g transform="translate(${x} ${y})"><path d="M-40 -16 h80 v26 h-50 l-10 10 v-10 h-20 Z" fill="#fff" stroke="#111"/><text x="0" y="1" text-anchor="middle" font-size="8.5" font-family="Arial" fill="#111">${"…"}</text></g>`;
+  return "";
+}
+function rcBubble(x, y, text) { const w = Math.max(60, text.length * 4.6 + 14); return `<g transform="translate(${x} ${y})"><path d="M${-w / 2} -16 h${w} v24 h${-w / 2 + 14} l-8 9 v-9 h${-w / 2 - 6} Z" fill="#fff" stroke="#111"/><text x="0" y="0" text-anchor="middle" font-size="8.5" font-family="Arial" fill="#111">${text}</text></g>`; }
+function rcScene(st) {
+  const k = st.scene;
+  let g = `<rect x="0" y="0" width="196" height="260" fill="#25303d"/>`;
+  if (k === "car") g += `<rect x="0" y="190" width="196" height="70" fill="#444a52"/><path d="M0 225 H196" stroke="#f2c230" stroke-dasharray="14 10" stroke-width="2"/>
+    <path d="M24 186 l14 -30 h66 l20 30 h30 v26 h-140 Z" fill="#8a2f2f" stroke="#111" stroke-width="2"/><path d="M44 160 h26 v22 h-36 Z M76 160 h26 l14 22 h-40 Z" fill="#9fc3e0" stroke="#111"/><circle cx="50" cy="214" r="11" fill="#111"/><circle cx="130" cy="214" r="11" fill="#111"/>${rcP(170, 196, COP, .9)}`;
+  if (k === "house") g += `<rect x="0" y="210" width="196" height="50" fill="#3d5a2c"/><path d="M20 210 V110 L98 60 L176 110 V210 Z" fill="#a89a7c" stroke="#111" stroke-width="2"/><rect x="80" y="150" width="34" height="60" fill="#5a3a22" stroke="#111"/><rect x="34" y="130" width="30" height="26" fill="#9fc3e0" stroke="#111"/><rect x="132" y="130" width="30" height="26" fill="#9fc3e0" stroke="#111"/>${rcP(150, 226, COP, .9)}`;
+  if (k === "street") g += `<rect x="0" y="200" width="196" height="60" fill="#5a5f66"/><rect x="10" y="60" width="176" height="140" fill="#6b5a4a" stroke="#111"/><rect x="30" y="90" width="60" height="80" fill="#9fc3e0" stroke="#111"/><text x="120" y="110" font-size="11" fill="#fff" font-family="Arial" font-weight="700">STORE</text>${rcP(60, 226, "#5d6b3a", .9)}${rcP(140, 226, COP, .9)}`;
+  if (k === "station") g += `<rect x="0" y="0" width="196" height="260" fill="#3a3f46"/><rect x="30" y="160" width="136" height="16" fill="#7a5a33" stroke="#111"/><path d="M40 176 v40 M156 176 v40" stroke="#5a3a22" stroke-width="5"/><path d="M98 20 v30" stroke="#999"/><path d="M84 50 h28 l-6 12 h-16 Z" fill="#ddd"/>${rcP(50, 160, "#c26b2e", .9)}${rcP(146, 160, "#4a4f57", .9)}`;
+  if (k === "cruiser") g += `<rect x="0" y="0" width="196" height="260" fill="#1f2328"/><rect x="10" y="40" width="176" height="180" rx="14" fill="#2b2f36" stroke="#111" stroke-width="2"/><path d="M98 40 V220" stroke="#555" stroke-width="4"/><path d="M98 60 v140" stroke="#888" stroke-dasharray="3 4" stroke-width="10" opacity=".4"/><text x="54" y="36" font-size="8" fill="#9aa" font-family="Arial">front</text><text x="128" y="36" font-size="8" fill="#9aa" font-family="Arial">back seat</text>${rcP(54, 160, COP, .9)}${rcP(142, 160, "#c26b2e", .9)}<path d="M132 150 h20" stroke="#ccc" stroke-width="4"/>`;
+  if (k === "school") g += `<rect x="0" y="0" width="196" height="260" fill="#cfc7b4"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${8 + i * 30}" y="40" width="26" height="140" fill="#3f6fae" stroke="#22406a"/><path d="M${14 + i * 30} 60 h14 M${14 + i * 30} 66 h14" stroke="#22406a"/>`).join("")}<rect x="0" y="180" width="196" height="80" fill="#9e9584"/>${rcP(60, 226, "#7a4d9c", .9)}${rcP(140, 226, "#3f3f3f", .9)}<text x="140" y="178" text-anchor="middle" font-size="7" fill="#111" font-family="Arial" font-weight="700">ASST. PRINCIPAL</text>`;
+  if (st.thing) { const at = { car: [86, 172], house: [97, 184], street: [60, 206], station: [98, 154], cruiser: [142, 150], school: [60, 206] }[k]; g += rcThing(st.thing, at[0], at[1]); }
+  if (st.say) g += rcBubble(st.sayAt ? st.sayAt[0] : 98, st.sayAt ? st.sayAt[1] : 30, st.say);
+  return g;
+}
+function rcFlow(st) {
+  const nodes = st.kind === "search" ? [["Search warrant?", "a1"], ["Exception that fits", "a2"], ["Ruling", "a3"]] : [["In custody?", "a1"], ["Being questioned?", "a2"], ["Miranda rule", "a3"], ["Ruling", "a4"]];
+  const h = st.kind === "search" ? 66 : 50;
+  let g = `<rect x="200" y="0" width="200" height="260" fill="#151a21"/><text x="300" y="18" text-anchor="middle" font-size="10" fill="#8aa0b8" font-family="Arial" letter-spacing="1">${st.kind === "search" ? "4TH AMENDMENT CHECK" : "MIRANDA CHECK"}</text>`;
+  nodes.forEach((n, i) => {
+    const y = 30 + i * (h + 8), v = st[n[1]], last = i === nodes.length - 1;
+    let fill = "#232a33", stroke = "#3d4652";
+    if (v) { fill = last ? (v === "SUPPRESSED" ? "#5a1f1c" : "#1f4a33") : "#1e3550"; stroke = last ? (v === "SUPPRESSED" ? "#ff6a5c" : "#4fd08f") : "#6fb7ff"; }
+    g += `<rect x="212" y="${y}" width="176" height="${h}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="222" y="${y + 16}" font-size="9" fill="#8aa0b8" font-family="Arial" font-weight="700">${i + 1}. ${n[0].toUpperCase()}</text>`;
+    if (v) g += `<text x="300" y="${y + h / 2 + 12}" text-anchor="middle" font-size="${last ? 15 : 12}" fill="#fff" font-family="Arial" font-weight="700">${v}</text>`;
+    else g += `<text x="300" y="${y + h / 2 + 12}" text-anchor="middle" font-size="11" fill="#55606e" font-family="Arial">?</text>`;
+    if (!last) g += `<path d="M300 ${y + h} v8" stroke="#3d4652" stroke-width="2"/>`;
+  });
+  return g;
+}
+function rcDraw(st) { return rcScene(st) + rcFlow(st); }
+
+// ---------- step helpers ----------
+const EXDEF = {
+  "Consent": "Consent: the person freely agrees to the search.",
+  "Plain view": "Plain view: the officer is lawfully there and the item is obviously illegal.",
+  "Search incident to arrest": "Search incident to arrest: after a lawful arrest, police may search the person and the area within reach.",
+  "Automobile exception": "Automobile exception: probable cause that a vehicle holds evidence allows a search without a warrant.",
+  "Exigent circumstances": "Exigent circumstances: an emergency (someone in danger, evidence about to be destroyed) allows immediate entry.",
+  "Stop and frisk (Terry)": "Stop and frisk: reasonable suspicion allows a brief stop and a pat-down of outer clothing for weapons.",
+  "School search": "School search: school officials need reasonable suspicion, not a warrant.",
+  "No exception applies": "Sometimes nothing fits, and the search needed a warrant.",
+};
+const SHORTEX = { "Consent": "CONSENT", "Plain view": "PLAIN VIEW", "Search incident to arrest": "INCIDENT TO ARREST", "Automobile exception": "AUTOMOBILE", "Exigent circumstances": "EXIGENT", "Stop and frisk (Terry)": "STOP AND FRISK", "School search": "SCHOOL SEARCH", "No exception applies": "NONE" };
+const WARRANT = (has) => ({ ask: "Did the police have a search warrant for this search?", choices: [
+  { t: "No search warrant", i: "📄", ok: !has, set: { a1: "NO WARRANT" }, msg: has ? "Read the call again." : "Right. So it's only legal if an exception fits." },
+  { t: "Yes, a search warrant", i: "⚖️", ok: has, set: { a1: "WARRANT" }, msg: has ? "Right." : "No judge signed a search warrant here. An arrest warrant isn't a search warrant either." }] });
+const EXC = (right, others) => ({ ask: "Which exception to the warrant rule fits, if any?", hint: "Ask: who allowed it, what did the officer see, and what was the emergency or reason?",
+  choices: [right].concat(others).map((e) => ({ t: e, i: e === "No exception applies" ? "🚫" : "📘", ok: e === right, set: e === right ? { a2: SHORTEX[e] } : null, msg: e === right ? EXDEF[e] : "Doesn't fit here. " + EXDEF[e] })) });
+const RULING = (admit, why) => ({ ask: "Your ruling on the evidence?", choices: [
+  { t: "Admissible", i: "✅", ok: admit, set: { [`a${3}`]: "ADMISSIBLE", a4: "ADMISSIBLE" }, msg: admit ? why : null },
+  { t: "Suppressed", i: "⛔", ok: !admit, set: { a3: "SUPPRESSED", a4: "SUPPRESSED" }, msg: !admit ? why : null }].map((c) => c.ok ? c : Object.assign(c, { fatal: true, msg: "Wrong ruling. " + why + " The appeals court reverses you." })) });
+const YN = (ask, yes, key, yesLabel, noLabel, msgRight, msgWrong) => ({ ask, choices: [
+  { t: "Yes", i: "👍", ok: yes, set: { [key]: yesLabel }, msg: yes ? msgRight : msgWrong },
+  { t: "No", i: "👎", ok: !yes, set: { [key]: noLabel }, msg: !yes ? msgRight : msgWrong }] });
+const MRULING = (admit, why) => {
+  const r = RULING(admit, why);
+  r.choices.forEach((c) => { if (c.set) { c.set = { a4: c.set.a4 }; } });
+  return r;
+};
+
+const TOOL = {
+  key: "rightscheck", docTitle: "Rights Check: Search, Seizure and Miranda Training", logo: ["Rights", "Check"],
+  eyebrow: "American Criminal Justice System · Constitution in practice",
+  heroText: `<p>Police can find the right person with the right evidence and still lose the case if they got it the wrong way. Evidence from an illegal search, or a confession taken without Miranda warnings, can be thrown out.</p><p>Rights Check puts you in the judge's seat: <b>was there a warrant, does an exception fit, and does the evidence stay in?</b></p>`,
+  heroState: { scene: "car", kind: "search", thing: "powder", a1: "NO WARRANT", a2: "PLAIN VIEW", a3: "ADMISSIBLE" },
+  missLine: "Go back to what the amendment actually protects, then try again.",
+  deadIcon: "⚖️", deadWord: "Ruling reversed",
+  ranks: [[0, "Law Student"], [250, "Clerk"], [600, "Prosecutor"], [1000, "Defense Counsel"], [1500, "Judge"]],
+  badges: { rules: ["📜", "Bill of Rights", "Finished the rules quiz"], know: ["📘", "Case Law", "Finished the exceptions quiz"], drill: ["⚡", "Amendment Ace", "Finished every round"], sim: ["⚖️", "On the Bench", "Ruled on all 11 cases"], flawless: ["💎", "Flawless", "All 11 cases perfect"], cert: ["🏅", "Certified", "Passed certification"] },
+  rules: {
+    title: "The 8 Rules", blurb: "The rights that decide whether evidence stays in.",
+    intro: "These rights come from the Fourth, Fifth, Sixth and Fourteenth Amendments and the Supreme Court cases that apply them. Two of the most important cases came from Ohio.",
+    figs: [
+      [{ scene: "car", kind: "search", thing: "powder", a1: "NO WARRANT", a2: "PLAIN VIEW", a3: "ADMISSIBLE" }, "<b>Search check.</b> No warrant, but an exception fits, so the evidence stays in."],
+      [{ scene: "house", kind: "search", a1: "NO WARRANT", a2: "NONE", a3: "SUPPRESSED" }, "<b>Search check.</b> No warrant and no exception, so the evidence is suppressed."],
+      [{ scene: "cruiser", kind: "miranda", say: "Why'd you do it?", sayAt: [70, 60], a1: "YES", a2: "YES", a3: "REQUIRED", a4: "SUPPRESSED" }, "<b>Miranda check.</b> In custody and questioned with no warnings, so the answers are suppressed."],
+      [{ scene: "station", kind: "miranda", say: "I robbed the store!", sayAt: [60, 80], a1: "NO", a2: "NO", a3: "NOT NEEDED", a4: "ADMISSIBLE" }, "<b>Miranda check.</b> A walk-in who blurts it out wasn't questioned, so it's admissible."],
+    ],
+    list: [
+      ["4th Amendment: no unreasonable searches.", "Police generally need a warrant, signed by a judge and based on probable cause, to search a person, home or belongings."],
+      ["Exceptions exist, and you must name one.", "No warrant? The search is only legal if an exception fits: consent, plain view, search incident to arrest, automobile, exigent circumstances, stop and frisk, or a school search."],
+      ["Illegal searches get evidence suppressed.", "The exclusionary rule. Mapp v. Ohio (1961) applied it to every state. Evidence found because of the illegal search is out too: \"fruit of the poisonous tree.\""],
+      ["Stop and frisk needs reasonable suspicion.", "Terry v. Ohio (1968), from Cleveland: a brief stop and a pat-down of outer clothing for weapons, not a full search."],
+      ["Phones need a warrant.", "Riley v. California (2014): an arrest lets police take a phone, not search its contents."],
+      ["5th Amendment: no forced self-incrimination.", "You can't be made to testify against yourself. Miranda v. Arizona (1966) created the warnings."],
+      ["Miranda = custody + interrogation.", "Warnings are required only when a person is in custody AND being questioned by police. Both have to be true."],
+      ["Asking for a lawyer stops the questioning.", "Once a suspect in custody clearly asks for a lawyer, questioning must stop until a lawyer is present (6th and 5th Amendments)."],
+    ],
+    callouts: [["tip", "Probable cause vs reasonable suspicion", "<b>Reasonable suspicion</b>: specific facts that make a reasonable officer suspect crime. Enough for a brief stop or frisk. <b>Probable cause</b>: facts that make it fairly likely a crime happened or evidence is there. Needed for a warrant, an arrest, or the automobile exception."]],
+    quiz: [
+      { q: "What does the 4th Amendment protect against?", opts: ["Cruel punishment", "Unreasonable searches and seizures", "Self-incrimination", "Excessive bail"], a: 1, why: "It requires warrants based on probable cause, with limited exceptions." },
+      { q: "Which Ohio case applied the exclusionary rule to every state?", opts: ["Terry v. Ohio", "Mapp v. Ohio", "Miranda v. Arizona", "Riley v. California"], a: 1, why: "Mapp v. Ohio (1961), from Cleveland." },
+      { q: "Miranda warnings are required when a suspect is…", opts: ["Stopped for a traffic ticket", "In custody and being questioned", "Talking to a reporter", "Writing a statement voluntarily at home"], a: 1, why: "Both custody and interrogation must be present." },
+      { q: "What does \"fruit of the poisonous tree\" mean?", opts: ["Food or drink found at a scene can't be used as evidence", "Evidence found because of an illegal search is out too", "Poison cases need an autopsy", "Evidence from trees can't be used"], a: 1, why: "If the search was illegal, what it led to is tainted too." },
+      { q: "Terry v. Ohio allows police to…", opts: ["Search any car", "Briefly stop and frisk on reasonable suspicion", "Search a home without a warrant if they suspect drugs", "Question without Miranda"], a: 1, why: "A frisk for weapons, not a full search." },
+      { q: "After an arrest, can police search the person's phone contents without a warrant?", opts: ["Yes, always", "No, they need a warrant", "Yes, if it's unlocked", "Only for texts"], a: 1, why: "Riley v. California (2014)." },
+      { q: "A suspect in custody says, \"I want a lawyer.\" What must happen?", opts: ["Questioning continues", "Questioning stops until a lawyer is present", "He must write out a statement before the lawyer arrives", "He is released"], a: 1, why: "The request must be honored." },
+      { q: "Which is needed to get a search warrant?", opts: ["A hunch", "Reasonable suspicion", "Probable cause", "The suspect's permission"], a: 2, why: "The 4th Amendment says warrants issue only on probable cause." },
+    ],
+  },
+  know: {
+    title: "The Exceptions", blurb: "Seven ways a search without a warrant can still be legal.",
+    intro: "A search without a warrant is presumed unreasonable unless one of these exceptions fits. Know the rule and the case behind each one.",
+    html: `<div class="tbl-wrap"><table><thead><tr><th>Exception</th><th>What it allows</th><th>Key case</th></tr></thead><tbody>
+      <tr><td><b>Consent</b></td><td>Search when the person freely agrees. They can limit or withdraw it.</td><td>Schneckloth v. Bustamonte (1973)</td></tr>
+      <tr><td><b>Plain view</b></td><td>Seize an obviously illegal item the officer can see from a place they're lawfully allowed to be.</td><td>Coolidge v. New Hampshire (1971)</td></tr>
+      <tr><td><b>Search incident to arrest</b></td><td>After a lawful arrest, search the person and the area within their immediate reach.</td><td>Chimel v. California (1969)</td></tr>
+      <tr><td><b>Automobile exception</b></td><td>Search a vehicle with probable cause, because it can drive away.</td><td>Carroll v. United States (1925)</td></tr>
+      <tr><td><b>Exigent circumstances</b></td><td>Enter immediately in an emergency: someone in danger, hot pursuit, evidence about to be destroyed.</td><td>Brigham City v. Stuart (2006)</td></tr>
+      <tr><td><b>Stop and frisk</b></td><td>Brief stop and pat-down of outer clothing for weapons, on reasonable suspicion.</td><td>Terry v. Ohio (1968)</td></tr>
+      <tr><td><b>School search</b></td><td>School officials may search students on reasonable suspicion, without a warrant.</td><td>New Jersey v. T.L.O. (1985)</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Amendment</th><th>Rights in criminal cases</th></tr></thead><tbody>
+      <tr><td><b>4th</b></td><td>No unreasonable searches and seizures. Warrants need probable cause.</td></tr>
+      <tr><td><b>5th</b></td><td>No self-incrimination, no double jeopardy, due process, grand jury for serious federal crimes.</td></tr>
+      <tr><td><b>6th</b></td><td>Speedy and public trial, jury, lawyer, confronting witnesses.</td></tr>
+      <tr><td><b>8th</b></td><td>No excessive bail or fines, no cruel and unusual punishment.</td></tr>
+      <tr><td><b>14th</b></td><td>Due process and equal protection, applied to the states.</td></tr></tbody></table></div>`,
+    quiz: [
+      { q: "An officer asks to look in a car and the driver says \"Sure.\" Which exception?", opts: ["Plain view", "Consent", "Exigent circumstances", "Terry"], a: 1, why: "Free, voluntary agreement." },
+      { q: "Officers chase an armed robber into a house. Which exception lets them follow?", opts: ["Consent", "Exigent circumstances (hot pursuit)", "School search", "Plain view"], a: 1, why: "An emergency like hot pursuit allows immediate entry." },
+      { q: "What standard do school officials need to search a student?", opts: ["Probable cause", "A warrant", "Reasonable suspicion", "Parent permission"], a: 2, why: "New Jersey v. T.L.O. (1985)." },
+      { q: "Which case is the automobile exception based on?", opts: ["Carroll v. United States", "Mapp v. Ohio", "Miranda v. Arizona", "Terry v. Ohio"], a: 0, why: "Carroll (1925): vehicles can drive away." },
+      { q: "After a lawful arrest, what can police search?", opts: ["The person's whole house and any car parked there", "The person and the area within their reach", "Their phone's contents", "Nothing"], a: 1, why: "Chimel v. California (1969)." },
+      { q: "Which amendment guarantees the right to a lawyer at trial?", opts: ["4th", "5th", "6th", "8th"], a: 2, why: "The 6th Amendment covers trial rights, including counsel." },
+    ],
+  },
+  drill: {
+    title: "Name the Amendment", blurb: "Quick rounds: which amendment protects it?",
+    intro: "Fast rounds. Match the right to its amendment.",
+    rounds: [
+      { q: "Police need a warrant to search your house.", opts: ["4th", "5th", "6th", "8th"], a: 0, why: "Searches and seizures." },
+      { q: "You can't be forced to testify against yourself.", opts: ["4th", "5th", "6th", "8th"], a: 1, why: "Self-incrimination." },
+      { q: "You have the right to a lawyer at trial.", opts: ["4th", "5th", "6th", "8th"], a: 2, why: "Right to counsel." },
+      { q: "No cruel and unusual punishment.", opts: ["4th", "5th", "6th", "8th"], a: 3, why: "Punishment limits." },
+      { q: "You can't be tried twice for the same crime after an acquittal.", opts: ["4th", "5th", "6th", "8th"], a: 1, why: "Double jeopardy." },
+      { q: "You have the right to a speedy and public trial.", opts: ["4th", "5th", "6th", "8th"], a: 2, why: "Trial rights." },
+      { q: "Bail can't be excessive.", opts: ["4th", "5th", "6th", "8th"], a: 3, why: "Excessive bail." },
+      { q: "Warrants must be based on probable cause.", opts: ["4th", "5th", "6th", "8th"], a: 0, why: "The Warrant Clause." },
+      { q: "You can question the witnesses against you.", opts: ["4th", "5th", "6th", "8th"], a: 2, why: "Confrontation Clause." },
+      { q: "States must give due process and equal protection.", opts: ["5th", "6th", "8th", "14th"], a: 3, why: "The 14th applies these rights to the states." },
+    ],
+  },
+  sim: {
+    title: "The Bench", blurb: "Rule on 11 real-life cases.",
+    intro: "You're the judge. Read what the officer did, work through the check, and rule on the evidence. A wrong ruling gets reversed on appeal and ends the case.",
+    callouts: [["tip", "How scoring works", "A wrong answer on the way is a mistake. A wrong final ruling ends the case: run it again. Cases are simplified for practice. Real cases turn on more details."]],
+    levels: [
+      { title: "Seat of the car", sub: "traffic stop", brief: "An officer stops a car for speeding. Standing at the window, she sees a clear bag of white powder on the passenger seat. She seizes it. It's cocaine.", init: { scene: "car", kind: "search", thing: "powder" },
+        fact: "Plain view needs two things: the officer was lawfully where she was standing, and it was immediately obvious the item was illegal.",
+        steps: [WARRANT(false), EXC("Plain view", ["Consent", "School search", "No exception applies"]), RULING(true, "She was lawfully at the window and the drugs were in plain view.")] },
+      { title: "Backpack", sub: "sidewalk", brief: "An officer asks a teen on the sidewalk, \"Mind if I look in your backpack?\" The teen says, \"Go ahead.\" Inside is a stolen laptop.", init: { scene: "street", kind: "search", thing: "bag", say: "Go ahead.", sayAt: [60, 120] },
+        fact: "Consent has to be voluntary. Officers don't have to tell people they can refuse, but threats or tricks make consent invalid.",
+        steps: [WARRANT(false), EXC("Consent", ["Automobile exception", "Exigent circumstances", "No exception applies"]), RULING(true, "He freely agreed to the search.")] },
+      { title: "Pockets", sub: "arrest on a warrant", brief: "Officers arrest a man on an arrest warrant for theft. They search his pockets and find a bag of pills.", init: { scene: "street", kind: "search", thing: "powder" },
+        fact: "An arrest warrant lets police arrest someone. It doesn't let them search. The pocket search is legal because of the arrest itself.",
+        steps: [WARRANT(false), EXC("Search incident to arrest", ["Plain view", "School search", "No exception applies"]), RULING(true, "A lawful arrest allows a search of the person.")] },
+      { title: "The photos", sub: "after an arrest", brief: "After the same arrest, an officer takes the man's phone, opens it, and scrolls through his photos. She finds pictures of the stolen items.", init: { scene: "street", kind: "search", thing: "phone" },
+        fact: "Riley v. California (2014): \"Get a warrant.\" Phones hold too much private information to be searched just because of an arrest.",
+        steps: [WARRANT(false), EXC("No exception applies", ["Search incident to arrest", "Plain view", "Consent"]), RULING(false, "Phone contents need a warrant, even after a lawful arrest.")] },
+      { title: "The trunk", sub: "K-9 alert", brief: "During a lawful traffic stop, a drug dog walks around the car and alerts at the trunk. Officers open the trunk and find drugs.", init: { scene: "car", kind: "search", thing: "dog" },
+        fact: "A trained dog's alert can give probable cause. Cars can drive away, so with probable cause no warrant is needed (Carroll v. United States).",
+        steps: [WARRANT(false), EXC("Automobile exception", ["Consent", "School search", "No exception applies"]), RULING(true, "The dog's alert gave probable cause to search the vehicle.")] },
+      { title: "Casing the store", sub: "Cleveland street", brief: "An officer watches two men walk past a store window over and over, peering in and talking. He thinks they're planning a robbery. He stops them and pats their outer clothing. He feels a gun.", init: { scene: "street", kind: "search", thing: "gun" },
+        fact: "This is basically what happened in Terry v. Ohio (1968), in downtown Cleveland. The officer's frisk was upheld.",
+        steps: [WARRANT(false), EXC("Stop and frisk (Terry)", ["Search incident to arrest", "Consent", "No exception applies"]), RULING(true, "Reasonable suspicion allowed a stop and a pat-down for weapons.")] },
+      { title: "The hunch", sub: "front door", brief: "An officer has a feeling that someone in a house is selling drugs. With no warrant and no emergency, he kicks in the door and finds drugs on the table.", init: { scene: "house", kind: "search", thing: "powder" },
+        fact: "Mapp v. Ohio (1961): Cleveland police searched Dollree Mapp's home without a valid warrant. The Supreme Court threw out the evidence and applied the exclusionary rule to every state.",
+        steps: [WARRANT(false), EXC("No exception applies", ["Exigent circumstances", "Plain view", "Consent"]), RULING(false, "A hunch isn't probable cause, and nothing made it an emergency.")] },
+      { title: "The purse", sub: "high school", brief: "A teacher sees a student smoking in the bathroom. The assistant principal searches her purse and finds cigarettes and evidence of selling marijuana.", init: { scene: "school", kind: "search", thing: "bag" },
+        fact: "New Jersey v. T.L.O. (1985) is almost this exact case. School officials need reasonable suspicion, not a warrant or probable cause.",
+        steps: [WARRANT(false), EXC("School search", ["Consent", "Automobile exception", "No exception applies"]), RULING(true, "School officials had reasonable suspicion.")] },
+      { title: "Back seat", sub: "after arrest", brief: "A suspect is arrested and handcuffed in the back of a cruiser. No warnings are given. The officer turns around and asks, \"So why'd you do it?\" He confesses.", init: { scene: "cruiser", kind: "miranda", say: "So why'd you do it?", sayAt: [70, 60] },
+        fact: "Both triggers were there: custody (handcuffed in a cruiser) and interrogation (a direct question). No warnings means the answer is out.",
+        steps: [YN("Was he in custody?", true, "a1", "YES", "NO", "Handcuffed in a cruiser, not free to leave.", "Handcuffed in a cruiser is custody."),
+          YN("Was he being interrogated?", true, "a2", "YES", "NO", "A direct question meant to get an answer.", "A direct question from an officer is interrogation."),
+          { ask: "So, were Miranda warnings required?", choices: [{ t: "Yes, warnings were required", i: "📢", ok: true, set: { a3: "REQUIRED" }, msg: "Custody + interrogation = warnings required." }, { t: "No, not required", i: "🤐", msg: "Both triggers were present." }] },
+          MRULING(false, "Custody + interrogation without warnings.")] },
+      { title: "The walk-in", sub: "police station lobby", brief: "A man walks into the station lobby and, before anyone says a word, shouts, \"I robbed the gas station!\"", init: { scene: "station", kind: "miranda", say: "I robbed the gas station!", sayAt: [60, 80] },
+        fact: "Miranda protects against police pressure. A statement nobody asked for, from someone free to leave, is a volunteered statement.",
+        steps: [YN("Was he in custody?", false, "a1", "YES", "NO", "He walked in on his own and was free to leave.", "Nobody arrested or held him."),
+          YN("Was he being interrogated?", false, "a2", "YES", "NO", "Nobody asked him anything. It was volunteered.", "No officer asked him a question."),
+          { ask: "So, were Miranda warnings required?", choices: [{ t: "No, not required", i: "🤐", ok: true, set: { a3: "NOT NEEDED" }, msg: "No custody and no questioning." }, { t: "Yes, warnings were required", i: "📢", msg: "Neither trigger was present." }] },
+          MRULING(true, "A volunteered statement isn't covered by Miranda.")] },
+      { title: "\"I want a lawyer\"", sub: "interview room", brief: "A suspect under arrest is read his rights. Ten minutes in, he says, \"I want a lawyer.\" The detective keeps asking questions, and he admits to the crime.", init: { scene: "station", kind: "miranda", say: "I want a lawyer.", sayAt: [60, 80] },
+        fact: "Edwards v. Arizona (1981): once a suspect in custody asks for a lawyer, police must stop questioning until a lawyer is there, unless the suspect starts the conversation again.",
+        steps: [YN("Was he in custody?", true, "a1", "YES", "NO", "Under arrest in an interview room.", "He was under arrest."),
+          YN("Was he being interrogated?", true, "a2", "YES", "NO", "The detective kept asking questions.", "The detective was questioning him."),
+          { ask: "He said, \"I want a lawyer.\" What did the rule require?", choices: [{ t: "Stop questioning until a lawyer is present", i: "✋", ok: true, set: { a3: "STOP" }, msg: "A clear request for a lawyer ends questioning." }, { t: "Keep going, since the warnings were already read to him", i: "▶️", msg: "Reading the warnings doesn't let police ignore the request." }, { t: "Ask him to put it in writing first", i: "📝", msg: "A clear spoken request is enough." }] },
+          MRULING(false, "Questioning continued after a clear request for a lawyer.")] },
+    ],
+  },
+  certBlurb: "All 11 cases in a row. No hints. No mistakes.",
+  certIntro: "Rule on all eleven cases back to back with no hints. One mistake ends the run.",
+  certLine: "has shown they can apply the 4th Amendment warrant rule, its exceptions, and Miranda to real-world situations.",
+  checklist: { title: "Bench Card", intro: "Print this as a study card.", sections: [
+    ["Search check", ["Was it a search? Was there a search warrant (judge, probable cause)?", "No warrant? Name the exception: consent · plain view · search incident to arrest · automobile · exigent · stop and frisk · school.", "No exception fits → suppressed (Mapp v. Ohio). What it led to is out too."]],
+    ["Miranda check", ["In custody? (not free to leave, like an arrest)", "Being interrogated? (questions or words meant to get an answer)", "Both yes → warnings first. Either no → not needed.", "Asks for a lawyer → questioning stops."]],
+    ["Standards", ["Hunch: never enough.", "Reasonable suspicion: stop, frisk, school search.", "Probable cause: warrant, arrest, automobile search."]]],
+    stop: "Phones: <b>get a warrant.</b> (Riley v. California, 2014)" },
+  teacherIntro: "Rights Check is a self-paced training on the 4th Amendment warrant rule and its exceptions, the exclusionary rule, and Miranda, for The American Criminal Justice System (170911).",
+  teacher: `<h3>What students learn</h3><p>Students act as the judge. For each case they decide whether there was a warrant, which exception fits (if any), and whether evidence is admissible. Miranda cases walk through custody, interrogation and a request for counsel. Key cases: Mapp v. Ohio, Terry v. Ohio, Miranda v. Arizona, Chimel, Carroll, T.L.O., Riley, Edwards.</p>
+    <h3>Running it (about 40–50 minutes)</h3><ol><li>Modules 1–3 teach the rules, the exceptions and the amendments. The Bench is the core.</li><li>Certification runs all 11 cases with no hints and no mistakes.</li></ol>
+    <h3>Accuracy notes</h3><ul><li>Cases are simplified for teaching. Real rulings depend on details, and some areas (consent scope, what counts as custody, public-safety questions under New York v. Quarles) have more nuance than shown.</li><li>This is a teaching tool, not legal advice.</li></ul>`,
+  draw: rcDraw,
+};
+
+document.getElementById("logo").innerHTML = TOOL.logo[0] + " <span>" + TOOL.logo[1] + "</span>";
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = TOOL;
+
+// ---------- state ----------
+const LS_KEY = T.key + ".v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, drill: {}, levels: {}, fails: 0, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, drill: 15, perfect: 100, ok: 50, cert: 300 };
+const RANKS = T.ranks;
+function rankOf(xp) {
+  let i = 0;
+  RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; });
+  const next = RANKS[i + 1];
+  return { i, name: RANKS[i][1], floor: RANKS[i][0], next: next ? next[0] : null };
+}
+const LEVELS = T.sim.levels;
+const quizDone = (k) => T[k].quiz.filter((q, i) => S.quiz[k + i]).length;
+const drillDone = () => T.drill.rounds.filter((r, i) => S.drill[i]).length;
+const levelsDone = () => LEVELS.filter((l, i) => S.levels[i]).length;
+const levelsPerfect = () => LEVELS.filter((l, i) => S.levels[i] === "perfect").length;
+const certReady = () => quizDone("rules") === T.rules.quiz.length && levelsDone() === LEVELS.length;
+
+const BADGES = [
+  { id: "rules", test: () => quizDone("rules") === T.rules.quiz.length },
+  { id: "know", test: () => quizDone("know") === T.know.quiz.length },
+  { id: "drill", test: () => drillDone() === T.drill.rounds.length },
+  { id: "sim", test: () => levelsDone() === LEVELS.length },
+  { id: "flawless", test: () => levelsPerfect() === LEVELS.length },
+  { id: "cert", test: () => !!S.cert },
+].map((b) => Object.assign(b, { icon: T.badges[b.id][0], name: T.badges[b.id][1], desc: T.badges[b.id][2] }));
+function checkBadges() {
+  BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } });
+  save();
+}
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n;
+  toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp);
+  if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|" + T.key;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6);
+}
+function today() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mixOrder(id, n) {
+  let h = 2166136261; const t = T.key + "|" + id;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function scene(st, lvl) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Scene">${T.draw(st, lvl)}</svg>`; }
+
+// ---------- header & nav ----------
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`;
+  $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) {
+  const cur = (location.hash || "#home").split("/")[0] === href;
+  return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`;
+}
+function prog(done, total) { return `<span class="ni-prog${done === total ? " done" : ""}">${done === total ? "✓" : done + "/" + total}</span>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    navItem("#rules", "1", T.rules.title, prog(quizDone("rules"), T.rules.quiz.length)) +
+    navItem("#know", "2", T.know.title, prog(quizDone("know"), T.know.quiz.length)) +
+    navItem("#drill", "3", T.drill.title, prog(drillDone(), T.drill.rounds.length)) +
+    navItem("#sim", "4", T.sim.title, prog(levelsDone(), LEVELS.length)) +
+    navItem("#cert", "5", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#checklist", "📋", T.checklist.title) + navItem("#teacher", "🍎", "Teacher Guide");
+}
+
+// ---------- quizzes ----------
+function quizHTML(key) {
+  return T[key].quiz.map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}">
+      <div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${mixOrder(id, q.opts.length).map((j) => { const o = q.opts[j]; return `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = T[key].quiz[qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id];
+    S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done");
+    save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else {
+    b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save();
+    why.innerHTML = `<b>Not that one.</b> ${T.missLine}`; why.className = "why wrong"; why.hidden = false;
+  }
+}
+function fig(svg, cap) { return `<figure class="fig"><div class="svgbox">${svg}</div><figcaption>${cap}</figcaption></figure>`; }
+function callouts(list) { return (list || []).map((c) => `<div class="callout ${c[0]}"><div class="callout-label">${c[1]}</div>${c[2]}</div>`).join(""); }
+
+// ---------- views ----------
+const STEPS_HOME = () => [
+  ["#rules", "1", T.rules.title, T.rules.blurb, quizDone("rules"), T.rules.quiz.length],
+  ["#know", "2", T.know.title, T.know.blurb, quizDone("know"), T.know.quiz.length],
+  ["#drill", "3", T.drill.title, T.drill.blurb, drillDone(), T.drill.rounds.length],
+  ["#sim", "4", T.sim.title, T.sim.blurb, levelsDone(), LEVELS.length],
+  ["#cert", "5", "Certification", T.certBlurb, S.cert ? 1 : 0, 1],
+];
+function viewHome() {
+  const steps = STEPS_HOME();
+  return `
+  <section class="hero"><div class="hero-text"><div class="eyebrow">${T.eyebrow}</div>
+    <h1>${T.logo[0]} <span>${T.logo[1]}</span></h1>${T.heroText}
+    <div class="hero-cta"><a class="btn primary big" href="${(steps.find((s) => s[4] < s[5]) || steps[4])[0]}">${S.xp ? "Continue training" : "Start training"} →</a>
+    <a class="btn ghost big" href="#checklist">📋 ${T.checklist.title}</a></div></div>
+    <div class="hero-art"><div class="stage">${scene(T.heroState, null)}</div></div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${steps.map((s) => `<a class="step-card${s[4] === s[5] ? " complete" : ""}" href="${s[0]}"><span class="sc-num">${s[4] === s[5] ? "✓" : s[1]}</span>
+    <div><h3>${s[2]}</h3><p>${s[3]}</p><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * s[4] / s[5])}%"></div></div><span>${s[4]}/${s[5]}</span></div></div></a>`).join("")}</div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="11"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button>
+      <span id="reset-confirm" hidden>This erases everything in this browser, including certification. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewRules() {
+  const R = T.rules;
+  return `<section class="page-head"><div class="eyebrow">Module 1</div><h2>${R.title}</h2><p>${R.intro}</p></section>
+  <div class="figs">${R.figs.map((f) => fig(`<div class="stage">${scene(f[0], null)}</div>`, f[1])).join("")}</div>
+  <ol class="rules">${R.list.map((r) => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join("")}</ol>
+  ${callouts(R.callouts)}
+  <h2 class="sec-title">Rules quiz</h2><p class="muted">10 XP for each one you get right on the first try. You need all of these done to unlock certification.</p>
+  ${quizHTML("rules")}
+  <div class="pager"><a class="btn ghost" href="#home">← Home</a><a class="btn primary" href="#know">2. ${T.know.title} →</a></div>`;
+}
+function viewKnow() {
+  const K = T.know;
+  return `<section class="page-head"><div class="eyebrow">Module 2</div><h2>${K.title}</h2><p>${K.intro}</p></section>
+  ${K.html}
+  <h2 class="sec-title">Quiz</h2>${quizHTML("know")}
+  <div class="pager"><a class="btn ghost" href="#rules">← 1. ${T.rules.title}</a><a class="btn primary" href="#drill">3. ${T.drill.title} →</a></div>`;
+}
+let DRILL_I = Math.max(0, T.drill.rounds.findIndex((r, i) => !S.drill[i]));
+let DRILL_MISS = false;
+function viewDrill() {
+  const D = T.drill;
+  if (DRILL_I >= D.rounds.length || DRILL_I < 0) DRILL_I = 0;
+  const r = D.rounds[DRILL_I], done = S.drill[DRILL_I];
+  return `<section class="page-head"><div class="eyebrow">Module 3</div><h2>${D.title}</h2><p>${D.intro}</p></section>
+  <div class="dots">${D.rounds.map((x, i) => `<button class="dot${i === DRILL_I ? " cur" : ""}${S.drill[i] ? " done" : ""}" data-act="drill-go" data-i="${i}" aria-label="Round ${i + 1}">${S.drill[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card"><div class="eyebrow">Round ${DRILL_I + 1} of ${D.rounds.length}</div>
+    <p class="drill-q">${r.q}</p>
+    <div class="drill-opts">${mixOrder("d" + DRILL_I, r.opts.length).map((j) => { const o = r.opts[j]; return `<button class="opt${done && j === r.a ? " right" : ""}" data-act="drill-pick" data-j="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+    <div class="spot-fb${done ? " right" : ""}" id="drill-fb" ${done ? "" : "hidden"}>${done ? drillRight(r) : ""}</div></div>
+  <div class="pager"><a class="btn ghost" href="#know">← 2. ${T.know.title}</a><a class="btn primary" href="#sim">4. ${T.sim.title} →</a></div>`;
+}
+function drillRight(r) {
+  const last = T.drill.rounds.every((x, k) => S.drill[k]);
+  return `<span><b>Right.</b> ${r.why}</span> ` + (last ? `<a class="btn primary sm" href="#sim">On to the simulator →</a>` : `<button class="btn primary sm" data-act="drill-next">Next round →</button>`);
+}
+function drillPick(b) {
+  const r = T.drill.rounds[DRILL_I], j = +b.dataset.j, fb = $("#drill-fb");
+  if (S.drill[DRILL_I]) return;
+  fb.hidden = false;
+  if (j === r.a) {
+    b.classList.add("right"); $$("[data-act=drill-pick]").forEach((x) => { x.disabled = true; });
+    S.drill[DRILL_I] = true; save();
+    fb.className = "spot-fb right"; fb.innerHTML = drillRight(r);
+    if (!DRILL_MISS) addXP(XP.drill, "quick call"); else { checkBadges(); renderNav(); }
+    DRILL_MISS = false;
+  } else {
+    DRILL_MISS = true; b.classList.add("wrong"); b.disabled = true;
+    fb.className = "spot-fb wrong"; fb.innerHTML = `<b>Not that one.</b> ${r.miss || "Read the situation again and try another."}`;
+  }
+}
+
+// ---------- simulator ----------
+let PLAY = null;
+function makePlay(li, cert) {
+  const L = LEVELS[li];
+  return { li, cert, step: 0, st: JSON.parse(JSON.stringify(L.init || {})), mistakes: 0, used: [], order: null, coach: null, done: false, dead: null };
+}
+function stepOrder() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step];
+  if (!step || step.num != null) return null;
+  return shuffle(step.choices.map((c, i) => i));
+}
+function viewSim() {
+  if (PLAY && !PLAY.cert) return playHTML();
+  return `<section class="page-head"><div class="eyebrow">Module 4</div><h2>${T.sim.title}</h2><p>${T.sim.intro}</p></section>
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="lvl" data-i="${i}">
+    <span class="lvl-num">Case ${i + 1}</span><b>${l.title}</b><small>${l.sub}</small>
+    <span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done" : "Not started"}</span></button>`).join("")}</div>
+  ${callouts(T.sim.callouts)}
+  <div class="pager"><a class="btn ghost" href="#drill">← 3. ${T.drill.title}</a><a class="btn primary" href="#cert">5. Certification →</a></div>`;
+}
+function playHTML() {
+  const L = LEVELS[PLAY.li], steps = L.steps, P = PLAY;
+  const chips = steps.map((s, i) => `<span class="chip${i === P.step && !P.done ? " cur" : ""}${i < P.step || P.done ? " done" : ""}">${i + 1}</span>`).join("");
+  const head = `<div class="play-head"><div><div class="eyebrow">${P.cert ? `Certification · case ${P.li + 1} of ${LEVELS.length}` : `Case ${P.li + 1} of ${LEVELS.length}`}</div><h2>${L.title} <small>${L.sub}</small></h2></div>
+    ${P.cert ? "" : `<button class="btn ghost sm" data-act="lvl-exit">All cases</button>`}</div>
+    <div class="case-card"><b>The call:</b> ${L.brief}</div><div class="chips">${chips}</div>`;
+  const stage = `<div class="stage">${scene(P.st, L)}</div>`;
+  let side;
+  if (P.dead) {
+    side = `<div class="result bad"><div class="big-ico">${T.deadIcon}</div><h3>${T.deadWord}</h3><p>${P.dead}</p>
+      ${P.cert ? `<button class="btn primary" data-act="lvl-exit">Back to certification</button>` : `<button class="btn primary" data-act="lvl-retry">Run this case again</button>`}</div>`;
+  } else if (P.done) {
+    const perfect = P.mistakes === 0, last = PLAY.li === LEVELS.length - 1;
+    side = `<div class="result good"><div class="big-ico">${perfect ? "★" : "✓"}</div><h3>${perfect ? "Perfect" : "Case closed"}</h3>
+      <p>${perfect ? "No mistakes." : `${P.mistakes} mistake${P.mistakes === 1 ? "" : "s"}. Run it again for a perfect score.`}</p>
+      ${P.cert ? `<button class="btn primary" data-act="cert-next">${last ? "Finish certification" : "Next case →"}</button>`
+        : `<div class="actions">${perfect ? "" : `<button class="btn ghost" data-act="lvl-retry">Try for perfect</button>`}${last ? `<a class="btn primary" href="#cert">Certification →</a>` : `<button class="btn primary" data-act="lvl-next">Next case →</button>`}</div>`}</div>
+      <div class="callout tip"><div class="callout-label">Why it matters</div>${L.fact}</div>`;
+  } else {
+    const step = steps[P.step];
+    const coach = P.coach ? `<div class="coach ${P.coach[0]}">${P.coach[1]}</div>` : "";
+    const hint = !P.cert && step.hint ? (P.showHint ? `<div class="hintline">💡 ${step.hint}</div>` : `<button class="btn ghost sm" data-act="hint">💡 Hint</button>`) : "";
+    let body;
+    if (step.num != null) {
+      body = `<form class="numrow" data-act="num-form"><input id="num-in" type="number" inputmode="numeric" autocomplete="off" placeholder="${step.unit || "#"}"><button class="btn primary" type="submit">Enter</button></form>`;
+    } else {
+      if (!P.order) P.order = stepOrder();
+      body = `<div class="choices">${P.order.map((i) => { const c = step.choices[i]; return `<button class="choice" data-act="pick" data-i="${i}" ${P.used.includes(i) ? "disabled" : ""}><span class="ci">${c.i || "▸"}</span><span>${c.t}</span></button>`; }).join("")}</div>`;
+    }
+    side = `${coach}<p class="ask">${step.ask}</p>${body}<div style="margin-top:10px">${hint}</div>`;
+  }
+  return `${head}<div class="play-grid">${stage}<div>${side}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = PLAY.cert ? viewCertPlay() : playHTML(); }
+function mistake(msg, fatal) {
+  S.mistakes++; save();
+  if (PLAY.cert) { S.certFails++; save(); PLAY.dead = `Certification needs a clean run. ${msg}`; return; }
+  if (fatal) { S.fails++; save(); PLAY.dead = msg; return; }
+  PLAY.mistakes++;
+  PLAY.coach = ["danger", `✖ ${msg}`];
+}
+function advance(goodMsg) {
+  PLAY.step++; PLAY.used = []; PLAY.order = null; PLAY.showHint = false;
+  PLAY.coach = goodMsg ? ["good", `✔ ${goodMsg}`] : null;
+  if (PLAY.step >= LEVELS[PLAY.li].steps.length) finishLevel();
+}
+function finishLevel() {
+  PLAY.done = true;
+  if (PLAY.cert) return;
+  const i = PLAY.li, prev = S.levels[i], perfect = PLAY.mistakes === 0;
+  if (perfect && prev !== "perfect") { S.levels[i] = "perfect"; save(); addXP(prev ? XP.perfect - XP.ok : XP.perfect, "perfect case"); }
+  else if (!prev) { S.levels[i] = "ok"; save(); addXP(XP.ok, "case closed"); }
+  else { checkBadges(); renderNav(); }
+}
+function apply(c) {
+  if (c.set) Object.assign(PLAY.st, c.set);
+  if (c.push) { const [k, v] = c.push; (PLAY.st[k] = PLAY.st[k] || []).push(v); }
+}
+function pick(i) {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], c = step.choices[i];
+  if (c.ok) { apply(c); advance(c.msg || step.good); }
+  else { PLAY.used.push(i); mistake(c.msg || "That's not right here.", !!c.fatal); }
+  renderPlay();
+}
+function numEnter() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], v = +$("#num-in").value;
+  if ($("#num-in").value === "") return;
+  if (v === step.num) { if (step.set) Object.assign(PLAY.st, step.set); advance(step.good); }
+  else mistake(step.miss || "Recount and try again.", false);
+  renderPlay();
+}
+
+// ---------- certification ----------
+function viewCert() {
+  if (PLAY && PLAY.cert) return viewCertPlay();
+  const ready = certReady();
+  let body = `<section class="page-head"><div class="eyebrow">Module 5</div><h2>Certification</h2><p>${T.certIntro}</p></section>`;
+  if (S.cert) body += certificate();
+  if (!ready) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${quizDone("rules") === T.rules.quiz.length ? "ok" : ""}">${T.rules.title} quiz done (${quizDone("rules")}/${T.rules.quiz.length})</li>
+    <li class="${levelsDone() === LEVELS.length ? "ok" : ""}">Every practice case closed (${levelsDone()}/${LEVELS.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>${S.cert ? "Run it again" : "Ready"}</h3><p>All ${LEVELS.length} cases in a row. No hints. One mistake ends the run.</p>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">Start certification</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return body + `<div class="pager"><a class="btn ghost" href="#sim">← 4. ${T.sim.title}</a><a class="btn primary" href="#checklist">📋 ${T.checklist.title} →</a></div>`;
+}
+function viewCertPlay() { return playHTML(); }
+function certificate() {
+  const c = S.cert;
+  return `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">${T.logo.join(" ")} · Certified</div><h3>${esc(c.name)}</h3>
+    <p>${T.certLine}</p><div class="cert-meta"><span>Date: ${c.date}</span><span>Code: ${c.code}</span></div></div>
+    <p class="muted">Show this screen to your teacher, or copy your progress report from the Home page.</p>`;
+}
+function passCert() {
+  const name = S.name || "Student", date = today();
+  S.cert = { name, date, code: certCode(name, date) }; save();
+  PLAY = null; addXP(XP.cert, "certified"); location.hash = "#cert"; route();
+}
+
+// ---------- checklist & teacher ----------
+function viewChecklist() {
+  const C = T.checklist;
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 ${C.title}</h2><p>${C.intro}</p><button class="btn ghost sm" onclick="window.print()">Print</button></section>
+  <div class="card checklist">${C.sections.map((s) => `<h3>${s[0]}</h3><ul>${s[1].map((x) => `<li>${x}</li>`).join("")}</ul>`).join("")}
+  <div class="stopbox">${C.stop}</div></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+const T_KEY = T.key + ".teacher";
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${T.teacherIntro}</p></section>
+  <div class="card prose">${T.teacher}
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Hosting</h3><ul><li>One HTML file. Works offline except for optional web fonts.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div><p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  return [`${T.logo.join(" ").toUpperCase()} progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, "",
+    `1. ${T.rules.title}: ${quizDone("rules")}/${T.rules.quiz.length}`, `2. ${T.know.title}: ${quizDone("know")}/${T.know.quiz.length}`,
+    `3. ${T.drill.title}: ${drillDone()}/${T.drill.rounds.length}`, `4. ${T.sim.title}: ${levelsDone()}/${LEVELS.length} closed, ${levelsPerfect()} perfect`,
+    `   Mistakes in practice: ${S.mistakes}   ${T.deadWord} (case failures): ${S.fails}`,
+    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`].join("\n");
+}
+
+// ---------- events & router ----------
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") { document.body.classList.toggle("nav-open"); return; }
+  if (act === "answer") return answerQuiz(b);
+  if (act === "drill-pick") return drillPick(b);
+  if (act === "drill-go") { DRILL_I = +b.dataset.i; DRILL_MISS = false; return route(true); }
+  if (act === "drill-next") { DRILL_I = T.drill.rounds.findIndex((r, i) => !S.drill[i]); DRILL_MISS = false; return route(true); }
+  if (act === "lvl") { PLAY = makePlay(+b.dataset.i, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "lvl-exit") { PLAY = null; return route(); }
+  if (act === "lvl-retry") { PLAY = makePlay(PLAY.li, false); return renderPlay(); }
+  if (act === "lvl-next") { PLAY = makePlay(PLAY.li + 1, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "pick") return pick(+b.dataset.i);
+  if (act === "hint") { PLAY.showHint = true; return renderPlay(); }
+  if (act === "cert-start") {
+    const n = $("#cert-name").value.trim(); if (!n) { $("#cert-msg").textContent = "Type your name first."; return; }
+    S.name = n; save(); PLAY = makePlay(0, true); renderPlay(); return window.scrollTo(0, 0);
+  }
+  if (act === "cert-next") { if (PLAY.li === LEVELS.length - 1) return passCert(); PLAY = makePlay(PLAY.li + 1, true); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "copy-report") { const box = $("#report-box"); box.value = reportText(); box.hidden = false; box.select(); try { navigator.clipboard.writeText(box.value); toast("Copied. Paste it where your teacher asked."); } catch (err) {} return; }
+  if (act === "reset-all") { $("#reset-confirm").hidden = false; return; }
+  if (act === "reset-no") { $("#reset-confirm").hidden = true; return; }
+  if (act === "reset-yes") { S = defaultState(); save(); PLAY = null; renderHeader(); return route(); }
+  if (act === "verify") { const ok = certCode($("#v-name").value, $("#v-date").value.trim()) === $("#v-code").value.trim().toUpperCase(); $("#v-out").textContent = ok ? "✓ Matches. This certificate is genuine." : "✗ Doesn't match. Check the spelling of the name and the date."; return; }
+  if (act === "make-pass") { const p = $("#new-pass").value; if (!p.trim()) return; $("#pass-out").innerHTML = `<p>Open the HTML file in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(`const TEACHER_PASS_HASH = "${passHash(p)}";`)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`; return; }
+  if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} return route(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id === "lock-form") {
+    e.preventDefault();
+    if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+    else $("#lock-msg").textContent = "That's not it.";
+  } else if (e.target.dataset.act === "num-form") { e.preventDefault(); numEnter(); }
+});
+function route(keepScroll) {
+  const h = (location.hash || "#home").slice(1).split("/")[0];
+  const views = { home: viewHome, rules: viewRules, know: viewKnow, drill: viewDrill, sim: viewSim, cert: viewCert, checklist: viewChecklist, teacher: viewTeacher };
+  if (h !== "sim" && h !== "cert" && PLAY) PLAY = null;
+  if (h === "sim" && PLAY && PLAY.cert) PLAY = null;
+  $("#main").innerHTML = (views[h] || viewHome)();
+  document.body.classList.remove("nav-open");
+  renderNav(); renderHeader();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => route());
+document.title = T.docTitle;
+route();
+window.__sim = { get S() { return S; }, get PLAY() { return PLAY; }, LEVELS };
+})();
+
+</script>
+</body>
+</html>

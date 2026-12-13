@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count Clear: Booking and Count Procedures Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+[hidden] { display: none !important; }
+.stage { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0f1318; }
+.stage svg { width: 100%; height: auto; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ask { font: 600 17px/1.35 var(--display); margin: 0 0 10px; }
+.choices { display: grid; gap: 8px; }
+.choice { text-align: left; display: flex; gap: 10px; align-items: center; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; font: 15px/1.35 var(--sans); cursor: pointer; }
+.choice:hover:not(:disabled) { border-color: var(--gold); }
+.choice:disabled { opacity: .45; text-decoration: line-through; cursor: default; }
+.choice .ci { font-size: 20px; flex: none; width: 26px; text-align: center; }
+.numrow { display: flex; gap: 8px; }
+.numrow input { width: 120px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 600 18px var(--mono); }
+.result { text-align: center; padding: 22px 16px; border-radius: 16px; margin: 6px 0 12px; }
+.result.good { background: #4fd08f14; border: 1px solid #4fd08f66; }
+.result.bad { background: #ff6a5c16; border: 2px solid var(--bad); }
+.result h3 { font-size: 26px; margin: 4px 0 8px; } .result .big-ico { font-size: 44px; }
+.result p { max-width: 60ch; margin: 0 auto 12px; }
+.case-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.case-card b { font-family: var(--display); }
+.hintline { margin-top: 8px; font-size: 14px; color: var(--gold2); }
+.drill-q { font-size: 18px; margin: 0 0 12px; font-weight: 500; }
+.drill-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.lock input { max-width: 260px; }
+pre.passline { white-space: pre-wrap; background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); }
+@media (max-width: 900px) { .play-grid { grid-template-columns: 1fr; } }
+
+:root { --gold: #f28c38; --gold2: #ffc48f; }
+header::after { background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); }
+.btn.primary { color: #10131a; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home" id="logo"></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// Teacher guide passcode. Default: socket-ram. To change it, use "Change passcode" in the Teacher Guide.
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+// ACCENT #f28c38 #ffc48f
+// ---------- Count Clear: drawings ----------
+function ccHead(x, y, c) { return `<circle cx="${x}" cy="${y}" r="6" fill="#e0b48c" stroke="#111"/><path d="M${x - 9} ${y + 13} q9 -10 18 0" fill="${c || "#f28c38"}" stroke="#111"/>`; }
+function ccBook(st) {
+  let g = `<rect width="400" height="260" fill="#2a2f36"/><rect x="0" y="170" width="236" height="90" fill="#5a4a3a"/><rect x="0" y="160" width="236" height="14" fill="#7a6248" stroke="#111"/>
+    <text x="10" y="18" font-size="10" fill="#8d97a5" font-family="Arial" letter-spacing="1">BOOKING · INTAKE</text>
+    <g transform="translate(70 100)"><circle cx="0" cy="-24" r="13" fill="#e0b48c" stroke="#111"/><rect x="-18" y="-10" width="36" height="58" rx="10" fill="${st.juvenile ? "#6b8fd6" : "#5b6b7a"}" stroke="#111"/>${st.injured ? `<path d="M-6 -34 q6 -6 12 0" stroke="#b22" stroke-width="4" fill="none"/><rect x="-14" y="-40" width="28" height="6" rx="3" fill="#fff" opacity="${st.b4 ? 1 : 0}"/>` : ""}</g>
+    <g transform="translate(176 120)"><circle cx="0" cy="-24" r="12" fill="#c99a76" stroke="#111"/><rect x="-16" y="-10" width="32" height="40" rx="8" fill="#2b2f36" stroke="#111"/><rect x="-6" y="-6" width="12" height="8" fill="#f28c38"/></g>`;
+  if (st.flags) st.flags.forEach((f, i) => { g += `<g transform="translate(${10 + i * 112} 28)"><rect width="104" height="18" rx="9" fill="${f[1]}"/><text x="52" y="12.5" text-anchor="middle" font-size="8.5" fill="#fff" font-family="Arial" font-weight="700">${f[0]}</text></g>`; });
+  if (st.b3) g += `<g transform="translate(120 178)"><rect width="100" height="60" rx="4" fill="#9aa1aa" stroke="#111"/><text x="50" y="12" text-anchor="middle" font-size="7" font-family="Arial" font-weight="700">PROPERTY · SIGNED</text>
+    <rect x="8" y="18" width="22" height="14" fill="#5a3a22"/><rect x="36" y="18" width="12" height="22" rx="2" fill="#111"/><path d="M56 22 h18 M56 28 h18" stroke="#ccc" stroke-width="3"/><rect x="8" y="38" width="26" height="12" fill="#6b8f4a"/><text x="21" y="47" text-anchor="middle" font-size="6" fill="#fff" font-family="Arial">$47</text><circle cx="82" cy="44" r="6" fill="none" stroke="#ddd" stroke-width="2"/></g>`;
+  const rows = ["Legal paperwork + ID", "Search", "Property inventory", "Medical screening", "Classification", "Housing"];
+  g += `<rect x="244" y="10" width="150" height="240" rx="8" fill="#f4f1e8" stroke="#a49c86"/><text x="319" y="28" text-anchor="middle" font-size="9" font-weight="700" font-family="Arial" fill="#222">INTAKE CHECKLIST</text>`;
+  rows.forEach((r, i) => {
+    const y = 48 + i * 32, on = st["b" + (i + 1)];
+    g += `<rect x="254" y="${y}" width="14" height="14" rx="2" fill="${on ? "#2f9e6b" : "#fff"}" stroke="#555"/>${on ? `<path d="M257 ${y + 7} l3 4 l6 -8" stroke="#fff" stroke-width="2" fill="none"/>` : ""}<text x="274" y="${y + 11}" font-size="9" font-family="Arial" fill="#222">${r}</text>`;
+    if (on && typeof on === "string") g += `<text x="274" y="${y + 23}" font-size="7.5" font-family="Arial" fill="#666">${on}</text>`;
+  });
+  return g;
+}
+function ccCount(st) {
+  const cells = st.cells || [];
+  let g = `<rect width="400" height="260" fill="#2a2f36"/><text x="10" y="18" font-size="10" fill="#8d97a5" font-family="Arial" letter-spacing="1">${st.unit || "B-POD"} · HOUSING UNIT</text>
+    <rect x="8" y="26" width="248" height="226" fill="#bfb8a8" stroke="#111" stroke-width="2"/><rect x="8" y="128" width="248" height="22" fill="#d6cfbf"/><text x="132" y="143" text-anchor="middle" font-size="8" fill="#6b6455" font-family="Arial">DAYROOM</text>`;
+  cells.forEach((c, i) => {
+    const col = i % 4, row = Math.floor(i / 4), x = 14 + col * 60, y = row ? 154 : 32;
+    g += `<rect x="${x}" y="${y}" width="56" height="92" fill="#cfc8b8" stroke="#333" stroke-width="2"/><text x="${x + 4}" y="${y + 10}" font-size="7" fill="#555" font-family="Arial">${String.fromCharCode(65 + row)}${col + 1}</text>
+      <rect x="${x + 6}" y="${y + 14}" width="44" height="22" fill="#8d8a80" stroke="#333"/><rect x="${x + 6}" y="${y + 60}" width="44" height="22" fill="#8d8a80" stroke="#333"/><path d="M${x} ${y + 92} h56" stroke="#555" stroke-width="5" stroke-dasharray="3 3"/>`;
+    c.forEach((b, k) => {
+      const by = y + (k ? 71 : 25), bx = x + 28;
+      if (b === 1) g += `<rect x="${bx - 18}" y="${by - 7}" width="36" height="14" rx="6" fill="#f28c38" stroke="#111"/><circle cx="${bx - 14}" cy="${by}" r="6" fill="#e0b48c" stroke="#111"/>${st.standing ? `<text x="${bx + 8}" y="${by + 3}" text-anchor="middle" font-size="7" fill="#111" font-family="Arial" font-weight="700">✓</text>` : ""}`;
+      if (b === 2) g += `<rect x="${bx - 18}" y="${by - 7}" width="36" height="14" rx="6" fill="#f28c38" stroke="#111"/>${st.standing ? "" : `<circle cx="${bx - 14}" cy="${by}" r="6" fill="#e9e4da" stroke="#111"/>`}${st.standing ? `<rect x="${bx - 20}" y="${by - 9}" width="40" height="18" fill="none" stroke="#ff5a4d" stroke-width="2"/><text x="${bx}" y="${by + 3}" text-anchor="middle" font-size="7" fill="#fff" font-family="Arial" font-weight="700">EMPTY</text>` : ""}`;
+    });
+  });
+  if (st.inRoom) st.inRoom.forEach((p, i) => { g += ccHead(40 + i * 30, 136, "#f28c38"); });
+  g += `<rect x="264" y="26" width="130" height="226" rx="8" fill="#f4f1e8" stroke="#a49c86"/><text x="329" y="44" text-anchor="middle" font-size="9" font-weight="700" font-family="Arial" fill="#222">COUNT SHEET</text>
+    <text x="272" y="64" font-size="9" font-family="Arial" fill="#222">Assigned to unit: <tspan font-weight="700">${st.assigned}</tspan></text>`;
+  let y = 82;
+  (st.out || []).forEach((o) => { g += `<text x="272" y="${y}" font-size="8.5" font-family="Arial" fill="#555">Out: ${o[0]} (${o[1]})</text>`; y += 14; });
+  if (!(st.out || []).length) { g += `<text x="272" y="${y}" font-size="8.5" font-family="Arial" fill="#555">Out-counts: none</text>`; y += 14; }
+  y += 8;
+  g += `<path d="M270 ${y - 6} H388" stroke="#a49c86"/>`;
+  g += `<text x="272" y="${y + 8}" font-size="9" font-family="Arial" fill="#222">Should be in unit: <tspan font-weight="700">${st.expected != null ? st.expected : "?"}</tspan></text>`;
+  g += `<text x="272" y="${y + 26}" font-size="9" font-family="Arial" fill="#222">Counted: <tspan font-weight="700">${st.counted != null ? st.counted : "?"}</tspan></text>`;
+  if (st.status) g += `<rect x="272" y="${y + 40}" width="114" height="34" rx="6" fill="${st.status[1]}"/><text x="329" y="${y + 61}" text-anchor="middle" font-size="10" fill="#fff" font-family="Arial" font-weight="700">${st.status[0]}</text>`;
+  return g;
+}
+function ccDraw(st) { return st.mode === "count" ? ccCount(st) : ccBook(st); }
+
+// ---------- step helpers ----------
+const PAPER = { ask: "A new arrestee is brought to the booking desk. What do you check first?", hint: "You need a legal reason to hold anyone.", choices: [
+  { t: "Legal paperwork to hold them, and their ID", i: "📄", ok: true, set: { b1: true }, msg: "No legal paperwork, no booking. Holding someone without authority is unlawful detention." },
+  { t: "Their housing preference and who they get along with", i: "🛏️", msg: "Housing comes last, after classification. First, confirm you can legally hold them." },
+  { t: "Whether there's an open bed", i: "🔢", msg: "Beds come later. First: is there legal authority to hold this person?" }] };
+const SEARCH = { ask: "Paperwork checks out. Next?", hint: "Nothing dangerous gets past the door.", choices: [
+  { t: "Full intake search by a same-gender officer", i: "🔎", ok: true, set: { b2: true }, msg: "Searching everyone at intake keeps weapons and drugs out. Same-gender searches follow policy and PREA." },
+  { t: "Skip it. They were searched at arrest", i: "⏭️", fatal: true, msg: "The arresting officer missed a lighter and pills in his waistband. They're now in the housing unit." },
+  { t: "Ask whether they have anything on them", i: "🙋", msg: "Asking isn't searching. Everyone gets searched." }] };
+const PROPERTY = { ask: "They have a wallet, phone, keys, belt and $47 cash. What do you do?", choices: [
+  { t: "Itemize it, count cash in front of them, both sign", i: "🧾", ok: true, set: { b3: true }, msg: "An itemized, signed inventory protects them and protects you from theft claims." },
+  { t: "Toss everything in a bag, no list", i: "🛍️", msg: "Without a list, any missing item becomes your word against theirs. Itemize and sign." },
+  { t: "Let them keep the phone for one call, then collect it after", i: "📱", msg: "Phones are contraband inside. They get a phone call at the booking phone." }] };
+const MED = { ask: "Property is done. Next?", choices: [
+  { t: "Medical and mental health screening", i: "🩺", ok: true, set: { b4: true }, msg: "Screening finds injuries, medications, conditions and mental health needs before housing." },
+  { t: "Skip it if they look healthy", i: "👀", msg: "Many conditions can't be seen. Everyone gets screened." },
+  { t: "Wait until the nurse's weekly visit on Thursday", i: "📅", msg: "Screening happens at intake, not days later." }] };
+const CLASS = (good, bad, badFatal) => ({ ask: "Time to classify. How?", hint: "Classification decides who is safe to house with whom.", choices: [
+  { t: good, i: "🗂️", ok: true, set: { b5: true }, msg: "Classification uses charges, history, behavior, gang ties, keep-separates and special needs." },
+  { t: bad, i: "🎲", fatal: !!badFatal, msg: badFatal || "That's not classification. Use charges, history, behavior and special needs." },
+  { t: "Put them wherever they ask to go", i: "🙋", msg: "Their preference isn't a safety review." }] });
+const HOUSE = (where) => ({ ask: "Classified. Where do they go?", choices: [
+  { t: where, i: "🛏️", ok: true, set: { b6: where }, msg: "Housed by classification." },
+  { t: "The first open bed", i: "1️⃣", msg: "Open beds don't decide housing. Classification does." },
+  { t: "Leave them in booking overnight", i: "🪑", msg: "Booking isn't housing. Assign them to a unit." }] });
+
+const TOOL = {
+  key: "countclear", docTitle: "Count Clear: Booking and Count Procedures Training", logo: ["Count", "Clear"],
+  eyebrow: "The Correctional System and Services · intake and counts",
+  heroText: `<p>In a jail, two jobs never stop: <b>booking people in</b> and <b>knowing where every one of them is</b>. A skipped search lets contraband in. A count cleared without seeing every person is how escapes go unnoticed.</p><p>Count Clear trains the procedures step by step: <b>authority, search, property, screening, classification, housing, and counts that are never cleared until they're right.</b></p>`,
+  heroState: { mode: "count", unit: "B-POD", cells: [[1, 1], [1, 0], [1, 1], [0, 1], [1, 1], [1, 0], [1, 1], [0, 0]], assigned: 13, out: [["court", 1], ["medical", 1]], expected: 11, counted: 11, standing: true, status: ["COUNT CLEAR", "#2f9e6b"] },
+  missLine: "Think about safety and accountability first, then try again.",
+  deadIcon: "🚨", deadWord: "Security breach",
+  ranks: [[0, "Recruit"], [200, "Correctional Officer"], [500, "Senior Officer"], [900, "Sergeant"], [1300, "Shift Commander"]],
+  badges: { rules: ["📜", "Post Orders", "Finished the rules quiz"], know: ["🗂️", "Classifier", "Finished the terms quiz"], drill: ["⚡", "Quick Call", "Finished every round"], sim: ["🔒", "Secure", "Handled all 7 shifts"], flawless: ["💎", "Flawless", "All 7 shifts perfect"], cert: ["🏅", "Certified", "Passed certification"] },
+  rules: {
+    title: "The 8 Rules", blurb: "Intake and count rules that keep a facility secure.",
+    intro: "Corrections runs on procedure. The first five rules are for <b>intake</b>. The last three are for <b>counts</b>, the most important security routine in any facility.",
+    figs: [
+      [{ mode: "book", b1: true, b2: true, b3: true, b4: true }, "<b>Intake in order.</b> Paperwork, search, property, screening, then classification and housing."],
+      [{ mode: "book", injured: true, flags: [["INJURED: MEDICAL FIRST", "#b33"]] }, "<b>Injured arrestee.</b> Medical clearance before booking. Don't accept someone who needs a hospital."],
+      [{ mode: "count", cells: [[1, 1], [1, 0], [1, 1], [0, 1], [1, 1], [1, 0], [1, 1], [0, 0]], assigned: 13, out: [["court", 1], ["medical", 1]], expected: 11, counted: 11, standing: true, status: ["COUNT CLEAR", "#2f9e6b"] }, "<b>Count clear.</b> Every person seen, out-counts accounted for, numbers match."],
+      [{ mode: "count", cells: [[1, 1], [1, 2], [1, 1], [0, 1], [1, 1], [1, 0], [1, 1], [0, 0]], assigned: 12, out: [], expected: 12, counted: 11, standing: true, status: ["DO NOT CLEAR", "#c0392b"] }, "<b>Count off.</b> A blanket over a pile of clothes. Don't clear. Recount and report."],
+    ],
+    list: [
+      ["Legal authority first.", "Check the commitment paperwork and confirm identity before anyone is booked. Holding someone without legal authority is unlawful."],
+      ["Injured or sick? Medical first.", "Someone who needs a hospital gets medical clearance before booking."],
+      ["Search everyone coming in.", "By an officer of the same gender, by policy. A search at arrest doesn't replace the intake search."],
+      ["Inventory property in front of them.", "Itemized list, cash counted in front of the person, both sign."],
+      ["Screen and classify before housing.", "Medical and mental health screening, then classification by charges, history, behavior, gang ties, keep-separate orders and special needs. Juveniles are kept sight-and-sound separated from adults."],
+      ["See a living, breathing person.", "Every count: see skin and movement. A shape under a blanket isn't a person."],
+      ["Account for every out-count.", "Court, medical, work detail, visits. Expected in unit = assigned minus out-counts."],
+      ["Never clear a count that's off.", "Recount. Still off? Report it to the supervisor immediately. Never change the numbers to make them match."],
+    ],
+    callouts: [["warn", "How escapes go unnoticed", "In many real escapes, the person was already gone during one or more counts. Officers counted a bunk with a dummy made of clothes and a blanket, or wrote the expected number instead of what they actually saw. The count is only as good as the officer's eyes."]],
+    quiz: [
+      { q: "What's the first thing checked at booking?", opts: ["The person's housing preference and who they know inside", "Legal paperwork authorizing the hold, and ID", "Their property", "Open beds"], a: 1, why: "No legal authority, no booking." },
+      { q: "An arrestee arrives with a bleeding head wound and seems confused. What happens?", opts: ["Book him and let the nurse see him tomorrow", "Medical clearance first", "Put him in a cell to rest", "Skip screening"], a: 1, why: "Injured or sick arrestees get medical care before booking." },
+      { q: "How should cash in someone's property be handled?", opts: ["Counted in front of them, listed, both sign", "Put in a bag uncounted", "Given back to them", "Held by the arresting officer until the person is released"], a: 0, why: "Counted and signed protects everyone." },
+      { q: "During a count you see a shape under a blanket. What do you do?", opts: ["Count it as a person if it's the right size and shape", "Make sure you see skin and movement", "Skip that bunk", "Count it as empty"], a: 1, why: "Living, breathing person, every time." },
+      { q: "Assigned: 20. Out: 2 at court, 1 at medical. How many should be in the unit?", opts: ["20", "17", "18", "23"], a: 1, why: "20 − 3 = 17." },
+      { q: "Your count is one short. What do you do?", opts: ["Clear it, they're probably in rec", "Change the number to match", "Don't clear: recount and report", "Wait until next count"], a: 2, why: "Never clear a count that's off." },
+      { q: "A 16-year-old is held in an adult jail. Housing rule?", opts: ["General population", "Sight-and-sound separation from adults", "With the youngest adults in the facility, who are least risky", "In booking"], a: 1, why: "Federal law requires sight-and-sound separation of juveniles from adult inmates." },
+      { q: "Two co-defendants have a keep-separate order. Where do they go?", opts: ["Same cell", "Same unit, different cells", "Different housing units", "Wherever there's space"], a: 2, why: "Keep-separates are kept apart so they can't coordinate or fight." },
+    ],
+  },
+  know: {
+    title: "Counts and Terms", blurb: "The words and count types you'll hear on every shift.",
+    intro: "Every facility has its own post orders, but these terms and count types are common across jails and prisons.",
+    html: `<div class="tbl-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td><b>Formal (official) count</b></td><td>Scheduled count, several times a day. Movement stops until it clears.</td></tr>
+      <tr><td><b>Standing count</b></td><td>Inmates stand by their bunks so officers can see each person clearly.</td></tr>
+      <tr><td><b>Informal count</b></td><td>Extra counts between formal ones, like at work sites or programs.</td></tr>
+      <tr><td><b>Emergency count</b></td><td>Called when a count is off or something seems wrong. The whole facility locks down and counts.</td></tr>
+      <tr><td><b>Out-count</b></td><td>A person away from the unit (court, medical, work detail), tracked on the movement sheet.</td></tr>
+      <tr><td><b>Classification</b></td><td>Deciding custody level and housing using charges, history, behavior and needs.</td></tr>
+      <tr><td><b>Keep-separate</b></td><td>An order that two people must never be housed or moved together.</td></tr>
+      <tr><td><b>Contraband</b></td><td>Anything not allowed inside: weapons, drugs, phones, lighters, extra medication.</td></tr>
+      <tr><td><b>PREA</b></td><td>The Prison Rape Elimination Act: federal standards on screening, searches and safe housing.</td></tr></tbody></table></div>
+      <div class="callout tip"><div class="callout-label">The count formula</div><b>Assigned to unit − out-counts = should be in unit.</b> If what you physically see doesn't match, the count isn't clear.</div>`,
+    quiz: [
+      { q: "What's a standing count?", opts: ["Officers stand at the door of each cell while counting", "Inmates stand by their bunks to be seen", "A count only at night", "A count of chairs"], a: 1, why: "Standing makes each person clearly visible." },
+      { q: "An inmate at a court hearing is listed as…", opts: ["Escaped", "An out-count", "Released", "Unassigned to a unit"], a: 1, why: "Out-counts are tracked on the movement sheet." },
+      { q: "When is an emergency count called?", opts: ["Every morning", "When a count is off or something seems wrong", "On holidays", "Only during visiting hours, when people move around the most"], a: 1, why: "The whole facility locks down and counts." },
+      { q: "Which is contraband?", opts: ["Facility-issued soap", "A cell phone", "A legal letter", "A Bible from the library"], a: 1, why: "Phones are banned inside." },
+      { q: "What does classification decide?", opts: ["Meal times", "Custody level and housing", "Visiting hours", "Court dates"], a: 1, why: "Who is safe to house where." },
+      { q: "PREA sets federal standards for…", opts: ["Food service", "Preventing sexual abuse in custody", "Inmate wages", "Parking"], a: 1, why: "Screening, searches and safe housing." },
+    ],
+  },
+  drill: {
+    title: "Quick Calls", blurb: "Fast rounds on intake and count calls.",
+    intro: "Fast rounds. Pick the right call.",
+    rounds: [
+      { q: "Assigned 16, out-counts 2. Should be in unit:", opts: ["14", "16", "18", "12"], a: 0, why: "16 − 2 = 14." },
+      { q: "You count 14, sheet says 14 should be in the unit.", opts: ["Report the count clear", "Recount until it's off", "Call an emergency count", "Change the sheet"], a: 0, why: "It matches. Report it." },
+      { q: "You count 13, sheet says 14 should be in the unit.", opts: ["Don't clear. Recount and report", "Clear it", "Write 14", "Wait for the next count to see if it fixes itself"], a: 0, why: "Never clear a count that's off." },
+      { q: "A bunk has a blanket shaped like a person.", opts: ["Make sure you see skin and movement", "Count it", "Skip it", "Write \"sleeping\" on the count sheet next to the bunk"], a: 0, why: "Living, breathing person." },
+      { q: "An arrestee was patted down at arrest. At intake you:", opts: ["Search again", "Skip the search", "Ask if they have anything", "Search only their bag"], a: 0, why: "Everyone is searched at intake." },
+      { q: "An arrestee arrives drunk and unable to stand.", opts: ["Medical clearance first", "Book him fast", "Put him in a cell to sleep it off", "Send him back"], a: 0, why: "Medical first. Severe intoxication can be life-threatening." },
+      { q: "Two gang rivals are booked the same night.", opts: ["Keep them separated", "Same unit is fine", "Same cell to settle it", "Ask them"], a: 0, why: "Classification keeps known conflicts apart." },
+      { q: "A juvenile is held at an adult jail.", opts: ["Sight-and-sound separation", "General population", "Booking bench", "With the quietest adult in the unit"], a: 0, why: "Required by federal law." },
+      { q: "An inmate offers to \"just sign\" the property sheet without the list.", opts: ["Itemize it first, then both sign", "Let them sign blank", "Skip signatures", "Sign for them"], a: 0, why: "Signatures go on a complete list." },
+      { q: "The count is still off after a recount.", opts: ["Report it now and call an emergency count", "Wait an hour", "Clear it", "Ask the inmates"], a: 0, why: "Report immediately. Time matters." },
+    ],
+  },
+  sim: {
+    title: "Shift Desk", blurb: "Work 4 bookings and 3 counts.",
+    intro: "Four bookings and three housing-unit counts. Make each call in order. Some mistakes end the shift on the spot, the way they would in a real facility.",
+    callouts: [["tip", "How scoring works", "A wrong choice is a mistake. A choice that would cause a security breach in a real facility ends the shift. Run it again."]],
+    levels: [
+      { title: "Standard booking", sub: "theft arrest", brief: "Police bring in an adult man arrested for theft. He's calm and has no visible injuries.", init: { mode: "book" },
+        fact: "Booking always follows the same order, because each step depends on the one before it. You can't classify someone you haven't screened.",
+        steps: [PAPER, SEARCH, PROPERTY, MED, CLASS("By charges, history, behavior and special needs", "By whichever cell has the most open room right now"), HOUSE("Housing by classification: B-Pod")] },
+      { title: "Injured arrival", sub: "after a fight", brief: "An arrestee is brought in after a bar fight. He has a bleeding cut on his head and keeps asking where he is.", init: { mode: "book", injured: true, flags: [["HEAD INJURY · CONFUSED", "#b33"]] },
+        fact: "Head injuries can look minor and turn deadly within hours. Many jails refuse to accept an arrestee until a hospital clears them.",
+        steps: [PAPER,
+          { ask: "He's bleeding and confused. What now?", hint: "Can the facility safely take him right now?", choices: [
+            { t: "Medical clearance before booking continues", i: "🚑", ok: true, set: { b4: "Cleared by ER, paperwork attached" }, msg: "Cleared by the hospital, with discharge papers. Now booking can continue." },
+            { t: "Book him now. The nurse can see him tomorrow", i: "📅", fatal: true, msg: "He collapsed in his cell overnight from a brain bleed. He needed a hospital, not a cell." },
+            { t: "Put him in a holding cell to calm down", i: "🚪", msg: "Confusion after a head injury is a medical emergency, not a behavior problem." }] },
+          SEARCH, PROPERTY, CLASS("By charges, history, behavior and the ER's orders", "By whichever cell has the most open room right now"), HOUSE("Medical observation cell")] },
+      { title: "Sixteen", sub: "juvenile at adult jail", brief: "A 16-year-old is brought in on a court order to be held at the county jail.", init: { mode: "book", juvenile: true, flags: [["AGE 16 · JUVENILE", "#2b5fa8"]] },
+        fact: "Federal law (the Juvenile Justice and Delinquency Prevention Act) and PREA standards require juveniles held in adult facilities to be kept sight-and-sound separated from adults.",
+        steps: [PAPER, SEARCH, PROPERTY, MED,
+          CLASS("As a juvenile who must be kept apart from adults", "Same as any adult facing these same charges in court", "He was housed in an adult unit. That violates federal law and put him at serious risk."),
+          { ask: "Where is he housed?", choices: [
+            { t: "Sight-and-sound separated from all adults", i: "🔇", ok: true, set: { b6: "Juvenile area: no adult contact" }, msg: "No seeing, hearing or contact with adult inmates." },
+            { t: "With the quietest adult inmate", i: "🤫", fatal: true, msg: "A juvenile housed with an adult. That's a federal violation and a serious safety failure." },
+            { t: "A different cell in the adult unit, door closed", i: "🚪", msg: "Adults could still see and talk to him. Sight-and-sound separation means neither." }] }] },
+      { title: "Co-defendants", sub: "keep-separate order", brief: "Two men arrested together for the same robbery are booked an hour apart. The court ordered them kept separate.", init: { mode: "book", flags: [["KEEP SEPARATE: #24-118", "#7a4d9c"]] },
+        fact: "Co-defendants housed together can get their stories straight, pressure each other, or fight. Keep-separate orders apply to housing, movement, rec and visits.",
+        steps: [PAPER, SEARCH, PROPERTY, MED,
+          CLASS("Note the keep-separate order with his co-defendant", "Skip it. Separation is the court's problem, not the jail's", "The keep-separate wasn't noted. He was housed next to his co-defendant, and they planned their testimony together."),
+          { ask: "His co-defendant is in B-Pod. Where does he go?", choices: [
+            { t: "A different housing unit", i: "↔️", ok: true, set: { b6: "D-Pod (co-defendant in B-Pod)" }, msg: "Different units, and flagged for movement and rec too." },
+            { t: "B-Pod, different cell", i: "🚪", msg: "Same unit means same dayroom and same rec. Different unit." },
+            { t: "Same cell with his co-defendant", i: "👥", fatal: true, msg: "Housed together against a court order. The case is compromised and the facility answers to the judge." }] }] },
+      { title: "Morning count", sub: "B-Pod", brief: "It's 6:00 a.m. formal count. B-Pod has 12 assigned, nobody out.", init: { mode: "count", unit: "B-POD", cells: [[1, 1], [1, 0], [1, 1], [0, 1], [1, 1], [1, 0], [0, 1], [0, 0]], assigned: 12, out: [], inRoom: [1, 1] },
+        fact: "Formal counts stop all movement in the facility. Nobody goes anywhere until every unit's count is clear.",
+        steps: [
+          { ask: "Count time. Two inmates are in the dayroom. First?", choices: [
+            { t: "Everyone to their bunks, standing", i: "🧍", ok: true, set: { inRoom: [], cells: [[1, 1], [1, 0], [1, 1], [0, 1], [1, 1], [1, 0], [1, 1], [1, 0]] }, msg: "Everyone in place, so nobody gets counted twice or missed." },
+            { t: "Count them where they are", i: "🔢", msg: "People moving around get counted twice or missed. Everyone to their bunks." },
+            { t: "Let them finish their game", i: "🃏", msg: "Count time is count time. Movement stops." }] },
+          { ask: "How do you count each person?", hint: "What exactly are you looking for?", choices: [
+            { t: "See a living person: face, skin, movement", i: "👁️", ok: true, set: { standing: true }, msg: "Every bunk, every time." },
+            { t: "Count the bunks with blankets on them", i: "🛏️", fatal: true, msg: "You counted blankets, not people. That's exactly how escapes get missed." },
+            { t: "Call out names and count the people who answer", i: "📣", msg: "A voice isn't a face. Someone can answer for someone else." }] },
+          { ask: "How many people do you count in the cells?", num: 12, unit: "count", set: { counted: 12 }, good: "12 seen.", miss: "Count again, cell by cell. Count only orange bunks with a head showing." },
+          { ask: "Assigned 12, nobody out, counted 12. What do you do?", choices: [
+            { t: "Report the count to control", i: "📻", ok: true, set: { expected: 12, status: ["COUNT CLEAR", "#2f9e6b"] }, msg: "Numbers match. Count clear." },
+            { t: "Recount just to be safe", i: "🔁", msg: "It matched. Report it so the facility can move again." },
+            { t: "Wait for the other units", i: "⏳", msg: "Report your own count. Control puts the totals together." }] }] },
+      { title: "Out-counts", sub: "C-Pod", brief: "Noon count. C-Pod has 14 assigned. The movement sheet shows one at court and one at medical.", init: { mode: "count", unit: "C-POD", cells: [[1, 1], [1, 1], [1, 0], [0, 1], [1, 1], [1, 0], [0, 1], [1, 0]], assigned: 14, out: [["court", 1], ["medical", 1]], standing: true },
+        fact: "Out-counts are where most count errors come from: someone returns from court and nobody updates the sheet.",
+        steps: [
+          { ask: "How many should be in the unit?", num: 12, unit: "expected", set: { expected: 12 }, good: "14 assigned − 2 out = 12.", miss: "Assigned minus everyone who's out." },
+          { ask: "How many people do you count in the cells?", num: 11, unit: "count", set: { counted: 11 }, good: "11 seen.", miss: "Count again, cell by cell." },
+          { ask: "Should be 12, you counted 11. What do you do?", hint: "Can you clear a count that's off?", choices: [
+            { t: "Don't clear. Recount, check the sheet", i: "🔁", ok: true, set: { status: ["NOT CLEAR", "#c0392b"] }, msg: "Recount gives 11 again. Control says a third man left for a court video hearing and nobody updated the sheet." },
+            { t: "Clear it. Someone's probably at the library", i: "🤷", fatal: true, msg: "Nobody knew where he was. That's an unaccounted inmate, the most serious security failure there is." },
+            { t: "Write 12 so the numbers match", i: "✏️", fatal: true, msg: "Falsifying a count is a firing offense, and it hides a missing person." }] },
+          { ask: "Control confirms a third man is at a court video hearing. Now?", choices: [
+            { t: "Update the sheet, report 11 in, 3 out", i: "📝", ok: true, set: { out: [["court", 2], ["medical", 1]], expected: 11, status: ["COUNT CLEAR", "#2f9e6b"] }, msg: "Accounted for, documented, cleared." },
+            { t: "Report 12 in. It all evens out", i: "❌", msg: "Report what's true: 11 in, 3 out." },
+            { t: "Don't write it down, just tell control", i: "🗣️", msg: "The sheet has to match reality or the next count will be off too." }] }] },
+      { title: "The dummy", sub: "night count, A-Pod", brief: "2:00 a.m. count. A-Pod has 12 assigned, nobody out. The lights are dim and everyone is in bed.", init: { mode: "count", unit: "A-POD", cells: [[1, 1], [1, 2], [1, 1], [0, 1], [1, 1], [1, 0], [1, 1], [0, 0]], assigned: 12, out: [] },
+        fact: "Night counts are the hardest. Officers have to see skin and breathing in the dark, and sometimes wake people up to do it.",
+        steps: [
+          { ask: "It's dark and everyone's under blankets. How do you count?", hint: "What would a dummy look like?", choices: [
+            { t: "Flashlight each bunk: see skin and breathing", i: "🔦", ok: true, set: { standing: true }, msg: "Cell A2's bottom bunk: clothes and a pillow under the blanket. Nobody there." },
+            { t: "Count the shapes under the blankets", i: "🛏️", fatal: true, msg: "One of the shapes was a pile of clothes. He'd been gone for hours, and it wasn't found until morning." },
+            { t: "Skip the night count. Day shift will catch it", i: "😴", fatal: true, msg: "Every scheduled count happens. Skipping it gave an escapee a six-hour head start." }] },
+          { ask: "How many actual people do you see?", num: 11, unit: "count", set: { counted: 11, expected: 12 }, good: "11 people, one dummy.", miss: "Don't count the bunk marked EMPTY." },
+          { ask: "Should be 12, you see 11 and a dummy. What now?", choices: [
+            { t: "Don't clear. Call your supervisor now", i: "🚨", ok: true, set: { status: ["NOT CLEAR", "#c0392b"] }, msg: "Seconds matter. The supervisor locks down the facility." },
+            { t: "Finish the rest of the unit's count first, then call", i: "⏳", msg: "Report it now. Every minute counts in an escape." },
+            { t: "Search the unit yourself first", i: "🔦", msg: "Call it in first. A search is coordinated by the supervisor." }] },
+          { ask: "The supervisor calls an emergency count. What happens?", choices: [
+            { t: "Whole facility locks down and counts", i: "🔒", ok: true, set: { status: ["EMERGENCY COUNT", "#c0392b"] }, msg: "Lockdown, full count, perimeter check, law enforcement notified. Your count started it." },
+            { t: "Only A-Pod recounts", i: "1️⃣", msg: "An emergency count covers the whole facility. He could be anywhere." },
+            { t: "Everyone goes back to bed and you recount at 6:00", i: "🛌", msg: "Nobody sleeps until he's found." }] }] },
+    ],
+  },
+  certBlurb: "All 7 shifts in a row. No hints. No mistakes.",
+  certIntro: "Work all seven shifts back to back with no hints. One mistake ends the run.",
+  certLine: "has shown they can book an arrestee in the correct order, classify and house safely, and run counts that are never cleared until every person is accounted for.",
+  checklist: { title: "Post Card", intro: "Print this as a study card.", sections: [
+    ["Intake order", ["Legal paperwork and ID.", "Injured or sick → medical clearance first.", "Search, by an officer of the same gender.", "Property: itemized, cash counted in front of them, both sign.", "Medical and mental health screening.", "Classify: charges, history, behavior, gang, keep-separates, special needs.", "House by classification. Juveniles: sight-and-sound separation from adults."]],
+    ["Count", ["Movement stops. Everyone to their bunks.", "See a living, breathing person: skin and movement.", "Assigned − out-counts = should be in unit.", "Match → report clear. Off → recount."]]],
+    stop: "Still off? <b>Report it now.</b> Never clear it. Never change the numbers." },
+  teacherIntro: "Count Clear is a self-paced training on jail intake (booking) and housing-unit counts for The Correctional System and Services (170915).",
+  teacher: `<h3>What students learn</h3><p>The booking order (authority, search, property, screening, classification, housing), medical clearance for injured arrestees, juvenile sight-and-sound separation, keep-separate orders, and count procedures: standing counts, out-counts, the count formula, dummies, and never clearing a count that's off.</p>
+    <h3>Running it (about 40–50 minutes)</h3><ol><li>Modules 1–3 teach the rules, terms and quick calls. Shift Desk is the core.</li><li>Count levels include number entry: students count the people they see.</li><li>Certification runs all 7 shifts with no hints and no mistakes.</li></ol>
+    <h3>Accuracy notes</h3><ul><li>Procedures are general jail practice. Every facility has its own post orders and policies, which win where they differ.</li><li>Juvenile separation follows the federal Juvenile Justice and Delinquency Prevention Act and PREA standards.</li></ul>`,
+  draw: ccDraw,
+};
+
+document.getElementById("logo").innerHTML = TOOL.logo[0] + " <span>" + TOOL.logo[1] + "</span>";
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = TOOL;
+
+// ---------- state ----------
+const LS_KEY = T.key + ".v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, drill: {}, levels: {}, fails: 0, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, drill: 15, perfect: 100, ok: 50, cert: 300 };
+const RANKS = T.ranks;
+function rankOf(xp) {
+  let i = 0;
+  RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; });
+  const next = RANKS[i + 1];
+  return { i, name: RANKS[i][1], floor: RANKS[i][0], next: next ? next[0] : null };
+}
+const LEVELS = T.sim.levels;
+const quizDone = (k) => T[k].quiz.filter((q, i) => S.quiz[k + i]).length;
+const drillDone = () => T.drill.rounds.filter((r, i) => S.drill[i]).length;
+const levelsDone = () => LEVELS.filter((l, i) => S.levels[i]).length;
+const levelsPerfect = () => LEVELS.filter((l, i) => S.levels[i] === "perfect").length;
+const certReady = () => quizDone("rules") === T.rules.quiz.length && levelsDone() === LEVELS.length;
+
+const BADGES = [
+  { id: "rules", test: () => quizDone("rules") === T.rules.quiz.length },
+  { id: "know", test: () => quizDone("know") === T.know.quiz.length },
+  { id: "drill", test: () => drillDone() === T.drill.rounds.length },
+  { id: "sim", test: () => levelsDone() === LEVELS.length },
+  { id: "flawless", test: () => levelsPerfect() === LEVELS.length },
+  { id: "cert", test: () => !!S.cert },
+].map((b) => Object.assign(b, { icon: T.badges[b.id][0], name: T.badges[b.id][1], desc: T.badges[b.id][2] }));
+function checkBadges() {
+  BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } });
+  save();
+}
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n;
+  toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp);
+  if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|" + T.key;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6);
+}
+function today() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mixOrder(id, n) {
+  let h = 2166136261; const t = T.key + "|" + id;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function scene(st, lvl) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Scene">${T.draw(st, lvl)}</svg>`; }
+
+// ---------- header & nav ----------
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`;
+  $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) {
+  const cur = (location.hash || "#home").split("/")[0] === href;
+  return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`;
+}
+function prog(done, total) { return `<span class="ni-prog${done === total ? " done" : ""}">${done === total ? "✓" : done + "/" + total}</span>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    navItem("#rules", "1", T.rules.title, prog(quizDone("rules"), T.rules.quiz.length)) +
+    navItem("#know", "2", T.know.title, prog(quizDone("know"), T.know.quiz.length)) +
+    navItem("#drill", "3", T.drill.title, prog(drillDone(), T.drill.rounds.length)) +
+    navItem("#sim", "4", T.sim.title, prog(levelsDone(), LEVELS.length)) +
+    navItem("#cert", "5", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#checklist", "📋", T.checklist.title) + navItem("#teacher", "🍎", "Teacher Guide");
+}
+
+// ---------- quizzes ----------
+function quizHTML(key) {
+  return T[key].quiz.map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}">
+      <div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${mixOrder(id, q.opts.length).map((j) => { const o = q.opts[j]; return `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = T[key].quiz[qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id];
+    S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done");
+    save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else {
+    b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save();
+    why.innerHTML = `<b>Not that one.</b> ${T.missLine}`; why.className = "why wrong"; why.hidden = false;
+  }
+}
+function fig(svg, cap) { return `<figure class="fig"><div class="svgbox">${svg}</div><figcaption>${cap}</figcaption></figure>`; }
+function callouts(list) { return (list || []).map((c) => `<div class="callout ${c[0]}"><div class="callout-label">${c[1]}</div>${c[2]}</div>`).join(""); }
+
+// ---------- views ----------
+const STEPS_HOME = () => [
+  ["#rules", "1", T.rules.title, T.rules.blurb, quizDone("rules"), T.rules.quiz.length],
+  ["#know", "2", T.know.title, T.know.blurb, quizDone("know"), T.know.quiz.length],
+  ["#drill", "3", T.drill.title, T.drill.blurb, drillDone(), T.drill.rounds.length],
+  ["#sim", "4", T.sim.title, T.sim.blurb, levelsDone(), LEVELS.length],
+  ["#cert", "5", "Certification", T.certBlurb, S.cert ? 1 : 0, 1],
+];
+function viewHome() {
+  const steps = STEPS_HOME();
+  return `
+  <section class="hero"><div class="hero-text"><div class="eyebrow">${T.eyebrow}</div>
+    <h1>${T.logo[0]} <span>${T.logo[1]}</span></h1>${T.heroText}
+    <div class="hero-cta"><a class="btn primary big" href="${(steps.find((s) => s[4] < s[5]) || steps[4])[0]}">${S.xp ? "Continue training" : "Start training"} →</a>
+    <a class="btn ghost big" href="#checklist">📋 ${T.checklist.title}</a></div></div>
+    <div class="hero-art"><div class="stage">${scene(T.heroState, null)}</div></div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${steps.map((s) => `<a class="step-card${s[4] === s[5] ? " complete" : ""}" href="${s[0]}"><span class="sc-num">${s[4] === s[5] ? "✓" : s[1]}</span>
+    <div><h3>${s[2]}</h3><p>${s[3]}</p><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * s[4] / s[5])}%"></div></div><span>${s[4]}/${s[5]}</span></div></div></a>`).join("")}</div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="11"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button>
+      <span id="reset-confirm" hidden>This erases everything in this browser, including certification. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewRules() {
+  const R = T.rules;
+  return `<section class="page-head"><div class="eyebrow">Module 1</div><h2>${R.title}</h2><p>${R.intro}</p></section>
+  <div class="figs">${R.figs.map((f) => fig(`<div class="stage">${scene(f[0], null)}</div>`, f[1])).join("")}</div>
+  <ol class="rules">${R.list.map((r) => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join("")}</ol>
+  ${callouts(R.callouts)}
+  <h2 class="sec-title">Rules quiz</h2><p class="muted">10 XP for each one you get right on the first try. You need all of these done to unlock certification.</p>
+  ${quizHTML("rules")}
+  <div class="pager"><a class="btn ghost" href="#home">← Home</a><a class="btn primary" href="#know">2. ${T.know.title} →</a></div>`;
+}
+function viewKnow() {
+  const K = T.know;
+  return `<section class="page-head"><div class="eyebrow">Module 2</div><h2>${K.title}</h2><p>${K.intro}</p></section>
+  ${K.html}
+  <h2 class="sec-title">Quiz</h2>${quizHTML("know")}
+  <div class="pager"><a class="btn ghost" href="#rules">← 1. ${T.rules.title}</a><a class="btn primary" href="#drill">3. ${T.drill.title} →</a></div>`;
+}
+let DRILL_I = Math.max(0, T.drill.rounds.findIndex((r, i) => !S.drill[i]));
+let DRILL_MISS = false;
+function viewDrill() {
+  const D = T.drill;
+  if (DRILL_I >= D.rounds.length || DRILL_I < 0) DRILL_I = 0;
+  const r = D.rounds[DRILL_I], done = S.drill[DRILL_I];
+  return `<section class="page-head"><div class="eyebrow">Module 3</div><h2>${D.title}</h2><p>${D.intro}</p></section>
+  <div class="dots">${D.rounds.map((x, i) => `<button class="dot${i === DRILL_I ? " cur" : ""}${S.drill[i] ? " done" : ""}" data-act="drill-go" data-i="${i}" aria-label="Round ${i + 1}">${S.drill[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card"><div class="eyebrow">Round ${DRILL_I + 1} of ${D.rounds.length}</div>
+    <p class="drill-q">${r.q}</p>
+    <div class="drill-opts">${mixOrder("d" + DRILL_I, r.opts.length).map((j) => { const o = r.opts[j]; return `<button class="opt${done && j === r.a ? " right" : ""}" data-act="drill-pick" data-j="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+    <div class="spot-fb${done ? " right" : ""}" id="drill-fb" ${done ? "" : "hidden"}>${done ? drillRight(r) : ""}</div></div>
+  <div class="pager"><a class="btn ghost" href="#know">← 2. ${T.know.title}</a><a class="btn primary" href="#sim">4. ${T.sim.title} →</a></div>`;
+}
+function drillRight(r) {
+  const last = T.drill.rounds.every((x, k) => S.drill[k]);
+  return `<span><b>Right.</b> ${r.why}</span> ` + (last ? `<a class="btn primary sm" href="#sim">On to the simulator →</a>` : `<button class="btn primary sm" data-act="drill-next">Next round →</button>`);
+}
+function drillPick(b) {
+  const r = T.drill.rounds[DRILL_I], j = +b.dataset.j, fb = $("#drill-fb");
+  if (S.drill[DRILL_I]) return;
+  fb.hidden = false;
+  if (j === r.a) {
+    b.classList.add("right"); $$("[data-act=drill-pick]").forEach((x) => { x.disabled = true; });
+    S.drill[DRILL_I] = true; save();
+    fb.className = "spot-fb right"; fb.innerHTML = drillRight(r);
+    if (!DRILL_MISS) addXP(XP.drill, "quick call"); else { checkBadges(); renderNav(); }
+    DRILL_MISS = false;
+  } else {
+    DRILL_MISS = true; b.classList.add("wrong"); b.disabled = true;
+    fb.className = "spot-fb wrong"; fb.innerHTML = `<b>Not that one.</b> ${r.miss || "Read the situation again and try another."}`;
+  }
+}
+
+// ---------- simulator ----------
+let PLAY = null;
+function makePlay(li, cert) {
+  const L = LEVELS[li];
+  return { li, cert, step: 0, st: JSON.parse(JSON.stringify(L.init || {})), mistakes: 0, used: [], order: null, coach: null, done: false, dead: null };
+}
+function stepOrder() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step];
+  if (!step || step.num != null) return null;
+  return shuffle(step.choices.map((c, i) => i));
+}
+function viewSim() {
+  if (PLAY && !PLAY.cert) return playHTML();
+  return `<section class="page-head"><div class="eyebrow">Module 4</div><h2>${T.sim.title}</h2><p>${T.sim.intro}</p></section>
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="lvl" data-i="${i}">
+    <span class="lvl-num">Case ${i + 1}</span><b>${l.title}</b><small>${l.sub}</small>
+    <span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done" : "Not started"}</span></button>`).join("")}</div>
+  ${callouts(T.sim.callouts)}
+  <div class="pager"><a class="btn ghost" href="#drill">← 3. ${T.drill.title}</a><a class="btn primary" href="#cert">5. Certification →</a></div>`;
+}
+function playHTML() {
+  const L = LEVELS[PLAY.li], steps = L.steps, P = PLAY;
+  const chips = steps.map((s, i) => `<span class="chip${i === P.step && !P.done ? " cur" : ""}${i < P.step || P.done ? " done" : ""}">${i + 1}</span>`).join("");
+  const head = `<div class="play-head"><div><div class="eyebrow">${P.cert ? `Certification · case ${P.li + 1} of ${LEVELS.length}` : `Case ${P.li + 1} of ${LEVELS.length}`}</div><h2>${L.title} <small>${L.sub}</small></h2></div>
+    ${P.cert ? "" : `<button class="btn ghost sm" data-act="lvl-exit">All cases</button>`}</div>
+    <div class="case-card"><b>The call:</b> ${L.brief}</div><div class="chips">${chips}</div>`;
+  const stage = `<div class="stage">${scene(P.st, L)}</div>`;
+  let side;
+  if (P.dead) {
+    side = `<div class="result bad"><div class="big-ico">${T.deadIcon}</div><h3>${T.deadWord}</h3><p>${P.dead}</p>
+      ${P.cert ? `<button class="btn primary" data-act="lvl-exit">Back to certification</button>` : `<button class="btn primary" data-act="lvl-retry">Run this case again</button>`}</div>`;
+  } else if (P.done) {
+    const perfect = P.mistakes === 0, last = PLAY.li === LEVELS.length - 1;
+    side = `<div class="result good"><div class="big-ico">${perfect ? "★" : "✓"}</div><h3>${perfect ? "Perfect" : "Case closed"}</h3>
+      <p>${perfect ? "No mistakes." : `${P.mistakes} mistake${P.mistakes === 1 ? "" : "s"}. Run it again for a perfect score.`}</p>
+      ${P.cert ? `<button class="btn primary" data-act="cert-next">${last ? "Finish certification" : "Next case →"}</button>`
+        : `<div class="actions">${perfect ? "" : `<button class="btn ghost" data-act="lvl-retry">Try for perfect</button>`}${last ? `<a class="btn primary" href="#cert">Certification →</a>` : `<button class="btn primary" data-act="lvl-next">Next case →</button>`}</div>`}</div>
+      <div class="callout tip"><div class="callout-label">Why it matters</div>${L.fact}</div>`;
+  } else {
+    const step = steps[P.step];
+    const coach = P.coach ? `<div class="coach ${P.coach[0]}">${P.coach[1]}</div>` : "";
+    const hint = !P.cert && step.hint ? (P.showHint ? `<div class="hintline">💡 ${step.hint}</div>` : `<button class="btn ghost sm" data-act="hint">💡 Hint</button>`) : "";
+    let body;
+    if (step.num != null) {
+      body = `<form class="numrow" data-act="num-form"><input id="num-in" type="number" inputmode="numeric" autocomplete="off" placeholder="${step.unit || "#"}"><button class="btn primary" type="submit">Enter</button></form>`;
+    } else {
+      if (!P.order) P.order = stepOrder();
+      body = `<div class="choices">${P.order.map((i) => { const c = step.choices[i]; return `<button class="choice" data-act="pick" data-i="${i}" ${P.used.includes(i) ? "disabled" : ""}><span class="ci">${c.i || "▸"}</span><span>${c.t}</span></button>`; }).join("")}</div>`;
+    }
+    side = `${coach}<p class="ask">${step.ask}</p>${body}<div style="margin-top:10px">${hint}</div>`;
+  }
+  return `${head}<div class="play-grid">${stage}<div>${side}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = PLAY.cert ? viewCertPlay() : playHTML(); }
+function mistake(msg, fatal) {
+  S.mistakes++; save();
+  if (PLAY.cert) { S.certFails++; save(); PLAY.dead = `Certification needs a clean run. ${msg}`; return; }
+  if (fatal) { S.fails++; save(); PLAY.dead = msg; return; }
+  PLAY.mistakes++;
+  PLAY.coach = ["danger", `✖ ${msg}`];
+}
+function advance(goodMsg) {
+  PLAY.step++; PLAY.used = []; PLAY.order = null; PLAY.showHint = false;
+  PLAY.coach = goodMsg ? ["good", `✔ ${goodMsg}`] : null;
+  if (PLAY.step >= LEVELS[PLAY.li].steps.length) finishLevel();
+}
+function finishLevel() {
+  PLAY.done = true;
+  if (PLAY.cert) return;
+  const i = PLAY.li, prev = S.levels[i], perfect = PLAY.mistakes === 0;
+  if (perfect && prev !== "perfect") { S.levels[i] = "perfect"; save(); addXP(prev ? XP.perfect - XP.ok : XP.perfect, "perfect case"); }
+  else if (!prev) { S.levels[i] = "ok"; save(); addXP(XP.ok, "case closed"); }
+  else { checkBadges(); renderNav(); }
+}
+function apply(c) {
+  if (c.set) Object.assign(PLAY.st, c.set);
+  if (c.push) { const [k, v] = c.push; (PLAY.st[k] = PLAY.st[k] || []).push(v); }
+}
+function pick(i) {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], c = step.choices[i];
+  if (c.ok) { apply(c); advance(c.msg || step.good); }
+  else { PLAY.used.push(i); mistake(c.msg || "That's not right here.", !!c.fatal); }
+  renderPlay();
+}
+function numEnter() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], v = +$("#num-in").value;
+  if ($("#num-in").value === "") return;
+  if (v === step.num) { if (step.set) Object.assign(PLAY.st, step.set); advance(step.good); }
+  else mistake(step.miss || "Recount and try again.", false);
+  renderPlay();
+}
+
+// ---------- certification ----------
+function viewCert() {
+  if (PLAY && PLAY.cert) return viewCertPlay();
+  const ready = certReady();
+  let body = `<section class="page-head"><div class="eyebrow">Module 5</div><h2>Certification</h2><p>${T.certIntro}</p></section>`;
+  if (S.cert) body += certificate();
+  if (!ready) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${quizDone("rules") === T.rules.quiz.length ? "ok" : ""}">${T.rules.title} quiz done (${quizDone("rules")}/${T.rules.quiz.length})</li>
+    <li class="${levelsDone() === LEVELS.length ? "ok" : ""}">Every practice case closed (${levelsDone()}/${LEVELS.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>${S.cert ? "Run it again" : "Ready"}</h3><p>All ${LEVELS.length} cases in a row. No hints. One mistake ends the run.</p>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">Start certification</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return body + `<div class="pager"><a class="btn ghost" href="#sim">← 4. ${T.sim.title}</a><a class="btn primary" href="#checklist">📋 ${T.checklist.title} →</a></div>`;
+}
+function viewCertPlay() { return playHTML(); }
+function certificate() {
+  const c = S.cert;
+  return `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">${T.logo.join(" ")} · Certified</div><h3>${esc(c.name)}</h3>
+    <p>${T.certLine}</p><div class="cert-meta"><span>Date: ${c.date}</span><span>Code: ${c.code}</span></div></div>
+    <p class="muted">Show this screen to your teacher, or copy your progress report from the Home page.</p>`;
+}
+function passCert() {
+  const name = S.name || "Student", date = today();
+  S.cert = { name, date, code: certCode(name, date) }; save();
+  PLAY = null; addXP(XP.cert, "certified"); location.hash = "#cert"; route();
+}
+
+// ---------- checklist & teacher ----------
+function viewChecklist() {
+  const C = T.checklist;
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 ${C.title}</h2><p>${C.intro}</p><button class="btn ghost sm" onclick="window.print()">Print</button></section>
+  <div class="card checklist">${C.sections.map((s) => `<h3>${s[0]}</h3><ul>${s[1].map((x) => `<li>${x}</li>`).join("")}</ul>`).join("")}
+  <div class="stopbox">${C.stop}</div></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+const T_KEY = T.key + ".teacher";
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${T.teacherIntro}</p></section>
+  <div class="card prose">${T.teacher}
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Hosting</h3><ul><li>One HTML file. Works offline except for optional web fonts.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div><p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  return [`${T.logo.join(" ").toUpperCase()} progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, "",
+    `1. ${T.rules.title}: ${quizDone("rules")}/${T.rules.quiz.length}`, `2. ${T.know.title}: ${quizDone("know")}/${T.know.quiz.length}`,
+    `3. ${T.drill.title}: ${drillDone()}/${T.drill.rounds.length}`, `4. ${T.sim.title}: ${levelsDone()}/${LEVELS.length} closed, ${levelsPerfect()} perfect`,
+    `   Mistakes in practice: ${S.mistakes}   ${T.deadWord} (case failures): ${S.fails}`,
+    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`].join("\n");
+}
+
+// ---------- events & router ----------
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") { document.body.classList.toggle("nav-open"); return; }
+  if (act === "answer") return answerQuiz(b);
+  if (act === "drill-pick") return drillPick(b);
+  if (act === "drill-go") { DRILL_I = +b.dataset.i; DRILL_MISS = false; return route(true); }
+  if (act === "drill-next") { DRILL_I = T.drill.rounds.findIndex((r, i) => !S.drill[i]); DRILL_MISS = false; return route(true); }
+  if (act === "lvl") { PLAY = makePlay(+b.dataset.i, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "lvl-exit") { PLAY = null; return route(); }
+  if (act === "lvl-retry") { PLAY = makePlay(PLAY.li, false); return renderPlay(); }
+  if (act === "lvl-next") { PLAY = makePlay(PLAY.li + 1, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "pick") return pick(+b.dataset.i);
+  if (act === "hint") { PLAY.showHint = true; return renderPlay(); }
+  if (act === "cert-start") {
+    const n = $("#cert-name").value.trim(); if (!n) { $("#cert-msg").textContent = "Type your name first."; return; }
+    S.name = n; save(); PLAY = makePlay(0, true); renderPlay(); return window.scrollTo(0, 0);
+  }
+  if (act === "cert-next") { if (PLAY.li === LEVELS.length - 1) return passCert(); PLAY = makePlay(PLAY.li + 1, true); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "copy-report") { const box = $("#report-box"); box.value = reportText(); box.hidden = false; box.select(); try { navigator.clipboard.writeText(box.value); toast("Copied. Paste it where your teacher asked."); } catch (err) {} return; }
+  if (act === "reset-all") { $("#reset-confirm").hidden = false; return; }
+  if (act === "reset-no") { $("#reset-confirm").hidden = true; return; }
+  if (act === "reset-yes") { S = defaultState(); save(); PLAY = null; renderHeader(); return route(); }
+  if (act === "verify") { const ok = certCode($("#v-name").value, $("#v-date").value.trim()) === $("#v-code").value.trim().toUpperCase(); $("#v-out").textContent = ok ? "✓ Matches. This certificate is genuine." : "✗ Doesn't match. Check the spelling of the name and the date."; return; }
+  if (act === "make-pass") { const p = $("#new-pass").value; if (!p.trim()) return; $("#pass-out").innerHTML = `<p>Open the HTML file in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(`const TEACHER_PASS_HASH = "${passHash(p)}";`)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`; return; }
+  if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} return route(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id === "lock-form") {
+    e.preventDefault();
+    if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+    else $("#lock-msg").textContent = "That's not it.";
+  } else if (e.target.dataset.act === "num-form") { e.preventDefault(); numEnter(); }
+});
+function route(keepScroll) {
+  const h = (location.hash || "#home").slice(1).split("/")[0];
+  const views = { home: viewHome, rules: viewRules, know: viewKnow, drill: viewDrill, sim: viewSim, cert: viewCert, checklist: viewChecklist, teacher: viewTeacher };
+  if (h !== "sim" && h !== "cert" && PLAY) PLAY = null;
+  if (h === "sim" && PLAY && PLAY.cert) PLAY = null;
+  $("#main").innerHTML = (views[h] || viewHome)();
+  document.body.classList.remove("nav-open");
+  renderNav(); renderHeader();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => route());
+document.title = T.docTitle;
+route();
+window.__sim = { get S() { return S; }, get PLAY() { return PLAY; }, LEVELS };
+})();
+
+</script>
+</body>
+</html>

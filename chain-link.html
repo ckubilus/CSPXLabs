@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chain Link: Evidence and Chain of Custody Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+[hidden] { display: none !important; }
+.stage { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0f1318; }
+.stage svg { width: 100%; height: auto; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ask { font: 600 17px/1.35 var(--display); margin: 0 0 10px; }
+.choices { display: grid; gap: 8px; }
+.choice { text-align: left; display: flex; gap: 10px; align-items: center; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; font: 15px/1.35 var(--sans); cursor: pointer; }
+.choice:hover:not(:disabled) { border-color: var(--gold); }
+.choice:disabled { opacity: .45; text-decoration: line-through; cursor: default; }
+.choice .ci { font-size: 20px; flex: none; width: 26px; text-align: center; }
+.numrow { display: flex; gap: 8px; }
+.numrow input { width: 120px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 600 18px var(--mono); }
+.result { text-align: center; padding: 22px 16px; border-radius: 16px; margin: 6px 0 12px; }
+.result.good { background: #4fd08f14; border: 1px solid #4fd08f66; }
+.result.bad { background: #ff6a5c16; border: 2px solid var(--bad); }
+.result h3 { font-size: 26px; margin: 4px 0 8px; } .result .big-ico { font-size: 44px; }
+.result p { max-width: 60ch; margin: 0 auto 12px; }
+.case-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.case-card b { font-family: var(--display); }
+.hintline { margin-top: 8px; font-size: 14px; color: var(--gold2); }
+.drill-q { font-size: 18px; margin: 0 0 12px; font-weight: 500; }
+.drill-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.lock input { max-width: 260px; }
+pre.passline { white-space: pre-wrap; background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); }
+@media (max-width: 900px) { .play-grid { grid-template-columns: 1fr; } }
+
+:root { --gold: #e8c547; --gold2: #ffe48f; }
+header::after { background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); }
+.btn.primary { color: #10131a; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home" id="logo"></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// Teacher guide passcode. Default: socket-ram. To change it, use "Change passcode" in the Teacher Guide.
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+// ACCENT #e8c547 #ffe48f
+// ---------- Chain Link: drawings ----------
+function clItem(kind, x, y, o) {
+  o = o || {};
+  const op = o.faded ? ' opacity="0.35"' : "";
+  if (kind === "shirt") return `<g transform="translate(${x} ${y})"${op}><path d="M-38 -34 L-18 -42 Q0 -34 18 -42 L38 -34 L50 -12 L34 -4 L30 -10 L30 40 L-30 40 L-30 -10 L-34 -4 L-50 -12 Z" fill="#d8dde3" stroke="#8b939d" stroke-width="1.5"/>
+    <path d="M-10 -8 q8 -6 14 2 q6 8 -2 14 q-10 6 -14 -4 q-2 -6 2 -12 Z M12 14 q6 -2 8 4 q0 6 -6 6 q-6 -2 -2 -10 Z" fill="#9e1f1f"/>${o.wet ? `<path d="M-6 10 v10 M2 12 v14 M16 24 v8" stroke="#9e1f1f" stroke-width="3" stroke-linecap="round"/>` : ""}</g>`;
+  if (kind === "casing") return `<g transform="translate(${x} ${y})"${op}><rect x="-7" y="-20" width="14" height="38" rx="2" fill="#c9a24a" stroke="#7d6225" stroke-width="1.5"/><rect x="-9" y="16" width="18" height="5" rx="1" fill="#b08a35" stroke="#7d6225"/><ellipse cx="0" cy="-20" rx="7" ry="2.5" fill="#e3c57a" stroke="#7d6225"/></g>`;
+  if (kind === "butt") return `<g transform="translate(${x} ${y}) rotate(-20)"${op}><rect x="-26" y="-6" width="30" height="12" fill="#f1efe9" stroke="#8b939d"/><rect x="4" y="-6" width="20" height="12" fill="#d99a4e" stroke="#9a6a2e"/><path d="M-26 -6 l-4 6 l4 6" fill="#555" stroke="none"/></g>`;
+  if (kind === "debris") return `<g transform="translate(${x} ${y})"${op}><path d="M-44 30 L-30 4 L-14 12 L-6 -10 L10 6 L24 -4 L42 30 Z" fill="#2a2522" stroke="#000" stroke-width="1.5"/><path d="M-20 22 l8 -10 l6 8 M8 24 l10 -12 l6 10" stroke="#5a4a40" stroke-width="2" fill="none"/><path d="M-36 34 h76" stroke="#6b4a2e" stroke-width="5"/></g>`;
+  if (kind === "phone") return `<g transform="translate(${x} ${y})"${op}><rect x="-20" y="-38" width="40" height="76" rx="7" fill="#1b1f26" stroke="#6a7380" stroke-width="2"/><rect x="-16" y="-30" width="32" height="58" rx="3" fill="${o.lit ? "#5aa0ff" : "#28303b"}"/><circle cx="0" cy="33" r="2.5" fill="#6a7380"/></g>`;
+  return "";
+}
+function clPkg(st, x, y) {
+  const k = st.pkg; if (!k) return `<g transform="translate(${x} ${y})"><rect x="-44" y="-50" width="88" height="100" rx="10" fill="none" stroke="#3d4652" stroke-dasharray="6 5"/><text y="4" text-anchor="middle" font-size="11" fill="#6c7684" font-family="Arial">package</text></g>`;
+  let g = "";
+  if (k === "paper") g = `<path d="M-40 -42 L40 -42 L44 50 L-44 50 Z" fill="#b88a55" stroke="#7a5a33" stroke-width="1.5"/><path d="M-40 -42 L-34 -52 L34 -52 L40 -42" fill="#c99b64" stroke="#7a5a33"/>`;
+  if (k === "plastic") g = `<path d="M-40 -46 L40 -46 L42 50 L-42 50 Z" fill="#9ec3e855" stroke="#9ec3e8" stroke-width="1.5"/><path d="M-40 -40 H40" stroke="#9ec3e8" stroke-width="3"/>`;
+  if (k === "env") g = `<rect x="-40" y="-26" width="80" height="54" rx="3" fill="#d9b779" stroke="#8a6c3a" stroke-width="1.5"/><path d="M-40 -26 L0 6 L40 -26" fill="none" stroke="#8a6c3a"/>`;
+  if (k === "can") g = `<rect x="-34" y="-36" width="68" height="84" fill="#aeb5bd" stroke="#6a7380" stroke-width="1.5"/><ellipse cx="0" cy="-36" rx="34" ry="8" fill="#c9ced6" stroke="#6a7380"/><ellipse cx="0" cy="48" rx="34" ry="8" fill="#9aa1aa" stroke="#6a7380"/><path d="M-34 -10 H34 M-34 20 H34" stroke="#8d949d"/>`;
+  if (k === "box") g = `<rect x="-42" y="-30" width="84" height="66" fill="#c69a5e" stroke="#7a5a33" stroke-width="1.5"/><path d="M-42 -30 L-30 -44 H54 L42 -30 M42 -30 L54 -44 V22 L42 36" fill="#b3884f" stroke="#7a5a33"/>`;
+  if (k === "faraday") g = `<rect x="-40" y="-46" width="80" height="96" rx="6" fill="#3b4048" stroke="#9aa1aa" stroke-width="1.5"/><path d="M-32 -30 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6" stroke="#9aa1aa" fill="none"/><text y="10" text-anchor="middle" font-size="9" fill="#c9ced6" font-family="Arial">SIGNAL BLOCK</text>`;
+  if (st.packed) g += `<text y="${k === "env" ? 20 : 30}" text-anchor="middle" font-size="9" fill="#2a2522" font-family="Arial" font-weight="700">${k === "faraday" || k === "plastic" ? "" : "ITEM INSIDE"}</text>`;
+  const ty = k === "env" ? -24 : k === "can" ? -38 : k === "box" ? -32 : -44;
+  if (st.sealed) g += `<rect x="-46" y="${ty - 5}" width="92" height="12" fill="#c9302c" stroke="#7d1a17"/><text x="0" y="${ty + 4}" text-anchor="middle" font-size="8" fill="#fff" font-family="Arial" font-weight="700" letter-spacing="1">EVIDENCE · EVIDENCE</text>`;
+  if (st.initials) g += `<path d="M-30 ${ty + 6} q6 -16 10 0 q4 -14 8 2 l6 -10 q6 8 10 -2 M14 ${ty + 4} q4 -12 8 0 q6 -8 10 2" stroke="#111" stroke-width="1.8" fill="none"/>`;
+  if (st.torn) g += `<path d="M-6 ${ty - 7} l6 6 l-5 4 l7 6" stroke="#0f1318" stroke-width="5" fill="none"/><circle cx="0" cy="${ty}" r="13" fill="none" stroke="#ff5a4d" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+  if (st.labSeal) g += `<rect x="-46" y="${ty + 16}" width="92" height="10" fill="#2f6fbf" stroke="#1a3f70"/><text x="0" y="${ty + 24}" text-anchor="middle" font-size="7" fill="#fff" font-family="Arial" font-weight="700">LAB SEAL · LAB SEAL</text><path d="M-20 ${ty + 26} q5 -12 9 0 q4 -10 8 0" stroke="#111" stroke-width="1.6" fill="none"/>`;
+  if (st.label) g += `<g transform="translate(0 ${k === "env" ? 4 : 12})"><rect x="-30" y="-12" width="60" height="30" fill="#fff" stroke="#6a7380"/><text x="-26" y="-2" font-size="7" font-family="Arial" fill="#222" font-weight="700">CASE ${st.caseNo || "26-0117"}</text>
+    <text x="-26" y="6" font-size="6" font-family="Arial" fill="#222">ITEM ${st.itemNo || 1} · ${st.desc || ""}</text><text x="-26" y="14" font-size="6" font-family="Arial" fill="#222">BY ${st.by || "OFC. R. SMITH"}</text></g>`;
+  return `<g transform="translate(${x} ${y})">${g}</g>`;
+}
+function clLog(rows) {
+  let g = `<rect x="272" y="28" width="120" height="222" rx="6" fill="#f4f1e8" stroke="#a49c86"/><text x="332" y="44" text-anchor="middle" font-size="9" font-weight="700" font-family="Arial" fill="#222">CHAIN OF CUSTODY</text><path d="M278 50 H386" stroke="#a49c86"/>`;
+  (rows || []).slice(-6).forEach((r, i) => {
+    const y = 64 + i * 31;
+    const t1 = `${i + 1}. ${r[0]}`, fit = (t, n) => t.length > n ? ` textLength="104" lengthAdjust="spacingAndGlyphs"` : "";
+    g += `<text x="280" y="${y}" font-size="7.5" font-family="Arial" fill="#222" font-weight="700"${fit(t1, 26)}>${t1}</text><text x="280" y="${y + 10}" font-size="7" font-family="Arial" fill="#555"${fit(r[1], 28)}>${r[1]}</text><path d="M278 ${y + 16} H386" stroke="#d8d1bd"/>`;
+  });
+  if (!rows || !rows.length) g += `<text x="332" y="140" text-anchor="middle" font-size="8" font-family="Arial" fill="#9a927e">no entries yet</text>`;
+  return g;
+}
+function clDraw(st) {
+  let g = `<rect width="400" height="260" fill="#1a1f26"/><rect x="6" y="20" width="262" height="234" rx="8" fill="#2a3039" stroke="#3d4652"/>
+    <text x="10" y="14" font-size="10" font-family="Arial" fill="#8d97a5" letter-spacing="1">EVIDENCE BENCH${st.where ? " · " + st.where.toUpperCase() : ""}</text>`;
+  if (st.gloves) g += `<g transform="translate(16 30)"><rect width="74" height="18" rx="9" fill="#3a7bd5"/><text x="37" y="12.5" text-anchor="middle" font-size="9" fill="#fff" font-family="Arial" font-weight="700">GLOVES ON</text></g>`;
+  if (st.photo) g += `<g transform="translate(96 30)"><rect width="74" height="18" rx="9" fill="#e8c547"/><text x="37" y="12.5" text-anchor="middle" font-size="9" fill="#1a1600" font-family="Arial" font-weight="700">PHOTOGRAPHED</text></g>`;
+  if (st.dry) g += `<g transform="translate(176 30)"><rect width="74" height="18" rx="9" fill="#4fd08f"/><text x="37" y="12.5" text-anchor="middle" font-size="9" fill="#0d2a1b" font-family="Arial" font-weight="700">AIR-DRIED</text></g>`;
+  if (st.item && !st.packed) {
+    g += clItem(st.item, 76, 150, { wet: st.wet && !st.dry, lit: st.lit });
+    if (st.photo) g += `<g transform="translate(36 206)"><rect width="80" height="10" fill="#f2f2f2" stroke="#333"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M${i * 10} 0 v${i % 2 ? 4 : 7}" stroke="#333"/>`).join("")}<text x="40" y="20" text-anchor="middle" font-size="7" fill="#aaa" font-family="Arial">SCALE</text></g>`;
+    if (st.tent) g += `<g transform="translate(126 196)"><path d="M0 18 L10 0 L20 18 Z" fill="#f5d000" stroke="#000"/><text x="10" y="15" text-anchor="middle" font-size="9" font-weight="700" font-family="Arial">${st.itemNo || 1}</text></g>`;
+  }
+  if (st.item && st.packed) g += `<text x="76" y="150" text-anchor="middle" font-size="10" fill="#6c7684" font-family="Arial">item packaged →</text>`;
+  g += clPkg(st, 200, 150);
+  if (st.bad) g += `<g><circle cx="200" cy="150" r="58" fill="none" stroke="#ff5a4d" stroke-width="5"/><path d="M160 110 L240 190" stroke="#ff5a4d" stroke-width="5"/></g>`;
+  if (st.warrant) g += `<g transform="translate(150 222)"><rect width="100" height="22" rx="4" fill="#f4f1e8" stroke="#a49c86"/><text x="50" y="15" text-anchor="middle" font-size="9" font-family="Arial" font-weight="700" fill="#222">SEARCH WARRANT ✓</text></g>`;
+  return g + clLog(st.log);
+}
+
+// ---------- step helpers ----------
+const ME = "Ofc. R. Smith";
+const GLOVES = { ask: "Before you touch anything, what do you do?", hint: "Your skin carries DNA, oils and fibers.", choices: [
+  { t: "Put on fresh gloves before touching anything", i: "🧤", ok: true, set: { gloves: true }, msg: "Fresh gloves keep your DNA and prints off the evidence." },
+  { t: "Pick it up carefully with bare hands", i: "✋", msg: "Your prints and DNA are now on the evidence. The defense will say the lab found the officer, not the suspect." },
+  { t: "Wipe it clean so it's easier to see", i: "🧽", fatal: true, msg: "Wiping destroyed the trace evidence. There's nothing left for the lab to test." }] };
+const PHOTO = { ask: "It's still where you found it. What comes next?", hint: "Document first, collect second.", choices: [
+  { t: "Photograph it in place, with and without a scale", i: "📷", ok: true, set: { photo: true, tent: true }, msg: "Photos in place, with a scale, show exactly where and how it was found." },
+  { t: "Move it into better light first, then take your photos", i: "💡", msg: "Moving it first means the photos no longer show where it was found." },
+  { t: "Bag it now and photograph the bag later", i: "🛍️", msg: "Once it's moved, its original position is gone for good." }] };
+const SEAL = (extra) => ({ ask: "The item is in the package. How do you close it?", hint: "Anyone opening it later should leave obvious damage.", choices: [
+  { t: "Seal it with evidence tape", i: "🟥", ok: true, set: { sealed: true }, msg: "Evidence tape tears visibly, so tampering shows." },
+  { t: "Staple the top shut", i: "📎", msg: "Staples can be pulled and replaced without a trace. Use evidence tape." },
+  { t: "Fold the top over a few times", i: "📁", msg: "A folded top can be opened and refolded. Nobody could tell." }].concat(extra || []) });
+const INIT = { ask: "The tape is on. What goes on the seal?", hint: "Make the seal impossible to replace without it showing.", choices: [
+  { t: "Initials and date across the tape and package", i: "✍️", ok: true, set: { initials: true }, msg: "Writing across tape and package means a replaced seal won't line up." },
+  { t: "Your initials and date on the back of the package, away from the tape", i: "↩️", msg: "That doesn't protect the seal. The initials have to cross the tape." },
+  { t: "Nothing. The label already has your name", i: "🚫", msg: "Without initials across the seal, someone could retape it and nobody would know." }] };
+const LABEL = (desc) => ({ ask: "What goes on the label?", hint: "Someone who has never seen this case must be able to identify the item.", choices: [
+  { t: "Case #, item #, description, where, when, and who collected it", i: "🏷️", ok: true, set: { label: true, desc }, msg: "A full label ties the package to one exact item at one exact place and time." },
+  { t: `Just "${desc.toLowerCase()}"`, i: "✏️", msg: "Which case? Found where? By whom? A one-word label won't hold up in court." },
+  { t: "Leave it blank for now. The property room fills in the case details when it's logged", i: "⬜", msg: "Only the collector knows those facts. Label it before you hand it off." }] });
+const LOG = (to, purpose, wrong) => ({ ask: `You're handing it to the ${to.toLowerCase()}. What happens on paper?`, hint: "Every hand that touches it gets written down.", choices: [
+  { t: `Both sign the custody log with date, time and purpose`, i: "📝", ok: true, push: ["log", [`${ME} → ${to}`, `${purpose} · signed by both`]], msg: "The chain now has another unbroken link." },
+  { t: `Hand it over. They'll remember who gave it to them`, i: "🤝", fatal: true, msg: wrong || "There's no record of the transfer. The chain of custody is broken and the defense moves to exclude the evidence." },
+  { t: `Text them a photo of the sealed package so you both have a dated receipt`, i: "📱", msg: "A photo isn't a signed custody record. Use the log." }] });
+
+const TOOL = {
+  key: "chainlink", docTitle: "Chain Link: Evidence and Chain of Custody Training", logo: ["Chain", "Link"],
+  eyebrow: "Investigations and Forensics · evidence handling",
+  heroText: `<p>Evidence that's collected wrong, packaged wrong or handed off without a signature can be thrown out of court, no matter how strong it was.</p><p>Chain Link trains one habit: <b>document it, package it right, seal it, and log every hand that touches it.</b></p>`,
+  heroState: { item: "shirt", pkg: "paper", packed: true, sealed: true, initials: true, label: true, desc: "T-SHIRT", gloves: true, photo: true, dry: true, log: [[`${ME} → Property`, "Storage · signed by both"], ["Property → Lab", "DNA testing · signed by both"]] },
+  missLine: "Think about what the defense attorney would say about it, then try again.",
+  deadIcon: "⛓️‍💥", deadWord: "Evidence thrown out",
+  ranks: [[0, "Recruit"], [200, "Patrol Officer"], [500, "Evidence Tech"], [900, "Crime Scene Tech"], [1300, "Evidence Custodian"]],
+  badges: { rules: ["📜", "Rule Keeper", "Finished the rules quiz"], know: ["📦", "Packager", "Finished the packaging quiz"], drill: ["⚡", "Quick Call", "Finished every round"], sim: ["⛓️", "Unbroken", "Closed all 7 cases"], flawless: ["💎", "Flawless", "All 7 cases perfect"], cert: ["🏅", "Certified", "Passed certification"] },
+  rules: {
+    title: "The 8 Rules", blurb: "What to do with every piece of evidence, every time.",
+    intro: "Every piece of evidence follows the same path: <b>protect it, document it, package it, seal it, log it.</b> The first four rules happen before it goes in a package. The last four happen after.",
+    figs: [
+      [{ item: "shirt", pkg: "paper", packed: true, sealed: true, initials: true, label: true, desc: "T-SHIRT", log: [[`${ME} → Property`, "Storage · signed by both"]] }, "<b>Right.</b> Dried, in paper, sealed with evidence tape, initials across the seal, full label, logged."],
+      [{ item: "shirt", wet: true, pkg: "plastic", bad: true }, "<b>Wrong.</b> Wet blood in plastic. It traps moisture, grows mold and destroys the DNA."],
+      [{ pkg: "paper", packed: true, sealed: true, initials: true, label: true, desc: "T-SHIRT", torn: true, log: [[`${ME} → Property`, "Storage · signed by both"]] }, "<b>Problem.</b> A torn seal. Stop, document it and tell a supervisor. Never retape it."],
+      [{ pkg: "paper", packed: true, sealed: true, initials: true, label: true, labSeal: true, desc: "T-SHIRT", log: [[`${ME} → Property`, "Storage · signed by both"], ["Property → Lab", "DNA testing · signed by both"], ["Lab → Property", "Return · signed by both"]] }, "<b>After the lab.</b> Opened on a new side, then resealed with the lab's own tape and initials."],
+    ],
+    list: [
+      ["Gloves on, and change them between items.", "Your DNA, prints and fibers can end up on the evidence, and one item can contaminate the next."],
+      ["Photograph it before you move it.", "Overall, then close-up, then close-up with a scale and an evidence marker. Once it's moved, its position is gone."],
+      ["Pick the right package.", "Paper for anything biological or damp, a clean metal can for fire debris, a rigid box for sharp items and guns, a signal-blocking bag for phones."],
+      ["Dry it first. Never seal wet evidence in plastic.", "Moisture in plastic grows mold and bacteria that destroy DNA."],
+      ["One item per package.", "Items packaged together can transfer hairs, fibers and DNA to each other."],
+      ["Seal with evidence tape, initials across the seal.", "Write across the tape onto the package so a replaced seal can't line up."],
+      ["Label it completely.", "Case number, item number, description, where and when found, and who collected it."],
+      ["Log every transfer.", "Each time it changes hands: date, time, from, to, purpose, and both signatures. A missing link can get the evidence thrown out."],
+    ],
+    callouts: [["warn", "How evidence actually gets thrown out", "Usually nobody tampered with anything. An officer handed a bag to a coworker \"for a minute\" and didn't log it, or the lab opened it through the original seal. In court the defense asks one question: <i>can you prove nobody else could have touched this?</i> If the custody log has a gap, the honest answer is no."]],
+    quiz: [
+      { q: "A shirt is soaked with wet blood. How should it be packaged?", opts: ["Seal it in a plastic bag right away", "Air-dry it, then put it in a paper bag", "Roll it up in plastic wrap so the blood can't leak out", "Put it in a metal can"], a: 1, why: "Paper breathes. Wet blood sealed in plastic grows mold that destroys DNA." },
+      { q: "When should evidence be photographed?", opts: ["After it's bagged and labeled", "Before it is moved at all", "Only if it looks important", "At the station later"], a: 1, why: "Photos in place record its exact position. Moving it first loses that forever." },
+      { q: "Where do you write your initials when sealing a package?", opts: ["On the bottom of the package", "Across the tape and onto the package", "Only on the label", "On the custody log only"], a: 1, why: "Writing across the seal means any replaced tape won't line up." },
+      { q: "You found two cigarette butts near each other. How do you package them?", opts: ["Together, since they were found together", "In separate packages", "Together in plastic", "Only collect one"], a: 1, why: "One item per package prevents cross-contamination." },
+      { q: "What is the chain of custody?", opts: ["The handcuffs used on an arrest", "A written record of everyone who handled the evidence", "The order of the police ranks", "A list of every suspect and witness connected to the case evidence"], a: 1, why: "It proves the evidence in court is the same item collected, unchanged." },
+      { q: "A lab analyst needs to open a sealed bag. What's correct?", opts: ["Peel the original tape back carefully so it can be reused afterward to reseal", "Open a new side, then reseal with their own tape and initials", "Cut through the middle of the seal", "Ask the officer to open it"], a: 1, why: "The original seal stays intact so the court can see it was never broken." },
+      { q: "Why change gloves between items?", opts: ["Gloves get uncomfortable", "To avoid moving trace evidence from one item to another", "It's only required when the items have blood or other body fluids on them", "To save gloves for later"], a: 1, why: "Gloves can carry hairs, fibers and DNA from item to item." },
+      { q: "You pick up a sealed item for court and the seal is torn. What do you do?", opts: ["Retape it carefully", "Stop, document it, and tell your supervisor", "Ignore it if the item inside still looks fine and nothing seems missing", "Throw it away"], a: 1, why: "A torn seal must be documented and reported. Retaping it would be tampering." },
+    ],
+  },
+  know: {
+    title: "Package It Right", blurb: "Which container for which kind of evidence, and why.",
+    intro: "The wrong container can destroy evidence before it ever reaches the lab. Learn which container fits each type of evidence and the reason behind each one.",
+    html: `<div class="tbl-wrap"><table><thead><tr><th>Evidence</th><th>Container</th><th>Why</th></tr></thead><tbody>
+      <tr><td><b>Blood, clothing, swabs</b></td><td>Paper bag or envelope, after air-drying</td><td>Paper lets moisture escape. Plastic traps it and mold destroys DNA.</td></tr>
+      <tr><td><b>Cigarette butts, cups</b></td><td>Paper envelope, one per item</td><td>Saliva DNA. Same moisture rule as blood.</td></tr>
+      <tr><td><b>Hair and fibers</b></td><td>Folded paper (druggist fold), then an envelope</td><td>Tiny items stay trapped and don't get lost.</td></tr>
+      <tr><td><b>Fire debris</b></td><td>Clean, unused metal paint can</td><td>Gasoline and other accelerants evaporate through paper and plastic.</td></tr>
+      <tr><td><b>Knives, broken glass</b></td><td>Rigid box, item secured</td><td>Protects the evidence and anyone handling it.</td></tr>
+      <tr><td><b>Firearms</b></td><td>Rigid box, made safe by a trained officer</td><td>Never package a loaded gun. Record the serial number.</td></tr>
+      <tr><td><b>Phones, tablets</b></td><td>Signal-blocking (Faraday) bag</td><td>Blocks remote wiping. Searching its contents needs a warrant.</td></tr>
+      <tr><td><b>Dry powders, pills</b></td><td>Sealed plastic bag</td><td>Dry drugs don't mold. Plastic keeps powder from leaking.</td></tr>
+      <tr><td><b>Spent casings</b></td><td>Small box or envelope</td><td>Don't scratch the surface. Tool marks link it to the gun.</td></tr></tbody></table></div>
+      <div class="callout tip"><div class="callout-label">Locard's exchange principle</div>Every contact leaves a trace. The suspect leaves traces at the scene and takes traces away. So do you. That's why gloves, one item per package and careful handling matter.</div>
+      <div class="callout tip"><div class="callout-label">What goes on a custody log entry</div>Date and time, released by (name and signature), received by (name and signature), and purpose (storage, lab analysis, court). One line for every transfer, with no gaps.</div>`,
+    quiz: [
+      { q: "Which container is best for fire debris that may contain gasoline?", opts: ["Paper bag", "Plastic bag", "Clean, unused metal can", "Cardboard box lined with paper"], a: 2, why: "Accelerant vapors escape through paper and plastic. An airtight can holds them." },
+      { q: "Why does a phone go in a Faraday (signal-blocking) bag?", opts: ["To keep it warm", "To stop it from being wiped or changed remotely", "To charge it", "To protect the fingerprints on the screen and case"], a: 1, why: "Blocking signals stops remote wipes and new data from arriving." },
+      { q: "What does Locard's exchange principle say?", opts: ["Every contact leaves a trace", "Evidence must be photographed twice", "Only DNA matters in court", "Officers can't touch evidence"], a: 0, why: "Contact transfers material both ways. That includes the officer." },
+      { q: "Which item is OK to package in a sealed plastic bag?", opts: ["A damp bloody sock", "A bag of dry white powder", "A wet cigarette butt", "Burned carpet"], a: 1, why: "Dry drugs don't mold, so plastic works. Biological items go in paper." },
+      { q: "A knife is collected at a scene. What container fits best?", opts: ["Paper envelope", "Plastic bag, blade wrapped in paper towels", "Rigid box with the knife secured", "Metal can"], a: 2, why: "A rigid box keeps the blade from cutting through and protects handlers." },
+      { q: "Which belongs on a custody log entry?", opts: ["The suspect's address", "Date, time, from, to, purpose and signatures", "The weather that day", "Only the officer's badge number and the case number"], a: 1, why: "Those fields prove who had it and when, with no gaps." },
+    ],
+  },
+  drill: {
+    title: "Which Container?", blurb: "Quick calls: pick the right package.",
+    intro: "Fast rounds. Read the item and pick its container.",
+    rounds: [
+      { q: "Bloody jeans, already air-dried", opts: ["Paper bag", "Plastic bag", "Metal can", "Faraday bag"], a: 0, why: "Biological evidence goes in paper, even once dry." },
+      { q: "Carpet soaked in gasoline from an arson", opts: ["Paper bag", "Plastic bag", "Clean metal can", "Rigid cardboard box"], a: 2, why: "Airtight metal holds the vapors." },
+      { q: "A suspect's cell phone", opts: ["Paper envelope", "Faraday bag", "Metal can", "Plastic bag"], a: 1, why: "Blocks remote wipes. Searching it needs a warrant." },
+      { q: "A kitchen knife", opts: ["Paper envelope", "Plastic bag", "Rigid box", "Faraday bag"], a: 2, why: "Secured in a rigid box so it can't cut through." },
+      { q: "A bag of dry pills", opts: ["Sealed plastic bag", "Metal can", "Faraday bag", "Open tray in the evidence room"], a: 0, why: "Dry drugs are fine in plastic." },
+      { q: "A cigarette butt (saliva DNA)", opts: ["Plastic bag", "Paper envelope", "Metal can", "Rigid box"], a: 1, why: "Saliva is biological: paper, one per item." },
+      { q: "A few hairs found on a couch", opts: ["Druggist fold, then envelope", "Metal can", "Plastic wrap", "Faraday bag"], a: 0, why: "A folded paper packet traps tiny items." },
+      { q: "Pieces of broken window glass", opts: ["Paper envelope", "Rigid box", "Plastic bag", "Faraday bag"], a: 1, why: "Sharp items go in a rigid box." },
+      { q: "A damp towel with blood on it", opts: ["Seal in plastic now", "Air-dry, then paper bag", "Metal can", "Leave it at the scene for the lab team"], a: 1, why: "Dry first, then paper." },
+      { q: "A tablet computer", opts: ["Faraday bag", "Paper bag", "Metal can", "Plastic wrap"], a: 0, why: "Same as a phone: block the signal." },
+    ],
+  },
+  sim: {
+    title: "Evidence Bench", blurb: "Collect, package, seal and log 7 cases.",
+    intro: "Each case is one piece of evidence. Pick each action in order. A wrong move costs a mistake, and some wrong moves end the case on the spot, the way they would in court.",
+    callouts: [["tip", "How scoring works", "A wrong choice is a mistake: you can keep going, but the case won't be perfect. A choice that would get the evidence thrown out in real life ends the case. Run it again."]],
+    levels: [
+      { title: "Bloody T-shirt", sub: "assault scene", brief: "A T-shirt with wet blood on it is lying on the floor of an apartment.", init: { item: "shirt", wet: true, where: "apartment 4B", log: [] },
+        fact: "DNA in wet blood is one of the strongest kinds of evidence there is, and one of the easiest to destroy. Sealing it in plastic grows mold within days.",
+        steps: [GLOVES, PHOTO,
+          { ask: "The blood is still wet. What's next?", hint: "Moisture is the enemy.", choices: [
+            { t: "Let it air-dry in a secure area", i: "🌬️", ok: true, set: { dry: true }, msg: "Dry first. Then it can go in paper." },
+            { t: "Bag it in plastic right away", i: "🛍️", fatal: true, msg: "Wet blood sealed in plastic grew mold. The lab reports the DNA is degraded and can't be tested." },
+            { t: "Dry it fast with a hair dryer", i: "💨", msg: "Heat can damage DNA and blow trace evidence away. Let it air-dry." }] },
+          { ask: "It's dry. Which package?", choices: [
+            { t: "Paper bag", i: "🟫", ok: true, set: { pkg: "paper", packed: true }, msg: "Paper breathes." },
+            { t: "Plastic bag", i: "🛍️", msg: "Even dried blood can pick up moisture in plastic. Biological evidence goes in paper." },
+            { t: "Metal can", i: "🥫", msg: "Cans are for fire debris. Biological evidence needs paper." }] },
+          SEAL(), INIT, LABEL("T-SHIRT"), LOG("Property room", "Storage")] },
+      { title: "Spent casing", sub: "parking lot", brief: "A spent cartridge casing is lying on the pavement near a car.", init: { item: "casing", where: "lot C", log: [] },
+        fact: "The firing pin and chamber leave tool marks on a casing. A lab can match those marks to one specific gun, so the surface must not be scratched.",
+        steps: [GLOVES, PHOTO,
+          { ask: "How do you pick it up?", hint: "The marks on its surface are the evidence.", choices: [
+            { t: "With gloved fingers, holding it by the ends", i: "🤏", ok: true, msg: "Gentle handling keeps the tool marks and any prints intact." },
+            { t: "With metal pliers so your gloves never touch it at all", i: "🔧", msg: "Metal jaws can scratch the marks that link it to the gun." },
+            { t: "Roll it into the package with your shoe", i: "👟", msg: "That scrapes the casing and adds dirt from your shoe." }] },
+          { ask: "Which package?", choices: [
+            { t: "Small box or envelope", i: "📦", ok: true, set: { pkg: "env", packed: true }, msg: "Small and snug, so it doesn't rattle around." },
+            { t: "Loose in your pocket for now", i: "👖", fatal: true, msg: "Pocketed evidence has no seal and no record. The defense calls it contaminated and it's excluded." },
+            { t: "A big bag with the other items from the lot", i: "🛍️", msg: "One item per package. Mixed items can transfer traces." }] },
+          SEAL(), INIT, LABEL("SPENT CASING"), LOG("Property room", "Storage")] },
+      { title: "Two cigarette butts", sub: "behind a store", brief: "Two cigarette butts lie near a pried-open back door. They might have the burglar's DNA.", init: { item: "butt", where: "store rear door", log: [] },
+        fact: "Saliva on a cigarette, cup or bottle can carry enough DNA to identify someone. Keeping each item separate keeps one person's DNA from ending up on the other item.",
+        steps: [GLOVES, PHOTO,
+          { ask: "There are two butts. How do you package them?", hint: "Think about contamination.", choices: [
+            { t: "Each in its own paper envelope", i: "✉️", ok: true, set: { pkg: "env", packed: true }, msg: "Separate packages, separate items, separate results." },
+            { t: "Both together in one envelope", i: "📨", msg: "DNA can transfer between them. Now the lab can't say whose DNA came from which butt." },
+            { t: "Both together in a plastic bag", i: "🛍️", msg: "Two mistakes: mixed items and plastic for saliva DNA." }] },
+          { ask: "Before you seal the second envelope, what about your gloves?", choices: [
+            { t: "Change into fresh gloves", i: "🧤", ok: true, msg: "Fresh gloves for each item." },
+            { t: "Keep the same gloves, they look clean", i: "👀", msg: "DNA is invisible. Change gloves between items." },
+            { t: "Take the gloves off to write faster", i: "✋", msg: "Gloves stay on until the evidence is sealed." }] },
+          SEAL(), INIT, LABEL("CIG BUTT #1"), LOG("Property room", "Storage")] },
+      { title: "Arson debris", sub: "house fire", brief: "Fire investigators point to a burned spot on the floor that smells like gasoline.", init: { item: "debris", where: "house fire", log: [] },
+        fact: "Accelerants like gasoline evaporate fast. The lab can only prove they were there if the vapors stay trapped in an airtight container.",
+        steps: [GLOVES, PHOTO,
+          { ask: "Which container for the burned debris?", hint: "The evidence is a vapor.", choices: [
+            { t: "Clean, unused metal paint can", i: "🥫", ok: true, set: { pkg: "can", packed: true }, msg: "Airtight metal holds the vapors." },
+            { t: "Paper bag", i: "🟫", fatal: true, msg: "The gasoline vapors escaped through the paper. The lab finds nothing, and arson can't be proven." },
+            { t: "A used can from the garage", i: "🗑️", msg: "A used can may have its own residue. It has to be clean and unused." }] },
+          SEAL(), INIT, LABEL("FIRE DEBRIS"), LOG("State fire lab", "Accelerant testing")] },
+      { title: "Suspect's phone", sub: "traffic arrest", brief: "A phone was taken from a suspect at arrest. It keeps buzzing with messages.", init: { item: "phone", lit: true, where: "booking", log: [] },
+        fact: "Riley v. California (2014): police need a warrant to search a phone's contents, even after an arrest. And a phone left on a network can be wiped remotely.",
+        steps: [GLOVES, PHOTO,
+          { ask: "It keeps buzzing. What do you do?", hint: "Someone could erase it from far away.", choices: [
+            { t: "Put it in a signal-blocking (Faraday) bag", i: "📵", ok: true, set: { pkg: "faraday", packed: true, lit: false }, msg: "No signal in or out, so nobody can wipe it." },
+            { t: "Unlock it and read the messages", i: "👆", fatal: true, msg: "Searching the phone without a warrant violates the Fourth Amendment. Everything on it is suppressed." },
+            { t: "Leave it on the desk for the detective", i: "🪑", msg: "Unsecured and still connected. It could be wiped or picked up by anyone." }] },
+          SEAL(), INIT, LABEL("PHONE"),
+          { ask: "The detective wants to know what's on it. What's needed first?", choices: [
+            { t: "A search warrant for the phone's contents", i: "⚖️", ok: true, set: { warrant: true }, msg: "With a warrant, the lab can extract the data legally." },
+            { t: "Nothing, it was taken at arrest", i: "🚫", msg: "An arrest lets police take the phone, not search it. That's Riley v. California." },
+            { t: "Permission from the suspect's roommate, who shares the phone plan", i: "🙋", msg: "Only the owner can give consent. Otherwise you need a warrant." }] },
+          LOG("Digital forensics lab", "Data extraction (warrant)")] },
+      { title: "Lab transfer", sub: "Case 1's T-shirt", brief: "The T-shirt from case 1 needs to go from the property room to the crime lab for DNA testing.", init: { item: "shirt", pkg: "paper", packed: true, sealed: true, initials: true, label: true, desc: "T-SHIRT", where: "property room", log: [[`${ME} → Property room`, "Storage · signed by both"]] },
+        fact: "Most chain-of-custody gaps happen during transport and at the lab, not at the scene.",
+        steps: [
+          { ask: "You're checking it out of the property room. First?", choices: [
+            { t: "Sign it out on the log with the property officer", i: "📝", ok: true, push: ["log", ["Property room → " + ME, "Transport to lab · signed by both"]], msg: "The log shows it left storage with you." },
+            { t: "Grab it off the shelf. You logged it in last time", i: "🫳", fatal: true, msg: "Nothing shows it left storage or who took it. The chain is broken." },
+            { t: "Ask the property officer to sign it out for you later", i: "⏳", msg: "Sign it out at the moment it changes hands, with both signatures." }] },
+          { ask: "On the way to the lab you're hungry. What happens to the evidence?", choices: [
+            { t: "Go straight to the lab with it", i: "🚓", ok: true, msg: "Direct transport. No gaps." },
+            { t: "Leave it in the cruiser while you grab lunch", i: "🍔", fatal: true, msg: "It sat unattended. The defense asks who else could have opened the car, and nobody can say." },
+            { t: "Drop it at the front desk at the station for an hour", i: "🗄️", msg: "That's an unlogged handoff. Go directly to the lab." }] },
+          LOG("Lab analyst", "DNA testing"),
+          { ask: "The analyst needs to get the shirt out. How?", hint: "The original seal has to stay intact.", choices: [
+            { t: "Open a new side, leaving your seal untouched", i: "✂️", ok: true, msg: "The court will see your seal was never broken." },
+            { t: "Peel your evidence tape back carefully", i: "🩹", fatal: true, msg: "The original seal is broken. Nobody can prove the item wasn't swapped." },
+            { t: "Cut right through the middle of your seal so it's easy to find later", i: "🔪", msg: "Don't destroy the original seal. Open a new side." }] },
+          { ask: "Testing is done. How does the analyst close it?", choices: [
+            { t: "Reseal with lab tape and initials, then log it", i: "🟦", ok: true, set: { labSeal: true }, push: ["log", ["Lab analyst → Property room", "Return · signed by both"]], msg: "Two seals, both intact, both initialed." },
+            { t: "Fold it shut. It's going back to storage anyway", i: "📁", msg: "Every opening needs a new seal with initials." },
+            { t: "Leave it open so the property room can check it", i: "📂", msg: "Open evidence can be tampered with. Reseal it." }] }] },
+      { title: "Broken seal", sub: "court day", brief: "You're checking the T-shirt out for trial. As you pick it up, you see the evidence tape is torn.", init: { item: "shirt", pkg: "paper", packed: true, sealed: true, initials: true, label: true, labSeal: true, torn: true, desc: "T-SHIRT", where: "property room", log: [[`${ME} → Property room`, "Storage · signed by both"], ["Property → Lab analyst", "DNA testing · signed by both"], ["Lab analyst → Property", "Return · signed by both"]] },
+        fact: "A torn seal doesn't always lose a case. Hiding a torn seal does. Courts look at whether the problem was documented honestly.",
+        steps: [
+          { ask: "The seal is torn. What do you do?", hint: "Honesty protects the case.", choices: [
+            { t: "Stop, photograph it, tell your supervisor", i: "🛑", ok: true, msg: "Documented and reported. The prosecutor can deal with it openly." },
+            { t: "Retape it before anyone notices", i: "🩹", fatal: true, msg: "That's tampering with evidence, a crime. And it destroys your credibility on the stand." },
+            { t: "Take it to court and hope nobody asks", i: "🤞", fatal: true, msg: "The defense spots it during trial. Without a report, the evidence and your testimony are in doubt." }] },
+          { ask: "What goes in the record?", choices: [
+            { t: "A written report and a note on the custody log", i: "📝", ok: true, push: ["log", ["NOTE: seal found torn", "Reported to Sgt. Diaz · photos taken"]], msg: "Now the problem is part of the official record." },
+            { t: "Just tell your supervisor out loud, since they'll handle it", i: "🗣️", msg: "Say it out loud, then write it down. If it's not written, it didn't happen." },
+            { t: "Nothing, the supervisor will handle it", i: "🙈", msg: "You found it, so you write it up." }] },
+          { ask: "On the stand, the defense asks who has handled the shirt. You:", choices: [
+            { t: "Read the names from the custody log", i: "📋", ok: true, push: ["log", [ME + " → Court", "Trial exhibit · signed by both"]], msg: "Every link accounted for, including the torn seal." },
+            { t: "Say \"just me and the lab\" from memory", i: "💭", msg: "The log shows the property room too. Testify from the record, not memory." },
+            { t: "Say you don't remember", i: "🤷", msg: "You don't have to remember. The custody log does that for you." }] }] },
+    ],
+  },
+  certBlurb: "All 7 cases in a row. No hints. No mistakes.",
+  certIntro: "Run all seven cases back to back with no hints. One mistake ends the run, just like one gap in the log can end a case.",
+  certLine: "has shown they can collect, package, seal, label and log evidence with an unbroken chain of custody.",
+  checklist: { title: "Evidence Card", intro: "Print this and keep it with the crime scene kit.", sections: [
+    ["Before you touch it", ["Fresh gloves on.", "Photographed in place: overall, close-up, close-up with scale and marker.", "Location measured and noted."]],
+    ["Package", ["Wet? Air-dry first.", "Biological → paper. Fire debris → clean metal can. Sharp or gun → rigid box. Phone → Faraday bag.", "One item per package. Change gloves between items."]],
+    ["Seal and label", ["Evidence tape on every opening.", "Initials and date across the tape onto the package.", "Label: case #, item #, description, where and when found, collected by."]],
+    ["Every transfer", ["Custody log: date, time, from, to, purpose.", "Both people sign.", "Never leave it unattended. Go straight there."]]],
+    stop: "Seal torn? <b>STOP.</b> Photograph it, write it up, tell a supervisor. Never retape it." },
+  teacherIntro: "Chain Link is a self-paced training on evidence collection, packaging and chain of custody for Investigations and Forensics (170914).",
+  teacher: `<h3>What students learn</h3><p>Gloves and contamination, documenting before moving, choosing the right container (paper vs plastic vs metal can vs Faraday bag), sealing with initials across the tape, labeling, and logging every transfer. Later cases cover lab transfers, lab resealing, and a torn seal found before trial.</p>
+    <h3>Running it (about 40–50 minutes)</h3><ol><li>Modules 1–3 teach the rules and containers. The Evidence Bench simulator is the core.</li><li>Certification runs all 7 cases with no hints and no mistakes.</li><li>Progress reports list practice mistakes and cases lost.</li></ol>
+    <h3>Accuracy notes</h3><ul><li>Packaging follows common crime-lab guidance (biological evidence in paper after drying, fire debris in clean unused metal cans, digital devices isolated from networks). Agencies differ in details, so your local lab's rules win.</li><li>Firearms are only rendered safe by trained personnel. The simulator doesn't include a gun case for that reason.</li><li>Riley v. California (2014) requires a warrant to search a phone's contents after arrest.</li></ul>`,
+  draw: clDraw,
+};
+
+document.getElementById("logo").innerHTML = TOOL.logo[0] + " <span>" + TOOL.logo[1] + "</span>";
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = TOOL;
+
+// ---------- state ----------
+const LS_KEY = T.key + ".v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, drill: {}, levels: {}, fails: 0, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, drill: 15, perfect: 100, ok: 50, cert: 300 };
+const RANKS = T.ranks;
+function rankOf(xp) {
+  let i = 0;
+  RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; });
+  const next = RANKS[i + 1];
+  return { i, name: RANKS[i][1], floor: RANKS[i][0], next: next ? next[0] : null };
+}
+const LEVELS = T.sim.levels;
+const quizDone = (k) => T[k].quiz.filter((q, i) => S.quiz[k + i]).length;
+const drillDone = () => T.drill.rounds.filter((r, i) => S.drill[i]).length;
+const levelsDone = () => LEVELS.filter((l, i) => S.levels[i]).length;
+const levelsPerfect = () => LEVELS.filter((l, i) => S.levels[i] === "perfect").length;
+const certReady = () => quizDone("rules") === T.rules.quiz.length && levelsDone() === LEVELS.length;
+
+const BADGES = [
+  { id: "rules", test: () => quizDone("rules") === T.rules.quiz.length },
+  { id: "know", test: () => quizDone("know") === T.know.quiz.length },
+  { id: "drill", test: () => drillDone() === T.drill.rounds.length },
+  { id: "sim", test: () => levelsDone() === LEVELS.length },
+  { id: "flawless", test: () => levelsPerfect() === LEVELS.length },
+  { id: "cert", test: () => !!S.cert },
+].map((b) => Object.assign(b, { icon: T.badges[b.id][0], name: T.badges[b.id][1], desc: T.badges[b.id][2] }));
+function checkBadges() {
+  BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } });
+  save();
+}
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n;
+  toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp);
+  if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|" + T.key;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6);
+}
+function today() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mixOrder(id, n) {
+  let h = 2166136261; const t = T.key + "|" + id;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function scene(st, lvl) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Scene">${T.draw(st, lvl)}</svg>`; }
+
+// ---------- header & nav ----------
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`;
+  $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) {
+  const cur = (location.hash || "#home").split("/")[0] === href;
+  return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`;
+}
+function prog(done, total) { return `<span class="ni-prog${done === total ? " done" : ""}">${done === total ? "✓" : done + "/" + total}</span>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    navItem("#rules", "1", T.rules.title, prog(quizDone("rules"), T.rules.quiz.length)) +
+    navItem("#know", "2", T.know.title, prog(quizDone("know"), T.know.quiz.length)) +
+    navItem("#drill", "3", T.drill.title, prog(drillDone(), T.drill.rounds.length)) +
+    navItem("#sim", "4", T.sim.title, prog(levelsDone(), LEVELS.length)) +
+    navItem("#cert", "5", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#checklist", "📋", T.checklist.title) + navItem("#teacher", "🍎", "Teacher Guide");
+}
+
+// ---------- quizzes ----------
+function quizHTML(key) {
+  return T[key].quiz.map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}">
+      <div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${mixOrder(id, q.opts.length).map((j) => { const o = q.opts[j]; return `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = T[key].quiz[qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id];
+    S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done");
+    save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else {
+    b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save();
+    why.innerHTML = `<b>Not that one.</b> ${T.missLine}`; why.className = "why wrong"; why.hidden = false;
+  }
+}
+function fig(svg, cap) { return `<figure class="fig"><div class="svgbox">${svg}</div><figcaption>${cap}</figcaption></figure>`; }
+function callouts(list) { return (list || []).map((c) => `<div class="callout ${c[0]}"><div class="callout-label">${c[1]}</div>${c[2]}</div>`).join(""); }
+
+// ---------- views ----------
+const STEPS_HOME = () => [
+  ["#rules", "1", T.rules.title, T.rules.blurb, quizDone("rules"), T.rules.quiz.length],
+  ["#know", "2", T.know.title, T.know.blurb, quizDone("know"), T.know.quiz.length],
+  ["#drill", "3", T.drill.title, T.drill.blurb, drillDone(), T.drill.rounds.length],
+  ["#sim", "4", T.sim.title, T.sim.blurb, levelsDone(), LEVELS.length],
+  ["#cert", "5", "Certification", T.certBlurb, S.cert ? 1 : 0, 1],
+];
+function viewHome() {
+  const steps = STEPS_HOME();
+  return `
+  <section class="hero"><div class="hero-text"><div class="eyebrow">${T.eyebrow}</div>
+    <h1>${T.logo[0]} <span>${T.logo[1]}</span></h1>${T.heroText}
+    <div class="hero-cta"><a class="btn primary big" href="${(steps.find((s) => s[4] < s[5]) || steps[4])[0]}">${S.xp ? "Continue training" : "Start training"} →</a>
+    <a class="btn ghost big" href="#checklist">📋 ${T.checklist.title}</a></div></div>
+    <div class="hero-art"><div class="stage">${scene(T.heroState, null)}</div></div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${steps.map((s) => `<a class="step-card${s[4] === s[5] ? " complete" : ""}" href="${s[0]}"><span class="sc-num">${s[4] === s[5] ? "✓" : s[1]}</span>
+    <div><h3>${s[2]}</h3><p>${s[3]}</p><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * s[4] / s[5])}%"></div></div><span>${s[4]}/${s[5]}</span></div></div></a>`).join("")}</div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="11"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button>
+      <span id="reset-confirm" hidden>This erases everything in this browser, including certification. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewRules() {
+  const R = T.rules;
+  return `<section class="page-head"><div class="eyebrow">Module 1</div><h2>${R.title}</h2><p>${R.intro}</p></section>
+  <div class="figs">${R.figs.map((f) => fig(`<div class="stage">${scene(f[0], null)}</div>`, f[1])).join("")}</div>
+  <ol class="rules">${R.list.map((r) => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join("")}</ol>
+  ${callouts(R.callouts)}
+  <h2 class="sec-title">Rules quiz</h2><p class="muted">10 XP for each one you get right on the first try. You need all of these done to unlock certification.</p>
+  ${quizHTML("rules")}
+  <div class="pager"><a class="btn ghost" href="#home">← Home</a><a class="btn primary" href="#know">2. ${T.know.title} →</a></div>`;
+}
+function viewKnow() {
+  const K = T.know;
+  return `<section class="page-head"><div class="eyebrow">Module 2</div><h2>${K.title}</h2><p>${K.intro}</p></section>
+  ${K.html}
+  <h2 class="sec-title">Quiz</h2>${quizHTML("know")}
+  <div class="pager"><a class="btn ghost" href="#rules">← 1. ${T.rules.title}</a><a class="btn primary" href="#drill">3. ${T.drill.title} →</a></div>`;
+}
+let DRILL_I = Math.max(0, T.drill.rounds.findIndex((r, i) => !S.drill[i]));
+let DRILL_MISS = false;
+function viewDrill() {
+  const D = T.drill;
+  if (DRILL_I >= D.rounds.length || DRILL_I < 0) DRILL_I = 0;
+  const r = D.rounds[DRILL_I], done = S.drill[DRILL_I];
+  return `<section class="page-head"><div class="eyebrow">Module 3</div><h2>${D.title}</h2><p>${D.intro}</p></section>
+  <div class="dots">${D.rounds.map((x, i) => `<button class="dot${i === DRILL_I ? " cur" : ""}${S.drill[i] ? " done" : ""}" data-act="drill-go" data-i="${i}" aria-label="Round ${i + 1}">${S.drill[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card"><div class="eyebrow">Round ${DRILL_I + 1} of ${D.rounds.length}</div>
+    <p class="drill-q">${r.q}</p>
+    <div class="drill-opts">${mixOrder("d" + DRILL_I, r.opts.length).map((j) => { const o = r.opts[j]; return `<button class="opt${done && j === r.a ? " right" : ""}" data-act="drill-pick" data-j="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+    <div class="spot-fb${done ? " right" : ""}" id="drill-fb" ${done ? "" : "hidden"}>${done ? drillRight(r) : ""}</div></div>
+  <div class="pager"><a class="btn ghost" href="#know">← 2. ${T.know.title}</a><a class="btn primary" href="#sim">4. ${T.sim.title} →</a></div>`;
+}
+function drillRight(r) {
+  const last = T.drill.rounds.every((x, k) => S.drill[k]);
+  return `<span><b>Right.</b> ${r.why}</span> ` + (last ? `<a class="btn primary sm" href="#sim">On to the simulator →</a>` : `<button class="btn primary sm" data-act="drill-next">Next round →</button>`);
+}
+function drillPick(b) {
+  const r = T.drill.rounds[DRILL_I], j = +b.dataset.j, fb = $("#drill-fb");
+  if (S.drill[DRILL_I]) return;
+  fb.hidden = false;
+  if (j === r.a) {
+    b.classList.add("right"); $$("[data-act=drill-pick]").forEach((x) => { x.disabled = true; });
+    S.drill[DRILL_I] = true; save();
+    fb.className = "spot-fb right"; fb.innerHTML = drillRight(r);
+    if (!DRILL_MISS) addXP(XP.drill, "quick call"); else { checkBadges(); renderNav(); }
+    DRILL_MISS = false;
+  } else {
+    DRILL_MISS = true; b.classList.add("wrong"); b.disabled = true;
+    fb.className = "spot-fb wrong"; fb.innerHTML = `<b>Not that one.</b> ${r.miss || "Read the situation again and try another."}`;
+  }
+}
+
+// ---------- simulator ----------
+let PLAY = null;
+function makePlay(li, cert) {
+  const L = LEVELS[li];
+  return { li, cert, step: 0, st: JSON.parse(JSON.stringify(L.init || {})), mistakes: 0, used: [], order: null, coach: null, done: false, dead: null };
+}
+function stepOrder() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step];
+  if (!step || step.num != null) return null;
+  return shuffle(step.choices.map((c, i) => i));
+}
+function viewSim() {
+  if (PLAY && !PLAY.cert) return playHTML();
+  return `<section class="page-head"><div class="eyebrow">Module 4</div><h2>${T.sim.title}</h2><p>${T.sim.intro}</p></section>
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="lvl" data-i="${i}">
+    <span class="lvl-num">Case ${i + 1}</span><b>${l.title}</b><small>${l.sub}</small>
+    <span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done" : "Not started"}</span></button>`).join("")}</div>
+  ${callouts(T.sim.callouts)}
+  <div class="pager"><a class="btn ghost" href="#drill">← 3. ${T.drill.title}</a><a class="btn primary" href="#cert">5. Certification →</a></div>`;
+}
+function playHTML() {
+  const L = LEVELS[PLAY.li], steps = L.steps, P = PLAY;
+  const chips = steps.map((s, i) => `<span class="chip${i === P.step && !P.done ? " cur" : ""}${i < P.step || P.done ? " done" : ""}">${i + 1}</span>`).join("");
+  const head = `<div class="play-head"><div><div class="eyebrow">${P.cert ? `Certification · case ${P.li + 1} of ${LEVELS.length}` : `Case ${P.li + 1} of ${LEVELS.length}`}</div><h2>${L.title} <small>${L.sub}</small></h2></div>
+    ${P.cert ? "" : `<button class="btn ghost sm" data-act="lvl-exit">All cases</button>`}</div>
+    <div class="case-card"><b>The call:</b> ${L.brief}</div><div class="chips">${chips}</div>`;
+  const stage = `<div class="stage">${scene(P.st, L)}</div>`;
+  let side;
+  if (P.dead) {
+    side = `<div class="result bad"><div class="big-ico">${T.deadIcon}</div><h3>${T.deadWord}</h3><p>${P.dead}</p>
+      ${P.cert ? `<button class="btn primary" data-act="lvl-exit">Back to certification</button>` : `<button class="btn primary" data-act="lvl-retry">Run this case again</button>`}</div>`;
+  } else if (P.done) {
+    const perfect = P.mistakes === 0, last = PLAY.li === LEVELS.length - 1;
+    side = `<div class="result good"><div class="big-ico">${perfect ? "★" : "✓"}</div><h3>${perfect ? "Perfect" : "Case closed"}</h3>
+      <p>${perfect ? "No mistakes." : `${P.mistakes} mistake${P.mistakes === 1 ? "" : "s"}. Run it again for a perfect score.`}</p>
+      ${P.cert ? `<button class="btn primary" data-act="cert-next">${last ? "Finish certification" : "Next case →"}</button>`
+        : `<div class="actions">${perfect ? "" : `<button class="btn ghost" data-act="lvl-retry">Try for perfect</button>`}${last ? `<a class="btn primary" href="#cert">Certification →</a>` : `<button class="btn primary" data-act="lvl-next">Next case →</button>`}</div>`}</div>
+      <div class="callout tip"><div class="callout-label">Why it matters</div>${L.fact}</div>`;
+  } else {
+    const step = steps[P.step];
+    const coach = P.coach ? `<div class="coach ${P.coach[0]}">${P.coach[1]}</div>` : "";
+    const hint = !P.cert && step.hint ? (P.showHint ? `<div class="hintline">💡 ${step.hint}</div>` : `<button class="btn ghost sm" data-act="hint">💡 Hint</button>`) : "";
+    let body;
+    if (step.num != null) {
+      body = `<form class="numrow" data-act="num-form"><input id="num-in" type="number" inputmode="numeric" autocomplete="off" placeholder="${step.unit || "#"}"><button class="btn primary" type="submit">Enter</button></form>`;
+    } else {
+      if (!P.order) P.order = stepOrder();
+      body = `<div class="choices">${P.order.map((i) => { const c = step.choices[i]; return `<button class="choice" data-act="pick" data-i="${i}" ${P.used.includes(i) ? "disabled" : ""}><span class="ci">${c.i || "▸"}</span><span>${c.t}</span></button>`; }).join("")}</div>`;
+    }
+    side = `${coach}<p class="ask">${step.ask}</p>${body}<div style="margin-top:10px">${hint}</div>`;
+  }
+  return `${head}<div class="play-grid">${stage}<div>${side}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = PLAY.cert ? viewCertPlay() : playHTML(); }
+function mistake(msg, fatal) {
+  S.mistakes++; save();
+  if (PLAY.cert) { S.certFails++; save(); PLAY.dead = `Certification needs a clean run. ${msg}`; return; }
+  if (fatal) { S.fails++; save(); PLAY.dead = msg; return; }
+  PLAY.mistakes++;
+  PLAY.coach = ["danger", `✖ ${msg}`];
+}
+function advance(goodMsg) {
+  PLAY.step++; PLAY.used = []; PLAY.order = null; PLAY.showHint = false;
+  PLAY.coach = goodMsg ? ["good", `✔ ${goodMsg}`] : null;
+  if (PLAY.step >= LEVELS[PLAY.li].steps.length) finishLevel();
+}
+function finishLevel() {
+  PLAY.done = true;
+  if (PLAY.cert) return;
+  const i = PLAY.li, prev = S.levels[i], perfect = PLAY.mistakes === 0;
+  if (perfect && prev !== "perfect") { S.levels[i] = "perfect"; save(); addXP(prev ? XP.perfect - XP.ok : XP.perfect, "perfect case"); }
+  else if (!prev) { S.levels[i] = "ok"; save(); addXP(XP.ok, "case closed"); }
+  else { checkBadges(); renderNav(); }
+}
+function apply(c) {
+  if (c.set) Object.assign(PLAY.st, c.set);
+  if (c.push) { const [k, v] = c.push; (PLAY.st[k] = PLAY.st[k] || []).push(v); }
+}
+function pick(i) {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], c = step.choices[i];
+  if (c.ok) { apply(c); advance(c.msg || step.good); }
+  else { PLAY.used.push(i); mistake(c.msg || "That's not right here.", !!c.fatal); }
+  renderPlay();
+}
+function numEnter() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], v = +$("#num-in").value;
+  if ($("#num-in").value === "") return;
+  if (v === step.num) { if (step.set) Object.assign(PLAY.st, step.set); advance(step.good); }
+  else mistake(step.miss || "Recount and try again.", false);
+  renderPlay();
+}
+
+// ---------- certification ----------
+function viewCert() {
+  if (PLAY && PLAY.cert) return viewCertPlay();
+  const ready = certReady();
+  let body = `<section class="page-head"><div class="eyebrow">Module 5</div><h2>Certification</h2><p>${T.certIntro}</p></section>`;
+  if (S.cert) body += certificate();
+  if (!ready) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${quizDone("rules") === T.rules.quiz.length ? "ok" : ""}">${T.rules.title} quiz done (${quizDone("rules")}/${T.rules.quiz.length})</li>
+    <li class="${levelsDone() === LEVELS.length ? "ok" : ""}">Every practice case closed (${levelsDone()}/${LEVELS.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>${S.cert ? "Run it again" : "Ready"}</h3><p>All ${LEVELS.length} cases in a row. No hints. One mistake ends the run.</p>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">Start certification</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return body + `<div class="pager"><a class="btn ghost" href="#sim">← 4. ${T.sim.title}</a><a class="btn primary" href="#checklist">📋 ${T.checklist.title} →</a></div>`;
+}
+function viewCertPlay() { return playHTML(); }
+function certificate() {
+  const c = S.cert;
+  return `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">${T.logo.join(" ")} · Certified</div><h3>${esc(c.name)}</h3>
+    <p>${T.certLine}</p><div class="cert-meta"><span>Date: ${c.date}</span><span>Code: ${c.code}</span></div></div>
+    <p class="muted">Show this screen to your teacher, or copy your progress report from the Home page.</p>`;
+}
+function passCert() {
+  const name = S.name || "Student", date = today();
+  S.cert = { name, date, code: certCode(name, date) }; save();
+  PLAY = null; addXP(XP.cert, "certified"); location.hash = "#cert"; route();
+}
+
+// ---------- checklist & teacher ----------
+function viewChecklist() {
+  const C = T.checklist;
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 ${C.title}</h2><p>${C.intro}</p><button class="btn ghost sm" onclick="window.print()">Print</button></section>
+  <div class="card checklist">${C.sections.map((s) => `<h3>${s[0]}</h3><ul>${s[1].map((x) => `<li>${x}</li>`).join("")}</ul>`).join("")}
+  <div class="stopbox">${C.stop}</div></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+const T_KEY = T.key + ".teacher";
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${T.teacherIntro}</p></section>
+  <div class="card prose">${T.teacher}
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Hosting</h3><ul><li>One HTML file. Works offline except for optional web fonts.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div><p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  return [`${T.logo.join(" ").toUpperCase()} progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, "",
+    `1. ${T.rules.title}: ${quizDone("rules")}/${T.rules.quiz.length}`, `2. ${T.know.title}: ${quizDone("know")}/${T.know.quiz.length}`,
+    `3. ${T.drill.title}: ${drillDone()}/${T.drill.rounds.length}`, `4. ${T.sim.title}: ${levelsDone()}/${LEVELS.length} closed, ${levelsPerfect()} perfect`,
+    `   Mistakes in practice: ${S.mistakes}   ${T.deadWord} (case failures): ${S.fails}`,
+    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`].join("\n");
+}
+
+// ---------- events & router ----------
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") { document.body.classList.toggle("nav-open"); return; }
+  if (act === "answer") return answerQuiz(b);
+  if (act === "drill-pick") return drillPick(b);
+  if (act === "drill-go") { DRILL_I = +b.dataset.i; DRILL_MISS = false; return route(true); }
+  if (act === "drill-next") { DRILL_I = T.drill.rounds.findIndex((r, i) => !S.drill[i]); DRILL_MISS = false; return route(true); }
+  if (act === "lvl") { PLAY = makePlay(+b.dataset.i, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "lvl-exit") { PLAY = null; return route(); }
+  if (act === "lvl-retry") { PLAY = makePlay(PLAY.li, false); return renderPlay(); }
+  if (act === "lvl-next") { PLAY = makePlay(PLAY.li + 1, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "pick") return pick(+b.dataset.i);
+  if (act === "hint") { PLAY.showHint = true; return renderPlay(); }
+  if (act === "cert-start") {
+    const n = $("#cert-name").value.trim(); if (!n) { $("#cert-msg").textContent = "Type your name first."; return; }
+    S.name = n; save(); PLAY = makePlay(0, true); renderPlay(); return window.scrollTo(0, 0);
+  }
+  if (act === "cert-next") { if (PLAY.li === LEVELS.length - 1) return passCert(); PLAY = makePlay(PLAY.li + 1, true); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "copy-report") { const box = $("#report-box"); box.value = reportText(); box.hidden = false; box.select(); try { navigator.clipboard.writeText(box.value); toast("Copied. Paste it where your teacher asked."); } catch (err) {} return; }
+  if (act === "reset-all") { $("#reset-confirm").hidden = false; return; }
+  if (act === "reset-no") { $("#reset-confirm").hidden = true; return; }
+  if (act === "reset-yes") { S = defaultState(); save(); PLAY = null; renderHeader(); return route(); }
+  if (act === "verify") { const ok = certCode($("#v-name").value, $("#v-date").value.trim()) === $("#v-code").value.trim().toUpperCase(); $("#v-out").textContent = ok ? "✓ Matches. This certificate is genuine." : "✗ Doesn't match. Check the spelling of the name and the date."; return; }
+  if (act === "make-pass") { const p = $("#new-pass").value; if (!p.trim()) return; $("#pass-out").innerHTML = `<p>Open the HTML file in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(`const TEACHER_PASS_HASH = "${passHash(p)}";`)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`; return; }
+  if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} return route(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id === "lock-form") {
+    e.preventDefault();
+    if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+    else $("#lock-msg").textContent = "That's not it.";
+  } else if (e.target.dataset.act === "num-form") { e.preventDefault(); numEnter(); }
+});
+function route(keepScroll) {
+  const h = (location.hash || "#home").slice(1).split("/")[0];
+  const views = { home: viewHome, rules: viewRules, know: viewKnow, drill: viewDrill, sim: viewSim, cert: viewCert, checklist: viewChecklist, teacher: viewTeacher };
+  if (h !== "sim" && h !== "cert" && PLAY) PLAY = null;
+  if (h === "sim" && PLAY && PLAY.cert) PLAY = null;
+  $("#main").innerHTML = (views[h] || viewHome)();
+  document.body.classList.remove("nav-open");
+  renderNav(); renderHeader();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => route());
+document.title = T.docTitle;
+route();
+window.__sim = { get S() { return S; }, get PLAY() { return PLAY; }, LEVELS };
+})();
+
+</script>
+</body>
+</html>

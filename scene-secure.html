@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene Secure: Crime Scene Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+[hidden] { display: none !important; }
+.stage { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0f1318; }
+.stage svg { width: 100%; height: auto; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ask { font: 600 17px/1.35 var(--display); margin: 0 0 10px; }
+.choices { display: grid; gap: 8px; }
+.choice { text-align: left; display: flex; gap: 10px; align-items: center; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; font: 15px/1.35 var(--sans); cursor: pointer; }
+.choice:hover:not(:disabled) { border-color: var(--gold); }
+.choice:disabled { opacity: .45; text-decoration: line-through; cursor: default; }
+.choice .ci { font-size: 20px; flex: none; width: 26px; text-align: center; }
+.numrow { display: flex; gap: 8px; }
+.numrow input { width: 120px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 600 18px var(--mono); }
+.result { text-align: center; padding: 22px 16px; border-radius: 16px; margin: 6px 0 12px; }
+.result.good { background: #4fd08f14; border: 1px solid #4fd08f66; }
+.result.bad { background: #ff6a5c16; border: 2px solid var(--bad); }
+.result h3 { font-size: 26px; margin: 4px 0 8px; } .result .big-ico { font-size: 44px; }
+.result p { max-width: 60ch; margin: 0 auto 12px; }
+.case-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.case-card b { font-family: var(--display); }
+.hintline { margin-top: 8px; font-size: 14px; color: var(--gold2); }
+.drill-q { font-size: 18px; margin: 0 0 12px; font-weight: 500; }
+.drill-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.lock input { max-width: 260px; }
+pre.passline { white-space: pre-wrap; background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); }
+@media (max-width: 900px) { .play-grid { grid-template-columns: 1fr; } }
+
+:root { --gold: #f2c230; --gold2: #ffe28a; }
+header::after { background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); }
+.btn.primary { color: #10131a; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home" id="logo"></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// Teacher guide passcode. Default: socket-ram. To change it, use "Change passcode" in the Teacher Guide.
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+// ACCENT #f2c230 #ffe28a
+// ---------- Scene Secure: drawings ----------
+function ssPerson(x, y, c, down) {
+  if (down) return `<g transform="translate(${x} ${y}) rotate(-25)"><circle cx="-20" cy="0" r="7" fill="${c}" stroke="#111"/><rect x="-13" y="-8" width="30" height="16" rx="7" fill="${c}" stroke="#111"/><path d="M17 -5 l14 -4 M17 5 l14 4 M-4 -8 l4 -10 M-4 8 l4 10" stroke="${c}" stroke-width="5" stroke-linecap="round"/></g>`;
+  return `<g transform="translate(${x} ${y})"><circle r="7" fill="${c}" stroke="#111" stroke-width="1.5"/><circle r="3" fill="#111" opacity=".25"/></g>`;
+}
+function ssMarker(x, y, n) { return `<g transform="translate(${x - 8} ${y - 18})"><path d="M0 14 L8 0 L16 14 Z" fill="#f5d000" stroke="#000"/><text x="8" y="12" text-anchor="middle" font-size="8" font-weight="700" font-family="Arial">${n}</text></g>`; }
+function ssItem(it) {
+  const [x, y, k] = it;
+  if (k === "print") return `<g fill="#6b5a44"><ellipse cx="${x}" cy="${y}" rx="4" ry="7"/><ellipse cx="${x + 9}" cy="${y - 10}" rx="4" ry="7"/></g>`;
+  if (k === "glass") return `<path d="M${x - 6} ${y} l4 -5 l3 6 l5 -4 l-2 7 Z" fill="#cfe8ff" stroke="#7aa"/>`;
+  if (k === "knife") return `<g transform="translate(${x} ${y}) rotate(30)"><rect x="-10" y="-2" width="14" height="4" fill="#ccd"/><rect x="4" y="-2.5" width="8" height="5" fill="#5a3a22"/></g>`;
+  if (k === "blood") return `<path d="M${x - 6} ${y} q6 -8 12 0 q-2 7 -6 6 q-5 1 -6 -6 Z" fill="#8e1b1b"/>`;
+  if (k === "drawer") return `<rect x="${x - 10}" y="${y - 6}" width="20" height="12" fill="#7a5a33" stroke="#3a2a15" transform="rotate(15 ${x} ${y})"/>`;
+  if (k === "paint") return `<g fill="#d33">${[0, 6, 11, 3].map((d, i) => `<rect x="${x + d}" y="${y + i * 3}" width="3" height="3"/>`).join("")}</g>`;
+  if (k === "shell") return `<rect x="${x - 2}" y="${y - 5}" width="4" height="10" fill="#c9a24a" stroke="#7d6225"/>`;
+  return `<circle cx="${x}" cy="${y}" r="4" fill="#ddd"/>`;
+}
+function ssLayout(L) {
+  if (L === "house") return `<rect width="400" height="260" fill="#1d2228"/><rect x="40" y="30" width="320" height="200" fill="#c9bea6" stroke="#111" stroke-width="5"/>
+    <path d="M200 30 V120 M200 160 V230 M40 130 H120 M150 130 H200" stroke="#111" stroke-width="5"/>
+    <path d="M60 30 h40" stroke="#9ed0ff" stroke-width="6"/><path d="M62 28 l8 6 l8 -6 l8 6 l8 -6 l8 6" stroke="#fff" stroke-width="1.5" fill="none"/>
+    <path d="M330 230 h-34" stroke="#1d2228" stroke-width="7"/><text x="313" y="250" text-anchor="middle" font-size="9" fill="#9aa" font-family="Arial">front door</text>
+    <rect x="230" y="50" width="60" height="30" fill="#8a7a5a" stroke="#333"/><rect x="60" y="160" width="40" height="50" fill="#8a7a5a" stroke="#333"/>
+    <text x="120" y="80" font-size="9" fill="#6b604a" font-family="Arial">BEDROOM</text><text x="270" y="140" font-size="9" fill="#6b604a" font-family="Arial">LIVING ROOM</text><text x="110" y="200" font-size="9" fill="#6b604a" font-family="Arial">KITCHEN</text>`;
+  if (L === "lot") return `<rect width="400" height="260" fill="#3a3f45"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${30 + i * 60} 20 v60 M${30 + i * 60} 180 v60" stroke="#eee" stroke-width="2"/>`).join("")}
+    <rect x="40" y="28" width="40" height="46" rx="6" fill="#2f5fa8"/><rect x="160" y="186" width="40" height="46" rx="6" fill="#a83f2f"/><rect x="280" y="28" width="40" height="46" rx="6" fill="#ccc"/>
+    <circle cx="350" cy="130" r="8" fill="#888" stroke="#111"/><text x="350" y="152" text-anchor="middle" font-size="8" fill="#ccc" font-family="Arial">light pole</text>
+    <path d="M0 255 H400" stroke="#bbb" stroke-width="6"/><text x="30" y="250" font-size="8" fill="#ccc" font-family="Arial">curb</text><ellipse cx="240" cy="110" rx="26" ry="10" fill="#4a5f78" opacity=".7"/>`;
+  if (L === "field") return `<rect width="400" height="260" fill="#3f6b33"/>${Array.from({ length: 60 }, (_, i) => `<path d="M${(i * 53) % 400} ${(i * 37) % 260} l3 -7 l3 7" stroke="#5f8f4a" fill="none"/>`).join("")}
+    <circle cx="60" cy="50" r="22" fill="#2c4a24"/><circle cx="340" cy="210" r="26" fill="#2c4a24"/><path d="M0 245 H400" stroke="#777" stroke-width="10"/><text x="10" y="240" font-size="8" fill="#ddd" font-family="Arial">road</text>`;
+  if (L === "yard") return `<rect width="400" height="260" fill="#4c6b3a"/><rect x="0" y="0" width="400" height="40" fill="#8a7a5a"/><text x="200" y="25" text-anchor="middle" font-size="10" fill="#2a2010" font-family="Arial">BACK OF HOUSE</text>
+    <path d="M20 250 H380" stroke="#6b4a2e" stroke-width="5" stroke-dasharray="10 4"/><text x="200" y="246" text-anchor="middle" font-size="8" fill="#ddd" font-family="Arial">fence</text>`;
+  if (L === "road") return `<rect width="400" height="260" fill="#2d3238"/><rect x="0" y="80" width="400" height="100" fill="#444a52"/><path d="M0 130 H400" stroke="#f2c230" stroke-width="3" stroke-dasharray="20 14"/>
+    <path d="M0 80 H400 M0 180 H400" stroke="#ddd" stroke-width="2"/><path d="M120 100 q40 10 80 30" stroke="#111" stroke-width="5" fill="none" opacity=".8"/><path d="M120 112 q40 10 80 30" stroke="#111" stroke-width="5" fill="none" opacity=".8"/>
+    <text x="150" y="96" font-size="8" fill="#ccc" font-family="Arial">skid marks</text><rect x="330" y="190" width="10" height="40" fill="#888"/><text x="335" y="245" text-anchor="middle" font-size="8" fill="#ccc" font-family="Arial">mile marker</text>`;
+  return `<rect width="400" height="260" fill="#222"/>`;
+}
+function ssPattern(p, a) {
+  const [x1, y1, x2, y2] = a, c = "#7fd3ff";
+  if (p === "line") return Array.from({ length: 7 }, (_, i) => { const x = x1 + (i + .5) * (x2 - x1) / 7; return `<path d="M${x} ${y2} V${y1}" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/><path d="M${x - 4} ${y1 + 8} l4 -8 l4 8" fill="none" stroke="${c}" stroke-width="2"/>`; }).join("");
+  if (p === "grid") return Array.from({ length: 6 }, (_, i) => { const x = x1 + (i + .5) * (x2 - x1) / 6, y = y1 + (i + .5) * (y2 - y1) / 6; return `<path d="M${x} ${y1} V${y2}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.6"/><path d="M${x1} ${y} H${x2}" stroke="#ffb86b" stroke-dasharray="5 4" stroke-width="1.6"/>`; }).join("");
+  if (p === "spiral") { const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2; let d = `M${cx} ${cy}`; for (let t = 0; t < 26; t += .25) { const r = 3.4 * t; d += ` L${cx + r * Math.cos(t)} ${cy + r * Math.sin(t) * .8}`; } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`; }
+  if (p === "zone") { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; return `<path d="M${mx} ${y1} V${y2} M${x1} ${my} H${x2}" stroke="${c}" stroke-width="3"/>${["A", "B", "C", "D"].map((z, i) => `<text x="${i % 2 ? mx + 10 : x1 + 10}" y="${i < 2 ? y1 + 20 : my + 20}" font-size="14" font-weight="700" fill="${c}" font-family="Arial">${z}</text>`).join("")}`; }
+  return "";
+}
+function ssDraw(st) {
+  let g = ssLayout(st.layout);
+  const area = st.area || [30, 20, 370, 240];
+  if (st.covered) g += `<rect x="${st.covered[0] - 16}" y="${st.covered[1] - 18}" width="34" height="30" fill="#2a66c8" opacity=".85" stroke="#123"/><text x="${st.covered[0]}" y="${st.covered[1] + 24}" text-anchor="middle" font-size="7" fill="#fff" font-family="Arial">COVERED</text>`;
+  (st.items || []).forEach((it) => { if (!it[3] || st.found) g += ssItem(it); });
+  if (st.victim && !st.ems) g += ssPerson(st.victim[0], st.victim[1], "#d8a27a", true);
+  if (st.victim && st.ems) g += `<g opacity=".7"><path d="M${st.victim[0] - 30} ${st.victim[1]} q10 -16 30 -10 q24 4 30 12" stroke="#fff" stroke-dasharray="4 3" fill="none"/></g>`;
+  if (st.ems) g += `<g transform="translate(${st.emsAt ? st.emsAt[0] : 330} ${st.emsAt ? st.emsAt[1] : 20})"><rect width="50" height="26" rx="4" fill="#fff" stroke="#c22"/><path d="M20 6 h10 v6 h6 v6 h-6 v6 h-10 v-6 h-6 v-6 h6 Z" fill="#c22" transform="scale(.8) translate(5 0)"/><text x="25" y="36" text-anchor="middle" font-size="8" fill="#fff" font-family="Arial">EMS</text></g>`;
+  if (st.pattern) g += ssPattern(st.pattern, area);
+  if (st.tape) { const [x1, y1, x2, y2] = st.tape; g += `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="#f2c230" stroke-width="5" stroke-dasharray="14 6"/><rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="14 6"/>`; }
+  if (st.logPost) g += `<g transform="translate(${st.logPost[0]} ${st.logPost[1]})">${ssPerson(0, 0, "#2f5fa8")}<rect x="9" y="-8" width="20" height="16" fill="#f4f1e8" stroke="#555"/><text x="19" y="3" text-anchor="middle" font-size="6" font-family="Arial" font-weight="700">LOG</text></g>`;
+  if (st.witness) g += `<g>${ssPerson(st.witness[0], st.witness[1], "#9b6bd6")}${ssPerson(st.witness[0] + 44, st.witness[1], "#9b6bd6")}<path d="M${st.witness[0] + 22} ${st.witness[1] - 12} v24" stroke="#fff" stroke-dasharray="3 3"/></g>`;
+  if (st.photo) { const fr = st.photo === "overall" ? [8, 8, 392, 252] : st.photo === "mid" ? (st.mid || [100, 60, 300, 200]) : (st.close || [150, 90, 250, 170]);
+    const [a, b, c, d] = fr, k = 18; g += `<g stroke="#fff" stroke-width="3" fill="none"><path d="M${a} ${b + k} V${b} H${a + k} M${c - k} ${b} H${c} V${b + k} M${c} ${d - k} V${d} H${c - k} M${a + k} ${d} H${a} V${d - k}"/></g><text x="${a + 6}" y="${d - 6}" font-size="9" fill="#fff" font-family="Arial" font-weight="700">📷 ${st.photo === "overall" ? "OVERALL" : st.photo === "mid" ? "MIDRANGE" : "CLOSE-UP + SCALE"}</text>`; }
+  if (st.sketch) { const [fx1, fy1, fx2, fy2, tx, ty] = st.sketch; g += `<g stroke="#ff8ad8" stroke-width="1.6" stroke-dasharray="4 3"><path d="M${fx1} ${fy1} L${tx} ${ty}"/><path d="M${fx2} ${fy2} L${tx} ${ty}"/></g><circle cx="${fx1}" cy="${fy1}" r="4" fill="#ff8ad8"/><circle cx="${fx2}" cy="${fy2}" r="4" fill="#ff8ad8"/><text x="${(fx1 + tx) / 2}" y="${(fy1 + ty) / 2 - 4}" font-size="8" fill="#ff8ad8" font-family="Arial" font-weight="700">${st.dist ? st.dist[0] : "14' 2\""}</text><text x="${(fx2 + tx) / 2}" y="${(fy2 + ty) / 2 - 4}" font-size="8" fill="#ff8ad8" font-family="Arial" font-weight="700">${st.dist ? st.dist[1] : "9' 7\""}</text>`; }
+  if (st.tents) (st.items || []).forEach((it, i) => { if (!it[3] || st.found) g += ssMarker(it[0] + 14, it[1], i + 1); });
+  if (st.intruder) g += `<g>${ssPerson(st.intruder[0], st.intruder[1], "#e05a4f")}<text x="${st.intruder[0]}" y="${st.intruder[1] + 20}" text-anchor="middle" font-size="8" fill="#ffb3ab" font-family="Arial" font-weight="700">${st.intruderLabel || ""}</text></g>`;
+  if (st.label) g += `<rect x="0" y="0" width="${st.label.length * 6.4 + 16}" height="18" fill="#000a"/><text x="8" y="13" font-size="10" fill="#fff" font-family="Arial" letter-spacing=".5">${st.label}</text>`;
+  return g;
+}
+
+// ---------- step helpers ----------
+const PERIM = (big, small) => ({ ask: "Time to set the perimeter. How big?", hint: "You can always shrink a perimeter. You can't un-trample evidence.", choices: [
+  { t: "Bigger than the scene looks", i: "🟨", ok: true, set: { tape: big }, msg: "Wide tape protects evidence nobody has found yet." },
+  { t: "Tight around the main spot", i: "▫️", msg: "Evidence outside the tape (the path in and out, a dropped item) is now unprotected." },
+  { t: "No tape needed. Officers will watch it", i: "👀", msg: "Without a marked line, people wander in. Tape the perimeter." }] });
+const LOGPOST = (at) => ({ ask: "The tape is up. Who controls the way in?", choices: [
+  { t: "One entry point, one officer, one scene log", i: "📋", ok: true, set: { logPost: at }, msg: "Everyone who enters goes on the log: name, time in, time out, reason." },
+  { t: "Anyone with a badge can go in", i: "🪪", msg: "Every person inside adds contamination. All entries get logged, badge or not." },
+  { t: "Leave the tape open on every side so crews can move fast", i: "🚪", msg: "One way in and out, one log. Otherwise you can't say who was inside." }] });
+const PHOTOS = (closeLabel) => [
+  { ask: "Before anything is touched, which photos come first?", hint: "Go from big to small.", choices: [
+    { t: "Overall shots of the whole scene first", i: "🖼️", ok: true, set: { photo: "overall" }, msg: "Overall shots show the layout and where everything sits." },
+    { t: `Close-ups of the ${closeLabel}`, i: "🔍", msg: "Close-ups come later. First the overall view, so close-ups have context." },
+    { t: "None yet; collect first", i: "📦", msg: "Collected items can't be photographed where they were. Photos come first." }] },
+  { ask: "Next set of photos?", choices: [
+    { t: "Midrange: each item with landmarks around it", i: "📷", ok: true, set: { photo: "mid" }, msg: "Midrange ties each item to a fixed spot in the scene." },
+    { t: "Straight to close-ups, since the overall shots show the layout", i: "🔍", msg: "Skip midrange and nobody can tell where in the scene the close-up was taken." },
+    { t: "Video only, no stills", i: "🎥", msg: "Video helps, but stills in order are still needed: overall, midrange, close-up." }] },
+  { ask: "Last photos before collecting?", choices: [
+    { t: "Close-ups, without and then with a scale", i: "📏", ok: true, set: { photo: "close", tents: true }, msg: "With a scale, the lab can measure from the photo. Without one shows it untouched." },
+    { t: "Close-ups after you pick it up", i: "✋", msg: "Close-ups happen in place, before it's moved." },
+    { t: "Close-ups with your hand next to each item for size", i: "🖐️", msg: "Use a ruler scale, not your hand. And your hand near evidence risks contamination." }] }];
+const SKETCH = (sk, dist) => ({ ask: "Now the sketch. How do you fix each item's location?", hint: "Use things that won't move.", choices: [
+  { t: "Measure from two fixed points", i: "📐", ok: true, set: { sketch: sk, dist }, msg: "Triangulation: two measurements from permanent objects pin the exact spot." },
+  { t: "Pace it off and estimate the distances in feet", i: "👣", msg: "Estimates won't hold up. Measure with a tape from fixed points." },
+  { t: "Measure from a parked car", i: "🚗", msg: "Cars get moved. Use permanent points like a pole, a wall corner or a curb." }] });
+const PATTERN = (right) => {
+  const all = { line: ["Line search", "🧍"], grid: ["Grid search", "#️⃣"], spiral: ["Spiral search", "🌀"], zone: ["Zone search", "🔲"] };
+  const msgs = { line: "Line search: searchers walk side by side in a straight line. Best for big outdoor areas with many people.",
+    grid: "Grid search: a line search done twice, the second time at a right angle. Slow, but the most thorough for large open areas.",
+    spiral: "Spiral search: one searcher circles in or out from the center. Good for a small open area with no obstacles.",
+    zone: "Zone search: divide the scene into sections (rooms, quarters) and search each one. Good for houses and vehicles." };
+  return { ask: "Which search pattern fits this scene?", hint: "Think about the size of the area, obstacles, and how many searchers you have.", choices: Object.keys(all).map((k) => ({ t: all[k][0], i: all[k][1], ok: k === right, set: k === right ? { pattern: k, found: true } : null, msg: k === right ? msgs[k] : "Not the best fit here. " + msgs[k] })) };
+};
+
+const TOOL = {
+  key: "scenesecure", docTitle: "Scene Secure: Crime Scene Training", logo: ["Scene", "Secure"],
+  eyebrow: "Police Work and Practice · crime scene response",
+  heroText: `<p>The first officer at a scene decides whether the evidence survives. One person walking through, one item moved before a photo, and the case gets harder or falls apart.</p><p>Scene Secure trains the order: <b>life first, lock it down, log it, photograph it, sketch it, then search.</b></p>`,
+  heroState: { layout: "lot", victim: [210, 140], ems: true, emsAt: [300, 200], tape: [14, 14, 386, 246], logPost: [40, 120], items: [[120, 130, "shell"], [250, 150, "blood"], [180, 80, "print"]], tents: true, photo: "overall" },
+  missLine: "Think about what protects people first, then what protects the evidence.",
+  deadIcon: "🚫", deadWord: "Scene compromised",
+  ranks: [[0, "Cadet"], [200, "Patrol Officer"], [500, "Field Training Officer"], [900, "Scene Supervisor"], [1300, "Lead Investigator"]],
+  badges: { rules: ["📜", "By the Book", "Finished the rules quiz"], know: ["🧭", "Pattern Pro", "Finished the search quiz"], drill: ["⚡", "Quick Call", "Finished every round"], sim: ["🚧", "Locked Down", "Worked all 6 scenes"], flawless: ["💎", "Flawless", "All 6 scenes perfect"], cert: ["🏅", "Certified", "Passed certification"] },
+  rules: {
+    title: "The 8 Rules", blurb: "The order every scene follows, from arrival to search.",
+    intro: "Every scene follows the same order. <b>People first, then the scene, then the evidence.</b> Doing them out of order is how scenes get compromised.",
+    figs: [
+      [{ layout: "lot", victim: [210, 140], ems: true, emsAt: [300, 200], label: "1. LIFE FIRST" }, "<b>Life first.</b> An injured person gets help before anything else, even if it disturbs evidence."],
+      [{ layout: "lot", tape: [14, 14, 386, 246], logPost: [40, 120], items: [[120, 130, "shell"], [250, 150, "blood"]], label: "2. SECURE AND LOG" }, "<b>Wide tape, one entry, one log.</b> Everyone who enters is written down."],
+      [{ layout: "house", photo: "mid", mid: [44, 34, 200, 128], items: [[90, 60, "glass"], [140, 100, "print"]], tents: true, label: "3. PHOTOGRAPH" }, "<b>Photograph:</b> overall, midrange, then close-up with and without a scale."],
+      [{ layout: "field", pattern: "line", area: [20, 20, 380, 230], items: [[200, 120, "knife"]], found: true, label: "4. SEARCH" }, "<b>Search pattern</b> fits the scene: line, grid, spiral or zone."],
+    ],
+    list: [
+      ["Make it safe.", "Check for danger: suspects still there, traffic, weapons. Call backup. You can't protect a scene if you're hurt."],
+      ["Life comes first.", "Give first aid and call EMS for anyone injured, even if it disturbs evidence. Note what EMS moved."],
+      ["Set a wide perimeter.", "Tape bigger than the scene looks. You can shrink it later, but you can't undo trampled evidence."],
+      ["One way in, one log.", "A single entry point with an officer keeping the scene log: name, time in, time out, reason. Everyone, including bosses."],
+      ["Separate the witnesses.", "Keep them apart and get their IDs, so their stories stay their own."],
+      ["Photograph before touching.", "Overall, then midrange, then close-up without and with a scale. Nothing moves until it's photographed."],
+      ["Sketch and measure.", "Measure each item from two fixed points (triangulation) so its spot can be rebuilt in court."],
+      ["Search with a pattern.", "Pick the pattern for the scene: line, grid, spiral or zone. Mark finds with numbered markers, then collect fragile evidence first."],
+    ],
+    callouts: [["warn", "How scenes actually get compromised", "Usually not by the suspect. By people who belong there: an officer cutting through to save time, a supervisor who wants a look, someone flicking a cigarette or using the bathroom. Each one adds prints, DNA and footprints that the defense will point to. The scene log is what proves who was inside."]],
+    quiz: [
+      { q: "You arrive and a victim is bleeding on the ground. What comes first?", opts: ["Photograph the scene", "Give first aid and call EMS", "Set up the tape", "Look for the weapon before anyone touches it"], a: 1, why: "Life comes before evidence. Note what was moved for treatment." },
+      { q: "How big should the first perimeter be?", opts: ["Just around the body", "Bigger than the scene seems", "Only the room it happened in", "No bigger than 10 feet"], a: 1, why: "Easy to shrink, impossible to undo trampling." },
+      { q: "Who must sign the scene log to enter?", opts: ["Only civilians", "Only detectives", "Everyone who enters, including supervisors", "Nobody who is in uniform or has a badge on display"], a: 2, why: "Every person inside is a possible source of contamination." },
+      { q: "What is the correct photo order?", opts: ["Close-up, midrange, overall", "Overall, midrange, close-up", "Only close-ups", "Midrange, overall, close-up"], a: 1, why: "Big to small, so every close-up has context." },
+      { q: "Why keep witnesses apart?", opts: ["So they don't get bored", "So their stories stay their own", "To save space", "It's only needed for suspects, not for witnesses"], a: 1, why: "Witnesses who talk to each other start to share details." },
+      { q: "How do you fix an item's location for the sketch?", opts: ["Estimate by eye", "Measure from two fixed points", "Measure from a parked car", "Use the GPS on your phone only"], a: 1, why: "Triangulation from permanent points can be rebuilt in court." },
+      { q: "Rain is coming and there's a footprint in the mud. What do you do?", opts: ["Ignore it for now", "Protect it right away and photograph it first", "Step around it later", "Wait for the detectives to decide what to do with it"], a: 1, why: "Fragile, transient evidence gets protected and collected first." },
+      { q: "Why mark evidence with numbered markers?", opts: ["Decoration that makes the scene photos easier to look at later", "So each item can be matched to photos, sketch and log", "To warn people of danger", "To mark the perimeter"], a: 1, why: "The number links the item across photos, the sketch and the evidence log." },
+    ],
+  },
+  know: {
+    title: "Search Patterns", blurb: "Line, grid, spiral and zone: when to use each.",
+    intro: "A search pattern makes sure every part of the scene is covered once, on purpose. The right pattern depends on the area's size, obstacles and how many searchers you have.",
+    html: `<div class="figs">${[["line", "field", "<b>Line (strip).</b> Searchers walk shoulder to shoulder in a straight line. Big outdoor areas, many searchers."], ["grid", "field", "<b>Grid.</b> A line search, then again at a right angle. The most thorough for large open areas. Slow."], ["spiral", "yard", "<b>Spiral.</b> One searcher circles in or out from the center. Small open areas, no obstacles."], ["zone", "house", "<b>Zone (quadrant).</b> Split the scene into sections and search each. Houses, buildings, vehicles."]].map((p) => `<figure class="fig"><div class="svgbox"><div class="stage"><svg viewBox="0 0 400 260">${ssDraw({ layout: p[1], pattern: p[0], area: p[1] === "house" ? [44, 34, 356, 226] : [24, 50, 376, 230] })}</svg></div></div><figcaption>${p[2]}</figcaption></figure>`).join("")}</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td><b>Transient evidence</b></td><td>Evidence that won't last: footprints in rain or snow, smells, body temperature, melting ice. Protect and document it first.</td></tr>
+      <tr><td><b>Triangulation</b></td><td>Locating an item by measuring from two fixed points.</td></tr>
+      <tr><td><b>Baseline method</b></td><td>Locating items by measuring along a straight reference line, then out at a right angle to the item.</td></tr>
+      <tr><td><b>Scene log</b></td><td>A record of everyone who enters and leaves the scene, with times and reasons.</td></tr>
+      <tr><td><b>Inner / outer perimeter</b></td><td>Inner: the evidence area, investigators only. Outer: a buffer for command posts, media and the public, kept outside.</td></tr></tbody></table></div>`,
+    quiz: [
+      { q: "Twenty volunteers will search a large field for a dropped weapon. Which pattern?", opts: ["Spiral", "Line (strip)", "Zone", "No pattern needed"], a: 1, why: "Many searchers, big open area: walk it in a line." },
+      { q: "A two-story house needs to be searched. Which pattern?", opts: ["Line", "Spiral", "Zone", "Grid"], a: 2, why: "Divide by rooms or floors and search each zone." },
+      { q: "Which pattern covers the area twice at right angles?", opts: ["Grid", "Line", "Spiral", "Zone"], a: 0, why: "Grid = two line searches crossing each other." },
+      { q: "One investigator, small open yard, nothing in the way. Which pattern?", opts: ["Grid", "Spiral", "Zone", "Line"], a: 1, why: "A spiral works for one person in a small, clear area." },
+      { q: "Which is transient evidence?", opts: ["A knife", "A footprint in melting snow", "A wallet", "A spent casing on the sidewalk"], a: 1, why: "It will disappear soon, so it's documented first." },
+      { q: "Where do reporters and onlookers belong?", opts: ["Inside the inner perimeter", "Outside the outer perimeter", "At the scene log table, next to the officer", "Anywhere they want"], a: 1, why: "Only people with a job inside go past the tape." },
+    ],
+  },
+  drill: {
+    title: "Quick Calls", blurb: "Fast rounds on what comes first.",
+    intro: "Fast rounds. Read the situation, pick the best move.",
+    rounds: [
+      { q: "You pull up and the suspect may still be inside the house.", opts: ["Wait for backup and clear it safely", "Start photographing", "Tape the yard", "Interview the neighbors on both sides first"], a: 0, why: "Safety first. You can't protect a scene if you're hurt." },
+      { q: "The victim is breathing but bleeding badly.", opts: ["First aid and call EMS", "Photograph the injury", "Tape the area first", "Look for the weapon nearby"], a: 0, why: "Life before evidence." },
+      { q: "Your sergeant wants to walk through the scene to \"take a look.\"", opts: ["Log him in, or ask him to wait", "Let him in, he's the boss", "Let him in but don't log it, since he's a supervisor", "Close the scene"], a: 0, why: "Rank doesn't skip the log." },
+      { q: "Snow is starting to fill in a set of footprints.", opts: ["Cover and photograph them now", "Collect the weapon first, then the prints", "Wait for the lab", "Measure the room"], a: 0, why: "Transient evidence goes first." },
+      { q: "Three witnesses are standing together talking.", opts: ["Separate them and get IDs", "Let them compare notes", "Send them home", "Interview them as a group"], a: 0, why: "Keep each story independent." },
+      { q: "You want to show where the knife was in the room.", opts: ["Midrange photo with landmarks", "Close-up only", "A selfie with it", "Describe it later in your written report"], a: 0, why: "Midrange ties the item to the room." },
+      { q: "A TV crew walks up to the tape.", opts: ["Keep them outside the outer perimeter", "Let them film inside", "Give them a tour", "Ignore them"], a: 0, why: "Media stay outside the tape." },
+      { q: "An officer at the scene lights a cigarette inside the tape.", opts: ["Stop him and have him leave the scene", "Ask for the ashes in a cup", "It's fine outdoors", "Note it later"], a: 0, why: "No smoking, eating or drinking inside the perimeter. It adds false evidence." },
+      { q: "Six officers, a big empty lot, looking for a shell casing.", opts: ["Line search", "Spiral search", "Zone search", "Search alone"], a: 0, why: "Many searchers, large open area." },
+      { q: "You need to show a knife's exact spot in court.", opts: ["Measure from two fixed points", "Estimate it", "Use the victim's position", "Measure from a parked car nearby"], a: 0, why: "Triangulation from permanent points." },
+    ],
+  },
+  sim: {
+    title: "Scene Runner", blurb: "Run 6 scenes from arrival to search.",
+    intro: "You're first on scene. Make each call in order. Mistakes cost points, and some mistakes compromise the scene on the spot.",
+    callouts: [["tip", "How scoring works", "A wrong choice is a mistake. A choice that would ruin the scene in real life ends the run. Run it again."]],
+    levels: [
+      { title: "House burglary", sub: "no one home", brief: "A homeowner came back to a broken bedroom window and an emptied drawer. The suspect may still be inside.", init: { layout: "house", items: [[86, 44, "glass"], [130, 92, "print"], [252, 66, "drawer"], [300, 180, "print"]] },
+        fact: "Most burglary evidence is small and easy to destroy: glass with prints, shoe impressions, tool marks on the window frame.",
+        steps: [
+          { ask: "You arrive first. Before anything else?", hint: "Someone could still be inside.", choices: [
+            { t: "Wait for backup and clear the house", i: "🚓", ok: true, msg: "Nobody inside. Now it's a scene, not a threat." },
+            { t: "Walk in alone and start looking around", i: "🚶", fatal: true, msg: "The burglar was still hiding in a closet. You were hurt, and the scene was trampled in the struggle." },
+            { t: "Have the homeowner walk you through", i: "🏠", msg: "Taking a civilian into an uncleared house is dangerous, and adds footprints." }] },
+          PERIM([30, 20, 370, 245]), LOGPOST([313, 236]),
+          { ask: "The homeowner wants to go in and see what's missing.", choices: [
+            { t: "Not yet. Get a list from them outside", i: "📝", ok: true, msg: "They can walk through later, with an officer, once it's processed." },
+            { t: "Let them in alone to check", i: "🚪", fatal: true, msg: "They picked up the drawer and walked on the shoe prints. The best evidence is gone." },
+            { t: "Let them in if they wear socks and stay on one path", i: "🧦", msg: "Socks still smear prints and track fibers. Not yet." }] },
+          ...PHOTOS("glass and prints"), SKETCH([40, 30, 200, 30, 130, 92], ["9' 4\"", "7' 10\""]), PATTERN("zone")] },
+      { title: "Parking lot assault", sub: "victim down, rain coming", brief: "A man is down and bleeding next to a car in a store parking lot. Rain is about to start.", init: { layout: "lot", victim: [210, 140], items: [[120, 130, "shell"], [250, 150, "blood"], [182, 92, "print"]] },
+        fact: "Rain is the enemy of outdoor scenes. Covering a shoe impression or blood spot before it washes away can decide the case.",
+        steps: [
+          { ask: "The victim is breathing but bleeding. First?", hint: "Which comes first: evidence or a person?", choices: [
+            { t: "Give first aid and call EMS right away", i: "🚑", ok: true, set: { ems: true, emsAt: [300, 200] }, msg: "Life first. Note what EMS moves." },
+            { t: "Photograph him where he lies", i: "📷", fatal: true, msg: "Every minute mattered. Saving a life always comes before evidence." },
+            { t: "Tape the lot, then check on him", i: "🟨", msg: "Tape can wait. The person can't." }] },
+          PERIM([14, 14, 386, 246]),
+          { ask: "Two people saw it. They're standing together.", choices: [
+            { t: "Separate them and get their IDs", i: "🧍", ok: true, set: { witness: [40, 210] }, msg: "Two separate stories are worth more than one shared story." },
+            { t: "Let them go home for now", i: "👋", msg: "Witnesses who leave often can't be found. Get IDs first." },
+            { t: "Interview them together", i: "👥", msg: "Together, they start to agree on details. Separate them." }] },
+          { ask: "Rain is starting. There's a shoe print in the dirt near the car.", hint: "Which evidence won't last?", choices: [
+            { t: "Cover it and photograph it now", i: "☂️", ok: true, set: { covered: [182, 92] }, msg: "Transient evidence goes first." },
+            { t: "Leave it. The casing is more important", i: "🔩", msg: "The casing will still be there in an hour. The print won't." },
+            { t: "Step around it and keep going", i: "👟", fatal: true, msg: "The rain washed it out. The only link to the suspect's shoes is gone." }] },
+          LOGPOST([40, 120]), ...PHOTOS("casing and blood"), SKETCH([350, 130, 0, 255, 120, 130], ["23' 6\"", "15' 1\""]),
+          PATTERN("grid")] },
+      { title: "Field search", sub: "discarded weapon", brief: "A suspect ran across a big field and was caught at the road. Witnesses saw him throw something. You have 8 officers.", init: { layout: "field", items: [[210, 110, "knife", true], [120, 170, "print"]], area: [20, 20, 380, 230] },
+        fact: "Line searches work because searchers stay shoulder to shoulder. Gaps between people are where evidence gets missed.",
+        steps: [PERIM([10, 10, 390, 238]), LOGPOST([30, 230]), ...PHOTOS("footprints"),
+          PATTERN("line"),
+          { ask: "Someone shouts \"Found it!\" What now?", choices: [
+            { t: "Stop, mark, photograph, then collect", i: "🛑", ok: true, set: { tents: true }, msg: "The find is documented in place before it's touched." },
+            { t: "Pick it up and hold it up for everyone", i: "🙋", fatal: true, msg: "It was moved before being photographed, and it now has a searcher's prints on it." },
+            { t: "Keep walking and come back to it later", i: "🚶", msg: "Mark it now, or you may not find the exact spot again." }] }] },
+      { title: "Keeping it clean", sub: "everyone wants in", brief: "A scene is taped and logged. Now everyone shows up: a sergeant, a news crew, and an officer who wants a smoke.", init: { layout: "house", tape: [30, 20, 370, 245], logPost: [313, 236], items: [[150, 180, "blood"], [260, 70, "print"]] },
+        fact: "Investigators say most contamination at scenes comes from responders, not suspects. The scene log is the record that protects the case.",
+        steps: [
+          { ask: "Your sergeant arrives and says, \"I'll just take a quick look.\"", choices: [
+            { t: "Log him in, or ask him to wait", i: "📋", ok: true, msg: "Rank doesn't skip the log." },
+            { t: "Wave him in, he's in charge", i: "👋", fatal: true, msg: "An unlogged person was inside. At trial, the defense says his prints could be anyone's, and nobody can prove otherwise." },
+            { t: "Let him in but tell him not to touch anything", i: "🤞", msg: "Touching or not, he has to be logged." }] },
+          { ask: "A news crew walks up to the tape.", choices: [
+            { t: "Keep them outside the outer perimeter", i: "🎥", ok: true, set: { intruder: [370, 250], intruderLabel: "media: outside" }, msg: "Media stay outside the tape. Refer them to the public information officer." },
+            { t: "Let them film from inside the doorway", i: "🚪", msg: "Inside the tape is for people with a job there." },
+            { t: "Tell them what you've found", i: "🗣️", msg: "Releasing details can tip off a suspect. Refer them to the PIO." }] },
+          { ask: "An officer at the door lights up a cigarette.", choices: [
+            { t: "Put it out and step outside the tape", i: "🚭", ok: true, msg: "No smoking, eating or drinking inside the perimeter." },
+            { t: "It's fine, he's on the porch", i: "😶", fatal: true, msg: "A butt with his DNA ended up in the evidence. The lab spent weeks on it, and the defense used it to raise doubt." },
+            { t: "Hand him a cup for the ashes so nothing hits the ground", i: "☕", msg: "Still inside the scene. He steps outside the tape." }] },
+          { ask: "You need a bathroom.", choices: [
+            { t: "Use a restroom outside the perimeter", i: "🚻", ok: true, msg: "Never use the scene's sinks, toilets or phones." },
+            { t: "Use the one in the house quickly", i: "🚽", msg: "The bathroom may hold evidence (blood washed in the sink). Leave it alone." },
+            { t: "Ask the homeowner if it's okay", i: "🙋", msg: "It's not their call while it's a scene. Use one outside." }] },
+          { ask: "The detective arrives to take over. What do you give her?", choices: [
+            { t: "A briefing and the scene log", i: "📋", ok: true, msg: "She now knows everyone who was inside and what was done." },
+            { t: "Just your name", i: "🪪", msg: "She needs the log and a briefing: what you saw, what was moved, who entered." },
+            { t: "Nothing. She'll figure it out", i: "🤷", msg: "Brief her. She can't protect what she doesn't know about." }] }] },
+      { title: "Backyard", sub: "one investigator", brief: "A small fenced backyard, nothing in the way. A neighbor heard a shot. You're the only investigator available.", init: { layout: "yard", items: [[200, 140, "shell", true]], area: [80, 60, 320, 230] },
+        fact: "Spirals work best when one person searches a small, open area. Obstacles break the path, so it's a bad fit for cluttered scenes.",
+        steps: [PERIM([10, 46, 390, 240]), LOGPOST([30, 220]), ...PHOTOS("ground"), PATTERN("spiral"),
+          { ask: "You find a shell casing. Next?", choices: [
+            { t: "Marker, photos, measure, then collect", i: "🔖", ok: true, set: { tents: true }, msg: "Document in place, then collect." },
+            { t: "Pick it up so it doesn't get stepped on", i: "🤏", msg: "Mark and photograph it first. Then collect it." },
+            { t: "Kick it to the fence to keep it safe", i: "👟", fatal: true, msg: "Moved and scratched. Its location and tool marks are both ruined." }] }] },
+      { title: "Hit-skip", sub: "highway at night", brief: "A pedestrian was struck on a highway at night. The driver didn't stop. Paint chips and debris are scattered across the lane.", init: { layout: "road", victim: [250, 160], items: [[180, 120, "paint"], [220, 100, "glass"], [300, 140, "paint"]], area: [20, 82, 380, 178] },
+        fact: "In hit-skip cases, a paint chip can identify the make, model and year of the car. Traffic will destroy it in minutes.",
+        steps: [
+          { ask: "Cars are still driving through. First?", hint: "Make it safe.", choices: [
+            { t: "Block the lanes with your cruiser", i: "🚨", ok: true, msg: "Now nobody else gets hurt and the debris stays put." },
+            { t: "Run into the road to check the victim", i: "🏃", fatal: true, msg: "You were nearly hit by passing traffic. Safety first: block the road, then go." },
+            { t: "Start picking up paint chips", i: "🤏", msg: "Traffic is still moving. Block the lanes first." }] },
+          { ask: "The road is blocked. Now?", choices: [
+            { t: "First aid and call EMS", i: "🚑", ok: true, set: { ems: true, emsAt: [40, 190] }, msg: "Life first." },
+            { t: "Photograph the debris", i: "📷", msg: "The victim comes before the debris." },
+            { t: "Look for witnesses before they leave", i: "🔦", msg: "The victim first. Then witnesses." }] },
+          PERIM([10, 70, 390, 190]), LOGPOST([30, 200]), ...PHOTOS("paint chips"),
+          SKETCH([335, 210, 0, 80, 180, 120], ["152' 0\"", "48' 3\""]), PATTERN("grid")] },
+    ],
+  },
+  certBlurb: "All 6 scenes in a row. No hints. No mistakes.",
+  certIntro: "Work all six scenes back to back with no hints. One mistake ends the run.",
+  certLine: "has shown they can secure a scene, protect life, control access, document, sketch and search in the correct order.",
+  checklist: { title: "First Officer Card", intro: "Print this and keep it in your notebook.", sections: [
+    ["Arrive", ["Safe to approach? Suspect gone? Traffic stopped? Backup called.", "Life first: first aid, EMS. Note anything moved."]],
+    ["Lock it down", ["Tape wider than it looks.", "One entry point. Scene log: name, time in, time out, reason. Everyone.", "Separate witnesses. Get IDs."]],
+    ["Document", ["Protect transient evidence first (rain, snow, traffic).", "Photos: overall → midrange → close-up without, then with scale.", "Sketch: measure from two fixed points."]],
+    ["Search", ["Line: big area, many searchers. Grid: big area, thorough. Spiral: small, open, one searcher. Zone: rooms and vehicles.", "Mark → photograph → measure → collect."]]],
+    stop: "No smoking, eating, drinking, phones or bathrooms inside the tape. <b>Nobody enters without being logged.</b>" },
+  teacherIntro: "Scene Secure is a self-paced training on first-responder crime scene procedure for Police Work and Practice (170913).",
+  teacher: `<h3>What students learn</h3><p>The order of operations at a scene: safety, life, perimeter, scene log, witnesses, transient evidence, photography (overall, midrange, close-up with scale), triangulation sketching, and choosing a search pattern. One scene is all about contamination by other responders.</p>
+    <h3>Running it (about 40–50 minutes)</h3><ol><li>Modules 1–3 teach the rules and patterns. Scene Runner is the core.</li><li>Certification runs all 6 scenes with no hints and no mistakes.</li><li>Progress reports list practice mistakes and compromised scenes.</li></ol>
+    <h3>Accuracy notes</h3><ul><li>Procedures follow common first-responder crime scene guidance (life safety first, scene log, overall-midrange-close-up photography, triangulation). Department policy wins where it differs.</li><li>The scenes are simplified drawings. Victims are drawn as plain shapes, with no injuries shown.</li></ul>`,
+  draw: ssDraw,
+};
+
+document.getElementById("logo").innerHTML = TOOL.logo[0] + " <span>" + TOOL.logo[1] + "</span>";
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = TOOL;
+
+// ---------- state ----------
+const LS_KEY = T.key + ".v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, drill: {}, levels: {}, fails: 0, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, drill: 15, perfect: 100, ok: 50, cert: 300 };
+const RANKS = T.ranks;
+function rankOf(xp) {
+  let i = 0;
+  RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; });
+  const next = RANKS[i + 1];
+  return { i, name: RANKS[i][1], floor: RANKS[i][0], next: next ? next[0] : null };
+}
+const LEVELS = T.sim.levels;
+const quizDone = (k) => T[k].quiz.filter((q, i) => S.quiz[k + i]).length;
+const drillDone = () => T.drill.rounds.filter((r, i) => S.drill[i]).length;
+const levelsDone = () => LEVELS.filter((l, i) => S.levels[i]).length;
+const levelsPerfect = () => LEVELS.filter((l, i) => S.levels[i] === "perfect").length;
+const certReady = () => quizDone("rules") === T.rules.quiz.length && levelsDone() === LEVELS.length;
+
+const BADGES = [
+  { id: "rules", test: () => quizDone("rules") === T.rules.quiz.length },
+  { id: "know", test: () => quizDone("know") === T.know.quiz.length },
+  { id: "drill", test: () => drillDone() === T.drill.rounds.length },
+  { id: "sim", test: () => levelsDone() === LEVELS.length },
+  { id: "flawless", test: () => levelsPerfect() === LEVELS.length },
+  { id: "cert", test: () => !!S.cert },
+].map((b) => Object.assign(b, { icon: T.badges[b.id][0], name: T.badges[b.id][1], desc: T.badges[b.id][2] }));
+function checkBadges() {
+  BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } });
+  save();
+}
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n;
+  toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp);
+  if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|" + T.key;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6);
+}
+function today() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mixOrder(id, n) {
+  let h = 2166136261; const t = T.key + "|" + id;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function scene(st, lvl) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Scene">${T.draw(st, lvl)}</svg>`; }
+
+// ---------- header & nav ----------
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`;
+  $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) {
+  const cur = (location.hash || "#home").split("/")[0] === href;
+  return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`;
+}
+function prog(done, total) { return `<span class="ni-prog${done === total ? " done" : ""}">${done === total ? "✓" : done + "/" + total}</span>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    navItem("#rules", "1", T.rules.title, prog(quizDone("rules"), T.rules.quiz.length)) +
+    navItem("#know", "2", T.know.title, prog(quizDone("know"), T.know.quiz.length)) +
+    navItem("#drill", "3", T.drill.title, prog(drillDone(), T.drill.rounds.length)) +
+    navItem("#sim", "4", T.sim.title, prog(levelsDone(), LEVELS.length)) +
+    navItem("#cert", "5", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#checklist", "📋", T.checklist.title) + navItem("#teacher", "🍎", "Teacher Guide");
+}
+
+// ---------- quizzes ----------
+function quizHTML(key) {
+  return T[key].quiz.map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}">
+      <div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${mixOrder(id, q.opts.length).map((j) => { const o = q.opts[j]; return `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = T[key].quiz[qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id];
+    S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done");
+    save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else {
+    b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save();
+    why.innerHTML = `<b>Not that one.</b> ${T.missLine}`; why.className = "why wrong"; why.hidden = false;
+  }
+}
+function fig(svg, cap) { return `<figure class="fig"><div class="svgbox">${svg}</div><figcaption>${cap}</figcaption></figure>`; }
+function callouts(list) { return (list || []).map((c) => `<div class="callout ${c[0]}"><div class="callout-label">${c[1]}</div>${c[2]}</div>`).join(""); }
+
+// ---------- views ----------
+const STEPS_HOME = () => [
+  ["#rules", "1", T.rules.title, T.rules.blurb, quizDone("rules"), T.rules.quiz.length],
+  ["#know", "2", T.know.title, T.know.blurb, quizDone("know"), T.know.quiz.length],
+  ["#drill", "3", T.drill.title, T.drill.blurb, drillDone(), T.drill.rounds.length],
+  ["#sim", "4", T.sim.title, T.sim.blurb, levelsDone(), LEVELS.length],
+  ["#cert", "5", "Certification", T.certBlurb, S.cert ? 1 : 0, 1],
+];
+function viewHome() {
+  const steps = STEPS_HOME();
+  return `
+  <section class="hero"><div class="hero-text"><div class="eyebrow">${T.eyebrow}</div>
+    <h1>${T.logo[0]} <span>${T.logo[1]}</span></h1>${T.heroText}
+    <div class="hero-cta"><a class="btn primary big" href="${(steps.find((s) => s[4] < s[5]) || steps[4])[0]}">${S.xp ? "Continue training" : "Start training"} →</a>
+    <a class="btn ghost big" href="#checklist">📋 ${T.checklist.title}</a></div></div>
+    <div class="hero-art"><div class="stage">${scene(T.heroState, null)}</div></div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${steps.map((s) => `<a class="step-card${s[4] === s[5] ? " complete" : ""}" href="${s[0]}"><span class="sc-num">${s[4] === s[5] ? "✓" : s[1]}</span>
+    <div><h3>${s[2]}</h3><p>${s[3]}</p><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * s[4] / s[5])}%"></div></div><span>${s[4]}/${s[5]}</span></div></div></a>`).join("")}</div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="11"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button>
+      <span id="reset-confirm" hidden>This erases everything in this browser, including certification. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewRules() {
+  const R = T.rules;
+  return `<section class="page-head"><div class="eyebrow">Module 1</div><h2>${R.title}</h2><p>${R.intro}</p></section>
+  <div class="figs">${R.figs.map((f) => fig(`<div class="stage">${scene(f[0], null)}</div>`, f[1])).join("")}</div>
+  <ol class="rules">${R.list.map((r) => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join("")}</ol>
+  ${callouts(R.callouts)}
+  <h2 class="sec-title">Rules quiz</h2><p class="muted">10 XP for each one you get right on the first try. You need all of these done to unlock certification.</p>
+  ${quizHTML("rules")}
+  <div class="pager"><a class="btn ghost" href="#home">← Home</a><a class="btn primary" href="#know">2. ${T.know.title} →</a></div>`;
+}
+function viewKnow() {
+  const K = T.know;
+  return `<section class="page-head"><div class="eyebrow">Module 2</div><h2>${K.title}</h2><p>${K.intro}</p></section>
+  ${K.html}
+  <h2 class="sec-title">Quiz</h2>${quizHTML("know")}
+  <div class="pager"><a class="btn ghost" href="#rules">← 1. ${T.rules.title}</a><a class="btn primary" href="#drill">3. ${T.drill.title} →</a></div>`;
+}
+let DRILL_I = Math.max(0, T.drill.rounds.findIndex((r, i) => !S.drill[i]));
+let DRILL_MISS = false;
+function viewDrill() {
+  const D = T.drill;
+  if (DRILL_I >= D.rounds.length || DRILL_I < 0) DRILL_I = 0;
+  const r = D.rounds[DRILL_I], done = S.drill[DRILL_I];
+  return `<section class="page-head"><div class="eyebrow">Module 3</div><h2>${D.title}</h2><p>${D.intro}</p></section>
+  <div class="dots">${D.rounds.map((x, i) => `<button class="dot${i === DRILL_I ? " cur" : ""}${S.drill[i] ? " done" : ""}" data-act="drill-go" data-i="${i}" aria-label="Round ${i + 1}">${S.drill[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card"><div class="eyebrow">Round ${DRILL_I + 1} of ${D.rounds.length}</div>
+    <p class="drill-q">${r.q}</p>
+    <div class="drill-opts">${mixOrder("d" + DRILL_I, r.opts.length).map((j) => { const o = r.opts[j]; return `<button class="opt${done && j === r.a ? " right" : ""}" data-act="drill-pick" data-j="${j}" ${done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>
+    <div class="spot-fb${done ? " right" : ""}" id="drill-fb" ${done ? "" : "hidden"}>${done ? drillRight(r) : ""}</div></div>
+  <div class="pager"><a class="btn ghost" href="#know">← 2. ${T.know.title}</a><a class="btn primary" href="#sim">4. ${T.sim.title} →</a></div>`;
+}
+function drillRight(r) {
+  const last = T.drill.rounds.every((x, k) => S.drill[k]);
+  return `<span><b>Right.</b> ${r.why}</span> ` + (last ? `<a class="btn primary sm" href="#sim">On to the simulator →</a>` : `<button class="btn primary sm" data-act="drill-next">Next round →</button>`);
+}
+function drillPick(b) {
+  const r = T.drill.rounds[DRILL_I], j = +b.dataset.j, fb = $("#drill-fb");
+  if (S.drill[DRILL_I]) return;
+  fb.hidden = false;
+  if (j === r.a) {
+    b.classList.add("right"); $$("[data-act=drill-pick]").forEach((x) => { x.disabled = true; });
+    S.drill[DRILL_I] = true; save();
+    fb.className = "spot-fb right"; fb.innerHTML = drillRight(r);
+    if (!DRILL_MISS) addXP(XP.drill, "quick call"); else { checkBadges(); renderNav(); }
+    DRILL_MISS = false;
+  } else {
+    DRILL_MISS = true; b.classList.add("wrong"); b.disabled = true;
+    fb.className = "spot-fb wrong"; fb.innerHTML = `<b>Not that one.</b> ${r.miss || "Read the situation again and try another."}`;
+  }
+}
+
+// ---------- simulator ----------
+let PLAY = null;
+function makePlay(li, cert) {
+  const L = LEVELS[li];
+  return { li, cert, step: 0, st: JSON.parse(JSON.stringify(L.init || {})), mistakes: 0, used: [], order: null, coach: null, done: false, dead: null };
+}
+function stepOrder() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step];
+  if (!step || step.num != null) return null;
+  return shuffle(step.choices.map((c, i) => i));
+}
+function viewSim() {
+  if (PLAY && !PLAY.cert) return playHTML();
+  return `<section class="page-head"><div class="eyebrow">Module 4</div><h2>${T.sim.title}</h2><p>${T.sim.intro}</p></section>
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="lvl" data-i="${i}">
+    <span class="lvl-num">Case ${i + 1}</span><b>${l.title}</b><small>${l.sub}</small>
+    <span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done" : "Not started"}</span></button>`).join("")}</div>
+  ${callouts(T.sim.callouts)}
+  <div class="pager"><a class="btn ghost" href="#drill">← 3. ${T.drill.title}</a><a class="btn primary" href="#cert">5. Certification →</a></div>`;
+}
+function playHTML() {
+  const L = LEVELS[PLAY.li], steps = L.steps, P = PLAY;
+  const chips = steps.map((s, i) => `<span class="chip${i === P.step && !P.done ? " cur" : ""}${i < P.step || P.done ? " done" : ""}">${i + 1}</span>`).join("");
+  const head = `<div class="play-head"><div><div class="eyebrow">${P.cert ? `Certification · case ${P.li + 1} of ${LEVELS.length}` : `Case ${P.li + 1} of ${LEVELS.length}`}</div><h2>${L.title} <small>${L.sub}</small></h2></div>
+    ${P.cert ? "" : `<button class="btn ghost sm" data-act="lvl-exit">All cases</button>`}</div>
+    <div class="case-card"><b>The call:</b> ${L.brief}</div><div class="chips">${chips}</div>`;
+  const stage = `<div class="stage">${scene(P.st, L)}</div>`;
+  let side;
+  if (P.dead) {
+    side = `<div class="result bad"><div class="big-ico">${T.deadIcon}</div><h3>${T.deadWord}</h3><p>${P.dead}</p>
+      ${P.cert ? `<button class="btn primary" data-act="lvl-exit">Back to certification</button>` : `<button class="btn primary" data-act="lvl-retry">Run this case again</button>`}</div>`;
+  } else if (P.done) {
+    const perfect = P.mistakes === 0, last = PLAY.li === LEVELS.length - 1;
+    side = `<div class="result good"><div class="big-ico">${perfect ? "★" : "✓"}</div><h3>${perfect ? "Perfect" : "Case closed"}</h3>
+      <p>${perfect ? "No mistakes." : `${P.mistakes} mistake${P.mistakes === 1 ? "" : "s"}. Run it again for a perfect score.`}</p>
+      ${P.cert ? `<button class="btn primary" data-act="cert-next">${last ? "Finish certification" : "Next case →"}</button>`
+        : `<div class="actions">${perfect ? "" : `<button class="btn ghost" data-act="lvl-retry">Try for perfect</button>`}${last ? `<a class="btn primary" href="#cert">Certification →</a>` : `<button class="btn primary" data-act="lvl-next">Next case →</button>`}</div>`}</div>
+      <div class="callout tip"><div class="callout-label">Why it matters</div>${L.fact}</div>`;
+  } else {
+    const step = steps[P.step];
+    const coach = P.coach ? `<div class="coach ${P.coach[0]}">${P.coach[1]}</div>` : "";
+    const hint = !P.cert && step.hint ? (P.showHint ? `<div class="hintline">💡 ${step.hint}</div>` : `<button class="btn ghost sm" data-act="hint">💡 Hint</button>`) : "";
+    let body;
+    if (step.num != null) {
+      body = `<form class="numrow" data-act="num-form"><input id="num-in" type="number" inputmode="numeric" autocomplete="off" placeholder="${step.unit || "#"}"><button class="btn primary" type="submit">Enter</button></form>`;
+    } else {
+      if (!P.order) P.order = stepOrder();
+      body = `<div class="choices">${P.order.map((i) => { const c = step.choices[i]; return `<button class="choice" data-act="pick" data-i="${i}" ${P.used.includes(i) ? "disabled" : ""}><span class="ci">${c.i || "▸"}</span><span>${c.t}</span></button>`; }).join("")}</div>`;
+    }
+    side = `${coach}<p class="ask">${step.ask}</p>${body}<div style="margin-top:10px">${hint}</div>`;
+  }
+  return `${head}<div class="play-grid">${stage}<div>${side}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = PLAY.cert ? viewCertPlay() : playHTML(); }
+function mistake(msg, fatal) {
+  S.mistakes++; save();
+  if (PLAY.cert) { S.certFails++; save(); PLAY.dead = `Certification needs a clean run. ${msg}`; return; }
+  if (fatal) { S.fails++; save(); PLAY.dead = msg; return; }
+  PLAY.mistakes++;
+  PLAY.coach = ["danger", `✖ ${msg}`];
+}
+function advance(goodMsg) {
+  PLAY.step++; PLAY.used = []; PLAY.order = null; PLAY.showHint = false;
+  PLAY.coach = goodMsg ? ["good", `✔ ${goodMsg}`] : null;
+  if (PLAY.step >= LEVELS[PLAY.li].steps.length) finishLevel();
+}
+function finishLevel() {
+  PLAY.done = true;
+  if (PLAY.cert) return;
+  const i = PLAY.li, prev = S.levels[i], perfect = PLAY.mistakes === 0;
+  if (perfect && prev !== "perfect") { S.levels[i] = "perfect"; save(); addXP(prev ? XP.perfect - XP.ok : XP.perfect, "perfect case"); }
+  else if (!prev) { S.levels[i] = "ok"; save(); addXP(XP.ok, "case closed"); }
+  else { checkBadges(); renderNav(); }
+}
+function apply(c) {
+  if (c.set) Object.assign(PLAY.st, c.set);
+  if (c.push) { const [k, v] = c.push; (PLAY.st[k] = PLAY.st[k] || []).push(v); }
+}
+function pick(i) {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], c = step.choices[i];
+  if (c.ok) { apply(c); advance(c.msg || step.good); }
+  else { PLAY.used.push(i); mistake(c.msg || "That's not right here.", !!c.fatal); }
+  renderPlay();
+}
+function numEnter() {
+  const step = LEVELS[PLAY.li].steps[PLAY.step], v = +$("#num-in").value;
+  if ($("#num-in").value === "") return;
+  if (v === step.num) { if (step.set) Object.assign(PLAY.st, step.set); advance(step.good); }
+  else mistake(step.miss || "Recount and try again.", false);
+  renderPlay();
+}
+
+// ---------- certification ----------
+function viewCert() {
+  if (PLAY && PLAY.cert) return viewCertPlay();
+  const ready = certReady();
+  let body = `<section class="page-head"><div class="eyebrow">Module 5</div><h2>Certification</h2><p>${T.certIntro}</p></section>`;
+  if (S.cert) body += certificate();
+  if (!ready) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${quizDone("rules") === T.rules.quiz.length ? "ok" : ""}">${T.rules.title} quiz done (${quizDone("rules")}/${T.rules.quiz.length})</li>
+    <li class="${levelsDone() === LEVELS.length ? "ok" : ""}">Every practice case closed (${levelsDone()}/${LEVELS.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>${S.cert ? "Run it again" : "Ready"}</h3><p>All ${LEVELS.length} cases in a row. No hints. One mistake ends the run.</p>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">Start certification</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return body + `<div class="pager"><a class="btn ghost" href="#sim">← 4. ${T.sim.title}</a><a class="btn primary" href="#checklist">📋 ${T.checklist.title} →</a></div>`;
+}
+function viewCertPlay() { return playHTML(); }
+function certificate() {
+  const c = S.cert;
+  return `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">${T.logo.join(" ")} · Certified</div><h3>${esc(c.name)}</h3>
+    <p>${T.certLine}</p><div class="cert-meta"><span>Date: ${c.date}</span><span>Code: ${c.code}</span></div></div>
+    <p class="muted">Show this screen to your teacher, or copy your progress report from the Home page.</p>`;
+}
+function passCert() {
+  const name = S.name || "Student", date = today();
+  S.cert = { name, date, code: certCode(name, date) }; save();
+  PLAY = null; addXP(XP.cert, "certified"); location.hash = "#cert"; route();
+}
+
+// ---------- checklist & teacher ----------
+function viewChecklist() {
+  const C = T.checklist;
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 ${C.title}</h2><p>${C.intro}</p><button class="btn ghost sm" onclick="window.print()">Print</button></section>
+  <div class="card checklist">${C.sections.map((s) => `<h3>${s[0]}</h3><ul>${s[1].map((x) => `<li>${x}</li>`).join("")}</ul>`).join("")}
+  <div class="stopbox">${C.stop}</div></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+const T_KEY = T.key + ".teacher";
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${T.teacherIntro}</p></section>
+  <div class="card prose">${T.teacher}
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Hosting</h3><ul><li>One HTML file. Works offline except for optional web fonts.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div><p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  return [`${T.logo.join(" ").toUpperCase()} progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, "",
+    `1. ${T.rules.title}: ${quizDone("rules")}/${T.rules.quiz.length}`, `2. ${T.know.title}: ${quizDone("know")}/${T.know.quiz.length}`,
+    `3. ${T.drill.title}: ${drillDone()}/${T.drill.rounds.length}`, `4. ${T.sim.title}: ${levelsDone()}/${LEVELS.length} closed, ${levelsPerfect()} perfect`,
+    `   Mistakes in practice: ${S.mistakes}   ${T.deadWord} (case failures): ${S.fails}`,
+    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`].join("\n");
+}
+
+// ---------- events & router ----------
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") { document.body.classList.toggle("nav-open"); return; }
+  if (act === "answer") return answerQuiz(b);
+  if (act === "drill-pick") return drillPick(b);
+  if (act === "drill-go") { DRILL_I = +b.dataset.i; DRILL_MISS = false; return route(true); }
+  if (act === "drill-next") { DRILL_I = T.drill.rounds.findIndex((r, i) => !S.drill[i]); DRILL_MISS = false; return route(true); }
+  if (act === "lvl") { PLAY = makePlay(+b.dataset.i, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "lvl-exit") { PLAY = null; return route(); }
+  if (act === "lvl-retry") { PLAY = makePlay(PLAY.li, false); return renderPlay(); }
+  if (act === "lvl-next") { PLAY = makePlay(PLAY.li + 1, false); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "pick") return pick(+b.dataset.i);
+  if (act === "hint") { PLAY.showHint = true; return renderPlay(); }
+  if (act === "cert-start") {
+    const n = $("#cert-name").value.trim(); if (!n) { $("#cert-msg").textContent = "Type your name first."; return; }
+    S.name = n; save(); PLAY = makePlay(0, true); renderPlay(); return window.scrollTo(0, 0);
+  }
+  if (act === "cert-next") { if (PLAY.li === LEVELS.length - 1) return passCert(); PLAY = makePlay(PLAY.li + 1, true); renderPlay(); return window.scrollTo(0, 0); }
+  if (act === "copy-report") { const box = $("#report-box"); box.value = reportText(); box.hidden = false; box.select(); try { navigator.clipboard.writeText(box.value); toast("Copied. Paste it where your teacher asked."); } catch (err) {} return; }
+  if (act === "reset-all") { $("#reset-confirm").hidden = false; return; }
+  if (act === "reset-no") { $("#reset-confirm").hidden = true; return; }
+  if (act === "reset-yes") { S = defaultState(); save(); PLAY = null; renderHeader(); return route(); }
+  if (act === "verify") { const ok = certCode($("#v-name").value, $("#v-date").value.trim()) === $("#v-code").value.trim().toUpperCase(); $("#v-out").textContent = ok ? "✓ Matches. This certificate is genuine." : "✗ Doesn't match. Check the spelling of the name and the date."; return; }
+  if (act === "make-pass") { const p = $("#new-pass").value; if (!p.trim()) return; $("#pass-out").innerHTML = `<p>Open the HTML file in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(`const TEACHER_PASS_HASH = "${passHash(p)}";`)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`; return; }
+  if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} return route(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id === "lock-form") {
+    e.preventDefault();
+    if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+    else $("#lock-msg").textContent = "That's not it.";
+  } else if (e.target.dataset.act === "num-form") { e.preventDefault(); numEnter(); }
+});
+function route(keepScroll) {
+  const h = (location.hash || "#home").slice(1).split("/")[0];
+  const views = { home: viewHome, rules: viewRules, know: viewKnow, drill: viewDrill, sim: viewSim, cert: viewCert, checklist: viewChecklist, teacher: viewTeacher };
+  if (h !== "sim" && h !== "cert" && PLAY) PLAY = null;
+  if (h === "sim" && PLAY && PLAY.cert) PLAY = null;
+  $("#main").innerHTML = (views[h] || viewHome)();
+  document.body.classList.remove("nav-open");
+  renderNav(); renderHeader();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => route());
+document.title = T.docTitle;
+route();
+window.__sim = { get S() { return S; }, get PLAY() { return PLAY; }, LEVELS };
+})();
+
+</script>
+</body>
+</html>
