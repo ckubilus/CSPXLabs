@@ -312,12 +312,14 @@ const MASCOT_HERO = `<svg viewBox="0 0 300 300" class="lobster rhino" aria-hidde
 <path d="M44 246 L120 246 M180 246 L256 246" stroke="#d9dde2" stroke-width="9"/>
 <path d="M44 246 L120 246 M180 246 L256 246" stroke="#0e0f12" stroke-width="1.2" fill="none"/>
 <path d="M104 182 Q150 210 196 182 L192 156 Q150 176 108 156 Z" fill="#5f6469"/>
-<g class="arm arm-l"><path d="M102 92 Q72 66 80 34 Q104 50 116 80 Z" fill="#6c7176"/><path d="M90 50 Q100 62 106 76" fill="none" stroke-width="2"/></g>
-<g class="arm arm-r"><path d="M198 92 Q228 66 220 34 Q196 50 184 80 Z" fill="#6c7176"/><path d="M210 50 Q200 62 194 76" fill="none" stroke-width="2"/></g>
+<g class="arm arm-l"><path d="M108 184 Q80 166 52 174 Q34 182 38 204 Q72 216 112 208 Z" fill="#f26a1b"/><path d="M36 200 Q26 162 36 130 L62 132 Q56 164 62 196 Z" fill="#7d8287"/><ellipse class="bicep" cx="76" cy="180" rx="21" ry="15" fill="#7d8287"/><path d="M62 172 Q74 166 86 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M32 128 Q28 102 48 98 Q70 98 68 122 Q62 136 48 136 Q36 136 32 128 Z" fill="#7d8287"/><path d="M40 110 Q50 106 62 110 M38 118 Q50 114 64 118" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M192 184 Q220 166 248 174 Q266 182 262 204 Q228 216 188 208 Z" fill="#f26a1b"/><path d="M264 200 Q274 162 264 130 L238 132 Q244 164 238 196 Z" fill="#7d8287"/><ellipse class="bicep" cx="224" cy="180" rx="21" ry="15" fill="#7d8287"/><path d="M238 172 Q226 166 214 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M268 128 Q272 102 252 98 Q230 98 232 122 Q238 136 252 136 Q264 136 268 128 Z" fill="#7d8287"/><path d="M260 110 Q250 106 238 110 M262 118 Q250 114 236 118" fill="none" stroke-width="2"/></g>
+<g class="ear"><path d="M102 92 Q72 66 80 34 Q104 50 116 80 Z" fill="#6c7176"/><path d="M90 50 Q100 62 106 76" fill="none" stroke-width="2"/></g>
+<g class="ear"><path d="M198 92 Q228 66 220 34 Q196 50 184 80 Z" fill="#6c7176"/><path d="M210 50 Q200 62 194 76" fill="none" stroke-width="2"/></g>
 <path d="M150 64 Q206 64 216 106 Q224 142 212 170 Q198 202 150 206 Q102 202 88 170 Q76 142 84 106 Q94 64 150 64 Z" fill="#7d8287"/>
 <path d="M96 132 Q104 142 102 156 M204 132 Q196 142 198 156 M120 80 Q150 72 180 80" fill="none" stroke="#4d5156" stroke-width="2.4"/>
 <path d="M98 108 L136 120 M202 108 L164 120" stroke="#0e0f12" stroke-width="9"/>
-<path d="M106 124 L132 127 Q120 134 106 124 Z M194 124 L168 127 Q180 134 194 124 Z" fill="#e2552f"/>
+<path d="M106 124 L132 127 Q120 134 106 124 Z M194 124 L168 127 Q180 134 194 124 Z" fill="#fff"/>
 <circle cx="120" cy="127" r="2.4" fill="#000" stroke="none"/><circle cx="180" cy="127" r="2.4" fill="#000" stroke="none"/>
 <path d="M102 152 Q150 138 198 152 Q208 190 150 204 Q92 190 102 152 Z" fill="#91969b"/>
 <path d="M124 186 Q132 180 138 188 M176 186 Q168 180 162 188" fill="none" stroke-width="3"/>
@@ -335,7 +337,7 @@ const RHINO_PET_SVG = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="tr
 <path d="M112 30 Q118 18 134 20 Q150 24 156 42 Q158 56 146 60 Q128 62 116 52 Q108 42 112 30 Z" fill="#7d8287"/>
 <path d="M120 22 L114 8 L128 18 Z" fill="#6c7176"/>
 <path d="M144 36 Q148 18 156 6 Q156 22 154 40 Z" fill="#e9e1cc"/><path d="M134 32 Q136 24 140 18 Q142 26 142 34 Z" fill="#e9e1cc"/>
-<path d="M124 32 l9 4" stroke-width="3"/><circle cx="129" cy="35" r="1.8" fill="#e2552f" stroke="#000" stroke-width=".8"/>
+<path d="M124 32 l9 4" stroke-width="3"/><circle cx="129" cy="35" r="1.8" fill="#2a2522" stroke="#000" stroke-width=".8"/>
 <path d="M145 53 L157 51" fill="none" stroke-width="2.4"/><circle cx="153" cy="44" r="1.6" fill="#120f0d" stroke="none"/></g></svg>`;
 
 const RHINO_PET = { svg: RHINO_PET_SVG, noun: "rhino", emoji: "🦏", he: "he", He: "He", him: "him",
@@ -343,7 +345,8 @@ const RHINO_PET = { svg: RHINO_PET_SVG, noun: "rhino", emoji: "🦏", he: "he", 
   stages: [[1, "Legend"], [0.8, "Iron Rhino"], [0.55, "Bulldozer"], [0.35, "Heavy Hitter"], [0.15, "Young Bull"], [0.0001, "Rookie"], [0, "Off Shift"]] };
 
 const RHINO_CSS = `#pet .claw { transform-origin: 23px 44px; }
-.rhino .arm-l { transform-origin: 108px 86px; } .rhino .arm-r { transform-origin: 192px 86px; }
+.lobster.rhino .arm-l { transform-origin: 108px 196px; } .lobster.rhino .arm-r { transform-origin: 192px 196px; }
+#pet > svg { transform: scaleX(-1); }
 .cele-lob:has(.rhino) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }`;
 
 const CON_TEACHER = (name, n) => `

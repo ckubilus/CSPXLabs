@@ -311,8 +311,10 @@ const MASCOT_HERO = `<svg viewBox="0 0 300 300" class="lobster k9" aria-hidden="
 <path d="M100 180 Q150 210 200 180 L196 150 Q150 172 104 150 Z" fill="#c4823f"/>
 <path d="M66 236 L234 236" stroke="#e8a33d" stroke-width="5"/>
 <text x="150" y="274" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="34" fill="#fff" stroke="none" letter-spacing="2">K-9</text>
-<g class="arm arm-l"><path d="M100 104 L80 10 L140 66 Z" fill="#1d1a17"/><path d="M104 90 L90 34 L126 68 Z" fill="#a8693a"/></g>
-<g class="arm arm-r"><path d="M200 104 L220 10 L160 66 Z" fill="#1d1a17"/><path d="M196 90 L210 34 L174 68 Z" fill="#a8693a"/></g>
+<g class="arm arm-l"><path d="M108 184 Q80 166 52 174 Q34 182 38 204 Q72 216 112 208 Z" fill="#1f3a5f"/><path d="M36 200 Q26 162 36 130 L62 132 Q56 164 62 196 Z" fill="#c4823f"/><ellipse class="bicep" cx="76" cy="180" rx="21" ry="15" fill="#c4823f"/><path d="M62 172 Q74 166 86 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M32 128 Q28 102 48 98 Q70 98 68 122 Q62 136 48 136 Q36 136 32 128 Z" fill="#c4823f"/><path d="M40 110 Q50 106 62 110 M38 118 Q50 114 64 118" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M192 184 Q220 166 248 174 Q266 182 262 204 Q228 216 188 208 Z" fill="#1f3a5f"/><path d="M264 200 Q274 162 264 130 L238 132 Q244 164 238 196 Z" fill="#c4823f"/><ellipse class="bicep" cx="224" cy="180" rx="21" ry="15" fill="#c4823f"/><path d="M238 172 Q226 166 214 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M268 128 Q272 102 252 98 Q230 98 232 122 Q238 136 252 136 Q264 136 268 128 Z" fill="#c4823f"/><path d="M260 110 Q250 106 238 110 M262 118 Q250 114 236 118" fill="none" stroke-width="2"/></g>
+<g class="ear"><path d="M100 104 L80 10 L140 66 Z" fill="#1d1a17"/><path d="M104 90 L90 34 L126 68 Z" fill="#a8693a"/></g>
+<g class="ear"><path d="M200 104 L220 10 L160 66 Z" fill="#1d1a17"/><path d="M196 90 L210 34 L174 68 Z" fill="#a8693a"/></g>
 <path d="M150 52 L208 70 Q232 108 216 148 L184 198 Q150 214 116 198 L84 148 Q68 108 92 70 Z" fill="#c4823f"/>
 <path d="M150 54 L206 72 Q216 94 214 112 Q192 104 174 118 L150 106 L126 118 Q108 104 86 112 Q84 94 94 72 Z" fill="#1d1a17"/>
 <path d="M122 126 L178 126 L174 178 Q150 202 126 178 Z" fill="#2a2420"/>
@@ -328,7 +330,7 @@ const K9_PET_SVG = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"
 <g class="claw"><path d="M28 44 Q10 46 4 66 Q16 58 30 54 Z" fill="#1d1a17"/></g>
 <path d="M24 50 Q26 32 56 30 L102 30 Q118 32 118 48 Q116 64 100 66 L42 66 Q24 66 24 50 Z" fill="#c4823f"/>
 <path d="M36 34 Q60 26 100 32 Q92 44 60 44 Q42 44 36 34 Z" fill="#1d1a17"/>
-<rect x="56" y="36" width="34" height="22" rx="4" fill="#1f3a5f"/><text x="73" y="52" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="11" font-weight="900" fill="#fff" stroke="none">K9</text>
+<rect x="56" y="36" width="34" height="22" rx="4" fill="#1f3a5f"/><path d="M73 40 L75.6 45.2 L81.3 46 L77.2 50 L78.1 55.6 L73 53 L67.9 55.6 L68.8 50 L64.7 46 L70.4 45.2 Z" fill="#e8a33d" stroke="none"/>
 <rect class="lg2" x="44" y="58" width="10" height="30" rx="4" fill="#c4823f"/><rect class="lg1" x="106" y="58" width="10" height="30" rx="4" fill="#c4823f"/>
 <path d="M104 34 Q110 16 130 16 Q144 18 148 30 L156 36 Q156 44 146 44 Q132 50 116 46 Q104 42 104 34 Z" fill="#c4823f"/>
 <path d="M114 22 L116 2 L128 18 Z" fill="#1d1a17"/><path d="M126 18 L134 0 L140 18 Z" fill="#1d1a17"/>
@@ -341,7 +343,8 @@ const K9_PET = { svg: K9_PET_SVG, noun: "K-9", emoji: "🐕", he: "he", He: "He"
   stages: [[1, "Legend"], [0.8, "Top Dog"], [0.55, "Apprehension K-9"], [0.35, "Patrol K-9"], [0.15, "Recruit"], [0.0001, "Rookie"], [0, "Off Duty"]] };
 
 const K9_CSS = `#pet .claw { transform-origin: 28px 48px; }
-.k9 .arm-l { transform-origin: 108px 98px; } .k9 .arm-r { transform-origin: 192px 98px; }
+.lobster.k9 .arm-l { transform-origin: 108px 196px; } .lobster.k9 .arm-r { transform-origin: 192px 196px; }
+#pet > svg { transform: scaleX(-1); }
 .cele-lob:has(.k9) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }`;
 
 const CJ_TEACHER = (name, n) => `
