@@ -601,7 +601,7 @@ function viewHome() {
     ["#sockets", "2", "Know Your Sockets", "Which CPU goes in which socket, 6th gen to today.", quizDone("sockets"), QUIZZES.sockets.length],
     ["#spot", "3", "Find the Mark", "Tap the real orientation mark. Ignore the decoys.", spotDone(), SPOTS.length],
     ["#install", "4", "Install Simulator", "Install 8 CPUs across 6 sockets.", levelsDone(), LEVELS.length],
-    ["#cert", "5", "Certification", "10 installs, no hints. Pass with 70%.", S.cert ? 1 : 0, 1],
+    ["#cert", "5", "Certification", "8 perfect installs in a row. No hints.", S.cert ? 1 : 0, 1],
   ];
   return `
   <section class="hero">
@@ -741,12 +741,10 @@ function startLevel(idx) {
   resetPlay();
   renderPlay();
 }
-const CERT_COUNT = 10, CERT_MISSES = 3;
 function startCert() {
   const order = LEVELS.map((l, i) => i);
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  while (order.length < CERT_COUNT) { const k = Math.floor(Math.random() * LEVELS.length); if (k !== order[order.length - 1]) order.push(k); }
-  PLAY = { mode: "cert", order: order.slice(0, CERT_COUNT), pos: 0, missed: 0, level: makeLevel(order[0], true) };
+  PLAY = { mode: "cert", order, pos: 0, level: makeLevel(order[0], true) };
   resetPlay();
   renderPlay();
 }
@@ -808,7 +806,7 @@ function playHTML() {
     cls = "good";
     const perfect = PLAY.mistakes === 0;
     if (cert) {
-      coach = `<b>Locked in${PLAY.mistakes ? ", but this one had a mistake" : ""}. ${PLAY.pos + 1} of ${PLAY.order.length} done.</b>`;
+      coach = `<b>Locked in. ${PLAY.pos + 1} of ${LEVELS.length} done.</b>`;
       actions = `<button class="btn primary big" data-act="cert-next">Next CPU →</button>`;
     } else {
       coach = `<b>${perfect ? "★ Perfect install." : "✓ Installed."}</b> ${perfect ? "" : "You caught your mistake and lifted it out, which is exactly right. Replay for a perfect score. "}<span class="fact">${L.fact}</span>`;
@@ -819,11 +817,11 @@ function playHTML() {
   } else if (ph === "destroyed") {
     cls = "danger";
     coach = `<b>💥 CRUNCH.</b> ` + (pga ? "The CPU's pins are bent and some snapped off in the socket." : "The load plate bent the CPU and crushed the socket pins under it.") +
-      " In the lab, that's a dead motherboard and probably a dead CPU. The CPU told you it was wrong when it didn't sit flat. <b>Never force it.</b>" + (cert ? " Forcing a CPU ends the certification run, even with misses left." : "");
+      " In the lab, that's a dead motherboard and probably a dead CPU. The CPU told you it was wrong when it didn't sit flat. <b>Never force it.</b>";
     actions = cert ? `<button class="btn primary big" data-act="cert-start">Start certification over</button>`
                    : `<button class="btn primary big" data-act="level" data-i="${L.idx}">Try this level again</button>`;
   }
-  const title = cert ? `Certification · CPU ${PLAY.pos + 1} of ${PLAY.order.length} · misses ${PLAY.missed} of ${CERT_MISSES}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
+  const title = cert ? `Certification · CPU ${PLAY.pos + 1} of ${LEVELS.length}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
   return `
   <div class="play">
     <div class="play-head"><div><div class="eyebrow">${title}</div><h2>${esc(c.id)} <small>${c.gen} · ${s.name}</small></h2></div>
@@ -858,24 +856,17 @@ function playAct(act, b) {
   }
   else if (act === "lower" && PLAY.phase === "align") {
     if (mod360(PLAY.cpuRot) === L.boardRot) PLAY.phase = "seated";
-    else {
-      PLAY.phase = "bad"; PLAY.mistakes++;
-      if (cert && PLAY.mistakes === 1) PLAY.missed++;
-      if (cert && PLAY.missed > CERT_MISSES) {
-        failCert("wrong"); renderPlay();
-        $("#coach").innerHTML = `<b>This run is over.</b> That's ${PLAY.missed} CPUs with a mistake. To pass you need ${CERT_COUNT - CERT_MISSES} of ${CERT_COUNT} right the first time (70%). Check the triangle <i>before</i> you lower.`;
-        $(".actions").innerHTML = `<button class="btn primary big" data-act="cert-start">Start certification over</button>`;
-        return true;
-      }
-    }
+    else { PLAY.phase = "bad"; PLAY.mistakes++; if (cert) failCert("wrong"); }
     renderPlay();
   }
   else if (act === "lift" && PLAY.phase === "bad") {
-    PLAY.phase = "align"; renderPlay();
-    toast(cert ? `Good call. This CPU won't count (${PLAY.missed} of ${CERT_MISSES} misses used). Re-check the triangle.` : "Good call. Re-check the triangle.", "");
+    if (cert) {
+      $("#coach").innerHTML = `<b>Good instinct, but this run is over.</b> You did the right thing by lifting it out. Certification needs ${LEVELS.length} installs that are right the first time. Check the triangle <i>before</i> you lower.`;
+      $(".actions").innerHTML = `<button class="btn primary big" data-act="cert-start">Start certification over</button>`;
+    } else { PLAY.phase = "align"; renderPlay(); toast("Good call. Re-check the triangle.", ""); }
   }
   else if (act === "force" && PLAY.phase === "bad") {
-    PLAY.phase = "destroyed"; S.destroyed++; if (cert) failCert("forced"); save(); renderPlay();
+    PLAY.phase = "destroyed"; S.destroyed++; save(); renderPlay();
   }
   else if (act === "lock" && PLAY.phase === "seated") {
     PLAY.phase = "locked";
@@ -883,7 +874,7 @@ function playAct(act, b) {
       const perfect = PLAY.mistakes === 0, prev = S.levels[L.idx];
       if (!prev) { S.levels[L.idx] = perfect ? "perfect" : "ok"; save(); addXP(perfect ? XP.perfect : XP.ok, perfect ? "perfect install" : "install complete"); }
       else if (prev === "ok" && perfect) { S.levels[L.idx] = "perfect"; save(); addXP(XP.perfect - XP.ok, "upgraded to perfect"); }
-    } else if (PLAY.pos + 1 >= PLAY.order.length) { passCert(); return true; }
+    } else if (PLAY.pos + 1 >= LEVELS.length) { passCert(); return true; }
     renderPlay();
   }
   else if (act === "cert-next" && cert && PLAY.phase === "locked") {
@@ -895,7 +886,7 @@ function playAct(act, b) {
 function passCert() {
   const first = !S.cert;
   const date = today();
-  S.cert = { name: S.name, date, code: certCode(S.name, date), score: `${PLAY.order.length - PLAY.missed}/${PLAY.order.length}` };
+  S.cert = { name: S.name, date, code: certCode(S.name, date) };
   save();
   PLAY = null;
   if (first) addXP(XP.cert, "certified"); else checkBadges();
@@ -908,7 +899,7 @@ function viewCert() {
   let body = "";
   if (S.cert) {
     body += `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">Certificate of completion</div>
-      <h3>${esc(S.cert.name)}</h3><p>is <b>Socket Safe certified</b>: ${S.cert.score || `${LEVELS.length}/${LEVELS.length}`} processors installed correctly on the first try, across LGA1151, LGA1200, LGA1700, LGA1851, AM4 and AM5, with none forced.</p>
+      <h3>${esc(S.cert.name)}</h3><p>is <b>Socket Safe certified</b>: ${LEVELS.length} of ${LEVELS.length} processors installed correctly on the first try, across LGA1151, LGA1200, LGA1700, LGA1851, AM4 and AM5.</p>
       <div class="cert-meta"><span>Date: <b>${S.cert.date}</b></span><span>Code: <b>${S.cert.code}</b></span></div></div>
       <p class="muted">Show this screen to your teacher, or copy your progress report from the Home page. You can run certification again any time.</p>`;
   }
@@ -918,12 +909,12 @@ function viewCert() {
       <li class="${levelsDone() === LEVELS.length ? "ok" : ""}">All practice installs finished (${levelsDone()}/${LEVELS.length})</li></ul></div>`;
   } else {
     body += `<div class="card"><h3>The certification run</h3>
-      <ul class="need plain"><li>${CERT_COUNT} CPUs in random order, with the sockets turned random ways.</li><li>No highlights and no hints.</li><li>A wrong placement that you lift out means that CPU doesn't count. Get ${CERT_COUNT - CERT_MISSES} of ${CERT_COUNT} right the first time (70%) to pass.</li><li>Forcing a CPU that isn't sitting flat ends the run right away, because in the lab that's where the damage happens.</li></ul>
+      <ul class="need plain"><li>All ${LEVELS.length} CPUs, in random order, with the sockets turned random ways.</li><li>No highlights and no hints.</li><li>One wrong placement ends the run, because in the lab that is where the damage starts.</li></ul>
       <div class="row"><input id="cert-name" type="text" placeholder="Your full name (goes on the certificate)" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">${S.cert ? "Run it again" : "Begin certification"}</button></div>
       <div class="muted" id="cert-msg"></div></div>`;
   }
   return `<section class="page-head"><div class="eyebrow">Module 5</div><h2>Certification</h2>
-    <p>Prove the habit: ${CERT_COUNT} installs. Get at least ${CERT_COUNT - CERT_MISSES} right the first time (70%), and never force one.</p></section>${body}
+    <p>Prove the habit: ${LEVELS.length} installs in a row, each one right the first time.</p></section>${body}
     <div class="pager"><a class="btn ghost" href="#install">← 4. Install Simulator</a><a class="btn ghost" href="#checklist">📋 Bench checklist</a></div>`;
 }
 
@@ -959,7 +950,7 @@ function viewTeacher() {
       <li>Each level makes the student open the socket, rotate the CPU to match the board's corner mark, lower it, and lock it.</li>
       <li>CPUs carry decoy dots, text and a tracking code. Sockets are mounted in different directions, so CPU text often ends up sideways or upside-down. Students learn that only the gold triangle matters.</li>
       <li>If the CPU is lowered the wrong way, it sits crooked and the student must choose: force the lever, or lift it out. Forcing it “destroys” the socket and is counted in their report.</li>
-      <li><b>Certification</b> is 10 CPUs in random order (all 8, plus 2 repeats), random socket directions, no hints. A CPU with a mistake doesn't count; students pass with 7 of 10 (70%). Forcing a misaligned CPU ends the run right away. The certificate shows their score.</li>
+      <li><b>Certification</b> is all 8 CPUs in random order, random socket directions, no hints. One wrong placement ends the run.</li>
     </ul>
     <h3>Checking a certificate</h3>
     <p>Each certificate has a code made from the student's name and the date. Enter them exactly as shown on the certificate:</p>
@@ -994,7 +985,7 @@ function reportText() {
     `3. Find the Mark: ${spotDone()}/${SPOTS.length}`,
     `4. Practice installs: ${levelsDone()}/${LEVELS.length} (${levelsPerfect()} perfect)`,
     `   Sockets destroyed by forcing: ${S.destroyed}`,
-    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}"${S.cert.score ? `, score ${S.cert.score}` : ""}, code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`,
+    `5. Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`,
   ];
   return lines.join("\n");
 }
