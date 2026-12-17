@@ -1275,7 +1275,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     return j.town.split(/ \/ | \(/)[0].trim();
   }
   function findLink(j) {
-    return "https://www.indeed.com/jobs?q=" + encodeURIComponent(j.title + " " + j.employer.replace(/\s*\(.*\)\s*$/, "")) + "&l=" + encodeURIComponent(place(j) + ", OH");
+    return "https://www.indeed.com/jobs?q=" + encodeURIComponent(j.title.replace(/\s*\(.*?\)/g, "").replace(/\s+–.*$/, "") + " " + j.employer.replace(/\s*\(.*\)\s*$/, "")) + "&l=" + encodeURIComponent(place(j) + ", OH");
   }
 
   document.getElementById("updated").textContent = fmtDate(data.updated);
