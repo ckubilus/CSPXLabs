@@ -59,6 +59,8 @@ input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border
 .gov { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 26px 0 8px; }
 .gov h2 { margin: 0 0 6px; font-size: 20px; }
 .gov > p { margin: 0 0 12px; color: var(--muted); }
+.gov-sub { margin: 18px 0 10px; font-size: 16px; color: var(--muted); }
+#gov-list:empty { display: none; }
 .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .path { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .path h3 { margin: 0 0 4px; font-size: 16px; }
@@ -93,7 +95,9 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
 
   <section class="gov" id="gov">
     <h2>Government and military IT</h2>
-    <p>Security+ is the certification most DoD and defense-contractor IT jobs ask for, and CySA+ qualifies you for security analyst roles. These jobs open and close fast, so check these sources directly.</p>
+    <p>Guard, federal and defense-contractor jobs. Security+ is the certification most DoD and contractor IT jobs ask for, and CySA+ qualifies you for security analyst roles. These open and close fast, so check the sources below too.</p>
+    <div id="gov-list"></div>
+    <h3 class="gov-sub">Where to look</h3>
     <div class="paths">
       <div class="path"><h3>Ohio Air National Guard, 179th Cyberspace Wing</h3><p>Mansfield-Lahm, about 45 minutes from Wooster. Its full-time IT and cyber jobs go to Guard members, so enlisting part-time is the way in. Talk to a recruiter about cyber specialties.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Mansfield%2C%20Ohio&k=IT%20specialist" target="_blank" rel="noopener">Mansfield jobs on USAJOBS</a></div>
       <div class="path"><h3>Federal jobs</h3><p>IT Specialist (GS-2210) jobs in Canton, Akron and Cleveland. Some are open to the public; read "Who may apply" first.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Akron%2C%20Ohio&k=IT%20specialist&r=50" target="_blank" rel="noopener">Search USAJOBS</a></div>
@@ -562,7 +566,8 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       "url": "https://www.clearancejobs.com/jobs/9352923/supv-it-specialist-plcypln",
       "clr": "Secret",
       "sec": true,
-      "added": "2026-12-16"
+      "added": "2026-12-16",
+      "gov": true
     },
     {
       "id": "af-mansfield-supv-infosec",
@@ -577,7 +582,8 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       "url": "https://www.clearancejobs.com/jobs/mansfield-oh",
       "clr": "Top Secret",
       "sec": true,
-      "added": "2026-12-16"
+      "added": "2026-12-16",
+      "gov": true
     },
     {
       "id": "bgi-sysadmin-akron",
@@ -591,6 +597,69 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       "note": "Defense contractor sysadmin. Python and HTML scripting experience is a plus.",
       "clr": "Secret",
       "sec": true,
+      "added": "2026-12-16",
+      "gov": true
+    },
+    {
+      "id": "willburt-jr-it",
+      "title": "JR IT Systems Support Specialist",
+      "employer": "The Will-Burt Company",
+      "town": "Orrville",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time, in person",
+      "note": "Employee-owned manufacturer of telescoping masts. Supports Microsoft 365, users and plant systems where uptime matters.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "holtec-it-orrville",
+      "title": "IT Support Technician",
+      "employer": "Holtec International (Orrvilon)",
+      "town": "Orrville",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time",
+      "note": "IT department at Holtec's Orrville manufacturing division.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "pca-sysengineer2",
+      "title": "IT Systems Engineer II",
+      "employer": "Packaging Corporation of America",
+      "town": "Massillon",
+      "area": "Akron and Canton",
+      "level": "exp",
+      "pay": "$78.4K–$117.6K",
+      "type": "Full-time",
+      "note": "Designs, maintains and troubleshoots the plant network infrastructure.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "smucker-lead-network",
+      "title": "Lead Engineer, IS Network Services",
+      "employer": "The J.M. Smucker Co.",
+      "town": "Orrville",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time, hybrid",
+      "note": "Senior network job at Smucker headquarters: Cisco and Juniper, load balancers, on-call rotation.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "parker-digital-it-akron",
+      "title": "Digital & IT Analyst – Engineering Applications",
+      "employer": "Parker Hannifin (Aerospace)",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Defense and aerospace supplier. The posting lists CMMC, the DoD's cybersecurity standard for contractors.",
+      "sec": true,
+      "gov": true,
       "added": "2026-12-16"
     }
   ]
@@ -638,23 +707,11 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       box.appendChild(b);
     });
   }
-  chips("levels", ["all", "entry", "some", "exp", "sec", "clr"], "level", LEVELS);
+  chips("levels", ["all", "entry", "some", "exp", "sec"], "level", LEVELS);
   chips("areas", AREAS, "area");
   document.getElementById("q").oninput = function (e) { state.q = e.target.value.toLowerCase().trim(); render(); };
 
-  function render() {
-    var jobs = data.jobs.filter(function (j) {
-      if (state.level === "sec") { if (!j.sec) return false; } else if (state.level === "clr") { if (!j.clr) return false; } else if (state.level !== "all" && j.level !== state.level) return false;
-      if (state.area !== "All" && j.area !== state.area) return false;
-      if (state.q && (j.title + " " + j.employer + " " + j.town + " " + j.note).toLowerCase().indexOf(state.q) < 0) return false;
-      return true;
-    }).sort(function (a, b) {
-      return (AREAS.indexOf(a.area) - AREAS.indexOf(b.area)) || (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added);
-    });
-    document.getElementById("count").textContent = jobs.length + (jobs.length === 1 ? " job" : " jobs");
-    var list = document.getElementById("list");
-    if (!jobs.length) { list.innerHTML = '<p class="empty">No jobs match. Try another area or level.</p>'; return; }
-    list.innerHTML = jobs.map(function (j) {
+  function card(j) {
       var isNew = j.added > data.started && daysSince(j.added) <= 7;
       return '<article class="job">' +
         '<div><h3>' + esc(j.title) + '</h3><div class="emp"><b>' + esc(j.employer) + '</b> · ' + esc(j.town) + '</div>' +
@@ -665,9 +722,25 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
         (j.note ? '<p class="note">' + esc(j.note) + '</p>' : '') +
         '<div class="acts">' + (j.url ? '<a class="btn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">Employer\'s posting</a><a class="btn" href="' + findLink(j) + '" target="_blank" rel="noopener">Search job boards</a>' : '<a class="btn go" href="' + findLink(j) + '" target="_blank" rel="noopener">Find the posting</a><a class="btn" href="' + googleLink(j) + '" target="_blank" rel="noopener">Search Google</a>') +
         '</div></article>';
-    }).join("");
+    }
+  function render() {
+    var jobs = data.jobs.filter(function (j) {
+      if (j.gov) return false;
+      if (state.level === "sec") { if (!j.sec) return false; } else if (state.level !== "all" && j.level !== state.level) return false;
+      if (state.area !== "All" && j.area !== state.area) return false;
+      if (state.q && (j.title + " " + j.employer + " " + j.town + " " + j.note).toLowerCase().indexOf(state.q) < 0) return false;
+      return true;
+    }).sort(function (a, b) {
+      return (AREAS.indexOf(a.area) - AREAS.indexOf(b.area)) || (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added);
+    });
+    document.getElementById("count").textContent = jobs.length + (jobs.length === 1 ? " job" : " jobs");
+    var list = document.getElementById("list");
+    if (!jobs.length) { list.innerHTML = '<p class="empty">No jobs match. Try another area or level.</p>'; return; }
+    list.innerHTML = jobs.map(card).join("");
   }
   render();
+  var gov = data.jobs.filter(function (j) { return j.gov; }).sort(function (a, b) { return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added); });
+  document.getElementById("gov-list").innerHTML = gov.map(card).join("");
 })();
 </script>
 </body>
