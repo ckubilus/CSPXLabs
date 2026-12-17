@@ -55,6 +55,7 @@ input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border
 .tips ul { margin: 0; padding-left: 20px; }
 .tips li { margin: 4px 0; }
 .tag.sec { color: #b9a6ff; border-color: #4a3f7a; }
+.tag.clr { color: #ffd36b; border-color: #6a5420; background: #2a2210; }
 .gov { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 26px 0 8px; }
 .gov h2 { margin: 0 0 6px; font-size: 20px; }
 .gov > p { margin: 0 0 12px; color: var(--muted); }
@@ -96,7 +97,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     <div class="paths">
       <div class="path"><h3>Ohio Air National Guard, 179th Cyberspace Wing</h3><p>Mansfield-Lahm, about 45 minutes from Wooster. Its full-time IT and cyber jobs go to Guard members, so enlisting part-time is the way in. Talk to a recruiter about cyber specialties.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Mansfield%2C%20Ohio&k=IT%20specialist" target="_blank" rel="noopener">Mansfield jobs on USAJOBS</a></div>
       <div class="path"><h3>Federal jobs</h3><p>IT Specialist (GS-2210) jobs in Canton, Akron and Cleveland. Some are open to the public; read "Who may apply" first.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Akron%2C%20Ohio&k=IT%20specialist&r=50" target="_blank" rel="noopener">Search USAJOBS</a></div>
-      <div class="path"><h3>Defense contractors</h3><p>Look for jobs that say "ability to obtain a clearance" with Security+ required. You can't apply for a clearance yourself; the employer sponsors it once you're hired.</p><a class="btn go" href="https://www.clearancejobs.com/jobs/akron-oh" target="_blank" rel="noopener">ClearanceJobs near Akron</a></div>
+      <div class="path"><h3>Defense contractors</h3><p>Early on, look for jobs that say "ability to obtain a clearance". You can't apply for a clearance yourself; an employer sponsors it once you're hired. After that, the jobs that require an active Secret or Top Secret clearance open up, and they usually pay more.</p><a class="btn go" href="https://www.clearancejobs.com/jobs/akron-oh" target="_blank" rel="noopener">ClearanceJobs near Akron</a></div>
     </div>
   </section>
 
@@ -105,6 +106,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     <ul>
       <li><b>Entry level</b> jobs are the ones to go after first. Your A+, Tech+ or Network+ counts as experience on many of them, so list it near the top of your résumé.</li>
       <li><b>Security+ helps</b> marks jobs that ask for Security+ or do security work. With CySA+ by graduation, these are within reach sooner than the title suggests.</li>
+      <li><b>Clearance</b> tags show what a job needs. "Clearance sponsored" means they'll get you one. "Secret" or "Top Secret" means you need it already, usually after your first cleared job or Guard service. Keep an eye on these as your career grows.</li>
       <li><b>Some experience</b> usually means 1 to 2 years. Apply anyway if you match most of the list. Class projects, building PCs and home labs count.</li>
       <li>Postings close fast. If a link shows nothing, check the employer's own careers page.</li>
       <li>Pay shown is what the posting listed. "Not listed" means ask about it in the interview, not on the application.</li>
@@ -546,6 +548,50 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       "type": "Full-time, nights",
       "note": "Overnight data center support. Monitors infrastructure and security systems at the site.",
       "added": "2026-12-16"
+    },
+    {
+      "id": "af-mansfield-supv-it-plcypln",
+      "title": "Supervisory IT Specialist (Policy and Planning)",
+      "employer": "Department of the Air Force (179th Cyberspace Wing)",
+      "town": "Mansfield",
+      "area": "Ashland and Mansfield",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time, federal",
+      "note": "Air National Guard technician job. Supervisory, so it needs years of experience and Guard membership.",
+      "url": "https://www.clearancejobs.com/jobs/9352923/supv-it-specialist-plcypln",
+      "clr": "Secret",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "af-mansfield-supv-infosec",
+      "title": "Supervisory IT Specialist (INFOSEC/Network), GS-13",
+      "employer": "Department of the Air Force (179th Cyberspace Wing)",
+      "town": "Mansfield",
+      "area": "Ashland and Mansfield",
+      "level": "exp",
+      "pay": "$111K–$144K",
+      "type": "Full-time, federal",
+      "note": "Leads cyber defense work at the wing. Air National Guard technician job, so Guard membership is required.",
+      "url": "https://www.clearancejobs.com/jobs/mansfield-oh",
+      "clr": "Top Secret",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "bgi-sysadmin-akron",
+      "title": "Systems Administrator",
+      "employer": "BGI",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Defense contractor sysadmin. Python and HTML scripting experience is a plus.",
+      "clr": "Secret",
+      "sec": true,
+      "added": "2026-12-16"
     }
   ]
 }
@@ -553,7 +599,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
 <script>
 (function () {
   var data = JSON.parse(document.getElementById("jobs-data").textContent);
-  var LEVELS = { all: "All", entry: "Entry level", some: "Some experience", exp: "Experienced", sec: "Security+ helps" };
+  var LEVELS = { all: "All", entry: "Entry level", some: "Some experience", exp: "Experienced", sec: "Security+ helps", clr: "Clearance jobs" };
   var LEVEL_ORDER = { entry: 0, some: 1, exp: 2 };
   var AREAS = ["All", "Wayne County", "Medina County", "Ashland and Mansfield", "Akron and Canton"];
   var state = { q: "", level: "all", area: "All" };
@@ -592,13 +638,13 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       box.appendChild(b);
     });
   }
-  chips("levels", ["all", "entry", "some", "exp", "sec"], "level", LEVELS);
+  chips("levels", ["all", "entry", "some", "exp", "sec", "clr"], "level", LEVELS);
   chips("areas", AREAS, "area");
   document.getElementById("q").oninput = function (e) { state.q = e.target.value.toLowerCase().trim(); render(); };
 
   function render() {
     var jobs = data.jobs.filter(function (j) {
-      if (state.level === "sec") { if (!j.sec) return false; } else if (state.level !== "all" && j.level !== state.level) return false;
+      if (state.level === "sec") { if (!j.sec) return false; } else if (state.level === "clr") { if (!j.clr) return false; } else if (state.level !== "all" && j.level !== state.level) return false;
       if (state.area !== "All" && j.area !== state.area) return false;
       if (state.q && (j.title + " " + j.employer + " " + j.town + " " + j.note).toLowerCase().indexOf(state.q) < 0) return false;
       return true;
@@ -613,7 +659,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       return '<article class="job">' +
         '<div><h3>' + esc(j.title) + '</h3><div class="emp"><b>' + esc(j.employer) + '</b> · ' + esc(j.town) + '</div>' +
         '<div class="meta">' + (isNew ? '<span class="tag new">New</span>' : '') +
-        '<span class="tag ' + j.level + '">' + LEVELS[j.level] + '</span>' + (j.sec ? '<span class="tag sec">Security+ helps</span>' : '') +
+        '<span class="tag ' + j.level + '">' + LEVELS[j.level] + '</span>' + (j.sec ? '<span class="tag sec">Security+ helps</span>' : '') + (j.clr ? '<span class="tag clr">' + (j.clr === 'obtain' ? 'Clearance sponsored' : esc(j.clr) + ' clearance') + '</span>' : '') +
         (j.type ? '<span class="tag">' + esc(j.type) + '</span>' : '') + '</div></div>' +
         '<div class="pay' + (j.pay ? '' : ' none') + '">' + (j.pay ? esc(j.pay) : 'Pay not listed') + '</div>' +
         (j.note ? '<p class="note">' + esc(j.note) + '</p>' : '') +
