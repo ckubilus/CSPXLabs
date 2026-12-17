@@ -59,6 +59,12 @@ input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border
 .gov { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 26px 0 8px; }
 .gov h2 { margin: 0 0 6px; font-size: 20px; }
 .gov > p { margin: 0 0 12px; color: var(--muted); }
+.watch { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; margin: 22px 0 0; }
+.watch summary { cursor: pointer; font-weight: 700; }
+.watch summary span { color: var(--muted); font-weight: 400; }
+.watch h4 { margin: 14px 0 4px; font-size: 14px; color: var(--muted); }
+.watch p.names { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.muted-sm { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
 .gov-sub { margin: 18px 0 10px; font-size: 16px; color: var(--muted); }
 #gov-list:empty { display: none; }
 .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
@@ -92,6 +98,12 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
 
   <p class="count" id="count"></p>
   <div id="list"></div>
+
+  <details class="watch">
+    <summary>Local employers this board checks <span id="watch-count"></span></summary>
+    <div id="watch-list"></div>
+    <p class="muted-sm">Know a local business that hires IT people and isn't listed? Tell your instructor and it gets added.</p>
+  </details>
 
   <section class="gov" id="gov">
     <h2>Government and military IT</h2>
@@ -661,8 +673,214 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       "sec": true,
       "gov": true,
       "added": "2026-12-16"
+    },
+    {
+      "id": "westfield-desktop2",
+      "title": "Desktop Engineer 2",
+      "employer": "Westfield Insurance",
+      "town": "Westfield Center",
+      "area": "Medina County",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, hybrid (3 days in office)",
+      "note": "Desktop support and engineering at a large insurance company headquartered about 20 minutes from Wooster.",
+      "url": "https://www.westfieldinsurance.com/careers",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "westfield-network-sr",
+      "title": "Network Senior Engineer",
+      "employer": "Westfield Insurance",
+      "town": "Westfield Center",
+      "area": "Medina County",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Senior network engineering for Westfield's corporate network.",
+      "url": "https://www.westfieldinsurance.com/careers",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "westfield-infosec-iam",
+      "title": "Information Security Engineer (Identity and SSO)",
+      "employer": "Westfield Insurance",
+      "town": "Westfield Center",
+      "area": "Medina County",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time, hybrid",
+      "note": "Security engineering focused on identity, access management and single sign-on.",
+      "url": "https://www.westfieldinsurance.com/careers",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "csb-network-tech",
+      "title": "Network Technician",
+      "employer": "The Commercial & Savings Bank (CSB)",
+      "town": "Millersburg",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Community bank IT. Installs network gear, supports staff and helps monitor cybersecurity.",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "415-itsupport",
+      "title": "IT Support Specialist",
+      "employer": "415 Group",
+      "town": "North Canton",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time, in office",
+      "note": "Managed IT team at a local CPA and consulting firm. First point of contact for client tech issues.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "intech-tier1",
+      "title": "Tier 1 Help Desk Technician – MSP",
+      "employer": "Intech Computer Solutions",
+      "town": "North Canton",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "About $50K",
+      "type": "Full-time",
+      "note": "Small managed IT company. Help desk for business clients, with cybersecurity and cloud work as you grow.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "cybershift-tech",
+      "title": "IT Technician",
+      "employer": "Cyber Shift Technologies",
+      "town": "North Canton",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "About $54K",
+      "type": "Full-time",
+      "note": "Hands-on work with Windows, network hardware and troubleshooting at a local IT company.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "counselingcenter-itsys",
+      "title": "IT Systems & Data Analyst",
+      "employer": "The Counseling Center",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "About $70K",
+      "type": "Full-time",
+      "note": "One-stop IT at a Wooster agency: desktops, network basics, business software and Power BI reports.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "alleare-itsupport-wooster",
+      "title": "IT Support Engineer",
+      "employer": "Alleare Consulting",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, on-site",
+      "note": "Junior to mid-level field IT support for a local branch office, the corporate office and manufacturing plants.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "vaco-netcomm-wooster",
+      "title": "Network & Communication Engineer",
+      "employer": "Vaco (for a company near Wooster)",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "$105K–$110K",
+      "type": "Direct hire, hybrid",
+      "note": "Recruiter listing for a local employer. Network and phone systems; 3–4 days on-site.",
+      "added": "2026-12-16"
     }
-  ]
+  ],
+  "watch": {
+    "Wayne County manufacturers": [
+      "J.M. Smucker",
+      "Moog (Orrville)",
+      "GOJO (Wooster)",
+      "United Titanium",
+      "Schaeffler",
+      "Will-Burt",
+      "Holtec / Orrvilon",
+      "Daisy Brand",
+      "Frito-Lay (Wooster)",
+      "American Axle (Wooster)",
+      "ArtiFlex Manufacturing",
+      "Scot Industries",
+      "Bekaert (Orrville)",
+      "JLG (Orrville)",
+      "Venture Products / Ventrac",
+      "Eastwood Manufacturing",
+      "Wooster Brush",
+      "Akron Brass",
+      "Seaman Corporation",
+      "Wooster Elastomers",
+      "E-Pak Manufacturing",
+      "Metal Dynamics",
+      "Monarch Plastics",
+      "J & O Plastics",
+      "Imperial Plastics",
+      "Precision Products Group",
+      "Jae Tech",
+      "Kidron Inc.",
+      "S&N Machine",
+      "Shreve Machine / Tech Tool",
+      "PRC-Saltillo",
+      "SmithFoods",
+      "Miller Poultry",
+      "Gerber Poultry",
+      "Ohio Farms Packing",
+      "Morton Salt (Rittman)"
+    ],
+    "Local companies and services": [
+      "Westfield Insurance",
+      "Western Reserve Group",
+      "Wayne Insurance Group",
+      "The Commercial & Savings Bank",
+      "Killbuck Savings Bank",
+      "Main Street Bank",
+      "Directions Credit Union",
+      "Wayne County Community FCU",
+      "Jarrett",
+      "D+S Distribution",
+      "Wooster Motor Ways",
+      "Buehler's",
+      "Kokosing Construction",
+      "Rea",
+      "Engineering Associates",
+      "The Counseling Center",
+      "The Village Network",
+      "Wooster Community Hospital"
+    ],
+    "IT companies (MSPs)": [
+      "NetOps Consulting",
+      "Fike Consulting",
+      "ModernEdge IT",
+      "Simplifying I.T.",
+      "Tri-County Computer Services",
+      "415 Group",
+      "Intech Computer Solutions",
+      "Cyber Shift Technologies",
+      "CTMS"
+    ],
+    "Schools and government": [
+      "Wayne County",
+      "City of Wooster",
+      "Wayne County Public Library",
+      "College of Wooster",
+      "Ohio State ATI / CFAES Wooster",
+      "Wayne County school districts",
+      "Medina County",
+      "Stark County"
+    ]
+  }
 }
 </script>
 <script>
@@ -739,6 +957,12 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     list.innerHTML = jobs.map(card).join("");
   }
   render();
+  var watch = data.watch || {}, wn = 0;
+  document.getElementById("watch-list").innerHTML = Object.keys(watch).map(function (k) {
+    wn += watch[k].length;
+    return "<h4>" + esc(k) + '</h4><p class="names">' + watch[k].map(esc).join(" · ") + "</p>";
+  }).join("");
+  document.getElementById("watch-count").textContent = "(" + wn + ")";
   var gov = data.jobs.filter(function (j) { return j.gov; }).sort(function (a, b) { return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added); });
   document.getElementById("gov-list").innerHTML = gov.map(card).join("");
 })();
