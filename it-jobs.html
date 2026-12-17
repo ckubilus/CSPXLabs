@@ -64,6 +64,8 @@ input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border
 .watch summary span { color: var(--muted); font-weight: 400; }
 .watch h4 { margin: 14px 0 4px; font-size: 14px; color: var(--muted); }
 .watch p.names { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.watch-form { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.watch-form input { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 9px; padding: 7px 10px; font: inherit; }
 .muted-sm { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
 .gov-sub { margin: 18px 0 10px; font-size: 16px; color: var(--muted); }
 #gov-list:empty { display: none; }
@@ -100,9 +102,9 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   <div id="list"></div>
 
   <details class="watch">
-    <summary>Local employers this board checks <span id="watch-count"></span></summary>
+    <summary>Instructor: employers this board checks <span id="watch-count"></span></summary>
+    <form id="watch-form" class="watch-form"><input type="password" id="watch-pw" placeholder="Passcode" autocomplete="off" aria-label="Instructor passcode"><button class="btn go" type="submit">Show</button><span id="watch-msg" class="muted-sm"></span></form>
     <div id="watch-list"></div>
-    <p class="muted-sm">Know a local business that hires IT people and isn't listed? Tell your instructor and it gets added.</p>
   </details>
 
   <section class="gov" id="gov">
@@ -800,86 +802,10 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       "added": "2026-12-16"
     }
   ],
-  "watch": {
-    "Wayne County manufacturers": [
-      "J.M. Smucker",
-      "Moog (Orrville)",
-      "GOJO (Wooster)",
-      "United Titanium",
-      "Schaeffler",
-      "Will-Burt",
-      "Holtec / Orrvilon",
-      "Daisy Brand",
-      "Frito-Lay (Wooster)",
-      "American Axle (Wooster)",
-      "ArtiFlex Manufacturing",
-      "Scot Industries",
-      "Bekaert (Orrville)",
-      "JLG (Orrville)",
-      "Venture Products / Ventrac",
-      "Eastwood Manufacturing",
-      "Wooster Brush",
-      "Akron Brass",
-      "Seaman Corporation",
-      "Wooster Elastomers",
-      "E-Pak Manufacturing",
-      "Metal Dynamics",
-      "Monarch Plastics",
-      "J & O Plastics",
-      "Imperial Plastics",
-      "Precision Products Group",
-      "Jae Tech",
-      "Kidron Inc.",
-      "S&N Machine",
-      "Shreve Machine / Tech Tool",
-      "PRC-Saltillo",
-      "SmithFoods",
-      "Miller Poultry",
-      "Gerber Poultry",
-      "Ohio Farms Packing",
-      "Morton Salt (Rittman)"
-    ],
-    "Local companies and services": [
-      "Westfield Insurance",
-      "Western Reserve Group",
-      "Wayne Insurance Group",
-      "The Commercial & Savings Bank",
-      "Killbuck Savings Bank",
-      "Main Street Bank",
-      "Directions Credit Union",
-      "Wayne County Community FCU",
-      "Jarrett",
-      "D+S Distribution",
-      "Wooster Motor Ways",
-      "Buehler's",
-      "Kokosing Construction",
-      "Rea",
-      "Engineering Associates",
-      "The Counseling Center",
-      "The Village Network",
-      "Wooster Community Hospital"
-    ],
-    "IT companies (MSPs)": [
-      "NetOps Consulting",
-      "Fike Consulting",
-      "ModernEdge IT",
-      "Simplifying I.T.",
-      "Tri-County Computer Services",
-      "415 Group",
-      "Intech Computer Solutions",
-      "Cyber Shift Technologies",
-      "CTMS"
-    ],
-    "Schools and government": [
-      "Wayne County",
-      "City of Wooster",
-      "Wayne County Public Library",
-      "College of Wooster",
-      "Ohio State ATI / CFAES Wooster",
-      "Wayne County school districts",
-      "Medina County",
-      "Stark County"
-    ]
+  "watch_enc": {
+    "salt": "Awp2VOvyZlv1t6lY3EERog==",
+    "iv": "rcaKu9MSkcB2AglY",
+    "ct": "4c+dcV77n82ciPGUdc4rdKb04YifkPiRmdPPkbxu7NS5zcHqwLr7/p2+DCosoJjOx/xOZb2Bcl1kVVWBnFJiJjphxujQj54LmPFXa2r16us3AedBhvnGBob9rEQWTJncuBKxmsLe9tvqswEFoFEOvZe+l23FIFs24R8ehMOFdJH3p9QYPhZIxNn6NX9OeeSzC9GFR1v7K55feJVG5SIJvS1CRBp3TE1pW6v7lAjdaGd5zEjEIZPMSMsFHcn+xxhdYuSwAVvZ/5dUNil+MHDI60dYt7aKFs2NKRKwwLHYQmSys2Jtre6aVhasnxK1sKVlzlsbYOp80PHPPBoAZJ66uVxVAfe7y7qpdWgDvgY5BeVxlcmWK3y7T5VH10fGq9F/LBAerAL1038MQIOIU0b2KtUMWUacHYapbH314NjAfcZX6Yf7dT4IQwWUoOKZpBN526XyPXAa38OurNPQuBwbnbD7+2ACuMmX5OaDn2BfWlBDoD6XiN7hPajiOVk4px0BfdQ8WcUBsDkWLetieJPJObMG3KD+1gtgZHOkzOIHGNNzlGk+KzJeJHLO4Cf7mF8m1swvl/mwuGoG/8tYukHw+iGshgBkxs5hqDp2BnG9AuOb2lhGgf83jlsIGD4pkANUiy6bcQvte/SRlzg5qzCvqGAUWFtgKcu/l+byw/6PGnSjpHFqOSm0IJD1Of9OfWd0+WEl31jpsYzHa+T3OKkVcuHZM47G12S66BamPQ8Cy8iOTXhbrH5LenPTpKg+p4/k7Ydz0WjjZ/5ywDwho7LfVqQ2FY+CqRALmDqzfH9mCvM5LXMP5dFBk4Tr+w4V+YHg2ZWITd0B95dmjxCV2JyxfxlSaoLxMPvWiUcDkn1WQjo4GyBEDkzQApLEQxthpmcUrpT3rjmyV5IRzcnxVtIgUTDZO32zK0wZERq8ayyamhnXYKaeve2E/qgj3wShXLDYOUah3NuNSksS0sijzG4JWXom49TMB2Ia1nPpoePoTbYc38YTpTXfb6lviz/OKkwle4RPx7Jd2ovr6VJCcHjfJJHFIDcntRFICj9yhmOUHl+MEkn8oYfoPnB+GcwuMSbw9HAFm4V8OaRHNsCG8w1xe7ut8hyZni4esXdA7zis28ULfmpK80QYzKvIjNPG3Agxnarn4AcEpuzLcTwECeOXiWJkfkoQyvc2yrwqq0DWqaN5R8Uwxyd1Pg6LVY0z3Ux4emcDddgBuJPwbGesVBPJ/3UT88eKL78FuQmvAIhDxeYMO9UDuIVXrjtqGJ3hvvILRitU/o9Sntm+pwCyyKQrNExQyOf3PjGeOBAPHXbEaN9Ff9LFcnz/mLfQdDZ2yoXlE+4TisZIa30qXzXoxzm5YxcCwij6NUmCrLZP9Ezn9MjLBqimFAqFaMF2Z8GTvBZbqjc9SeFOO7sP+7Jsc+Y8A9zFVgJrOqH5e8GXPGzYDJPujmaVgF/5Md11wY2X0EoZR1Oh7Rrux6796ED8itYUk2eNAdCsRVKOJRWF75aZ2zImp5sbCySbLn/Nra4bIGMzDvD7oNVNCD7zB6LhvqgRgqUrbbPZTNtdeUeO/lOy43nK1FIXXFM+kOOf1zAf2GYokTGegmGcpSp2MnOwUR5TERG4oMTZ7620rdRpxx2IhO3MxQBDg+A0nkncPokDIcAzpMxAG/SmDC2xKzX7T/ngBzMlKTsMVWo/xrv4nsIwL0Fuil7WZ/Eruy8v+nSjczhk3agkr0ZKf3Dy4esRTPSItEL6wdx/FZVIIPyK8WKeeFZ6DwWvTOGrm8utXVTxxMARcodIVe0x5+1bmQ+kLb2YsO37Fa5x4zkflV6M/Cu4Z6Tt+ugo8GsvG+ZL1qYLanvjwcmCHQMNvak1PfbnpYzi1C/bHfr5TSVUtALU0MBvIKzCF8AsKKUmVnOkpaoP+edBCb3IBNfdeevzskGUWnyFIqXQqAIu1iNTxQmXXNn4r6xM97SrpVcRRU/hk8Z3ResoOMj3kZPNuuqxpPR9MTiefdK3XXRcCgltzHrw32wacqQ+q9jOvOJq+RYU2u3SLmhyEffKb7iMKW8fPlyxgF28I7FZyz9ie0Lk9rLPSp6Jwc91f7UNZm0PTbJowhgnybz5TasyZXyWnavlK4niEFtQBtrC6ee37DSaPR4N4ev2oMicR5cQ5oWucXY/SbuRLPFiYXqp"
   }
 }
 </script>
@@ -957,12 +883,27 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     list.innerHTML = jobs.map(card).join("");
   }
   render();
-  var watch = data.watch || {}, wn = 0;
-  document.getElementById("watch-list").innerHTML = Object.keys(watch).map(function (k) {
-    wn += watch[k].length;
-    return "<h4>" + esc(k) + '</h4><p class="names">' + watch[k].map(esc).join(" · ") + "</p>";
-  }).join("");
-  document.getElementById("watch-count").textContent = "(" + wn + ")";
+  function b64(t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }
+  async function openWatch(pw) {
+    var w = data.watch_enc, enc = new TextEncoder();
+    var base = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(w.salt), iterations: 200000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(w.iv) }, key, b64(w.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  document.getElementById("watch-form").onsubmit = function (e) {
+    e.preventDefault();
+    var msg = document.getElementById("watch-msg");
+    openWatch(document.getElementById("watch-pw").value).then(function (watch) {
+      var wn = 0;
+      document.getElementById("watch-list").innerHTML = Object.keys(watch).map(function (k) {
+        wn += watch[k].length;
+        return "<h4>" + esc(k) + '</h4><p class="names">' + watch[k].map(esc).join(" · ") + "</p>";
+      }).join("");
+      document.getElementById("watch-count").textContent = "(" + wn + ")";
+      document.getElementById("watch-form").style.display = "none";
+    }).catch(function () { msg.textContent = "Wrong passcode."; });
+  };
   var gov = data.jobs.filter(function (j) { return j.gov; }).sort(function (a, b) { return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added); });
   document.getElementById("gov-list").innerHTML = gov.map(card).join("");
 })();
