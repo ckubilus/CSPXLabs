@@ -79,6 +79,11 @@ input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border
 .muted-sm { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
 .gov-sub { margin: 18px 0 10px; font-size: 16px; color: var(--muted); }
 #gov-list:empty, #dc-list:empty { display: none; }
+.closed-box summary { cursor: pointer; color: var(--muted); font-weight: 600; margin: 4px 0; }
+#closed-list .job { opacity: .82; }
+.tag.gone { border-style: dashed; }
+.tag.gone.sure { color: var(--red); border-color: #5f3232; }
+.note.why { color: var(--text); }
 .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .path { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .path h3 { margin: 0 0 4px; font-size: 16px; }
@@ -144,6 +149,12 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       <div class="path"><h3>The big companies</h3><p>Amazon, Google and Meta hire their own technicians to run the finished buildings. Their postings stay up a long time and cover several sites. Search for "data center technician" near New Albany.</p><a class="btn go" href="https://www.amazon.jobs/en/search?base_query=data+center+technician&amp;loc_query=New+Albany%2C+OH" target="_blank" rel="noopener">Amazon</a> <a class="btn" href="https://www.google.com/about/careers/applications/jobs/results/?q=data%20center%20technician&amp;location=New%20Albany%2C%20OH%2C%20USA" target="_blank" rel="noopener">Google</a> <a class="btn" href="https://www.metacareers.com/jobs?q=data%20center%20New%20Albany" target="_blank" rel="noopener">Meta</a></div>
       <div class="path"><h3>Cabling and contract jobs</h3><p>Rack-and-stack, fiber and cabling crews are mostly hired through staffing companies, often contract-to-hire. New ones post almost daily. OSHA 10 and a BICSI cabling certification come up in a lot of the postings.</p><a class="btn go" href="https://www.dice.com/jobs?q=data%20center%20technician&amp;location=New%20Albany,%20OH" target="_blank" rel="noopener">Search Dice</a> <a class="btn" href="https://www.indeed.com/jobs?q=data+center+technician&amp;l=New+Albany%2C+OH" target="_blank" rel="noopener">Search Indeed</a></div>
     </div>
+  </section>
+
+  <section class="gov" id="closed" hidden>
+    <h2>Recently closed</h2>
+    <p>Jobs taken off the board, with the reason. "Probably closed" means we couldn't find it open anymore, not that we saw it close, so it can be worth a call or a search. Employers often repost the same job.</p>
+    <details class="closed-box"><summary id="closed-sum"></summary><div id="closed-list"></div></details>
   </section>
 
   <section class="tips">
@@ -920,7 +931,303 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       41.4993,
       -81.6944
     ]
-  }
+  },
+  "closed": [
+    {
+      "id": "af-mansfield-supv-it-plcypln",
+      "title": "Supervisory IT Specialist (Policy and Planning)",
+      "employer": "Department of the Air Force (179th Cyberspace Wing)",
+      "town": "Mansfield",
+      "area": "Ashland and Mansfield",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time, federal",
+      "note": "Air National Guard technician job. Supervisory, so it needs years of experience and Guard membership.",
+      "url": "https://www.clearancejobs.com/jobs/9352923/supv-it-specialist-plcypln",
+      "clr": "Secret",
+      "sec": true,
+      "added": "2026-12-16",
+      "gov": true,
+      "removed": "2026-12-17",
+      "sure": true,
+      "why": "The official USAJOBS announcement closed Oct 7, 2026."
+    },
+    {
+      "id": "af-mansfield-supv-infosec",
+      "title": "Supervisory IT Specialist (INFOSEC/Network), GS-13",
+      "employer": "Department of the Air Force (179th Cyberspace Wing)",
+      "town": "Mansfield",
+      "area": "Ashland and Mansfield",
+      "level": "exp",
+      "pay": "$111K–$144K",
+      "type": "Full-time, federal",
+      "note": "Leads cyber defense work at the wing. Air National Guard technician job, so Guard membership is required.",
+      "url": "https://www.clearancejobs.com/jobs/mansfield-oh",
+      "clr": "Top Secret",
+      "sec": true,
+      "added": "2026-12-16",
+      "gov": true,
+      "removed": "2026-12-17",
+      "sure": true,
+      "why": "Dice says the job is no longer available, and no open USAJOBS announcement could be found."
+    },
+    {
+      "id": "dc-cabling-nalbany",
+      "title": "Data Center Cabling Technician (entry to mid level)",
+      "employer": "Staffing agency (via Dice)",
+      "town": "New Albany / Grove City",
+      "area": "Columbus",
+      "level": "entry",
+      "pay": "$22–$25/hr",
+      "type": "Full-time, 1st or 2nd shift",
+      "note": "Cabling crews for the big data center builds around Columbus. Pulling, terminating and labeling Cat6 and fiber.",
+      "url": "https://www.dice.com/job-detail/a7c00d83-8777-4184-9e69-c3d6e9d6265f",
+      "added": "2026-12-16",
+      "dc": true,
+      "removed": "2026-12-17",
+      "sure": true,
+      "why": "Dice says the job is no longer available."
+    },
+    {
+      "id": "aws-controls-tech",
+      "title": "Controls Technician, Data Center",
+      "employer": "Amazon Web Services",
+      "town": "New Albany",
+      "area": "Columbus",
+      "level": "exp",
+      "pay": "$32–$57/hr",
+      "type": "Full-time",
+      "note": "Building management and power monitoring systems that run cooling and power. Industrial controls background preferred.",
+      "url": "https://www.dice.com/job-detail/8d8743b7-7bb0-48bf-ab89-1a0010a3061c",
+      "added": "2026-12-16",
+      "dc": true,
+      "removed": "2026-12-17",
+      "sure": true,
+      "why": "Dice says the job is no longer available."
+    },
+    {
+      "id": "aws-dct-north",
+      "title": "Data Center Technician, North Region",
+      "employer": "Amazon Web Services",
+      "town": "New Albany",
+      "area": "Columbus",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, on-call rotation",
+      "note": "Standing posting for AWS sites in Ohio and Pennsylvania. Server and network hardware diagnostics and repair. Ohio sites are GovCloud, so U.S. citizenship is required.",
+      "url": "https://jobs.anitab.org/companies/amazon-3-60ad394d-c673-4474-9694-344b0cae748f/jobs/92005594-data-center-technician-north-region-military-veterans-encouraged",
+      "added": "2026-12-16",
+      "dc": true,
+      "sec": true,
+      "removed": "2026-12-17",
+      "sure": true,
+      "why": "A copy of the posting said it was no longer accepting applications as of Nov 11, 2026."
+    },
+    {
+      "id": "woosterbrush-sysadmin",
+      "title": "System Administrator",
+      "employer": "The Wooster Brush Company",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time, Monday to Friday",
+      "note": "Installs and maintains PCs, servers and network hardware.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "sure": true,
+      "why": "Not on Wooster Brush's own careers page anymore. A recruiter may still be advertising a similar Wooster sysadmin job."
+    },
+    {
+      "id": "ark-nights",
+      "title": "IT Support Specialist – Nights",
+      "employer": "ark data centers",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "$37.6K–$50.5K",
+      "type": "Full-time, nights",
+      "note": "Overnight data center support. Monitors infrastructure and security systems at the site.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "ark's own Paylocity posting says it is no longer active. It may be reposted under another number."
+    },
+    {
+      "id": "dc-lv-apprentice",
+      "title": "Low Voltage Electrical Apprentice",
+      "employer": "Staffing agency (via Dice)",
+      "town": "Columbus",
+      "area": "Columbus",
+      "level": "entry",
+      "pay": "",
+      "type": "Apprentice, 1st and 2nd shift",
+      "note": "Entry level in a data center: pull and label Cat5e/Cat6, terminations and punchdowns. Training provided; construction or warehouse experience is enough to start.",
+      "url": "https://www.dice.com/job-detail/4a720b1f-1094-4396-ba74-58333115dd01",
+      "added": "2026-12-16",
+      "dc": true,
+      "removed": "2026-12-17",
+      "why": "The last copy found said it was expected to close March 19, 2026."
+    },
+    {
+      "id": "dc-audit-net",
+      "title": "Audit Network Technician, Data Center",
+      "employer": "Staffing agency (via Dice)",
+      "town": "Columbus",
+      "area": "Columbus",
+      "level": "some",
+      "pay": "$30–$35/hr",
+      "type": "Contract to hire",
+      "note": "Pitched as a path into network engineering, not just a contract.",
+      "url": "https://www.dice.com/job-detail/6a5697d0-ae06-4b91-8465-c3b3cdf4bd98",
+      "added": "2026-12-16",
+      "dc": true,
+      "sec": true,
+      "removed": "2026-12-17",
+      "why": "The last copy found said it was expected to close June 15, 2026."
+    },
+    {
+      "id": "holtec-it-orrville",
+      "title": "IT Support Technician",
+      "employer": "Holtec International (Orrvilon)",
+      "town": "Orrville",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time",
+      "note": "IT department at Holtec's Orrville manufacturing division.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "The only copy found was from May 2025, and it isn't on Holtec's own careers site."
+    },
+    {
+      "id": "seifert-sys-net-eng",
+      "title": "Systems and Network Engineer",
+      "employer": "Seifert Technologies",
+      "town": "Massillon",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "$30K–$62K",
+      "type": "Full-time, on-site",
+      "note": "Local IT consulting firm serving 150+ Northeast Ohio businesses. Systems, networking and cybersecurity for clients.",
+      "sec": true,
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "The only copy found was from January 2025."
+    },
+    {
+      "id": "mainstreet-techsupport",
+      "title": "Technical Support Specialist",
+      "employer": "Main Street Bank",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "About $56K",
+      "type": "Full-time",
+      "note": "First- and second-level support for Windows and Mac users, hardware and network issues.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A job-site copy posted in June 2026 shows it expired July 9. The bank may have reposted it."
+    },
+    {
+      "id": "beskar-itsupport",
+      "title": "IT Support Specialist / System Administrator",
+      "employer": "Beskar Systems",
+      "town": "Medina",
+      "area": "Medina County",
+      "level": "some",
+      "pay": "$45K–$55K",
+      "type": "Full-time",
+      "note": "Mix of help desk and server work at a small IT company.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A job-site copy shows it expired June 2, 2026. It may have been reposted."
+    },
+    {
+      "id": "koroseal-desktop",
+      "title": "Desktop Support Specialist",
+      "employer": "Koroseal Interior Products",
+      "town": "Medina",
+      "area": "Medina County",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, on-site",
+      "note": "Hands-on support at their Medina headquarters. Paid training.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A job-site copy shows it closed April 22, 2026. It may have been reposted."
+    },
+    {
+      "id": "ashlandu-edtech",
+      "title": "Educational Technologist I",
+      "employer": "Ashland University",
+      "town": "Ashland",
+      "area": "Ashland and Mansfield",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Supports and trains campus users on technology and the network.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A job-site copy shows it closed April 5, 2026. It may have been reposted."
+    },
+    {
+      "id": "gregory-itsupport",
+      "title": "Information Technology Support Technician",
+      "employer": "Gregory Industries",
+      "town": "North Canton",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, Monday to Friday",
+      "note": "Workstations, business systems and infrastructure at a manufacturer.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A job-site copy shows it closed June 28, 2026. It may have been reposted."
+    },
+    {
+      "id": "smithers-helpdesk",
+      "title": "Information Technology Help Desk Analyst",
+      "employer": "Smithers",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, hybrid",
+      "note": "Corporate help desk at a testing and consulting company.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A job-site copy shows it closed Jan 17, 2026. It may have been reposted."
+    },
+    {
+      "id": "bw-soc",
+      "title": "IT Compliance and Security / SOC Analyst",
+      "employer": "Babcock & Wilcox",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Security operations center work at an energy company. Lists Security+, CySA+ or CEH as preferred.",
+      "sec": true,
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A similar B&W posting (Junior SOC Analyst) closed Jan 21, 2026. This one couldn't be found open."
+    },
+    {
+      "id": "village-sysadmin",
+      "title": "IT Systems Administrator",
+      "employer": "The Village Network",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "$82K–$88K",
+      "type": "Full-time",
+      "note": "Runs the agency's IT environment. Asks for a 4-year degree.",
+      "added": "2026-12-16",
+      "removed": "2026-12-17",
+      "why": "A job site marks it closed. The Village Network's own site couldn't be checked."
+    }
+  ]
 }
 </script>
 <script>
@@ -1022,6 +1329,16 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   document.getElementById("gov-list").innerHTML = gov.map(card).join("");
   var dc = data.jobs.filter(function (j) { return j.dc; }).sort(function (a, b) { return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added); });
   document.getElementById("dc-list").innerHTML = dc.map(card).join("");
+  var closed = (data.closed || []).slice().sort(function (a, b) { return b.removed.localeCompare(a.removed) || (b.sure ? 1 : 0) - (a.sure ? 1 : 0); });
+  if (closed.length) {
+    document.getElementById("closed").hidden = false;
+    document.getElementById("closed-sum").textContent = "Show " + closed.length + (closed.length === 1 ? " closed job" : " closed jobs");
+    document.getElementById("closed-list").innerHTML = closed.map(function (j) {
+      var d = new Date(j.removed + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      var t = '<span class="tag gone' + (j.sure ? ' sure' : '') + '">' + (j.sure ? 'Closed' : 'Probably closed') + '</span>';
+      return card(j).replace('<div class="meta">', '<div class="meta">' + t).replace('<div class="acts">', '<p class="note why">Removed ' + d + ': ' + esc(j.why) + '</p><div class="acts">').replace(">Employer's posting<", ">Old posting<");
+    }).join("");
+  }
 })();
 </script>
 <script>
