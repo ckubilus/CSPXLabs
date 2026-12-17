@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IT Jobs Near Wooster | Wayne County and Commuting Distance</title>
 <meta name="description" content="Current IT, help desk and network jobs in Wayne County, Ohio and within commuting distance. Updated twice a day.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root {
   --bg: #0f1216; --panel: #171c22; --panel2: #1e252d; --line: #2a333d; --text: #e9eef3; --muted: #9aa7b4;
@@ -103,7 +102,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     <div class="stamp"><span class="dot"></span>Last updated <b id="updated"></b></div>
   </section>
 
-  <section class="mapbox" id="mapbox">
+  <section class="mapbox" id="mapbox" hidden>
     <div id="map" role="region" aria-label="Map of job openings"></div>
     <div class="map-legend"><span><i></i>Job openings (bigger dot, more jobs)</span><span><i class="gov"></i>Government and military</span><span><b>★</b>Home: 518 W Prospect St, Smithville</span></div>
   </section>
@@ -984,7 +983,6 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   document.getElementById("gov-list").innerHTML = gov.map(card).join("");
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
   var box = document.getElementById("mapbox");
