@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IT Jobs Near Wooster | Wayne County and Commuting Distance</title>
 <meta name="description" content="Current IT, help desk and network jobs in Wayne County, Ohio and within commuting distance. Updated twice a day.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root {
   --bg: #0f1216; --panel: #171c22; --panel2: #1e252d; --line: #2a333d; --text: #e9eef3; --muted: #9aa7b4;
@@ -25,13 +26,23 @@ header { border-bottom: 1px solid var(--line); background: var(--panel); }
 .stamp { display: inline-flex; gap: 8px; align-items: center; margin-top: 14px; padding: 6px 12px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .stamp b { color: var(--text); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-.controls { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 0 10px; border-bottom: 1px solid var(--line); margin-top: 18px; }
+.controls { position: sticky; top: 0; z-index: 1200; background: var(--bg); padding: 14px 0 10px; border-bottom: 1px solid var(--line); margin-top: 18px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row + .row { margin-top: 8px; }
 input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: inherit; }
 .chip { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 12px; font: 600 14px var(--sans); cursor: pointer; }
 .chip.on { background: var(--accent); border-color: var(--accent); color: #04121c; }
 .lbl { color: var(--muted); font-size: 13px; margin-right: 2px; }
+.mapbox { margin-top: 22px; }
+#map { height: 380px; border-radius: 14px; border: 1px solid var(--line); isolation: isolate; background: var(--panel); }
+.map-legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+.map-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); vertical-align: -1px; margin-right: 5px; }
+.map-legend i.gov { background: #ffd36b; }
+.map-legend b { color: #ff7a7a; margin-right: 4px; }
+.home-pin { color: #ff7a7a; font-size: 30px; line-height: 26px; text-align: center; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.leaflet-popup-content { font: 14px/1.45 var(--sans); }
+.leaflet-popup-content ul { margin: 6px 0; padding-left: 18px; }
+.pop-btn { margin-top: 6px; background: #3fb6ff; color: #04121c; border: 0; border-radius: 8px; padding: 6px 10px; font: 600 13px var(--sans); cursor: pointer; }
 .count { color: var(--muted); font-size: 14px; margin: 14px 0 4px; }
 .job { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
 .job h3 { margin: 0; font-size: 18px; }
@@ -90,6 +101,11 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     <h1>IT Jobs Near Wooster</h1>
     <p>Help desk, IT support, network and systems jobs in Wayne County and within about an hour's drive. Checked every morning and evening. Jobs that close come off the list.</p>
     <div class="stamp"><span class="dot"></span>Last updated <b id="updated"></b></div>
+  </section>
+
+  <section class="mapbox" id="mapbox">
+    <div id="map" role="region" aria-label="Map of job openings"></div>
+    <div class="map-legend"><span><i></i>Job openings (bigger dot, more jobs)</span><span><i class="gov"></i>Government and military</span><span><b>★</b>Home: 518 W Prospect St, Smithville</span></div>
   </section>
 
   <section class="controls">
@@ -806,6 +822,66 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     "salt": "Awp2VOvyZlv1t6lY3EERog==",
     "iv": "rcaKu9MSkcB2AglY",
     "ct": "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"
+  },
+  "home": {
+    "label": "Home base",
+    "address": "518 W Prospect St, Smithville",
+    "lat": 40.8642275,
+    "lng": -81.8695578
+  },
+  "towns": {
+    "Wooster": [
+      40.8051,
+      -81.9351
+    ],
+    "Orrville": [
+      40.8437,
+      -81.764
+    ],
+    "Millersburg": [
+      40.5545,
+      -81.9179
+    ],
+    "Wadsworth": [
+      41.0256,
+      -81.7299
+    ],
+    "Medina": [
+      41.1384,
+      -81.8637
+    ],
+    "Westfield Center": [
+      41.027,
+      -81.9321
+    ],
+    "Mansfield": [
+      40.7584,
+      -82.5154
+    ],
+    "Ashland": [
+      40.8687,
+      -82.3182
+    ],
+    "Canton": [
+      40.7989,
+      -81.3784
+    ],
+    "North Canton": [
+      40.8759,
+      -81.4023
+    ],
+    "Akron": [
+      41.0814,
+      -81.519
+    ],
+    "Fairlawn": [
+      41.1278,
+      -81.6098
+    ],
+    "Massillon": [
+      40.7967,
+      -81.5215
+    ]
   }
 }
 </script>
@@ -906,6 +982,50 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   };
   var gov = data.jobs.filter(function (j) { return j.gov; }).sort(function (a, b) { return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added); });
   document.getElementById("gov-list").innerHTML = gov.map(card).join("");
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  var box = document.getElementById("mapbox");
+  if (!window.L) { box.style.display = "none"; return; }
+  var data = JSON.parse(document.getElementById("jobs-data").textContent), home = data.home, towns = data.towns || {};
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function key(t) { return towns[t] ? t : t.split(/ \/ | \(/)[0].trim(); }
+  function miles(a, b) {
+    var r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return Math.round(3958.8 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
+  }
+  var groups = {};
+  data.jobs.forEach(function (j) { var k = key(j.town); if (towns[k]) (groups[k] = groups[k] || []).push(j); });
+  var map = L.map("map", { scrollWheelZoom: false }).setView([home.lat, home.lng], 9);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: "&copy; OpenStreetMap contributors &copy; CARTO", subdomains: "abcd", maxZoom: 18 }).addTo(map);
+  var pts = [[home.lat, home.lng]];
+  Object.keys(groups).forEach(function (k) {
+    var list = groups[k], ll = towns[k], allGov = list.every(function (j) { return j.gov; });
+    var color = allGov ? "#ffd36b" : "#3fb6ff";
+    var html = "<b>" + esc(k) + "</b> · " + list.length + (list.length === 1 ? " job" : " jobs") + " · " + miles([home.lat, home.lng], ll) + " mi from home<ul>" +
+      list.slice(0, 8).map(function (j) { return "<li>" + esc(j.title) + " <span style=\"opacity:.7\">(" + esc(j.employer) + ")</span></li>"; }).join("") +
+      (list.length > 8 ? "<li>and " + (list.length - 8) + " more</li>" : "") + "</ul>" +
+      (allGov ? "" : "<button class=\"pop-btn\" data-town=\"" + esc(k) + "\">Show these jobs</button>");
+    L.circleMarker(ll, { radius: 7 + Math.sqrt(list.length) * 4, color: color, fillColor: color, fillOpacity: 0.45, weight: 2 }).bindPopup(html).addTo(map);
+    pts.push(ll);
+  });
+  L.marker([home.lat, home.lng], { icon: L.divIcon({ className: "home-pin", html: "★", iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
+    .bindPopup("<b>" + esc(home.label) + "</b><br>" + esc(home.address)).addTo(map);
+  map.fitBounds(pts, { padding: [28, 28] });
+  map.on("popupopen", function (e) {
+    var b = e.popup.getElement().querySelector(".pop-btn");
+    if (!b) return;
+    b.onclick = function () {
+      var q = document.getElementById("q");
+      q.value = b.dataset.town;
+      q.dispatchEvent(new Event("input"));
+      map.closePopup();
+      document.getElementById("count").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  });
 })();
 </script>
 </body>
