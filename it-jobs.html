@@ -78,7 +78,7 @@ input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border
 .watch-form input { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 9px; padding: 7px 10px; font: inherit; }
 .muted-sm { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
 .gov-sub { margin: 18px 0 10px; font-size: 16px; color: var(--muted); }
-#gov-list:empty { display: none; }
+#gov-list:empty, #dc-list:empty { display: none; }
 .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .path { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .path h3 { margin: 0 0 4px; font-size: 16px; }
@@ -131,6 +131,18 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       <div class="path"><h3>Ohio Air National Guard, 179th Cyberspace Wing</h3><p>Mansfield-Lahm, about 45 minutes from Wooster. Its full-time IT and cyber jobs go to Guard members, so enlisting part-time is the way in. Talk to a recruiter about cyber specialties.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Mansfield%2C%20Ohio&k=IT%20specialist" target="_blank" rel="noopener">Mansfield jobs on USAJOBS</a></div>
       <div class="path"><h3>Federal jobs</h3><p>IT Specialist (GS-2210) jobs in Canton, Akron and Cleveland. Some are open to the public; read "Who may apply" first.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Akron%2C%20Ohio&k=IT%20specialist&r=50" target="_blank" rel="noopener">Search USAJOBS</a></div>
       <div class="path"><h3>Defense contractors</h3><p>Early on, look for jobs that say "ability to obtain a clearance". You can't apply for a clearance yourself; an employer sponsors it once you're hired. After that, the jobs that require an active Secret or Top Secret clearance open up, and they usually pay more.</p><a class="btn go" href="https://www.clearancejobs.com/jobs/akron-oh" target="_blank" rel="noopener">ClearanceJobs near Akron</a></div>
+    </div>
+  </section>
+
+  <section class="gov" id="dc">
+    <h2>Data center work</h2>
+    <p>Most of the work is around New Albany and Columbus (Amazon, Google, Meta and others), about 1 hour 45 minutes from Smithville. Cleveland has paused new data centers until early 2027, so there's less there right now. A lot of these jobs are contract work through staffing companies, and the building side hires through the union halls.</p>
+    <div id="dc-list"></div>
+    <h3 class="gov-sub">Where to look</h3>
+    <div class="paths">
+      <div class="path"><h3>IBEW apprenticeships</h3><p>Union electricians build the data centers. Local 683 in Columbus trains inside wiremen and installer-technicians, who run low-voltage, data and fiber cabling. It's paid on-the-job training, and Local 683 says data centers are half its hours. Closer to home, Canton Local 540 covers Stark and much of Wayne County. If you know someone in the union, ask them how the hall hires.</p><a class="btn go" href="https://columbusconstruction.org/training-center/ibew-local-683-jatc/" target="_blank" rel="noopener">Local 683 apprenticeship</a></div>
+      <div class="path"><h3>The big companies</h3><p>Amazon, Google and Meta hire their own technicians to run the finished buildings. Their postings stay up a long time and cover several sites. Search for "data center technician" near New Albany.</p><a class="btn go" href="https://www.amazon.jobs/en/search?base_query=data+center+technician&amp;loc_query=New+Albany%2C+OH" target="_blank" rel="noopener">Amazon</a> <a class="btn" href="https://www.google.com/about/careers/applications/jobs/results/?q=data%20center%20technician&amp;location=New%20Albany%2C%20OH%2C%20USA" target="_blank" rel="noopener">Google</a> <a class="btn" href="https://www.metacareers.com/jobs?q=data%20center%20New%20Albany" target="_blank" rel="noopener">Meta</a></div>
+      <div class="path"><h3>Cabling and contract jobs</h3><p>Rack-and-stack, fiber and cabling crews are mostly hired through staffing companies, often contract-to-hire. New ones post almost daily. OSHA 10 and a BICSI cabling certification come up in a lot of the postings.</p><a class="btn go" href="https://www.dice.com/jobs?q=data%20center%20technician&amp;location=New%20Albany,%20OH" target="_blank" rel="noopener">Search Dice</a> <a class="btn" href="https://www.indeed.com/jobs?q=data+center+technician&amp;l=New+Albany%2C+OH" target="_blank" rel="noopener">Search Indeed</a></div>
     </div>
   </section>
 
@@ -852,6 +864,106 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       "type": "Full-time, mid and closing shifts",
       "note": "Not an IT job, but it's security work: cameras, investigating incidents, and protecting the store. Supercenter on Burbank Rd.",
       "added": "2026-12-16"
+    },
+    {
+      "id": "cologix-dct-cbus",
+      "title": "Data Center Technician, 2nd shift (Wed–Sat)",
+      "employer": "Cologix",
+      "town": "Columbus",
+      "area": "Columbus",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Hands-on work in a colocation data center: copper and fiber cabling, patch panels, cross-connects, alarm response. High school diploma required; IT or cabling experience helps.",
+      "url": "https://jobs.lever.co/cologix/787878af-acd2-41d8-b559-a5b420ddd3f8",
+      "added": "2026-12-16",
+      "dc": true
+    },
+    {
+      "id": "dc-cabling-nalbany",
+      "title": "Data Center Cabling Technician (entry to mid level)",
+      "employer": "Staffing agency (via Dice)",
+      "town": "New Albany / Grove City",
+      "area": "Columbus",
+      "level": "entry",
+      "pay": "$22–$25/hr",
+      "type": "Full-time, 1st or 2nd shift",
+      "note": "Cabling crews for the big data center builds around Columbus. Pulling, terminating and labeling Cat6 and fiber.",
+      "url": "https://www.dice.com/job-detail/a7c00d83-8777-4184-9e69-c3d6e9d6265f",
+      "added": "2026-12-16",
+      "dc": true
+    },
+    {
+      "id": "dc-lv-apprentice",
+      "title": "Low Voltage Electrical Apprentice",
+      "employer": "Staffing agency (via Dice)",
+      "town": "Columbus",
+      "area": "Columbus",
+      "level": "entry",
+      "pay": "",
+      "type": "Apprentice, 1st and 2nd shift",
+      "note": "Entry level in a data center: pull and label Cat5e/Cat6, terminations and punchdowns. Training provided; construction or warehouse experience is enough to start.",
+      "url": "https://www.dice.com/job-detail/4a720b1f-1094-4396-ba74-58333115dd01",
+      "added": "2026-12-16",
+      "dc": true
+    },
+    {
+      "id": "dc-audit-net",
+      "title": "Audit Network Technician, Data Center",
+      "employer": "Staffing agency (via Dice)",
+      "town": "Columbus",
+      "area": "Columbus",
+      "level": "some",
+      "pay": "$30–$35/hr",
+      "type": "Contract to hire",
+      "note": "Pitched as a path into network engineering, not just a contract.",
+      "url": "https://www.dice.com/job-detail/6a5697d0-ae06-4b91-8465-c3b3cdf4bd98",
+      "added": "2026-12-16",
+      "dc": true,
+      "sec": true
+    },
+    {
+      "id": "aws-dct-north",
+      "title": "Data Center Technician, North Region",
+      "employer": "Amazon Web Services",
+      "town": "New Albany",
+      "area": "Columbus",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, on-call rotation",
+      "note": "Standing posting for AWS sites in Ohio and Pennsylvania. Server and network hardware diagnostics and repair. Ohio sites are GovCloud, so U.S. citizenship is required.",
+      "url": "https://jobs.anitab.org/companies/amazon-3-60ad394d-c673-4474-9694-344b0cae748f/jobs/92005594-data-center-technician-north-region-military-veterans-encouraged",
+      "added": "2026-12-16",
+      "dc": true,
+      "sec": true
+    },
+    {
+      "id": "google-dct-3rd",
+      "title": "Data Center Technician (3rd shift)",
+      "employer": "Google",
+      "town": "New Albany",
+      "area": "Columbus",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Install, test and repair servers and network gear. Asks for hardware troubleshooting experience; help desk counts.",
+      "url": "https://google.com/about/careers/applications/jobs/results/125769064868913862-data-center-technician",
+      "added": "2026-12-16",
+      "dc": true
+    },
+    {
+      "id": "aws-controls-tech",
+      "title": "Controls Technician, Data Center",
+      "employer": "Amazon Web Services",
+      "town": "New Albany",
+      "area": "Columbus",
+      "level": "exp",
+      "pay": "$32–$57/hr",
+      "type": "Full-time",
+      "note": "Building management and power monitoring systems that run cooling and power. Industrial controls background preferred.",
+      "url": "https://www.dice.com/job-detail/8d8743b7-7bb0-48bf-ab89-1a0010a3061c",
+      "added": "2026-12-16",
+      "dc": true
     }
   ],
   "watch_enc": {
@@ -981,7 +1093,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
     }
   function render() {
     var jobs = data.jobs.filter(function (j) {
-      if (j.gov) return false;
+      if (j.gov || j.dc) return false;
       if (state.level === "sec") { if (!j.sec) return false; } else if (state.level !== "all" && j.level !== state.level) return false;
       if (state.area !== "All" && j.area !== state.area) return false;
       if (state.q && (j.title + " " + j.employer + " " + j.town + " " + j.note).toLowerCase().indexOf(state.q) < 0) return false;
@@ -1018,6 +1130,8 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   };
   var gov = data.jobs.filter(function (j) { return j.gov; }).sort(function (a, b) { return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added); });
   document.getElementById("gov-list").innerHTML = gov.map(card).join("");
+  var dc = data.jobs.filter(function (j) { return j.dc; }).sort(function (a, b) { return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || b.added.localeCompare(a.added); });
+  document.getElementById("dc-list").innerHTML = dc.map(card).join("");
 })();
 </script>
 <script>
