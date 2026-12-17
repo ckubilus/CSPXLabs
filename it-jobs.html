@@ -54,6 +54,14 @@ input[type=search] { flex: 1; min-width: 200px; background: var(--panel); border
 .tips h2 { margin: 0 0 8px; font-size: 18px; }
 .tips ul { margin: 0; padding-left: 20px; }
 .tips li { margin: 4px 0; }
+.tag.sec { color: #b9a6ff; border-color: #4a3f7a; }
+.gov { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 26px 0 8px; }
+.gov h2 { margin: 0 0 6px; font-size: 20px; }
+.gov > p { margin: 0 0 12px; color: var(--muted); }
+.paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.path { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.path h3 { margin: 0 0 4px; font-size: 16px; }
+.path p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; }
 footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-top: 1px solid var(--line); margin-top: 20px; }
 @media (max-width: 600px) {
   .controls { position: static; }
@@ -82,10 +90,21 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   <p class="count" id="count"></p>
   <div id="list"></div>
 
+  <section class="gov" id="gov">
+    <h2>Government and military IT</h2>
+    <p>Security+ is the certification most DoD and defense-contractor IT jobs ask for, and CySA+ qualifies you for security analyst roles. These jobs open and close fast, so check these sources directly.</p>
+    <div class="paths">
+      <div class="path"><h3>Ohio Air National Guard, 179th Cyberspace Wing</h3><p>Mansfield-Lahm, about 45 minutes from Wooster. Its full-time IT and cyber jobs go to Guard members, so enlisting part-time is the way in. Talk to a recruiter about cyber specialties.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Mansfield%2C%20Ohio&k=IT%20specialist" target="_blank" rel="noopener">Mansfield jobs on USAJOBS</a></div>
+      <div class="path"><h3>Federal jobs</h3><p>IT Specialist (GS-2210) jobs in Canton, Akron and Cleveland. Some are open to the public; read "Who may apply" first.</p><a class="btn go" href="https://www.usajobs.gov/search/results/?l=Akron%2C%20Ohio&k=IT%20specialist&r=50" target="_blank" rel="noopener">Search USAJOBS</a></div>
+      <div class="path"><h3>Defense contractors</h3><p>Look for jobs that say "ability to obtain a clearance" with Security+ required. You can't apply for a clearance yourself; the employer sponsors it once you're hired.</p><a class="btn go" href="https://www.clearancejobs.com/jobs/akron-oh" target="_blank" rel="noopener">ClearanceJobs near Akron</a></div>
+    </div>
+  </section>
+
   <section class="tips">
     <h2>Before you apply</h2>
     <ul>
       <li><b>Entry level</b> jobs are the ones to go after first. Your A+, Tech+ or Network+ counts as experience on many of them, so list it near the top of your résumé.</li>
+      <li><b>Security+ helps</b> marks jobs that ask for Security+ or do security work. With CySA+ by graduation, these are within reach sooner than the title suggests.</li>
       <li><b>Some experience</b> usually means 1 to 2 years. Apply anyway if you match most of the list. Class projects, building PCs and home labs count.</li>
       <li>Postings close fast. If a link shows nothing, check the employer's own careers page.</li>
       <li>Pay shown is what the posting listed. "Not listed" means ask about it in the interview, not on the application.</li>
@@ -100,45 +119,441 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   "updated": "2026-12-16",
   "started": "2026-12-16",
   "jobs": [
-    {"id": "daisy-helpdesk", "title": "Help Desk Analyst", "employer": "Daisy Brand", "town": "Wooster", "area": "Wayne County", "level": "entry", "pay": "$45K–$65K", "type": "Full-time, hybrid", "note": "Junior to mid-level field service desk. Supports local users, deploys workstations and network gear. Tuition reimbursement.", "added": "2026-12-16"},
-    {"id": "netops-tier1-wooster", "title": "IT Help Desk – Tier 1 (1st, 2nd and 3rd shift)", "employer": "NetOps Consulting", "town": "Wooster", "area": "Wayne County", "level": "entry", "pay": "", "type": "Full-time, on-site", "note": "Entry-level spot in an IT call center. They use it to find people to move up into their engineering teams.", "added": "2026-12-16"},
-    {"id": "jarrett-hwsw", "title": "Hardware & Software Support", "employer": "Jarrett", "town": "Orrville", "area": "Wayne County", "level": "entry", "pay": "", "type": "Full-time, on-site", "note": "Supports computers, phones, printers, email and headsets. 401(k) with a 7% match.", "added": "2026-12-16"},
-    {"id": "village-itss2", "title": "IT Support Specialist II", "employer": "The Village Network", "town": "Wooster", "area": "Wayne County", "level": "some", "pay": "", "type": "Full-time, on call", "note": "Escalation point for Tier 1 tickets. Printers, remote access and network connectivity.", "added": "2026-12-16"},
-    {"id": "prc-desktop-eng", "title": "Desktop Engineer", "employer": "PRC-Saltillo", "town": "Wooster", "area": "Wayne County", "level": "some", "pay": "$52K–$65K", "type": "Full-time", "note": "Endpoint management, policies and asset tracking.", "added": "2026-12-16"},
-    {"id": "mainstreet-techsupport", "title": "Technical Support Specialist", "employer": "Main Street Bank", "town": "Wooster", "area": "Wayne County", "level": "some", "pay": "About $56K", "type": "Full-time", "note": "First- and second-level support for Windows and Mac users, hardware and network issues.", "added": "2026-12-16"},
-    {"id": "tccsa-software-support", "title": "Educational Information Specialist / Software Support", "employer": "Tri-County Computer Services Association", "town": "Wooster", "area": "Wayne County", "level": "some", "pay": "", "type": "Full-time", "note": "Help desk and software support for local school districts.", "added": "2026-12-16"},
-    {"id": "jarrett-netserver", "title": "Network & Server Support", "employer": "Jarrett", "town": "Orrville", "area": "Wayne County", "level": "exp", "pay": "", "type": "Full-time, on call", "note": "Main support for servers, virtualization, storage and the network.", "added": "2026-12-16"},
-    {"id": "wch-netsys", "title": "Network & Systems Administrator", "employer": "Wooster Community Hospital", "town": "Wooster", "area": "Wayne County", "level": "exp", "pay": "$79K–$124K", "type": "Full-time, on-site", "note": "LAN/WAN planning and administration, Level 3 support.", "added": "2026-12-16"},
-    {"id": "village-sysadmin", "title": "IT Systems Administrator", "employer": "The Village Network", "town": "Wooster", "area": "Wayne County", "level": "exp", "pay": "$82K–$88K", "type": "Full-time", "note": "Runs the agency's IT environment. Asks for a 4-year degree.", "added": "2026-12-16"},
-    {"id": "woosterbrush-sysadmin", "title": "System Administrator", "employer": "The Wooster Brush Company", "town": "Wooster", "area": "Wayne County", "level": "exp", "pay": "", "type": "Full-time, Monday to Friday", "note": "Installs and maintains PCs, servers and network hardware.", "added": "2026-12-16"},
-
-    {"id": "wadsworth-tier1", "title": "Technology Support Specialist: Tier I", "employer": "Wadsworth City School District", "town": "Wadsworth", "area": "Medina County", "level": "entry", "pay": "$45K–$55K", "type": "Full-time, 40 hours", "note": "School district help desk. Good first IT job.", "added": "2026-12-16"},
-    {"id": "medina-county-ittech", "title": "IT Technician Support", "employer": "Medina County", "town": "Medina", "area": "Medina County", "level": "entry", "pay": "$20.96–$25.15/hr", "type": "Full-time, Monday to Friday", "note": "County government IT. Works with vendors on specialized systems.", "added": "2026-12-16"},
-    {"id": "beskar-itsupport", "title": "IT Support Specialist / System Administrator", "employer": "Beskar Systems", "town": "Medina", "area": "Medina County", "level": "some", "pay": "$45K–$55K", "type": "Full-time", "note": "Mix of help desk and server work at a small IT company.", "added": "2026-12-16"},
-    {"id": "astro-techsupport", "title": "IT Technical Support", "employer": "Astro Computers", "town": "Medina", "area": "Medina County", "level": "some", "pay": "$50K–$65K", "type": "Full-time, in person", "note": "Servers, workstations, remote support, network cabling and camera installs.", "added": "2026-12-16"},
-    {"id": "koroseal-desktop", "title": "Desktop Support Specialist", "employer": "Koroseal Interior Products", "town": "Medina", "area": "Medina County", "level": "some", "pay": "", "type": "Full-time, on-site", "note": "Hands-on support at their Medina headquarters. Paid training.", "added": "2026-12-16"},
-    {"id": "medina-court-itsupport", "title": "IT Systems Support & Applications Specialist", "employer": "Medina County Domestic Relations Court", "town": "Medina", "area": "Medina County", "level": "some", "pay": "From $50K", "type": "Full-time", "note": "On-site support for desktops, printers and courtroom technology.", "added": "2026-12-16"},
-    {"id": "wadsworth-syssec", "title": "Systems and Security Administrator", "employer": "Wadsworth City School District", "town": "Wadsworth", "area": "Medina County", "level": "exp", "pay": "$50K–$75K", "type": "Full-time, 40 hours", "note": "Associate degree preferred; certifications and experience can substitute.", "added": "2026-12-16"},
-
-    {"id": "gormanrupp-helpdesk", "title": "IT Help Desk Technician", "employer": "The Gorman-Rupp Company", "town": "Mansfield", "area": "Ashland and Mansfield", "level": "entry", "pay": "", "type": "Full-time", "note": "Manufacturing company help desk.", "added": "2026-12-16"},
-    {"id": "ashlandu-edtech", "title": "Educational Technologist I", "employer": "Ashland University", "town": "Ashland", "area": "Ashland and Mansfield", "level": "some", "pay": "", "type": "Full-time", "note": "Supports and trains campus users on technology and the network.", "added": "2026-12-16"},
-    {"id": "acp-sysadmin", "title": "IT Systems Administrator", "employer": "Ashland Conveyor Products", "town": "Ashland", "area": "Ashland and Mansfield", "level": "exp", "pay": "", "type": "Full-time", "note": "Manufacturing systems and network administration.", "added": "2026-12-16"},
-
-    {"id": "starkco-helpdesk", "title": "Help Desk Technical Assistant", "employer": "Stark County IT Department", "town": "Canton", "area": "Akron and Canton", "level": "entry", "pay": "$35K–$40K", "type": "Full-time", "note": "County government help desk. One year of help desk preferred, not required.", "added": "2026-12-16"},
-    {"id": "hilscher-l1", "title": "Level 1 IT Helpdesk Technician", "employer": "Hilscher-Clarke Electric", "town": "Canton", "area": "Akron and Canton", "level": "entry", "pay": "", "type": "Full-time", "note": "Works the ticket queue and help desk phone line.", "added": "2026-12-16"},
-    {"id": "ctms-helpdesk", "title": "Helpdesk Technician", "employer": "CTMS (Computer Technology Management Services)", "town": "Akron", "area": "Akron and Canton", "level": "entry", "pay": "$43.9K–$46K", "type": "Full-time", "note": "Managed IT company supporting client businesses. Room to move up.", "added": "2026-12-16"},
-    {"id": "ericsson-dct1", "title": "Data Center Technician I (Entry Level)", "employer": "Ericsson", "town": "Akron", "area": "Akron and Canton", "level": "entry", "pay": "", "type": "Full-time", "note": "Racking, cabling and hardware in a data center. Built for people starting out.", "added": "2026-12-16"},
-    {"id": "gregory-itsupport", "title": "Information Technology Support Technician", "employer": "Gregory Industries", "town": "North Canton", "area": "Akron and Canton", "level": "some", "pay": "", "type": "Full-time, Monday to Friday", "note": "Workstations, business systems and infrastructure at a manufacturer.", "added": "2026-12-16"},
-    {"id": "smithers-helpdesk", "title": "Information Technology Help Desk Analyst", "employer": "Smithers", "town": "Akron", "area": "Akron and Canton", "level": "some", "pay": "", "type": "Full-time, hybrid", "note": "Corporate help desk at a testing and consulting company.", "added": "2026-12-16"},
-    {"id": "integra-helpdesk", "title": "Help Desk Analyst", "employer": "Integra Connect", "town": "Fairlawn", "area": "Akron and Canton", "level": "some", "pay": "$50K–$68K", "type": "Full-time, hybrid", "note": "Healthcare technology company help desk.", "added": "2026-12-16"},
-    {"id": "akron-sdt2", "title": "IT Service Desk Technician II", "employer": "City of Akron", "town": "Akron", "area": "Akron and Canton", "level": "some", "pay": "$40.5K–$53.3K", "type": "Full-time", "note": "City government service desk. Needs a valid Ohio driver's license.", "added": "2026-12-16"}
+    {
+      "id": "daisy-helpdesk",
+      "title": "Help Desk Analyst",
+      "employer": "Daisy Brand",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "$45K–$65K",
+      "type": "Full-time, hybrid",
+      "note": "Junior to mid-level field service desk. Supports local users, deploys workstations and network gear. Tuition reimbursement.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "netops-tier1-wooster",
+      "title": "IT Help Desk – Tier 1 (1st, 2nd and 3rd shift)",
+      "employer": "NetOps Consulting",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time, on-site",
+      "note": "Entry-level spot in an IT call center. They use it to find people to move up into their engineering teams.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "jarrett-hwsw",
+      "title": "Hardware & Software Support",
+      "employer": "Jarrett",
+      "town": "Orrville",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time, on-site",
+      "note": "Supports computers, phones, printers, email and headsets. 401(k) with a 7% match.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "village-itss2",
+      "title": "IT Support Specialist II",
+      "employer": "The Village Network",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, on call",
+      "note": "Escalation point for Tier 1 tickets. Printers, remote access and network connectivity.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "prc-desktop-eng",
+      "title": "Desktop Engineer",
+      "employer": "PRC-Saltillo",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "$52K–$65K",
+      "type": "Full-time",
+      "note": "Endpoint management, policies and asset tracking.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "mainstreet-techsupport",
+      "title": "Technical Support Specialist",
+      "employer": "Main Street Bank",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "About $56K",
+      "type": "Full-time",
+      "note": "First- and second-level support for Windows and Mac users, hardware and network issues.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "tccsa-software-support",
+      "title": "Educational Information Specialist / Software Support",
+      "employer": "Tri-County Computer Services Association",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Help desk and software support for local school districts.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "jarrett-netserver",
+      "title": "Network & Server Support",
+      "employer": "Jarrett",
+      "town": "Orrville",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time, on call",
+      "note": "Main support for servers, virtualization, storage and the network.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "wch-netsys",
+      "title": "Network & Systems Administrator",
+      "employer": "Wooster Community Hospital",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "$79K–$124K",
+      "type": "Full-time, on-site",
+      "note": "LAN/WAN planning and administration, Level 3 support.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "village-sysadmin",
+      "title": "IT Systems Administrator",
+      "employer": "The Village Network",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "$82K–$88K",
+      "type": "Full-time",
+      "note": "Runs the agency's IT environment. Asks for a 4-year degree.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "woosterbrush-sysadmin",
+      "title": "System Administrator",
+      "employer": "The Wooster Brush Company",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time, Monday to Friday",
+      "note": "Installs and maintains PCs, servers and network hardware.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "wadsworth-tier1",
+      "title": "Technology Support Specialist: Tier I",
+      "employer": "Wadsworth City School District",
+      "town": "Wadsworth",
+      "area": "Medina County",
+      "level": "entry",
+      "pay": "$45K–$55K",
+      "type": "Full-time, 40 hours",
+      "note": "School district help desk. Good first IT job.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "medina-county-ittech",
+      "title": "IT Technician Support",
+      "employer": "Medina County",
+      "town": "Medina",
+      "area": "Medina County",
+      "level": "entry",
+      "pay": "$20.96–$25.15/hr",
+      "type": "Full-time, Monday to Friday",
+      "note": "County government IT. Works with vendors on specialized systems.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "beskar-itsupport",
+      "title": "IT Support Specialist / System Administrator",
+      "employer": "Beskar Systems",
+      "town": "Medina",
+      "area": "Medina County",
+      "level": "some",
+      "pay": "$45K–$55K",
+      "type": "Full-time",
+      "note": "Mix of help desk and server work at a small IT company.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "astro-techsupport",
+      "title": "IT Technical Support",
+      "employer": "Astro Computers",
+      "town": "Medina",
+      "area": "Medina County",
+      "level": "some",
+      "pay": "$50K–$65K",
+      "type": "Full-time, in person",
+      "note": "Servers, workstations, remote support, network cabling and camera installs.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "koroseal-desktop",
+      "title": "Desktop Support Specialist",
+      "employer": "Koroseal Interior Products",
+      "town": "Medina",
+      "area": "Medina County",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, on-site",
+      "note": "Hands-on support at their Medina headquarters. Paid training.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "medina-court-itsupport",
+      "title": "IT Systems Support & Applications Specialist",
+      "employer": "Medina County Domestic Relations Court",
+      "town": "Medina",
+      "area": "Medina County",
+      "level": "some",
+      "pay": "From $50K",
+      "type": "Full-time",
+      "note": "On-site support for desktops, printers and courtroom technology.",
+      "added": "2026-12-16",
+      "sec": true
+    },
+    {
+      "id": "wadsworth-syssec",
+      "title": "Systems and Security Administrator",
+      "employer": "Wadsworth City School District",
+      "town": "Wadsworth",
+      "area": "Medina County",
+      "level": "exp",
+      "pay": "$50K–$75K",
+      "type": "Full-time, 40 hours",
+      "note": "Associate degree preferred; certifications and experience can substitute.",
+      "added": "2026-12-16",
+      "sec": true
+    },
+    {
+      "id": "gormanrupp-helpdesk",
+      "title": "IT Help Desk Technician",
+      "employer": "The Gorman-Rupp Company",
+      "town": "Mansfield",
+      "area": "Ashland and Mansfield",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Manufacturing company help desk.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "ashlandu-edtech",
+      "title": "Educational Technologist I",
+      "employer": "Ashland University",
+      "town": "Ashland",
+      "area": "Ashland and Mansfield",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Supports and trains campus users on technology and the network.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "acp-sysadmin",
+      "title": "IT Systems Administrator",
+      "employer": "Ashland Conveyor Products",
+      "town": "Ashland",
+      "area": "Ashland and Mansfield",
+      "level": "exp",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Manufacturing systems and network administration.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "starkco-helpdesk",
+      "title": "Help Desk Technical Assistant",
+      "employer": "Stark County IT Department",
+      "town": "Canton",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "$35K–$40K",
+      "type": "Full-time",
+      "note": "County government help desk. One year of help desk preferred, not required.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "hilscher-l1",
+      "title": "Level 1 IT Helpdesk Technician",
+      "employer": "Hilscher-Clarke Electric",
+      "town": "Canton",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Works the ticket queue and help desk phone line.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "ctms-helpdesk",
+      "title": "Helpdesk Technician",
+      "employer": "CTMS (Computer Technology Management Services)",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "$43.9K–$46K",
+      "type": "Full-time",
+      "note": "Managed IT company supporting client businesses. Room to move up.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "ericsson-dct1",
+      "title": "Data Center Technician I (Entry Level)",
+      "employer": "Ericsson",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Racking, cabling and hardware in a data center. Built for people starting out.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "gregory-itsupport",
+      "title": "Information Technology Support Technician",
+      "employer": "Gregory Industries",
+      "town": "North Canton",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, Monday to Friday",
+      "note": "Workstations, business systems and infrastructure at a manufacturer.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "smithers-helpdesk",
+      "title": "Information Technology Help Desk Analyst",
+      "employer": "Smithers",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, hybrid",
+      "note": "Corporate help desk at a testing and consulting company.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "integra-helpdesk",
+      "title": "Help Desk Analyst",
+      "employer": "Integra Connect",
+      "town": "Fairlawn",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "$50K–$68K",
+      "type": "Full-time, hybrid",
+      "note": "Healthcare technology company help desk.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "akron-sdt2",
+      "title": "IT Service Desk Technician II",
+      "employer": "City of Akron",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "$40.5K–$53.3K",
+      "type": "Full-time",
+      "note": "City government service desk. Needs a valid Ohio driver's license.",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "rea-techspec1-wooster",
+      "title": "Technology Specialist I",
+      "employer": "Rea",
+      "town": "Wooster",
+      "area": "Wayne County",
+      "level": "entry",
+      "pay": "",
+      "type": "Full-time, on-site",
+      "note": "Managed IT team at an accounting and consulting firm. Supports client businesses on-site and remotely.",
+      "url": "https://jobs.workable.com/companies/3FuBQkSyPd8k2cLW6fz6T5",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "rea-techcyber2",
+      "title": "Technology & Cybersecurity Specialist II",
+      "employer": "Rea",
+      "town": "Wooster / Millersburg",
+      "area": "Wayne County",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time, on-site",
+      "note": "Tech support plus basic cybersecurity work for Rea's clients. A good fit for Security+.",
+      "url": "https://jobs.workable.com/companies/3FuBQkSyPd8k2cLW6fz6T5",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "bw-soc",
+      "title": "IT Compliance and Security / SOC Analyst",
+      "employer": "Babcock & Wilcox",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Security operations center work at an energy company. Lists Security+, CySA+ or CEH as preferred.",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "mediquant-assoc-sec",
+      "title": "Associate Security Analyst",
+      "employer": "MediQuant",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "some",
+      "pay": "",
+      "type": "Full-time",
+      "note": "Split between security operations and vendor security reviews. Patching and vulnerability fixes.",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "apex-soc-akron",
+      "title": "Security Analyst (SOC), 12-month contract",
+      "employer": "Apex Systems",
+      "town": "Akron (remote, must live nearby)",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "$24–$25/hr",
+      "type": "Contract",
+      "note": "Staffing-agency contract in an established SOC. Asks for about a year of security exposure; labs and Security+ count.",
+      "sec": true,
+      "added": "2026-12-16"
+    },
+    {
+      "id": "ark-nights",
+      "title": "IT Support Specialist – Nights",
+      "employer": "ark data centers",
+      "town": "Akron",
+      "area": "Akron and Canton",
+      "level": "entry",
+      "pay": "$37.6K–$50.5K",
+      "type": "Full-time, nights",
+      "note": "Overnight data center support. Monitors infrastructure and security systems at the site.",
+      "added": "2026-12-16"
+    }
   ]
 }
 </script>
 <script>
 (function () {
   var data = JSON.parse(document.getElementById("jobs-data").textContent);
-  var LEVELS = { all: "All", entry: "Entry level", some: "Some experience", exp: "Experienced" };
+  var LEVELS = { all: "All", entry: "Entry level", some: "Some experience", exp: "Experienced", sec: "Security+ helps" };
   var LEVEL_ORDER = { entry: 0, some: 1, exp: 2 };
   var AREAS = ["All", "Wayne County", "Medina County", "Ashland and Mansfield", "Akron and Canton"];
   var state = { q: "", level: "all", area: "All" };
@@ -177,13 +592,13 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       box.appendChild(b);
     });
   }
-  chips("levels", ["all", "entry", "some", "exp"], "level", LEVELS);
+  chips("levels", ["all", "entry", "some", "exp", "sec"], "level", LEVELS);
   chips("areas", AREAS, "area");
   document.getElementById("q").oninput = function (e) { state.q = e.target.value.toLowerCase().trim(); render(); };
 
   function render() {
     var jobs = data.jobs.filter(function (j) {
-      if (state.level !== "all" && j.level !== state.level) return false;
+      if (state.level === "sec") { if (!j.sec) return false; } else if (state.level !== "all" && j.level !== state.level) return false;
       if (state.area !== "All" && j.area !== state.area) return false;
       if (state.q && (j.title + " " + j.employer + " " + j.town + " " + j.note).toLowerCase().indexOf(state.q) < 0) return false;
       return true;
@@ -198,12 +613,11 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
       return '<article class="job">' +
         '<div><h3>' + esc(j.title) + '</h3><div class="emp"><b>' + esc(j.employer) + '</b> · ' + esc(j.town) + '</div>' +
         '<div class="meta">' + (isNew ? '<span class="tag new">New</span>' : '') +
-        '<span class="tag ' + j.level + '">' + LEVELS[j.level] + '</span>' +
+        '<span class="tag ' + j.level + '">' + LEVELS[j.level] + '</span>' + (j.sec ? '<span class="tag sec">Security+ helps</span>' : '') +
         (j.type ? '<span class="tag">' + esc(j.type) + '</span>' : '') + '</div></div>' +
         '<div class="pay' + (j.pay ? '' : ' none') + '">' + (j.pay ? esc(j.pay) : 'Pay not listed') + '</div>' +
         (j.note ? '<p class="note">' + esc(j.note) + '</p>' : '') +
-        '<div class="acts"><a class="btn go" href="' + findLink(j) + '" target="_blank" rel="noopener">Find the posting</a>' +
-        (j.url ? '<a class="btn" href="' + esc(j.url) + '" target="_blank" rel="noopener">Employer page</a>' : '<a class="btn" href="' + googleLink(j) + '" target="_blank" rel="noopener">Search Google</a>') +
+        '<div class="acts">' + (j.url ? '<a class="btn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">Employer\'s posting</a><a class="btn" href="' + findLink(j) + '" target="_blank" rel="noopener">Search job boards</a>' : '<a class="btn go" href="' + findLink(j) + '" target="_blank" rel="noopener">Find the posting</a><a class="btn" href="' + googleLink(j) + '" target="_blank" rel="noopener">Search Google</a>') +
         '</div></article>';
     }).join("");
   }
