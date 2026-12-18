@@ -1835,6 +1835,17 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
   function findLink(j) {
     return "https://www.indeed.com/jobs?q=" + encodeURIComponent(j.title + " " + j.employer) + "&l=" + encodeURIComponent(j.town + ", OH");
   }
+  function isIndeedListing(url) {
+    try {
+      var u = new URL(url);
+      var host = u.hostname.toLowerCase();
+      if (host !== "indeed.com" && host.slice(-11) !== ".indeed.com") return false;
+      var key = u.searchParams.get("jk") || u.searchParams.get("vjk") || "";
+      return /^[a-f0-9]{16}$/i.test(key);
+    } catch (e) {
+      return false;
+    }
+  }
   function googleLink(j) {
     return "https://www.google.com/search?q=" + encodeURIComponent('"' + j.employer + '" ' + j.title + " " + j.town + " Ohio job");
   }
@@ -1862,6 +1873,8 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
 
   function card(j) {
       var isNew = j.added > data.started && daysSince(j.added) <= 7;
+      var board = findLink(j);
+      var boardBtn = isIndeedListing(board) ? '<a class="btn" href="' + board + '" target="_blank" rel="noopener">Search job boards</a>' : '';
       return '<article class="job">' +
         '<div><h3>' + esc(j.title) + '</h3><div class="emp"><b>' + esc(j.employer) + '</b> · ' + esc(j.town) + '</div>' +
         '<div class="meta">' + (isNew ? '<span class="tag new">New</span>' : '') +
@@ -1869,7 +1882,7 @@ footer { color: var(--muted); font-size: 13.5px; padding: 20px 0 40px; border-to
         (j.type ? '<span class="tag">' + esc(j.type) + '</span>' : '') + '</div></div>' +
         '<div class="pay' + (j.pay ? '' : ' none') + '">' + (j.pay ? esc(j.pay) : 'Pay not listed') + '</div>' +
         (j.note ? '<p class="note">' + esc(j.note) + '</p>' : '') +
-        '<div class="acts">' + (j.url ? '<a class="btn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">Employer\'s posting</a><a class="btn" href="' + findLink(j) + '" target="_blank" rel="noopener">Search job boards</a>' : '<a class="btn go" href="' + findLink(j) + '" target="_blank" rel="noopener">Find the posting</a><a class="btn" href="' + googleLink(j) + '" target="_blank" rel="noopener">Search Google</a>') +
+        '<div class="acts">' + (j.url ? '<a class="btn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">Employer\'s posting</a>' + boardBtn : '<a class="btn go" href="' + board + '" target="_blank" rel="noopener">Find the posting</a><a class="btn" href="' + googleLink(j) + '" target="_blank" rel="noopener">Search Google</a>') +
         '</div></article>';
     }
   function render() {
