@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebXam Engines and Fuel Systems Gap Finder (010220)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f4ee; --card: #fffdf8; --ink: #1d2433; --muted: #5f6878; --line: #dcd7ca; --line2: #c9c2b1;
+  --navy: #1f3a5f; --navy2: #2c5282; --amber: #e8a33d; --amber2: #fbe3b8; --ok: #1f8a52; --okbg: #e3f4ea; --bad: #c2412d; --badbg: #fbe7e2;
+  --flag: #b7791f; --r: 12px;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", var(--sans); --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+a { color: var(--navy2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+button { font: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: #00000010; padding: .1em .35em; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--amber); }
+.menu-btn { display: none; background: none; border: 1px solid #ffffff55; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.hdr-stat { background: #ffffff1a; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+.hdr-stat b { font-family: var(--mono); }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 18px 10px; border-right: 1px solid var(--line); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.nav-item:hover { background: #00000008; }
+.nav-item.cur { background: var(--navy); color: #fff; }
+.ni-icon { width: 22px; text-align: center; }
+.ni-badge { margin-left: auto; font-size: 12px; font-family: var(--mono); background: var(--amber2); color: #7a4d0b; border-radius: 99px; padding: 0 8px; }
+.nav-item.cur .ni-badge { background: var(--amber); color: var(--ink); }
+.nav-sec { margin: 16px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+main { padding: 26px 30px 80px; min-width: 0; }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--navy2); font-weight: 700; margin-bottom: 4px; }
+.page-head h2 { font-size: 30px; }
+.page-head p { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 0 #0000000a; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 700; text-decoration: none; font-size: 15px; }
+.btn:hover { border-color: var(--navy2); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.primary:hover { background: var(--navy2); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password] { font: inherit; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; min-width: 0; }
+
+/* home */
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h2 { font-size: 32px; margin-bottom: 6px; }
+.hero p { color: #d7e1ee; max-width: 62ch; margin: 0 0 16px; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #ffffff10 39% 41%, transparent 42% 55%, #ffffff10 56% 58%, transparent 59%); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.fact { background: #ffffff16; border-radius: 10px; padding: 8px 14px; }
+.fact b { display: block; font-family: var(--display); font-size: 22px; color: var(--amber); }
+.fact small { color: #c9d5e5; font-size: 13px; }
+.dom-card { display: flex; flex-direction: column; gap: 8px; }
+.dom-card h4 { font-size: 16px; margin: 0; }
+.dom-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.weight { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bar { height: 9px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--navy2); border-radius: 99px; }
+.bar.good > i { background: var(--ok); } .bar.mid > i { background: var(--amber); } .bar.low > i { background: var(--bad); }
+
+/* practice picker */
+.obj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.obj-btn { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+.obj-btn:hover { border-color: var(--navy2); }
+.obj-num { font-family: var(--mono); color: var(--navy2); font-weight: 500; }
+.obj-acc { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; }
+.pill.good { background: var(--okbg); color: var(--ok); } .pill.mid { background: var(--amber2); color: #7a4d0b; } .pill.low { background: var(--badbg); color: var(--bad); } .pill.none { background: #00000010; color: var(--muted); }
+
+/* question */
+.qcard { max-width: 760px; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.qtext { font-size: 19px; margin: 0 0 16px; }
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16.5px; }
+.opt:hover:not(:disabled) { border-color: var(--navy2); background: #f3f6fb; }
+.opt .bub { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.opt.sel { border-color: var(--navy); background: #eef3fa; }
+.opt.sel .bub { background: var(--navy); color: #fff; border-color: var(--navy); }
+.opt.right { border-color: var(--ok); background: var(--okbg); }
+.opt.right .bub { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--navy2); background: #eef3fa; }
+.why.ok { border-color: var(--ok); background: var(--okbg); }
+.why.no { border-color: var(--bad); background: var(--badbg); }
+.why b.v { display: block; margin-bottom: 2px; }
+.qfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.progress { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress > i { display: block; height: 100%; background: var(--amber); }
+
+/* exam */
+.exam-bar { position: sticky; top: 52px; z-index: 20; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.timer { font-family: var(--mono); font-size: 20px; background: var(--ink); color: #fff; border-radius: 9px; padding: 3px 12px; }
+.timer.low { background: var(--bad); }
+.exam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.qgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.qg { aspect-ratio: 1; border: 1px solid var(--line2); background: #fff; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; color: var(--ink); position: relative; }
+.qg.ans { background: #dfe7f2; border-color: var(--navy2); }
+.qg.cur { outline: 2.5px solid var(--amber); outline-offset: 1px; }
+.qg.flag::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+.qg.r { background: var(--okbg); border-color: var(--ok); } .qg.w { background: var(--badbg); border-color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.flagbtn.on { background: var(--amber2); border-color: var(--flag); color: #7a4d0b; }
+.big-score { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; }
+.dom-rows { display: flex; flex-direction: column; gap: 10px; }
+.dom-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 12px; align-items: center; }
+.dom-row .bar { grid-column: 1 / -1; }
+.review-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.review-item:first-child { border-top: 0; }
+.ri-ans { font-size: 15px; margin: 6px 0; }
+.ri-ans div { padding: 2px 0; }
+.tag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+
+/* notes, tips */
+.note h3 { font-size: 18px; }
+.note .watch { margin-top: 8px; font-size: 15px; background: var(--amber2); border-radius: 8px; padding: 7px 11px; }
+.tips { counter-reset: tip; display: grid; gap: 12px; }
+.tip { position: relative; padding-left: 58px; }
+.tip::before { counter-increment: tip; content: counter(tip); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; }
+.sample { background: #fff; border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 14px; }
+.sample ol { margin: 6px 0 0; padding-left: 22px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tbl-wrap { overflow-x: auto; }
+.prose h3 { margin-top: 20px; } .prose h3:first-child { margin-top: 0; }
+.prose li { margin-bottom: 4px; }
+pre.passline { background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid var(--line2); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 50; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confirm { background: var(--badbg); border: 1px solid var(--bad); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; height: auto; background: var(--paper); z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px #0002; }
+  body.nav-open #nav { transform: none; }
+  main { padding: 18px 14px 80px; }
+  .exam-wrap { grid-template-columns: 1fr; }
+  .qgrid { grid-template-columns: repeat(10, 1fr); }
+  .hdr-stat.hide-sm, .hdr-stat.exam ~ .hdr-stat { display: none; }
+  .logo { font-size: 18px; }
+  .page-head h2 { font-size: 25px; } .hero h2 { font-size: 26px; } .hero { padding: 20px; }
+  .qtext { font-size: 18px; }
+}
+
+/* study guide additions */
+.s0 { --c: #e7e3d8; --t: #5f6878; } .s1 { --c: #f3b4a8; --t: #8f2a1a; } .s2 { --c: #f7d58f; --t: #7a4d0b; } .s3 { --c: #bfe3c9; --t: #1d6b3f; } .s4 { --c: #2f9a5e; --t: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--c); color: var(--t); text-decoration: none; min-height: 84px; border: 1px solid #0000000d; }
+.tile:hover { filter: brightness(.96); }
+.tile b { font-family: var(--mono); font-size: 14px; } .tile span { font-size: 14px; line-height: 1.25; font-weight: 700; } .tile i { font-style: normal; font-size: 12px; margin-top: auto; opacity: .85; }
+.minitiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.mt { display: inline-block; min-width: 26px; height: 18px; border-radius: 5px; background: var(--c); color: var(--t); font: 11px/18px var(--mono); text-align: center; padding: 0 4px; vertical-align: middle; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0 4px; } .legend-row .mt { min-width: 18px; margin-right: 5px; }
+.badge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--c); color: var(--t); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.dom-h { margin: 14px 0 8px; font-size: 16px; }
+.ni-prog { margin-left: auto; font-size: 12px; font-family: var(--mono); color: var(--muted); } .nav-item.cur .ni-prog { color: #fff; }
+.pathlist { margin: 6px 0 0; padding-left: 22px; } .pathlist li { margin: 6px 0; } .pathlist a { color: var(--ink); text-decoration: none; } .pathlist a:hover b { text-decoration: underline; }
+.lesson { max-width: 820px; }
+.bigidea { background: var(--navy); color: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px; font-size: 18px; }
+.bigidea b { display: block; color: var(--amber); font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prose h4 { font-size: 17px; margin: 18px 0 6px; color: var(--navy); } .prose h4:first-child { margin-top: 0; }
+.prose table { margin: 6px 0 10px; } .prose td, .prose th { font-size: 15px; }
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.flip { min-height: 86px; border-radius: 10px; border: 1.5px solid var(--line2); background: #fff; cursor: pointer; padding: 10px; color: var(--ink); text-align: center; }
+.flip .f-front { font-family: var(--display); font-weight: 700; font-size: 17px; } .flip .f-back { display: none; font-size: 15px; }
+.flip.on { background: #eef3fa; border-color: var(--navy2); } .flip.on .f-front { display: none; } .flip.on .f-back { display: block; }
+.traps { border-left: 5px solid var(--amber); } .traps ul { margin: 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.widget { background: #fffaf0; border: 1.5px dashed var(--amber); }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 520px; }
+.bit { border: 1.5px solid var(--line2); background: #fff; border-radius: 9px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.bit small { font-family: var(--mono); font-size: 11px; color: var(--muted); } .bit b { font-family: var(--mono); font-size: 22px; }
+.bit.on { background: var(--navy); border-color: var(--navy); color: #fff; } .bit.on small { color: #c9d5e5; }
+.bitsum { font-size: 17px; }
+.okmsg { color: var(--ok); font-weight: 700; } .badmsg { color: var(--bad); font-weight: 700; min-height: 1em; overflow-wrap: anywhere; }
+.stepdone { margin: 0 0 10px; padding-left: 22px; } .stepdone li { color: var(--ok); font-weight: 700; }
+.opt.idk { border-style: dashed; color: var(--muted); }
+.codebox { background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 9px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.cgrid th, .cgrid td { padding: 3px; text-align: center; font-size: 11px; } .cgrid th { font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.cgrid td.nm { text-align: left; white-space: nowrap; font-size: 14px; padding-right: 10px; }
+.cgrid td.c { background: var(--c); color: var(--t); min-width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 4px; }
+.cgrid tr.tot td { font-weight: 700; font-family: var(--mono); color: var(--bad); }
+.lesson-nav { margin-top: 8px; }
+.ale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ale-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.ale-grid input { font: inherit; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+@media (max-width: 860px) { .prose table { display: block; overflow-x: auto; } .prose td, .prose th { font-size: 14px; padding: 6px; } .tiles { grid-template-columns: repeat(2, 1fr); } .bits { gap: 3px; } .bit b { font-size: 18px; } .hide-sm { display: none; } .flips { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* figures inside questions and lessons (charts, documents) */
+.fig { background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; font-size: 15px; }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.fig table { border-collapse: collapse; width: 100%; min-width: 0; margin: 0; }
+.fig th, .fig td { border: 1px solid #cfc8b8; padding: 5px 8px; text-align: left; font-size: 14px; }
+.fig th { background: #eef1f6; font-family: var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.fig .ftitle { font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy); }
+.fig.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.5; max-height: 420px; overflow-y: auto; background: #fffef9; }
+.fig.doc h5 { font-family: var(--sans); font-size: 15px; margin: 8px 0 4px; } .fig.doc p { margin: 0 0 8px; } .fig.doc ul, .fig.doc ol { margin: 0 0 8px; padding-left: 22px; }
+.fig.doc .memo-h { font-family: var(--mono); font-size: 13px; border-bottom: 1px solid var(--line2); padding-bottom: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.qcard .fig, #quiz .fig { margin-top: 4px; }
+.formula td, .formula th { font-size: 14px; }
+/* calculator */
+#calc-btn { position: fixed; left: 14px; bottom: 14px; z-index: 34; border: 0; border-radius: 99px; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+#calc { position: fixed; left: 14px; bottom: 64px; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+#calc .cdisp { width: 100%; font: 20px var(--mono); text-align: right; padding: 8px; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+#calc .cgridk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#calc .cgridk button { padding: 10px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font: 17px var(--mono); cursor: pointer; }
+#calc .cgridk button.op { background: #eef1f6; } #calc .cgridk button.eq { background: var(--amber); border-color: var(--amber); }
+#calc .chist { font: 12px var(--mono); color: var(--muted); min-height: 16px; text-align: right; overflow-wrap: anywhere; }
+
+/* celebrations */
+.celebrate { position: fixed; inset: -40px; padding: 40px; z-index: 100; display: grid; place-items: center; background: rgba(10,14,24,.55); animation: cele-in .2s ease-out; }
+.celebrate.out { opacity: 0; transition: opacity .3s; }
+.celebrate canvas { position: absolute; left: 40px; top: 40px; width: 100vw; height: 100vh; }
+.cele-flash { position: absolute; inset: 0; background: #fff6d6; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cele-text { position: relative; text-align: center; color: #fff; padding: 24px; max-width: 620px; animation: cele-slam .55s cubic-bezier(.2,1.6,.4,1) both .1s; }
+.cele-text h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7vw, 64px); letter-spacing: .02em; line-height: 1; margin: 6px 0 12px; color: #ffd23f;
+  text-shadow: 0 0 18px #ff8c1aaa, 0 4px 0 #8a3b00, 0 8px 24px #000; -webkit-text-stroke: 1px #7a3300; }
+.cele-text p { font-size: 18px; color: #f4ead2; text-shadow: 0 2px 8px #000; margin: 0 auto 18px; max-width: 46ch; }
+.cele-kicker { font-size: 26px; color: #ff8c1a; letter-spacing: .3em; text-shadow: 0 0 12px #ff8c1a; }
+.lv2 .cele-text h2 { font-size: clamp(34px, 8.5vw, 76px); }
+.lv3 .cele-text h2 { font-size: clamp(36px, 9.5vw, 90px); color: #fff3b0; animation: cele-glow 1s ease-in-out infinite alternate; }
+.celebrate.shaking { animation: cele-shake .38s linear; }
+@keyframes cele-in { from { opacity: 0; } }
+@keyframes cele-slam { 0% { transform: scale(3.2) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes cele-shake { 0%,100% { transform: none; } 15% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } 30% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 45% { transform: translate(calc(var(--shake) * .7), var(--shake)); } 60% { transform: translate(calc(var(--shake) * -.5), calc(var(--shake) * -.7)); } 80% { transform: translate(calc(var(--shake) * .25), calc(var(--shake) * .25)); } }
+@keyframes cele-glow { from { text-shadow: 0 0 18px #ff8c1a, 0 4px 0 #8a3b00, 0 8px 24px #000; } to { text-shadow: 0 0 40px #ffd23f, 0 0 80px #ff3b30, 0 4px 0 #8a3b00; } }
+.cele-lob { width: clamp(120px, 26vw, 170px); margin: 0 auto -6px; animation: lob-rise .9s cubic-bezier(.2,1.5,.4,1) both .35s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,90,60,.35)); }
+.lv2 .cele-lob { width: clamp(140px, 32vw, 210px); } .lv3 .cele-lob { width: clamp(160px, 40vw, 260px); }
+.lobster { display: block; width: 100%; height: auto; overflow: visible; }
+.lobster .arm { transform-box: view-box; animation: lob-flex 1.1s ease-in-out infinite alternate 1.1s; }
+.lobster .arm-l { transform-origin: 112px 150px; } .lobster .arm-r { transform-origin: 188px 150px; animation-name: lob-flex-r; }
+.lobster .bicep { transform-box: fill-box; transform-origin: center; animation: lob-pump 1.1s ease-in-out infinite alternate 1.1s; }
+@keyframes lob-rise { 0% { transform: translateY(120px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lob-flex { from { transform: rotate(4deg); } to { transform: rotate(-7deg); } }
+@keyframes lob-flex-r { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+@keyframes lob-pump { from { transform: scale(.92); } to { transform: scale(1.18); } }
+@media (max-height: 640px) { .cele-lob { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .cele-lob, .lobster .arm, .lobster .bicep { animation: none; } .cele-text { animation: none; } .lv3 .cele-text h2 { animation: none; } }
+
+/* the lobster pet */
+#pet { position: fixed; right: 14px; bottom: 12px; z-index: 35; background: none; border: 0; padding: 6px; cursor: pointer; width: 12px; box-sizing: content-box;
+  transition: width 1.4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: pet-scuttle 14s ease-in-out infinite; }
+#pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+#pet > svg { transform: scaleX(-1); }
+#pet .lg1 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate; }
+#pet .lg2 { transform-box: fill-box; transform-origin: top; animation: pet-leg .5s ease-in-out infinite alternate-reverse; }
+#pet .ant { transform-box: view-box; transform-origin: 42px 35px; animation: pet-ant 2.6s ease-in-out infinite alternate; }
+#pet .claw { transform-box: view-box; transform-origin: 50px 58px; animation: pet-claw 3.4s ease-in-out infinite; }
+#pet.grew { animation: pet-grow 1.2s ease-out; }
+#pet.grew::after { content: "✨"; position: absolute; top: -18px; left: 30%; font-size: 20px; animation: pet-spark 1.2s ease-out forwards; }
+#pet-bubble { position: fixed; right: 14px; bottom: 150px; z-index: 36; max-width: 280px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pet-hint { margin: 14px 0 0; font-size: 15px; color: #fbe3b8; }
+.cele-pet { display: block; margin-top: 10px; color: #ffd23f; font-weight: 700; }
+@keyframes pet-leg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pet-ant { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes pet-claw { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(4deg); } }
+@keyframes pet-scuttle { 0%, 80%, 100% { transform: none; } 86% { transform: translateX(-26px); } 92% { transform: translateX(-26px) scaleX(-1); } 97% { transform: scaleX(-1); } }
+@keyframes pet-grow { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes pet-spark { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px) scale(1.6); } }
+@media (max-width: 860px) { #pet { right: 8px; bottom: 8px; } #pet-bubble { right: 8px; bottom: 110px; max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { #pet, #pet .lg1, #pet .lg2, #pet .ant, #pet .claw { animation: none; } }
+@media print { #pet, #pet-bubble { display: none; } }
+@media (max-width: 420px) { .logo { font-size: 16px; } header { gap: 8px; padding: 10px 12px; } .hdr-right { gap: 6px; } .hdr-stat { padding: 3px 9px; } }
+.legal { max-width: 1180px; margin: 0 auto; padding: 14px 18px 28px; font-size: 11.5px; line-height: 1.5; color: #6b7280; text-align: center; border-top: 1px solid rgba(127,127,127,.25); }
+.legal:empty { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#home">WebXam <span>Engines and Fuel Systems</span> Gap Finder</a>
+  <div class="hdr-right" id="hdr"></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<footer class="legal"></footer>
+<div id="toast"></div>
+<script>
+const MASCOT_HERO = `<svg viewBox="0 0 300 300" class="lobster bison" aria-hidden="true"><g stroke="#14161a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="150" cy="286" rx="100" ry="10" fill="#000" opacity=".35" stroke="none"/>
+<path d="M40 292 Q30 190 90 150 L210 150 Q270 190 260 292 Z" fill="#4a2f1d"/>
+<path d="M60 170 Q90 120 150 116 Q210 120 240 170 Q220 150 150 146 Q80 150 60 170 Z" fill="#6b4428"/>
+<g class="ear"><path d="M100 98 Q64 96 54 70 Q50 56 60 50 Q64 72 84 80 Q98 84 108 82 Z" fill="#e9e2cf"/></g>
+<g class="ear"><path d="M200 98 Q236 96 246 70 Q250 56 240 50 Q236 72 216 80 Q202 84 192 82 Z" fill="#e9e2cf"/></g>
+<g class="arm arm-l"><path d="M108 184 Q80 166 52 174 Q34 182 38 204 Q72 216 112 208 Z" fill="#4a2f1d"/><path d="M36 200 Q26 162 36 130 L62 132 Q56 164 62 196 Z" fill="#5a3a24"/><ellipse class="bicep" cx="76" cy="180" rx="21" ry="15" fill="#5a3a24"/><path d="M62 172 Q74 166 86 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M32 128 Q28 102 48 98 Q70 98 68 122 Q62 136 48 136 Q36 136 32 128 Z" fill="#5a3a24"/><path d="M40 110 Q50 106 62 110 M38 118 Q50 114 64 118" fill="none" stroke-width="2"/></g>
+<g class="arm arm-r"><path d="M192 184 Q220 166 248 174 Q266 182 262 204 Q228 216 188 208 Z" fill="#4a2f1d"/><path d="M264 200 Q274 162 264 130 L238 132 Q244 164 238 196 Z" fill="#5a3a24"/><ellipse class="bicep" cx="224" cy="180" rx="21" ry="15" fill="#5a3a24"/><path d="M238 172 Q226 166 214 172" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/><path d="M268 128 Q272 102 252 98 Q230 98 232 122 Q238 136 252 136 Q264 136 268 128 Z" fill="#5a3a24"/><path d="M260 110 Q250 106 238 110 M262 118 Q250 114 236 118" fill="none" stroke-width="2"/></g>
+<path d="M150 58 Q206 58 214 104 Q220 148 204 186 Q186 222 150 226 Q114 222 96 186 Q80 148 86 104 Q94 58 150 58 Z" fill="#5a3a24"/>
+<path d="M96 70 Q120 44 150 46 Q180 44 204 70 Q196 90 150 92 Q104 90 96 70 Z" fill="#3a2414"/>
+<path d="M106 92 Q118 82 132 90 M168 90 Q182 82 194 92" fill="none" stroke="#2a190d" stroke-width="3"/>
+<path d="M110 116 L138 126 M190 116 L162 126" stroke-width="6"/>
+<path d="M114 128 Q125 120 136 128 Q125 136 114 128 Z M186 128 Q175 120 164 128 Q175 136 186 128 Z" fill="#d9821f"/>
+<circle cx="125" cy="128" r="2.8" fill="#000" stroke="none"/><circle cx="175" cy="128" r="2.8" fill="#000" stroke="none"/>
+<path d="M122 170 Q150 160 178 170 Q182 206 150 214 Q118 206 122 170 Z" fill="#3a2414"/>
+<ellipse cx="138" cy="184" rx="5" ry="7" fill="#120a05" stroke="none"/><ellipse cx="162" cy="184" rx="5" ry="7" fill="#120a05" stroke="none"/>
+<path d="M126 220 Q150 250 174 220 Q168 262 150 268 Q132 262 126 220 Z" fill="#3a2414"/>
+<path d="M136 200 Q150 206 164 200" fill="none" stroke-width="2.5"/></g></svg>`;
+const MASCOT_PET = `<svg viewBox="0 0 160 96" class="pet-svg" aria-hidden="true"><g stroke="#14161a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect class="lg1" x="44" y="60" width="12" height="28" rx="4" fill="#3a2414"/><rect class="lg2" x="96" y="60" width="12" height="28" rx="4" fill="#3a2414"/>
+<path d="M22 54 Q22 38 46 34 L96 34 Q120 34 122 52 Q120 68 100 68 L44 68 Q22 68 22 54 Z" fill="#4a2f1d"/>
+<path d="M70 34 Q86 6 112 14 Q126 22 124 40 Q110 30 92 34 Z" fill="#6b4428"/>
+<path d="M112 26 Q120 18 136 22 Q152 30 150 48 Q144 60 130 60 Q114 58 110 40 Z" fill="#3a2414"/>
+<g class="claw"><path d="M124 22 Q118 8 108 10 Q114 16 116 24 Z" fill="#e9e2cf"/></g>
+<path d="M136 56 Q144 70 132 74 Q128 66 130 58 Z" fill="#3a2414"/>
+<path d="M14 50 Q8 54 12 62" fill="none" stroke-width="3"/>
+<path d="M130 36 l7 2" stroke-width="2.5"/><circle cx="134" cy="39" r="1.7" fill="#d9821f" stroke="#000" stroke-width=".8"/></g></svg>`;
+const CFG = {
+  key: "wxefs", code: "EFS1", file: "webxam-engines-fuel-systems-gapfinder.html",
+  domWord: "Strand", objWord: "outcome", objWordCap: "Outcome",
+  domLabel: (d) => `Strand ${d.n}`, domTag: (d) => d.tag,
+  examLine: "The WebXam Engines and Fuel Systems test (ODE subject code 010220) gives each student 40 multiple-choice questions drawn from an item bank written to 13 outcomes. The percentages come from the public WebXam test blueprint, which shows how much of the item bank each outcome covers. The heaviest outcomes here are Lubrication and Cooling System (17.6%), Engines (16.5%), Fuel, Air Induction and Exhaust System (15.4%), Ignition System (9.9%).",
+  allGreen: `<p>Every outcome is green. Run the mastery checks again for review, then ask your teacher about scheduling the real WebXam.</p>`,
+  hero: MASCOT_HERO,
+  pet: { svg: MASCOT_PET, noun: "bull bison", emoji: "🦬", he: "he", He: "He", him: "him",
+    hint: "That bull bison in the corner is yours. Every outcome you turn green makes him grow.",
+    stages: [[1, "Unstoppable"], [0.8, "Herd Bull"], [0.55, "Stampede"], [0.35, "Bruiser"], [0.15, "Young Bull"], [0.0001, "Calf"], [0, "Resting"]] },
+  winAll: ["ENGINES AND FUEL SYSTEMS: ALL GREEN", "Every outcome on the 010220 blueprint is known. You're ready for the WebXam."],
+  winDom: (d) => [`STRAND ${d.n} CONQUERED`, `${d.name} is all green.`],
+  winObj: "OUTCOME MASTERED",
+  css: `#pet .claw { transform-origin: 114px 30px; }
+.lobster.bison .arm-l { transform-origin: 108px 196px; } .lobster.bison .arm-r { transform-origin: 192px 196px; }
+.qtext pre.code, .lesson pre.code, pre.code { background: #11161d; color: #e6edf3; padding: 10px 12px; border-radius: 8px; font: 13px/1.45 Consolas, "Courier New", monospace; overflow-x: auto; white-space: pre; text-align: left; margin: 8px 0; }
+.cele-lob:has(.bison) { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }`,
+  teacherIntro: "Find exactly which Engines and Fuel Systems outcomes each student is missing before the WebXam (ODE 010220), then let them close the gaps one lesson at a time.",
+  teacherBody: `
+    <h3>How it works</h3><ol>
+      <li><b>Check-up:</b> 2 questions for each of the 13 blueprint outcomes (26 total), one strand at a time. "I don't know" keeps students from guessing past gaps.</li>
+      <li><b>Map:</b> each outcome becomes <b>Gap</b>, <b>Shaky</b> or <b>Knows it</b>, and the study path starts with the strands that carry the most weight on the blueprint.</li>
+      <li><b>Lessons:</b> the big idea, details, flip cards, traps, sorting and ordering games, and a mastery check for each outcome. 70% or more turns the tile green.</li>
+      <li><b>The bull bison:</b> grows as tiles turn green.</li></ol>
+    <h3>About the WebXam</h3><p>WebXam end-of-course tests are 40 questions drawn from a larger item bank. Outcome weights come from the public blueprint at webxam.org; they describe the item bank, so a given test form can lean a little differently. Outcome content follows Ohio's Agricultural and Environmental Systems career field technical content standards.</p>
+    <h3>This set</h3><p>There are four Ag Mechanics guides in this set: Agricultural and Industrial Power (010210), Engines and Fuel Systems (010220), Hydraulics and Pneumatics (010225) and Electronic and Electrical Systems (010215). Outcomes that appear on more than one test share lessons, so practice in one guide helps in the others. Each guide keeps its own progress and codes.</p>
+    <h3>Accuracy notes</h3><ul><li>All questions are original practice questions written to the outcome names, not WebXam items.</li><li>Specs like torque, pressures and intervals vary by machine. Questions use common classroom values; the service manual always wins.</li><li>Codes are a light check-sum, not real security.</li></ul>`,
+};
+
+const BANK = [];
+function q(o, text, opts, why, extra) { BANK.push(Object.assign({ id: "t" + (BANK.length + 1), o, text, opts, why }, extra || {})); }
+q("1.1", "A new technician at an ag equipment dealership notices a customer's combine left the shop with a loose guard. What should he do?",
+  ["Tell the service manager right away", "Wait to see if the customer notices", "Fix the paperwork so it looks finished", "Ask another tech to keep quiet"],
+  "Owning a mistake right away protects the customer and the dealership. A loose guard can injure someone.");
+q("1.1", "Which credential do many ag equipment dealers value for new service techs?",
+  ["A manufacturer or dealer association technician certification", "A real estate license", "A commercial pilot license", "A cosmetology license"],
+  "Dealers look for equipment technician training and certifications, like the Equipment Dealers Association's certified technician program and maker-specific training.");
+q("1.1", "During harvest a dealership asks techs to work long hours and answer field service calls. What shows good work ethic?",
+  ["Showing up ready, staying safe and finishing the job", "Turning off your phone during your shift", "Leaving jobs half done when you get tired", "Skipping the pre-trip check to save time"],
+  "Ag service is seasonal. Dependable techs show up, work safely and finish the repair so the farmer can get back in the field.");
+q("1.1", "What belongs at the top of a résumé for an ag mechanics job?",
+  ["Contact info and a short summary of skills and certifications", "A list of your favorite tractors", "Your full transcript from every grade", "Your social security number"],
+  "Keep it to one page: contact info, skills, certifications (OSHA 10, welding, forklift), experience and references on request.");
+q("1.1", "Which is an example of a soft skill?",
+  ["Explaining a repair clearly to a customer", "Welding a fillet joint", "Reading a micrometer", "Bleeding a hydraulic system"],
+  "Soft skills are people skills like communication, teamwork and attitude. The others are technical skills.");
+q("1.1", "Why do many dealerships check an applicant's driving record?",
+  ["Techs drive service trucks to farms and haul equipment", "It shows how fast they can weld", "It replaces a job interview", "It sets the applicant's pay"],
+  "Field service techs drive company trucks, so the dealership's insurance requires a safe driving record.");
+
+q("1.2", "A farmer describes a noise in his tractor's PTO. What is the best way to communicate?",
+  ["Listen fully, ask when it happens, and repeat it back", "Interrupt and guess the problem", "Tell him it's probably nothing", "Write down only the model number"],
+  "Active listening gets the facts you need: when, where and how often the noise happens.");
+q("1.2", "In an FFA chapter meeting, which document guides how motions are made and voted on?",
+  ["Parliamentary procedure (Robert's Rules of Order)", "The operator's manual", "The safety data sheet", "The parts catalog"],
+  "FFA meetings follow parliamentary procedure so business is done fairly and in order.");
+q("1.2", "A shop lead lets experienced techs choose how to do their own jobs. This leadership style is:",
+  ["Laissez-faire", "Autocratic", "Democratic", "Transactional"],
+  "Laissez-faire leaders give experienced workers freedom. Autocratic leaders decide alone; democratic leaders ask for input.");
+q("1.2", "Two techs disagree about how to fix a hydraulic leak. What is the best first step?",
+  ["Talk it through and check the service manual together", "Let the louder tech decide", "Each do it their own way on the same machine", "Complain to the customer"],
+  "Resolve conflicts with facts. The manufacturer's procedure settles most technical disagreements.");
+q("1.2", "When writing a work order, what should the 'correction' line say?",
+  ["What was repaired or replaced to fix the problem", "What the customer complained about", "How long lunch was", "The tech's opinion of the customer"],
+  "Concern, cause, correction: the correction describes the fix that was done.");
+q("1.2", "Which shows good teamwork in a service shop?",
+  ["Helping a coworker lift a heavy part safely", "Hiding the good tools in your box", "Taking credit for others' repairs", "Ignoring a coworker's safety mistake"],
+  "Teams share work, tools and safety. Speaking up about unsafe acts protects everyone.");
+
+q("1.3", "A customer's tractor is still under warranty, but the tech finds the damage came from running without oil. What is true?",
+  ["The manufacturer may deny warranty for damage from neglect", "Warranty covers all damage no matter the cause", "The tech must lie on the claim", "The customer can never get it repaired"],
+  "Warranties cover defects in materials and workmanship, not damage from misuse or lack of maintenance.");
+q("1.3", "A tech is asked to remove the emissions equipment from a customer's diesel tractor. What should he do?",
+  ["Refuse; tampering with emissions equipment is illegal", "Do it if the customer pays cash", "Do it but don't write it down", "Do it only on older tractors"],
+  "Federal law (the Clean Air Act) prohibits removing or disabling emissions controls on engines.");
+q("1.3", "What does a code of ethics in a business do?",
+  ["Sets standards for honest and fair behavior", "Lists parts prices", "Sets the shop's labor rate", "Describes how to weld"],
+  "A code of ethics guides decisions like honesty with customers, fair billing and safety.");
+q("1.3", "A tech copies a company's paid service software for personal use without a license. This violates:",
+  ["Copyright and the software license agreement", "OSHA safety rules", "The warranty policy", "Nothing, if it's for personal use"],
+  "Software is protected by copyright, and using it without a license is illegal.");
+q("1.3", "Which agency sets workplace safety rules that dealerships must follow?",
+  ["OSHA", "FDA", "FCC", "USDA Forest Service"],
+  "The Occupational Safety and Health Administration sets and enforces workplace safety standards.");
+q("1.3", "Used oil and antifreeze from the shop should be:",
+  ["Stored and recycled according to environmental rules", "Poured down a floor drain", "Dumped behind the shop", "Mixed with gasoline and burned in a barrel"],
+  "Used fluids are regulated waste. Proper storage and recycling keep the business legal and protect water supplies.");
+
+q("1.4", "A tech needs the torque spec for a tractor's wheel bolts. Where is the most reliable place to find it?",
+  ["The manufacturer's service information for that model", "A forum post from another farmer", "A guess based on bolt size", "A different brand's manual"],
+  "Use the manufacturer's service information for the exact model and serial number.");
+q("1.4", "Why does a parts person ask for the machine's serial number?",
+  ["Parts can change during a model's production run", "It sets the price of labor", "It tells the color of the machine", "It is required for the tax form"],
+  "Manufacturers change parts mid-production. The serial number makes sure the right part is ordered.");
+q("1.4", "Which is the safest password habit for a dealership's service software?",
+  ["Use a long unique passphrase and never share it", "Use 'password1' so coworkers can remember", "Write it on a sticky note on the monitor", "Use the same password for every account"],
+  "Long unique passwords, not shared or written where others can see, protect customer and business data.");
+q("1.4", "A customer's yield and field data are stored on the tractor's display. What should the dealer do with it?",
+  ["Keep it private and only use it with the customer's permission", "Sell it to a seed company", "Post it on social media", "Delete it without asking"],
+  "Farm data belongs to the customer. Respect privacy and get permission before sharing or using it.");
+q("1.4", "Which tool lets a tech connect to a modern tractor and read fault codes?",
+  ["Dealer diagnostic software on a laptop with an interface cable", "A timing light", "A feeler gauge", "A grease gun"],
+  "Modern equipment has controllers that store codes. Dealer diagnostic software reads codes and live data.");
+q("1.4", "An email says your parts account will close unless you click a link and enter your password. What is this likely to be?",
+  ["Phishing", "A routine warranty update", "A service bulletin", "A parts invoice"],
+  "Urgent requests for passwords through a link are a classic phishing trick. Go to the real site directly instead.");
+
+q("1.6", "Profit is:",
+  ["Revenue minus expenses", "Revenue plus expenses", "Total sales only", "Expenses minus revenue"],
+  "Profit is what's left after expenses are subtracted from money earned.");
+q("1.6", "A tractor's value drops each year as it ages and wears. This is called:",
+  ["Depreciation", "Appreciation", "Inflation", "Interest"],
+  "Depreciation is the loss of value over time. Farmers and businesses use it for planning and taxes.");
+q("1.6", "Which financial statement shows what a business owns and owes on a certain date?",
+  ["Balance sheet", "Income statement", "Cash-flow statement", "Parts invoice"],
+  "Balance sheet: assets, liabilities and owner's equity at one point in time.");
+q("1.6", "A farmer borrows money to buy a planter. The extra money paid back above the loan amount is:",
+  ["Interest", "Principal", "Depreciation", "Equity"],
+  "Principal is the amount borrowed. Interest is the cost of borrowing it.");
+q("1.6", "Which is a fixed cost for a repair shop?",
+  ["Building rent", "Parts used on a job", "Overtime during harvest", "Fuel for service calls"],
+  "Fixed costs stay the same no matter how much work you do. Variable costs change with the amount of work.");
+q("1.6", "What is the main benefit of keeping good machine maintenance records for a farmer?",
+  ["Lower repair costs and higher resale value", "Fewer tax forms", "Free parts from the dealer", "Higher fuel use"],
+  "Records help schedule service, prevent breakdowns and prove care when selling the machine.");
+
+q("1.8", "A dealership's parts room uses the oldest stock first. This inventory method is:",
+  ["FIFO (first in, first out)", "LIFO (last in, first out)", "Just-in-case", "Random rotation"],
+  "FIFO keeps older stock, like filters and fluids with shelf lives, from aging on the shelf.");
+q("1.8", "Why do shops schedule pre-season service on combines in the off-season?",
+  ["To spread the work out and avoid harvest breakdowns", "Because parts are free in winter", "Because combines can't run in summer", "To raise the labor rate"],
+  "Pre-season inspections catch problems early and keep the shop busy in slow months.");
+q("1.8", "A tech finishes a job 2 hours faster than the labor guide time. In a flat-rate shop, the tech is paid for:",
+  ["The labor guide time", "Only the actual time", "Half the guide time", "Nothing extra"],
+  "Flat rate pays the book time for the job, so efficient techs earn more.");
+q("1.8", "What is the purpose of a work order?",
+  ["To track the customer, machine, concern, labor and parts for a job", "To advertise the shop", "To order lunch", "To file taxes"],
+  "Work orders organize each job and become the record for billing and warranty.");
+q("1.8", "A shop keeps a few common filters and belts in stock for emergencies. This is part of:",
+  ["Inventory management", "Marketing", "Payroll", "Depreciation"],
+  "Inventory management balances having parts on hand against tying up money in stock.");
+q("1.8", "Which practice reduces downtime in a service shop the most?",
+  ["Preventive maintenance on shop tools and equipment", "Waiting for tools to break before fixing them", "Sharing one torque wrench among ten techs", "Skipping cleanup at the end of the day"],
+  "Preventive maintenance keeps lifts, compressors and tools ready and safe.");
+
+q("1.10", "A salesperson says, 'This tractor's cab is quiet so you'll be less tired after a long day.' The 'less tired' part is a:",
+  ["Benefit", "Feature", "Warranty", "Specification"],
+  "A feature is what the product has (a quiet cab). A benefit is what it does for the customer (less fatigue).");
+q("1.10", "What is the best way to keep a farm customer coming back to the dealership?",
+  ["Fix it right the first time and keep them informed", "Promise faster service than you can deliver", "Charge less than cost", "Only call when they owe money"],
+  "Quality work and honest communication build trust and repeat business.");
+q("1.10", "A dealership brings equipment to the county fair to meet farmers. This is an example of:",
+  ["Promotion", "Pricing", "Distribution", "Depreciation"],
+  "The 4 Ps of marketing: product, price, place and promotion. Fair displays promote the business.");
+q("1.10", "A customer is upset that a repair took longer than promised. What should the service writer do first?",
+  ["Listen, apologize, and explain what happened and what's next", "Argue that it wasn't the shop's fault", "Ignore the complaint", "Charge extra for the delay"],
+  "Good customer service starts with listening and taking ownership.");
+q("1.10", "Which group is the target market for a compact utility tractor?",
+  ["Small acreage owners and hobby farmers", "Large grain farms over 5,000 acres", "Freight trucking companies", "Airlines"],
+  "Compact tractors are sized for small farms, homesteads and property owners.");
+q("1.10", "Upselling a customer means:",
+  ["Suggesting a useful upgrade or add-on", "Lying about a part failure", "Raising the price after the job", "Selling used parts as new"],
+  "Honest upselling, like recommending a needed filter during service, helps the customer and the business.");
+
+q("1.12", "Before servicing a PTO-driven implement, what must be done first?",
+  ["Disengage the PTO, shut off the engine and remove the key", "Slow the engine to idle", "Stand on the opposite side", "Wear gloves to grab the shaft"],
+  "A spinning PTO shaft can wrap clothing in a fraction of a second. Stop everything and lock out the tractor first.");
+q("1.12", "What is the leading cause of tractor-related deaths on farms?",
+  ["Tractor overturns", "Flat tires", "Dead batteries", "Hydraulic oil leaks"],
+  "Overturns kill more farm workers than any other tractor hazard. A ROPS with the seatbelt fastened prevents most overturn deaths.");
+q("1.12", "What does the orange triangle with a red border on the back of a tractor mean?",
+  ["Slow-moving vehicle (25 mph or less)", "Hazardous materials on board", "Wide load over 12 feet", "Emergency vehicle"],
+  "The SMV emblem warns drivers the vehicle travels 25 mph or slower.");
+q("1.12", "How should a tech check for a pinhole leak in a hydraulic hose?",
+  ["Pass a piece of cardboard or wood near it", "Run a bare hand along the hose", "Squeeze it with gloved fingers", "Hold it near your face"],
+  "High-pressure oil can be injected through skin, causing serious injury. Never use your hands to find leaks.");
+q("1.12", "When should hearing protection be worn in the shop?",
+  ["When noise is at or above about 85 decibels, like grinders and impact tools", "Only when the radio is on", "Never; it blocks warnings", "Only outdoors"],
+  "Long exposure at 85 dB or more causes permanent hearing loss.");
+q("1.12", "Where can a tech find the hazards, PPE and first aid for a chemical in the shop?",
+  ["Its safety data sheet (SDS)", "The parts catalog", "The tractor's warranty", "The work order"],
+  "OSHA's Hazard Communication rule requires an SDS for every hazardous chemical.");
+q("1.12", "Before working under a raised implement, what must be used?",
+  ["Approved stands or blocks, not just the hydraulics", "The tractor's hydraulic lift alone", "A helper holding the lever", "A floor jack with no stands"],
+  "Hydraulics can leak down or a lever can be bumped. Support raised equipment mechanically before going under it.");
+q("4.1", "How often should a machine be greased?",
+  ["At the intervals in the operator's manual, usually by hour meter", "Only when it squeaks", "Once every five years", "Whenever the paint fades"],
+  "The operator's manual lists service intervals by hours or days. Many pivots need grease every 10 or 50 hours.");
+q("4.1", "Before pumping grease into a zerk fitting, what should you do?",
+  ["Wipe the fitting clean", "Paint the fitting", "Loosen the fitting a full turn", "Heat the fitting with a torch"],
+  "Wiping the zerk keeps dirt from being forced into the bearing with the grease.");
+q("4.1", "What does a tractor's hour meter track?",
+  ["Engine running time for scheduling service", "Miles driven on the road", "Fuel used per acre", "The time since the last oil change only"],
+  "Service on farm equipment is scheduled by engine hours, not miles.");
+q("4.1", "Which tool is used to tighten a bolt to an exact specification?",
+  ["Torque wrench", "Pipe wrench", "Breaker bar", "Adjustable pliers"],
+  "A torque wrench measures twisting force so bolts are tightened to spec, not by feel.");
+q("4.1", "A chisel's striking end has mushroomed over. What should be done?",
+  ["Grind it back to shape before using it", "Keep using it as is", "Hit it harder so it flattens", "Paint the end to protect it"],
+  "Mushroomed heads can throw metal chips when struck. Dress them on a grinder.");
+q("4.1", "What should be done before storing equipment for the winter?",
+  ["Clean it, lubricate it, and protect it from weather and rust", "Leave it in the field until spring", "Drain the hydraulic oil onto the ground", "Leave the fuel tank half full of old gas in small engines"],
+  "Off-season prep prevents rust, rodent damage and stale fuel problems.");
+
+q("4.2", "What should an operator do before starting a tractor each day?",
+  ["A walk-around pre-operation check", "Start it and check things later", "Rev it to full throttle to warm up", "Skip checks if it ran yesterday"],
+  "Check fluids, tires, guards, leaks and the area around the machine before starting.");
+q("4.2", "Where should a trailer or wagon be hitched on a tractor?",
+  ["The drawbar", "The top link of the 3-point hitch", "The axle housing", "The ROPS frame"],
+  "Hitching high (like to the top link or axle) can flip the tractor over backward. Use the drawbar.");
+q("4.2", "Which part of the 3-point hitch is usually adjusted to level a mounted implement front to back?",
+  ["The top link", "The drawbar pin", "The PTO shaft", "The lower link chains"],
+  "Lengthening or shortening the top link tilts the implement fore and aft.");
+q("4.2", "A tractor and wagon travel on a public road. What is required?",
+  ["An SMV emblem and working lights", "A flashing blue light", "No markings at all", "Only a red flag on the wagon"],
+  "Farm equipment on the road needs a slow-moving vehicle emblem and lighting so traffic sees it.");
+q("4.2", "When going down a steep hill with a tractor, the operator should:",
+  ["Shift to a low gear before starting down", "Shift to neutral and coast", "Push in the clutch to save fuel", "Steer back and forth to slow down"],
+  "A low gear uses engine braking and keeps control. Coasting can lead to a runaway.");
+q("4.2", "Why should a tractor's front end have weights or ballast when carrying a heavy rear implement?",
+  ["To keep the front wheels down for steering", "To raise the rear wheels", "To lower fuel use", "To make the PTO turn faster"],
+  "A heavy rear load lifts weight off the front axle and can make the tractor lose steering or tip back.");
+
+q("4.3", "What are the four strokes of a four-stroke engine in order?",
+  ["Intake, compression, power, exhaust", "Compression, intake, exhaust, power", "Power, intake, compression, exhaust", "Intake, power, compression, exhaust"],
+  "Suck, squeeze, bang, blow: intake, compression, power, exhaust. It takes two crankshaft turns.");
+q("4.3", "How many crankshaft revolutions does a two-stroke engine need for one power stroke?",
+  ["One", "Two", "Four", "Half"],
+  "Two-stroke engines fire every revolution. Four-stroke engines fire every other revolution.");
+q("4.3", "Engine displacement is found by multiplying bore area by:",
+  ["Stroke and number of cylinders", "Compression ratio", "Engine rpm", "Spark plug gap"],
+  "Displacement = 0.7854 × bore² × stroke × number of cylinders.");
+q("4.3", "What converts the up-and-down motion of the pistons into rotating motion?",
+  ["Crankshaft", "Camshaft", "Flywheel", "Valve spring"],
+  "Connecting rods push the crankshaft throws, turning straight-line motion into rotation.");
+q("4.3", "A compression test shows one cylinder much lower than the others. Adding oil raises it. What is likely worn?",
+  ["Piston rings", "Valves", "Head gasket between two cylinders", "Spark plug"],
+  "Oil seals worn rings temporarily. If oil doesn't help, look at valves or the head gasket.");
+q("4.3", "A diesel engine ignites its fuel by:",
+  ["Heat from compressing air", "A spark plug", "A magneto", "A glow plug at all times"],
+  "Diesels compress air to a high ratio until it is hot enough to ignite injected fuel. Glow plugs only help cold starts.");
+
+q("4.4", "What does the first number in 10W-30 oil mean?",
+  ["How the oil flows in cold weather", "The oil's weight in pounds", "The maximum engine speed", "The oil change interval"],
+  "The 'W' number is the winter rating. Lower means it flows better when cold. The second number is the viscosity hot.");
+q("4.4", "A two-stroke engine calls for a 50:1 fuel mix. How much oil goes with 1 gallon (128 oz) of gas?",
+  ["About 2.6 oz", "About 5 oz", "50 oz", "1 oz"],
+  "128 ÷ 50 = 2.56 ounces of two-stroke oil per gallon.");
+q("4.4", "How is a small air-cooled engine kept cool?",
+  ["Fins on the cylinder and air blown by the flywheel", "A water pump and radiator", "Oil sprayed on the outside of the block", "A coolant reservoir"],
+  "The flywheel acts as a fan, pushing air over cooling fins. Clean fins and shrouds keep it from overheating.");
+q("4.4", "Why should a radiator cap never be removed from a hot engine?",
+  ["Pressurized coolant can spray out and burn you", "The cap will rust", "It lets air into the oil", "It drains the battery"],
+  "The cooling system is under pressure. Opening it hot can release scalding coolant.");
+q("4.4", "A common coolant mix for most climates is:",
+  ["50% antifreeze and 50% water", "100% water", "100% antifreeze", "25% antifreeze and 75% oil"],
+  "A 50/50 mix protects against freezing and boiling and resists corrosion. Follow the maker's coolant type.");
+q("4.4", "Milky, light-brown engine oil usually means:",
+  ["Coolant is getting into the oil", "The oil is brand new", "The engine is running too cold for one day", "The oil filter is new"],
+  "Coolant in the oil, often from a head gasket or cooler leak, turns oil milky and ruins bearings.");
+
+q("4.5", "On a carburetor, what is the job of the venturi?",
+  ["Speed up air to create low pressure that draws in fuel", "Store extra fuel", "Filter dirt from the air", "Control spark timing"],
+  "Air speeds up through the narrow venturi, its pressure drops, and fuel is pulled from the jet.");
+q("4.5", "Why should a diesel fuel system have a water separator?",
+  ["Water damages injection pumps and injectors", "Water makes the fuel burn hotter", "It adds needed moisture to the fuel", "It cools the exhaust"],
+  "Diesel injection parts have very tight tolerances. Drain water separators regularly.");
+q("4.5", "What does the choke do on a small engine?",
+  ["Makes the mixture richer for cold starting", "Leans the mixture at full speed", "Stops the engine", "Cleans the air filter"],
+  "Closing the choke restricts air, so more fuel is drawn in to start a cold engine.");
+q("4.5", "A mower hasn't run all winter and won't start. Old gas is in the tank. What is the likely problem?",
+  ["Stale fuel and gummed-up carburetor passages", "Too much oil in the crankcase", "Tire pressure is low", "The blade is dull"],
+  "Gas, especially with ethanol, breaks down in storage. Use stabilizer or drain fuel before storage.");
+q("4.5", "What is diesel exhaust fluid (DEF) used for on newer tractors?",
+  ["Reducing NOx emissions in the SCR system", "Cooling the engine", "Lubricating the injectors", "Raising horsepower"],
+  "DEF is sprayed into the exhaust, where the SCR catalyst turns NOx into nitrogen and water.");
+q("4.5", "A dirty air filter causes:",
+  ["Less power and more fuel use", "Higher oil pressure", "Better fuel economy", "A louder horn"],
+  "A plugged filter starves the engine of air, making it run rich and weak.");
+
+q("4.6", "Most small gas engines make their spark with a:",
+  ["Magneto", "Glow plug", "Distributor and points on every engine", "Battery-powered injector"],
+  "Magnets in the flywheel pass the armature coil, creating high voltage for the spark without a battery.");
+q("4.6", "Which tool is used to check spark plug gap?",
+  ["Wire feeler gauge", "Micrometer", "Torque wrench", "Tape measure"],
+  "A wire-type gauge measures the gap between the center and ground electrodes accurately.");
+q("4.6", "A spark plug's insulator tip is covered with black, dry, sooty carbon. What does this suggest?",
+  ["Rich fuel mixture or a dirty air filter", "Normal running", "Overheating", "Too much spark advance"],
+  "Dry black soot points to too much fuel or not enough air. Light tan to gray is normal.");
+q("4.6", "On a small-engine magneto, the gap between the armature and flywheel magnets is commonly set with:",
+  ["A thin gauge, often about 0.010 inch", "A ruler at about 1 inch", "No gap; they should touch", "A feeler gauge set to 0.25 inch"],
+  "The air gap is small, often 0.010 inch (about a business card). Too wide gives a weak spark.");
+q("4.6", "How can you test whether a small engine is making a spark?",
+  ["Use a spark tester while cranking the engine", "Touch the plug wire while cranking", "Pour gas into the plug hole", "Hold the plug in your hand while cranking"],
+  "A spark tester shows spark safely. Holding the wire can shock you.");
+q("4.6", "Why don't diesel engines need spark plugs?",
+  ["They use compression heat to ignite fuel", "They use a magneto instead", "They burn only propane", "They don't burn fuel"],
+  "Diesels compress air until it's hot enough to ignite fuel injected into the cylinder.");
+
+q("4.7", "Standard tractor PTO speeds are:",
+  ["540 and 1000 rpm", "100 and 200 rpm", "2000 and 3000 rpm", "540 and 760 rpm only for engines"],
+  "Implements are built for either 540 or 1000 rpm PTO speed. Running the wrong speed can damage the implement.");
+q("4.7", "A 4-inch drive pulley turns at 1800 rpm and drives an 8-inch pulley. How fast does the 8-inch pulley turn?",
+  ["900 rpm", "3600 rpm", "1800 rpm", "450 rpm"],
+  "D1 × N1 = D2 × N2. 4 × 1800 = 8 × N2, so N2 = 900 rpm.");
+q("4.7", "A hydrostatic transmission uses what to transmit power?",
+  ["Hydraulic pump and motor", "Gears and a clutch only", "V-belts", "Chains and sprockets"],
+  "A hydrostatic drive uses a variable pump to drive a hydraulic motor, giving smooth, infinite speed control.");
+q("4.7", "What is a common sign that a V-belt is too loose?",
+  ["Squealing and slipping under load", "The belt runs cooler", "The pulley turns faster", "The belt gets shorter"],
+  "Loose belts slip and squeal. Too tight wears bearings. Check tension to the manual's spec.");
+q("4.7", "A roller chain is marked #40. What does the 4 tell you?",
+  ["Pitch is 4/8 inch (1/2 inch)", "It has 40 links", "It holds 40 pounds", "It is 4 feet long"],
+  "For standard roller chain, the first digit(s) times 1/8 inch is the pitch. #40 = 1/2 inch, #60 = 3/4 inch.");
+q("4.7", "Why must PTO shaft shields be kept in place?",
+  ["They prevent clothing and limbs from being wrapped by the spinning shaft", "They make the shaft spin faster", "They hold the grease in", "They are only for appearance"],
+  "PTO entanglement happens in a split second. Shields and guards save lives.");
+
+q("4.8", "What is the job of the alternator?",
+  ["Recharge the battery and power electrical loads while running", "Crank the engine", "Store electricity when the engine is off", "Make the spark for diesel engines"],
+  "The alternator makes AC, rectifies it to DC, and keeps the battery charged.");
+q("4.8", "A fully charged 12-volt battery at rest should read about:",
+  ["12.6 volts", "10.5 volts", "14.5 volts", "9 volts"],
+  "About 12.6 V is full charge. 12.2 V is about half. Charging voltage while running is usually 13.8 to 14.5 V.");
+q("4.8", "When jump-starting a tractor, where should the last connection be made?",
+  ["To bare metal on the engine or frame away from the dead battery", "To the dead battery's negative post", "To the good battery's positive post", "To the fuel tank"],
+  "The last clamp can spark. Making it away from the battery keeps hydrogen gas from igniting.");
+q("4.8", "The starter clicks but the engine won't crank. What should be checked first?",
+  ["Battery charge and cable connections", "Spark plug gap", "Tire pressure", "Hydraulic oil level"],
+  "Weak batteries and corroded or loose cables are the most common cause of a click-no-crank.");
+q("4.8", "Why should a battery's negative cable be disconnected first when removing it?",
+  ["To avoid sparks if the wrench touches metal", "Because it is easier to reach", "To keep the radio settings", "So the alternator charges faster"],
+  "With the ground removed first, touching the frame with a wrench on the positive post can't create a short.");
+q("4.8", "What safety gear is needed when servicing a battery?",
+  ["Eye protection and gloves", "Hearing protection only", "A welding helmet", "No gear is needed"],
+  "Battery acid burns skin and eyes, and batteries can explode from sparks near hydrogen gas.");
+
+q("4.9", "Adding weight to a tractor's drive wheels is called:",
+  ["Ballasting", "Hitching", "Shimming", "Glazing"],
+  "Ballast (cast weights or liquid in tires) improves traction and stability. Too much wastes fuel and compacts soil.");
+q("4.9", "Many tractors work most efficiently with how much wheel slip in the field?",
+  ["About 8 to 15 percent", "0 percent", "About 50 percent", "About 90 percent"],
+  "A little slip is normal. Too little means too much ballast; too much wastes fuel and tires.");
+q("4.9", "What does MFWD stand for on a tractor?",
+  ["Mechanical front-wheel drive", "Manual fuel-water drain", "Multiple frame wheel design", "Main fan warning device"],
+  "MFWD powers the front wheels for more traction.");
+q("4.9", "Most modern tractors use which type of steering?",
+  ["Hydrostatic (hydraulic) steering", "Cable steering", "Chain steering", "Tiller steering"],
+  "Hydrostatic steering uses a hydraulic metering unit and cylinder, with no mechanical link from wheel to axle.");
+q("4.9", "Why is correct tire inflation important on tractors?",
+  ["It affects traction, soil compaction and tire life", "It changes engine oil pressure", "It sets the PTO speed", "It controls the hitch height"],
+  "Under- or overinflated tires wear fast, slip more and can compact soil.");
+q("4.9", "Front wheel weights and a front-mounted weight bracket are used to:",
+  ["Keep the front end from lifting with heavy rear loads", "Make the tractor go faster", "Improve fuel injection", "Raise ground clearance"],
+  "Front ballast keeps steering control and helps prevent rear overturns.");
+
+q("4.11", "According to Pascal's law, pressure in a confined fluid is:",
+  ["Transmitted equally in all directions", "Highest at the pump only", "Zero at the cylinder", "Lost through the hoses"],
+  "Pascal's law is why a small force on a small piston can lift a big load on a large piston.");
+q("4.11", "In a hydraulic system, what creates pressure?",
+  ["Resistance to the pump's flow", "The pump alone", "The reservoir", "The filter"],
+  "Pumps create flow. Pressure builds when that flow meets resistance, like a load on a cylinder.");
+q("4.11", "A hydraulic cylinder has a 4 sq in piston and the system pressure is 2,000 psi. How much force does it push?",
+  ["8,000 lb", "500 lb", "2,004 lb", "4,000 lb"],
+  "Force = pressure × area = 2,000 × 4 = 8,000 pounds.");
+q("4.11", "Which valve protects the system from too much pressure?",
+  ["Relief valve", "Check valve", "Directional control valve", "Flow control valve"],
+  "The relief valve opens and dumps oil to the reservoir when pressure reaches its setting.");
+q("4.11", "Before disconnecting hydraulic hoses on an implement, you should:",
+  ["Lower the implement and relieve pressure by moving the levers with the engine off", "Raise the implement as high as it goes", "Loosen the fittings quickly while running", "Heat the fittings with a torch"],
+  "Trapped pressure can spray oil or drop the implement. Lower it and relieve pressure first.");
+q("4.11", "A double-acting cylinder:",
+  ["Uses oil pressure to extend and retract", "Uses a spring to extend", "Only extends with gravity", "Has no rod"],
+  "Single-acting cylinders use pressure one way and weight or a spring the other. Double-acting use pressure both ways.");
+
+q("4.12", "Many tractors have separate left and right brake pedals. Why?",
+  ["To help make tight turns in the field", "To save brake fluid", "To make the tractor go faster", "To brake the front wheels only"],
+  "Braking one rear wheel helps the tractor pivot in tight field turns.");
+q("4.12", "What must be done with split brake pedals before driving on the road?",
+  ["Lock the pedals together", "Remove one pedal", "Use only the left pedal", "Turn off the brakes"],
+  "Locked pedals brake both wheels evenly. Braking one side at road speed can swerve or flip the tractor.");
+q("4.12", "Many tractors use wet disc brakes. 'Wet' means:",
+  ["They run in oil for cooling and long life", "They work only in rain", "They use water as fluid", "They are washed after use"],
+  "Wet brakes run in the transmission or axle oil, which cools them.");
+q("4.12", "A tractor's brake pedal travels too far before braking. A likely cause is:",
+  ["Brakes need adjustment or linkage is worn", "Tires are overinflated", "The PTO is engaged", "The hitch is too low"],
+  "Excess pedal travel often means worn linkage or brakes out of adjustment. Check the service manual.");
+q("4.12", "What keeps a parked tractor from rolling?",
+  ["The parking brake or park lock, plus lowering implements", "Leaving it in neutral", "The PTO", "Turning the steering wheel"],
+  "Set the park brake or park pawl and lower implements to the ground before leaving the seat.");
+q("4.12", "A wagon towed on the road weighs more than the tractor. What is the risk?",
+  ["The tractor may not be able to stop the load safely", "The wagon will go faster", "The PTO will overspeed", "The tires will overinflate"],
+  "Heavy towed loads without their own brakes can push the tractor. Follow weight ratios in the operator's manual.");
+
+q("4.13", "In an air conditioning system, which part releases heat from the refrigerant to outside air?",
+  ["Condenser", "Evaporator", "Expansion valve", "Accumulator"],
+  "The condenser, usually in front of the radiator, turns hot vapor into liquid by giving off heat.");
+q("4.13", "Which part absorbs heat from the cab air?",
+  ["Evaporator", "Condenser", "Compressor", "Receiver-drier"],
+  "Cold refrigerant boils in the evaporator and pulls heat out of the air blown into the cab.");
+q("4.13", "What certification does a tech need to service vehicle and equipment A/C systems?",
+  ["EPA Section 609", "OSHA 10", "CDL Class A", "FAA mechanic"],
+  "Section 609 of the Clean Air Act requires certification to buy and handle refrigerants for mobile A/C.");
+q("4.13", "Why must refrigerant be recovered with a machine instead of vented?",
+  ["Venting refrigerant is illegal and harms the environment", "It saves the compressor oil only", "It makes the system colder", "It speeds up the job"],
+  "Federal law prohibits venting refrigerants. Recover, recycle and recharge with approved equipment.");
+q("4.13", "Where does the cab heater get its heat on most tractors?",
+  ["Hot engine coolant flowing through the heater core", "The exhaust pipe", "An electric toaster coil", "The hydraulic tank"],
+  "Engine coolant passes through the heater core; a fan blows air across it.");
+q("4.13", "A cab's A/C blows weakly and the cab is dusty. What should be checked first?",
+  ["The cab air filter", "The engine oil", "The PTO clutch", "The hitch pins"],
+  "Plugged cab filters restrict airflow. They need frequent service in dusty field work.");
+
+q("4.14", "What does an FRL unit in an air system do?",
+  ["Filters, regulates and lubricates the air", "Freezes, refills and lowers pressure", "Fuels, runs and lights the compressor", "Feeds the reservoir only"],
+  "Filter removes dirt and water, regulator sets pressure, lubricator adds oil for air tools.");
+q("4.14", "Why should water be drained from an air compressor tank?",
+  ["Moisture rusts the tank and damages tools", "It improves air pressure", "It cools the motor", "It is required for the warranty only"],
+  "Compressing air condenses water. Drain the tank daily to prevent rust and tank failure.");
+q("4.14", "How is pneumatics different from hydraulics?",
+  ["Pneumatics uses compressible air; hydraulics uses nearly incompressible oil", "Pneumatics uses oil; hydraulics uses air", "They are the same thing", "Pneumatics only works on tractors"],
+  "Air compresses, so pneumatic systems are springy and lower force. Oil barely compresses, giving precise, high force.");
+q("4.14", "Compressed air should never be used to:",
+  ["Blow dirt off your skin or clothes", "Run an impact wrench", "Inflate tires with a chuck", "Clean parts with eye protection"],
+  "Air can enter the skin or bloodstream and blow debris into eyes. OSHA limits cleaning air to 30 psi with guarding.");
+q("4.14", "What part controls the maximum pressure in an air compressor tank?",
+  ["Pressure switch and safety relief valve", "Air filter", "Drain valve", "Quick coupler"],
+  "The pressure switch shuts off the compressor at set pressure; the safety valve opens if it fails.");
+q("4.14", "Which tool commonly runs on compressed air in an ag shop?",
+  ["Impact wrench", "Arc welder", "Multimeter", "Torque angle gauge"],
+  "Impact wrenches, air ratchets, grinders and tire chucks all run on shop air.");
+q("5.1", "Using Ohm's law, what is the current in a 12-volt circuit with 4 ohms of resistance?",
+  ["3 amps", "48 amps", "16 amps", "0.33 amps"],
+  "I = E ÷ R = 12 ÷ 4 = 3 amps.");
+q("5.1", "In a series circuit, if one bulb burns out:",
+  ["All the bulbs go out", "Only that bulb goes out", "The others get brighter", "The fuse resets"],
+  "A series circuit has one path. Break it anywhere and current stops everywhere.");
+q("5.1", "Which unit measures electrical pressure?",
+  ["Volts", "Amps", "Ohms", "Watts"],
+  "Voltage is the push. Amps measure flow, ohms measure resistance, and watts measure power.");
+q("5.1", "A GFCI outlet protects people by:",
+  ["Shutting off power when current leaks to ground", "Raising the voltage", "Storing extra power", "Changing AC to DC"],
+  "GFCIs trip in a fraction of a second when they sense current leaking, such as through a person. Use them in wet areas.");
+q("5.1", "Watts = volts × amps. A 120-volt heater draws 10 amps. How many watts does it use?",
+  ["1,200 watts", "12 watts", "130 watts", "110 watts"],
+  "P = E × I = 120 × 10 = 1,200 watts.");
+q("5.1", "As wire gauge numbers get larger (from 10 to 14 gauge), the wire gets:",
+  ["Smaller and carries less current", "Larger and carries more current", "Longer", "Insulated better"],
+  "AWG numbers run backward: 10 gauge is thicker than 14 gauge.");
+
+q("5.9", "What mostly determines how hard and strong a steel is?",
+  ["Its carbon content", "Its color", "Its length", "Its paint"],
+  "More carbon makes steel harder and stronger but less weldable. Mild steel is low carbon.");
+q("5.9", "Why is high-carbon steel often preheated before welding?",
+  ["To prevent cracking from cooling too fast", "To make it easier to paint", "To lower its melting point by half", "To magnetize it"],
+  "Fast cooling makes high-carbon steel brittle near the weld. Preheating slows the cooling.");
+q("5.9", "What is the heat-affected zone (HAZ)?",
+  ["Metal next to the weld whose properties changed from heat but didn't melt", "The melted weld bead", "The area where the welder stands", "The ground clamp"],
+  "The HAZ didn't melt, but the heat changed its grain structure and properties.");
+q("5.9", "A magnet does not stick to a piece of metal. It could be:",
+  ["Aluminum or stainless steel", "Mild steel", "Cast iron", "High-carbon steel"],
+  "Iron-based metals are magnetic. Aluminum, copper and most stainless steels are not.");
+q("5.9", "Why does a long weld bead pull a flat plate out of shape?",
+  ["Metal expands when heated and shrinks as it cools", "The rod adds magnetism", "The ground clamp bends it", "Welding removes carbon"],
+  "Uneven expansion and contraction cause distortion. Tack welding and alternating welds reduce it.");
+q("5.9", "Which metal is most commonly welded in an ag shop?",
+  ["Mild (low-carbon) steel", "Titanium", "Pure copper", "Lead"],
+  "Most farm equipment repair and fabrication uses mild steel because it is strong and easy to weld.");
+
+q("5.10", "In the electrode classification E7018, what does the 70 mean?",
+  ["70,000 psi minimum tensile strength", "70 amps welding current", "70 inches long", "70% iron"],
+  "The first two digits give tensile strength in thousands of psi. The 1 means all positions; the 8 is the coating and current type.");
+q("5.10", "What is the most acetylene pressure that should be used?",
+  ["15 psig", "50 psig", "100 psig", "30 psig"],
+  "Acetylene becomes unstable above 15 psig and can explode.");
+q("5.10", "Which welding process uses a spool of wire fed through a gun with shielding gas?",
+  ["GMAW (MIG)", "SMAW (stick)", "Oxy-fuel welding", "Brazing with a rod"],
+  "Gas metal arc welding feeds wire continuously and shields the weld with gas, often 75% argon and 25% CO2.");
+q("5.10", "What lens shade is commonly recommended for stick welding at normal amperage?",
+  ["Shade 10 or darker", "Shade 3", "Clear safety glasses only", "Sunglasses"],
+  "Arc rays burn eyes and skin. Shade 10 to 12 is typical for stick welding.");
+q("5.10", "A neutral oxy-acetylene flame has:",
+  ["A clear, rounded inner cone with no feather", "A long white feather", "A short, pointed, hissing cone", "No inner cone"],
+  "Neutral flame burns equal parts oxygen and acetylene. A feather means excess acetylene (carburizing).");
+q("5.10", "Before welding on a tractor, what should be done to protect its electronics?",
+  ["Disconnect the battery and clamp the ground near the weld", "Leave the engine running", "Ground to the seat", "Weld through the wiring harness"],
+  "Stray welding current can damage controllers. Follow the manufacturer's welding precautions.");
+
+q("5.11", "What tool cuts internal threads in a drilled hole?",
+  ["Tap", "Die", "Reamer", "Countersink"],
+  "A tap cuts inside threads. A die cuts outside threads on a rod or bolt.");
+q("5.11", "An SAE bolt head has 6 radial lines. What grade is it?",
+  ["Grade 8", "Grade 5", "Grade 2", "Grade 6"],
+  "Add 2 to the number of lines. 3 lines = Grade 5, 6 lines = Grade 8 (strongest common grade).");
+q("5.11", "When choosing a hacksaw blade, how many teeth should be in contact with the metal?",
+  ["At least three", "Only one", "None", "Exactly ten"],
+  "Fewer than three teeth can catch and strip. Use finer blades on thin metal.");
+q("5.11", "Which tool is used to mark a precise center before drilling?",
+  ["Center punch", "Cold chisel", "Ball-peen hammer only", "File"],
+  "A center punch makes a dimple so the drill bit doesn't wander.");
+q("5.11", "A bolt is labeled 1/2-13 UNC. What does 13 mean?",
+  ["13 threads per inch", "13 inches long", "Grade 13", "13 mm diameter"],
+  "In inch fasteners, the number after the size is threads per inch. UNC means coarse thread.");
+q("5.11", "Which layout tool marks a line parallel to an edge?",
+  ["Combination square with a scribe", "Ball-peen hammer", "Tin snips", "Bench grinder"],
+  "A combination square slides along the edge, giving a straight, parallel line to scribe.");
+
+q("5.13", "What does a diode do in a circuit?",
+  ["Lets current flow in one direction only", "Stores large amounts of energy", "Raises the voltage", "Measures resistance"],
+  "Diodes are electrical one-way valves. Alternators use them to change AC to DC.");
+q("5.13", "GPS auto-steer on a tractor mainly helps by:",
+  ["Reducing overlap and operator fatigue", "Increasing engine horsepower", "Replacing the hydraulic pump", "Cooling the cab"],
+  "Guidance keeps passes straight, saving seed, fuel and chemicals and letting the operator watch the implement.");
+q("5.13", "What is a CAN bus (or ISOBUS) on modern equipment?",
+  ["A network that lets controllers share data over shared wires", "A fuel line", "A hydraulic hose", "A type of tire"],
+  "Controllers on the tractor and implement talk over a network. ISOBUS lets different brands work together.");
+q("5.13", "A sensor that sends a signal to a controller is an:",
+  ["Input", "Output", "Actuator", "Fuse"],
+  "Sensors are inputs. Controllers process them and command outputs like solenoids and motors.");
+q("5.13", "A yield monitor on a combine measures:",
+  ["Grain flow, moisture and location to map yield", "Engine oil pressure only", "Hitch height", "Tire wear"],
+  "Yield monitors combine flow and moisture sensors with GPS to make yield maps.");
+q("5.13", "Why should you use a digital multimeter with high input impedance on electronic circuits?",
+  ["It won't load down or damage sensitive circuits", "It lights a test bulb", "It measures air pressure", "It doesn't need a battery"],
+  "Test lights draw current and can damage controllers. High-impedance meters read without disturbing the circuit.");
+
+const DOMAINS = [{"n": 1, "name": "Business Operations / 21st Century Skills", "tag": "workplace", "w": 17}, {"n": 4, "name": "Agricultural Power Systems", "tag": "power systems", "w": 79}, {"n": 5, "name": "Electrical Systems and Fabrication", "tag": "electrical & fabrication", "w": 4}];
+const OBJ = {"1.1": "Employability Skills", "1.2": "Leadership and Communication", "1.3": "Business Ethics and Law", "1.4": "Knowledge Management and Information Technology", "1.12": "Site and Personal Safety Procedures", "4.1": "Tool, Stationary and Mobile Maintenance", "4.2": "Equipment Operations", "4.3": "Engines", "4.4": "Lubrication and Cooling System", "4.5": "Fuel, Air Induction and Exhaust System", "4.6": "Ignition System", "4.8": "Starting and Charging Systems", "5.1": "Electrical Theory"};
+const WX_W = {"1.1": 2.2, "1.2": 2.2, "1.3": 4.4, "1.4": 1.1, "1.12": 6.59, "4.1": 5.49, "4.2": 4.4, "4.3": 16.48, "4.4": 17.58, "4.5": 15.38, "4.6": 9.89, "4.8": 9.89, "5.1": 4.4};
+const SORT = {
+  fireclass: { title: "Which fire class?", choices: ["Class A", "Class B", "Class C", "Class D", "Class K"], items: [["Pile of oily cardboard boxes", 0], ["Spilled gasoline burning", 1], ["Smoking battery charger still plugged in", 2], ["Magnesium wheel shavings", 3], ["Break-room deep fryer", 4], ["Diesel fuel fire", 1], ["Shop rags and paper towels", 0]] },
+  ppe: { title: "Pick the protection", choices: ["Safety glasses", "Face shield", "Nitrile gloves", "Hearing protection", "Steel-toe boots"], items: [["Any time you're in the shop", 0], ["Using a bench grinder", 1], ["Draining used engine oil", 2], ["Running an impact gun all day", 3], ["Moving brake drums and rotors", 4], ["Handling brake cleaner", 2]] },
+  toolpm: { title: "Right or wrong tool care?", choices: ["Right", "Wrong"], items: [["Oiling air tools daily", 0], ["Draining the compressor tank", 0], ["Using a torque wrench as a breaker bar", 1], ["Storing a click torque wrench at its lowest setting", 0], ["Chrome sockets on an impact gun", 1], ["Tagging out a lift with a frayed cable", 0], ["Using a cracked socket \"just once\"", 1]] },
+  sensors: { title: "Sensor (input) or actuator (output)?", choices: ["Sensor (input)", "Actuator (output)"], items: [["Crankshaft position", 0], ["Fuel injector", 1], ["Coolant temperature", 0], ["EGR valve", 1], ["Boost pressure", 0], ["Cooling fan clutch", 1], ["Accelerator pedal position", 0], ["Glow plug", 1]] },
+  ignition: { title: "Gasoline or diesel?", choices: ["Gasoline (spark)", "Diesel (compression)"], items: [["Spark plugs", 0], ["Glow plugs", 1], ["Compression ratio about 18:1", 1], ["Power controlled by a throttle plate", 0], ["Power controlled by fuel quantity", 1], ["Coil-on-plug ignition coils", 0], ["Uses DEF in the exhaust", 1]] },
+  aftertreat: { title: "What does it do?", choices: ["Traps soot", "Cuts NOx with DEF", "Burns CO and HC", "Lowers combustion temp", "Adds more air"], items: [["DPF", 0], ["SCR", 1], ["DOC", 2], ["EGR", 3], ["Turbocharger", 4], ["Regeneration cleans this", 0]] },
+  discdrum: { title: "Disc brake or drum brake part?", choices: ["Disc", "Drum"], items: [["Caliper", 0], ["Shoes", 1], ["Rotor", 0], ["Wheel cylinder", 1], ["Pads", 0], ["S-cam", 1], ["Return springs", 1]] },
+  meters: { title: "How do you hook up the meter?", choices: ["In parallel (across)", "In series (in the path)", "Power OFF"], items: [["Measuring battery voltage", 0], ["Measuring current draw", 1], ["Measuring resistance", 2], ["Voltage drop on a cable", 0], ["Checking a fuse with an ohmmeter", 2], ["Parasitic draw test", 1]] },
+  lights: { title: "Most likely cause?", choices: ["Burned-out bulb", "Bad ground", "Blown fuse", "Needs aiming"], items: [["Left turn signal flashes fast", 0], ["One tail light is dim and flickers", 1], ["Every light on one circuit is dead", 2], ["Headlights glare at oncoming drivers after a repair", 3], ["Only one brake light out", 0], ["Lights get brighter when you wiggle a wire to the frame", 1]] },
+  tiresize: { title: "Decode P225/60R16 97H", choices: ["Width (mm)", "Aspect ratio", "Construction", "Rim diameter", "Load / speed"], items: [["225", 0], ["60", 1], ["R", 2], ["16", 3], ["97H", 4]] },
+};
+const STEPS = {
+  oilchange: { title: "Oil and filter change in order", win: "Drain, replace, refill, check.", items: ["Look up the oil type and capacity", "Lift the vehicle safely", "Drain the oil into a drain pan", "Remove the old filter and lube the new gasket", "Install the filter and drain plug to spec", "Refill with the specified oil", "Run the engine and check for leaks", "Check the level on the dipstick"] },
+  fourstroke: { title: "Four-stroke cycle in order", win: "Suck, squeeze, bang, blow.", items: ["Intake", "Compression", "Power", "Exhaust"] },
+  coolpath: { title: "Coolant flow in order", win: "Pump, engine, thermostat, radiator.", items: ["Water pump", "Engine block", "Cylinder head", "Thermostat", "Radiator", "Back to the water pump"] },
+  airbrake: { title: "Air supply path in order", win: "Make it, control it, dry it, store it, use it.", items: ["Compressor", "Governor", "Air dryer", "Reservoir tanks", "Foot (treadle) valve", "Brake chambers"] },
+  battery: { title: "Jump-start in order", win: "Positive first, ground last.", items: ["Red clamp on the dead battery positive", "Red clamp on the good battery positive", "Black clamp on the good battery negative", "Black clamp on bare metal away from the dead battery", "Start the good vehicle, then the dead one"] },
+};
+Object.assign(SORT, {
+  leadstyle: { title: "Which leadership style?", choices: ["Autocratic", "Democratic", "Laissez-faire"], items: [["The service manager assigns every job alone", 0], ["The FFA officers vote on the fundraiser", 1], ["Senior techs plan their own repairs", 2], ["A combine fire: the lead gives orders fast", 0], ["The shop asks everyone's ideas for the new layout", 1]] },
+  featben: { title: "Feature or benefit?", choices: ["Feature", "Benefit"], items: [["Quiet, sealed cab", 0], ["Less fatigue after long days", 1], ["GPS auto-steer", 0], ["Saves seed and fuel by cutting overlap", 1], ["1000 rpm PTO", 0], ["Runs bigger implements so you finish sooner", 1]] },
+  strokes: { title: "Two-stroke or four-stroke?", choices: ["Two-stroke", "Four-stroke"], items: [["Oil mixed into the gas", 0], ["Separate oil in the crankcase", 1], ["Power stroke every revolution", 0], ["Uses intake and exhaust valves", 1], ["Common on chainsaws and string trimmers", 0], ["Common on lawn tractors and tractors", 1]] },
+  pulley: { title: "Does the driven part turn faster or slower?", choices: ["Faster", "Slower"], items: [["Small drive pulley, large driven pulley", 1], ["Large drive pulley, small driven pulley", 0], ["20-tooth sprocket driving a 40-tooth sprocket", 1], ["Overdrive ratio of 0.75:1", 0], ["3:1 gear reduction", 1]] },
+  hydparts: { title: "What does it do?", choices: ["Pump", "Relief valve", "Directional valve", "Cylinder", "Reservoir"], items: [["Creates flow", 0], ["Limits max pressure", 1], ["Sends oil to extend or retract", 2], ["Turns pressure into straight-line force", 3], ["Stores and cools the oil", 4], ["Lever the operator moves", 2]] },
+  circuit: { title: "Series or parallel?", choices: ["Series", "Parallel"], items: [["One bulb out, all go out", 0], ["Each load has its own path", 1], ["Total resistance adds up", 0], ["Tractor headlights (one can fail alone)", 1], ["Same current through every part", 0], ["Same voltage across every branch", 1]] },
+  weldproc: { title: "Which process?", choices: ["SMAW (stick)", "GMAW (MIG)", "Oxy-fuel", "Plasma"], items: [["E7018 coated rod", 0], ["Spool of wire and shielding gas", 1], ["Acetylene and oxygen cylinders", 2], ["Cuts stainless and aluminum with an arc", 3], ["Best outdoors in wind among arc processes", 0], ["Brazing and heating rusted bolts", 2]] },
+  boltgrade: { title: "What grade is this SAE bolt?", choices: ["Grade 2", "Grade 5", "Grade 8"], items: [["No marks on the head", 0], ["3 radial lines", 1], ["6 radial lines", 2], ["Strongest common grade", 2], ["Common medium-strength bolt", 1]] },
+  inout: { title: "Input or output?", choices: ["Input (sensor)", "Output (actuator)"], items: [["Wheel speed sensor", 0], ["Hitch position sensor", 0], ["Hydraulic valve solenoid", 1], ["Grain moisture sensor", 0], ["Electric seed-meter motor", 1], ["Auto-steer valve", 1]] },
+});
+Object.assign(STEPS, {
+  lockout: { title: "Lockout before service, in order", win: "Stop it, lock it, prove it's dead.", items: ["Lower implements to the ground", "Disengage the PTO", "Shut off the engine", "Remove the key and keep it", "Relieve hydraulic pressure", "Wait for all parts to stop moving"] },
+  hitch: { title: "Hitching a 3-point implement in order", win: "Left, right, top, pins, check.", items: ["Back up slowly with the hitch lowered", "Attach the left lower link", "Attach the right lower link", "Attach the top link", "Install locking pins", "Raise slowly and check clearance"] },
+  accycle: { title: "Refrigerant path in order", win: "Squeeze, cool, drop, absorb.", items: ["Compressor", "Condenser", "Receiver-drier", "Expansion valve", "Evaporator", "Back to the compressor"] },
+  battery: { title: "Jump-start in order", win: "Positive first, ground last.", items: ["Red clamp on the dead battery positive", "Red clamp on the good battery positive", "Black clamp on the good battery negative", "Black clamp on bare metal away from the dead battery", "Start the good tractor, then the dead one"] },
+});
+const TIPS = [
+  ["Read every answer", "Scan all four choices. \"Most likely\" and \"first\" questions can have two true answers but only one best one."],
+  ["Safety first", "If one answer is the safe step (shut it off, take the key, support the load, wear PPE), it's usually right."],
+  ["Do the math", "Write it down: E = I × R, force = pressure × area, D1 × N1 = D2 × N2, 128 ÷ ratio for mix oil."],
+  ["Manual, not memory", "Answers that say \"check the operator's or service manual\" beat guesses and \"tight enough.\""],
+  ["Simple causes first", "Fuel, spark, air, battery, connections, filters. Check the easy things before the expensive parts."],
+];
+
+const LESSONS = {};
+function L(o, d) { LESSONS[o] = d; }
+L("1.1", {
+  big: "Ag dealerships hire techs they can trust: on time, honest, safe, and always learning. Certifications and a clean driving record open doors.",
+  body: `<ul><li><b>Work ethic:</b> show up on time, finish the job, ask when unsure. Harvest and planting seasons mean long days.</li><li><b>Honesty:</b> report your mistakes right away; a loose guard or missed bolt can hurt someone.</li><li><b>Résumé:</b> one page with contact info, skills, certifications (OSHA 10, forklift, welding, dealer training) and experience.</li><li><b>Interview:</b> research the dealership, dress neat, bring questions, follow up with a thank-you.</li><li><b>Driving record:</b> field service techs drive company trucks.</li><li><b>Soft skills</b> (communication, teamwork, attitude) matter as much as technical skills.</li></ul>`,
+  terms: [["Soft skills", "Communication, teamwork and attitude"], ["Hard skills", "Technical skills like welding and diagnosis"], ["Résumé", "One-page summary of your skills and experience"], ["Reference", "Someone who can vouch for your work"], ["Certification", "Proof you met a skill standard"], ["Field service", "Repairs done at the farm"]],
+  traps: ["Hiding a mistake is never the professional choice.", "Soft skills are people skills, not welding or wrenching.", "A bad driving record can cost a service job."],
+});
+L("1.2", {
+  big: "Good techs listen to customers, write clear work orders, and work as a team. FFA builds leadership through parliamentary procedure and service.",
+  body: `<ul><li><b>Active listening:</b> let the customer finish, ask when and how it happens, repeat it back.</li><li><b>Work orders:</b> <b>concern</b> (customer's words), <b>cause</b> (what you found), <b>correction</b> (what you fixed).</li><li><b>Leadership styles:</b> <b>autocratic</b> (leader decides), <b>democratic</b> (team input), <b>laissez-faire</b> (hands off).</li><li><b>Parliamentary procedure</b> (Robert's Rules) runs FFA meetings: motion, second, discussion, vote.</li><li><b>Conflict:</b> talk it out with facts and the service manual.</li></ul>`,
+  terms: [["Active listening", "Listening fully and confirming what you heard"], ["Concern, cause, correction", "The three parts of a work order"], ["Autocratic", "Leader makes decisions alone"], ["Democratic", "Leader asks the group"], ["Laissez-faire", "Leader lets the team decide"], ["Motion", "A formal proposal in a meeting"]],
+  traps: ["Correction is the fix; concern is the complaint.", "Laissez-faire is hands-off, not bossy.", "A motion needs a second before discussion."],
+  widget: "leadstyle",
+});
+L("1.3", {
+  big: "Ethical techs are honest with customers, follow warranty and environmental rules, and never tamper with emissions or safety equipment.",
+  body: `<ul><li><b>Warranty</b> covers defects, not damage from misuse or neglect.</li><li><b>Emissions tampering</b> (removing DPF, EGR, DEF systems) is illegal under the Clean Air Act.</li><li><b>OSHA</b> sets workplace safety rules; <b>EPA</b> regulates waste, refrigerants and emissions.</li><li><b>Used oil, coolant and batteries</b> must be stored and recycled, never dumped.</li><li><b>Software and service manuals</b> are copyrighted; use licensed copies.</li><li><b>Honest billing:</b> charge for work done, with approval.</li></ul>`,
+  terms: [["Warranty", "Maker's promise to fix defects"], ["Clean Air Act", "Federal law on air pollution and emissions"], ["OSHA", "Workplace safety agency"], ["EPA", "Environmental Protection Agency"], ["Copyright", "Legal protection for creative works and software"], ["Code of ethics", "Rules for honest, fair behavior"]],
+  traps: ["Paying cash doesn't make emissions deletes legal.", "Warranty doesn't cover neglect.", "Floor drains are not for used fluids."],
+});
+L("1.4", {
+  big: "Modern ag service runs on information: service manuals, parts lookups by serial number, diagnostic software, and customer data that must be kept private and secure.",
+  body: `<ul><li><b>Service information</b> for the exact model and serial number gives specs and procedures.</li><li><b>Serial numbers</b> matter because parts change during production.</li><li><b>Diagnostic software</b> reads fault codes and live data from controllers.</li><li><b>Farm data</b> (yields, maps) belongs to the customer; share only with permission.</li><li><b>Cyber hygiene:</b> long unique passwords, no sharing, watch for phishing, lock screens.</li></ul>`,
+  terms: [["Serial number", "Unique ID for one machine"], ["Service information", "Maker's specs and procedures"], ["Fault code", "Stored code from a controller"], ["Phishing", "Fake message to steal passwords"], ["Data privacy", "Keeping customer info protected"], ["Passphrase", "Long password made of several words"]],
+  traps: ["Forum advice isn't the spec.", "Model number alone may get the wrong part.", "Never enter a password from an emailed link."],
+});
+L("1.6", {
+  big: "Businesses and farms track money to stay profitable: revenue minus expenses is profit, equipment depreciates, and loans cost interest.",
+  body: `<ul><li><b>Profit</b> = revenue − expenses.</li><li><b>Fixed costs</b> (rent, insurance) stay the same; <b>variable costs</b> (parts, fuel, overtime) change with work.</li><li><b>Depreciation:</b> equipment loses value over time.</li><li><b>Balance sheet:</b> assets, liabilities and equity at one date. <b>Income statement:</b> revenue and expenses over a period.</li><li><b>Loans:</b> principal is the amount borrowed; interest is the cost.</li><li><b>Maintenance records</b> lower repair costs and raise resale value.</li></ul>`,
+  terms: [["Revenue", "Money coming in from sales and service"], ["Profit", "Revenue minus expenses"], ["Depreciation", "Loss of value over time"], ["Balance sheet", "What a business owns and owes"], ["Principal", "Amount borrowed"], ["Interest", "Cost of borrowing"]],
+  traps: ["Revenue isn't profit.", "Rent is fixed; parts are variable.", "Depreciation is a drop in value, not a repair cost."],
+});
+L("1.8", {
+  big: "A well-run shop schedules work, tracks every job on a work order, manages parts inventory, and maintains its own tools.",
+  body: `<ul><li><b>Work orders</b> track customer, machine, concern, labor and parts.</li><li><b>FIFO</b> inventory uses the oldest stock first.</li><li><b>Flat rate</b> pays labor guide time per job; efficient techs earn more.</li><li><b>Scheduling:</b> pre-season inspections in the off-season keep harvest breakdowns down.</li><li><b>Preventive maintenance</b> on lifts, compressors and tools reduces downtime.</li></ul>`,
+  terms: [["FIFO", "First in, first out"], ["Inventory", "Parts and supplies on hand"], ["Flat rate", "Pay based on guide time"], ["Downtime", "Time equipment can't work"], ["Pre-season inspection", "Check before the busy season"], ["Work order", "Record of a job"]],
+  traps: ["FIFO uses the oldest stock first, not the newest.", "Flat rate pays book time, not clock time.", "Off-season is the time for inspections."],
+});
+L("1.10", {
+  big: "Dealerships win customers by explaining benefits, giving great service, and promoting honestly.",
+  body: `<ul><li><b>Feature</b> = what it has (quiet cab). <b>Benefit</b> = what it does for the customer (less fatigue).</li><li><b>4 Ps:</b> product, price, place, promotion.</li><li><b>Target market:</b> the group a product is made for (compact tractors for small acreage).</li><li><b>Customer service:</b> listen, apologize, explain, follow up.</li><li><b>Upselling</b> means suggesting useful add-ons honestly.</li></ul>`,
+  terms: [["Feature", "A product's characteristic"], ["Benefit", "Value to the customer"], ["Promotion", "Advertising and events"], ["Target market", "Customers a product is aimed at"], ["Upsell", "Suggesting an upgrade or add-on"], ["Repeat business", "Customers who return"]],
+  traps: ["'Less tired' is a benefit, not a feature.", "Fair displays are promotion.", "Upselling must stay honest."],
+  widget: "featben",
+});
+L("1.12", {
+  big: "Farm machinery is powerful and unforgiving. Stop the engine before servicing, keep shields on, use the ROPS and seatbelt, support raised equipment, and never find hydraulic leaks by hand.",
+  body: `<ul><li><b>PTO:</b> disengage, shut off the engine, take the key before servicing. Keep all shields on.</li><li><b>Overturns</b> are the top cause of tractor deaths. <b>ROPS + seatbelt</b> saves lives.</li><li><b>SMV emblem:</b> orange triangle with red border for vehicles at 25 mph or less.</li><li><b>Hydraulic leaks:</b> use cardboard, not hands; injected oil is a medical emergency.</li><li><b>Raised equipment:</b> support with stands or blocks before going under.</li><li><b>Noise:</b> hearing protection at 85 dB or more.</li><li><b>SDS</b> lists hazards, PPE and first aid for chemicals.</li><li><b>Lockout/tagout</b> keeps machines from being started while you work.</li></ul>`,
+  terms: [["ROPS", "Rollover protective structure"], ["SMV", "Slow-moving vehicle emblem"], ["PTO", "Power take-off"], ["Lockout/tagout", "Locking out energy before service"], ["SDS", "Safety data sheet"], ["Injection injury", "High-pressure fluid forced under the skin"]],
+  traps: ["ROPS only works with the seatbelt on.", "Idling isn't stopped; shut it off.", "Hydraulics alone don't count as support."],
+  widget: "lockout",
+});
+L("4.1", {
+  big: "Machines last longer with maintenance on schedule: grease, filters and fluids by the hour meter, plus well-kept tools.",
+  body: `<ul><li><b>Operator's manual</b> lists service intervals, usually by engine hours.</li><li><b>Grease:</b> wipe the zerk, pump until fresh grease shows, wipe off extra.</li><li><b>Torque wrench</b> for spec tightening; store clickers at the lowest setting.</li><li><b>Tool care:</b> grind mushroomed chisel heads, replace cracked sockets, keep cords and hoses in good shape.</li><li><b>Storage:</b> clean, lube, cover, stabilize or drain small-engine fuel.</li></ul>`,
+  terms: [["Zerk", "Grease fitting"], ["Hour meter", "Tracks engine running time"], ["Service interval", "Time between maintenance"], ["Torque wrench", "Tightens to a spec"], ["Mushroomed head", "Peened-over tool end"], ["Off-season storage", "Prepping equipment to sit"]],
+  traps: ["Farm service is by hours, not miles.", "Clean the zerk before greasing.", "Don't keep using damaged tools."],
+});
+L("4.2", {
+  big: "Safe operation starts with a pre-op check and correct hitching, and continues with low gears on hills and road safety.",
+  body: `<ul><li><b>Pre-op walk-around:</b> fluids, tires, guards, leaks, area clear.</li><li><b>Hitch towed loads to the drawbar</b>, never high on the tractor.</li><li><b>3-point hitch:</b> lower links and top link; top link levels the implement front to back.</li><li><b>Front ballast</b> keeps steering with heavy rear loads.</li><li><b>Hills:</b> shift down before starting down; never coast.</li><li><b>Road travel:</b> SMV emblem, lights, lock brake pedals together.</li></ul>`,
+  terms: [["Drawbar", "Low, rear hitch point for towing"], ["3-point hitch", "Two lower links and a top link"], ["Top link", "Adjusts implement tilt"], ["Ballast", "Added weight"], ["Pre-op check", "Inspection before starting"], ["SMV emblem", "Slow-moving vehicle sign"]],
+  traps: ["Hitching high can flip a tractor backward.", "Coasting downhill can run away.", "Top link tilts, lower links lift."],
+  widget: "hitch",
+});
+L("4.3", {
+  big: "Engines turn fuel into motion through the four-stroke (or two-stroke) cycle. Displacement, compression and condition decide how well they run.",
+  body: `<ul><li><b>Four-stroke:</b> intake, compression, power, exhaust; two crank turns per power stroke.</li><li><b>Two-stroke:</b> power every turn; oil mixed with fuel.</li><li><b>Crankshaft</b> turns piston motion into rotation; <b>camshaft</b> opens valves.</li><li><b>Displacement</b> = 0.7854 × bore² × stroke × cylinders.</li><li><b>Compression test:</b> low cylinder that rises with oil = rings; no rise = valves or gasket.</li><li><b>Diesel:</b> compression ignition; <b>gasoline:</b> spark ignition.</li></ul>`,
+  terms: [["Bore", "Cylinder diameter"], ["Stroke", "Piston travel distance"], ["Displacement", "Total swept cylinder volume"], ["Compression ratio", "Cylinder volume at bottom vs top"], ["Crankshaft", "Converts linear to rotary motion"], ["Camshaft", "Opens and closes valves"]],
+  traps: ["Four-stroke takes two crank turns.", "Oil raising compression means rings.", "Diesels don't use spark plugs."],
+  widget: "strokes",
+});
+L("4.4", {
+  big: "Oil reduces friction and carries heat; coolant or air carries heat away. Use the right oil, the right mix, and never open a hot cap.",
+  body: `<ul><li><b>Viscosity:</b> 10W-30 = 10 cold rating (W = winter), 30 hot.</li><li><b>Two-stroke mix:</b> 50:1 = 2.6 oz oil per gallon.</li><li><b>Air-cooled:</b> flywheel fan and cooling fins; keep fins clean.</li><li><b>Liquid-cooled:</b> pump, thermostat, radiator, pressure cap. 50/50 coolant mix.</li><li><b>Milky oil</b> = coolant leak. <b>Never</b> open a hot radiator cap.</li></ul>`,
+  terms: [["Viscosity", "Oil's thickness or resistance to flow"], ["Multi-grade", "Oil with a cold and hot rating"], ["Thermostat", "Controls coolant flow by temperature"], ["Radiator cap", "Holds system pressure"], ["Cooling fins", "Spread heat to air"], ["Ratio mix", "Fuel-to-oil proportion"]],
+  traps: ["W means winter, not weight.", "Too little 2-stroke oil scores the cylinder.", "Coolant under pressure can scald."],
+});
+L("4.5", {
+  big: "Engines need clean fuel and clean air in the right mix, and the exhaust must be cleaned up on newer diesels.",
+  body: `<ul><li><b>Carburetor:</b> venturi speeds up air, low pressure pulls fuel from the jet.</li><li><b>Choke:</b> richens the mix for cold starts.</li><li><b>Air filter:</b> dirty = less power, more fuel.</li><li><b>Stale gas</b> gums carburetors; use stabilizer or drain for storage.</li><li><b>Diesel:</b> water separator, fuel filters, injection pump, injectors.</li><li><b>Aftertreatment:</b> DPF traps soot; SCR uses DEF to cut NOx.</li></ul>`,
+  terms: [["Venturi", "Narrow throat that speeds air"], ["Choke", "Plate that restricts air to richen mix"], ["Rich", "Too much fuel"], ["Lean", "Too little fuel"], ["DEF", "Diesel exhaust fluid"], ["Water separator", "Removes water from diesel fuel"]],
+  traps: ["Choke richens, not leans.", "DEF never goes in the fuel tank.", "Old gas is a top cause of no-starts."],
+});
+L("4.6", {
+  big: "Gas engines need a strong spark at the right time; diesels use compression heat instead.",
+  body: `<ul><li><b>Magneto:</b> flywheel magnets pass the armature to make high voltage; no battery needed.</li><li><b>Armature air gap:</b> often about 0.010 inch.</li><li><b>Spark plug gap:</b> check with a wire feeler gauge.</li><li><b>Plug readings:</b> tan/gray = good; black dry soot = rich; oily = oil burning; white blistered = too hot.</li><li><b>Test spark</b> with a spark tester, never by hand.</li></ul>`,
+  terms: [["Magneto", "Self-contained ignition from magnets"], ["Armature", "Coil that the magnets pass"], ["Spark plug gap", "Space the spark jumps"], ["Spark tester", "Tool to check spark safely"], ["Kill switch", "Grounds the magneto to stop the engine"], ["Compression ignition", "Diesel ignition by heat"]],
+  traps: ["Black sooty plugs mean rich, not lean.", "Holding the plug wire can shock you.", "Diesels don't have spark."],
+});
+L("4.7", {
+  big: "Power moves from the engine to the work through belts, chains, gears, shafts, the PTO and hydrostatic drives. Speed and torque trade off.",
+  body: `<ul><li><b>PTO speeds:</b> 540 and 1000 rpm. Keep shields on.</li><li><b>Pulley math:</b> D1 × N1 = D2 × N2. Bigger driven pulley = slower, more torque.</li><li><b>Belts:</b> correct tension; loose slips and squeals.</li><li><b>Chains:</b> #40 = 1/2 inch pitch (first digit × 1/8 inch).</li><li><b>Hydrostatic:</b> pump drives a motor for smooth speed control.</li><li><b>Gears:</b> ratio = driven ÷ drive.</li></ul>`,
+  terms: [["PTO", "Power take-off shaft"], ["Pitch", "Distance between chain pins"], ["Hydrostatic", "Hydraulic pump-and-motor drive"], ["Gear ratio", "Driven ÷ drive teeth"], ["Pulley", "Wheel that carries a belt"], ["Torque", "Twisting force"]],
+  traps: ["Larger driven pulley turns slower.", "Running a 540 implement at 1000 rpm can wreck it.", "#60 chain is 3/4 inch pitch."],
+  widget: "pulley",
+});
+L("4.8", {
+  big: "The battery starts the engine; the alternator keeps it charged. Most crank problems are weak batteries or bad connections.",
+  body: `<ul><li><b>Battery:</b> 12.6 V full, 12.2 V half. Wear eye protection and gloves.</li><li><b>Alternator:</b> charges at about 13.8–14.5 V running.</li><li><b>Starter:</b> click with no crank = check battery and cables first.</li><li><b>Remove</b> negative first, <b>install</b> negative last.</li><li><b>Jump-start:</b> last clamp on bare metal away from the battery.</li></ul>`,
+  terms: [["Alternator", "Charges the battery while running"], ["Starter", "Motor that cranks the engine"], ["Open-circuit voltage", "Battery voltage at rest"], ["Corrosion", "Buildup that blocks current"], ["Solenoid", "Switch that engages the starter"], ["Ground", "Return path to the battery"]],
+  traps: ["Final jump clamp goes to metal, not the battery post.", "Negative off first, on last.", "A click usually means battery or cables."],
+  widget: "battery",
+});
+L("4.9", {
+  big: "Traction and stability come from ballast, tire inflation and drive setup. Hydrostatic steering uses oil, not linkage.",
+  body: `<ul><li><b>Ballast:</b> weights or liquid in tires; balance front and rear.</li><li><b>Wheel slip:</b> about 8–15% in the field is efficient.</li><li><b>MFWD:</b> mechanical front-wheel drive for traction.</li><li><b>Tire pressure</b> affects traction, compaction and wear.</li><li><b>Hydrostatic steering:</b> metering unit and steering cylinder.</li></ul>`,
+  terms: [["Ballast", "Added weight for traction"], ["Wheel slip", "Drive wheel turning without moving the tractor"], ["MFWD", "Mechanical front-wheel drive"], ["Compaction", "Soil squeezed by weight"], ["Hydrostatic steering", "Hydraulic steering"], ["Duals", "Two tires per side"]],
+  traps: ["Zero slip means too much ballast.", "Front weights help steering under rear loads.", "Overinflated tires lose traction."],
+});
+L("4.11", {
+  big: "Hydraulics multiply force with oil under pressure. Pumps make flow; resistance makes pressure. Respect stored pressure and leaks.",
+  body: `<ul><li><b>Pascal's law:</b> pressure spreads equally in a confined fluid.</li><li><b>Force = pressure × area.</b> 2,000 psi × 4 sq in = 8,000 lb.</li><li><b>Parts:</b> reservoir, filter, pump, relief valve, directional valve, cylinder or motor.</li><li><b>Relief valve</b> limits max pressure.</li><li><b>Single-acting</b> cylinders use pressure one way; <b>double-acting</b> both ways.</li><li><b>Safety:</b> lower implements and relieve pressure before disconnecting; use cardboard to find leaks.</li></ul>`,
+  terms: [["Pascal's law", "Pressure spreads equally"], ["Relief valve", "Limits system pressure"], ["Directional valve", "Routes oil to extend or retract"], ["Actuator", "Cylinder or motor that does the work"], ["Reservoir", "Oil storage tank"], ["psi", "Pounds per square inch"]],
+  traps: ["Pumps make flow, not pressure.", "Never feel for leaks with your hand.", "Relieve pressure before opening lines."],
+  widget: "hydparts",
+});
+L("4.12", {
+  big: "Tractor brakes help steer in the field and must be locked together on the road. Many are wet discs running in oil.",
+  body: `<ul><li><b>Split pedals</b> brake one rear wheel for tight turns.</li><li><b>Lock pedals together</b> for road travel.</li><li><b>Wet disc brakes</b> run in oil for cooling and long life.</li><li><b>Excess pedal travel:</b> adjust brakes or check linkage.</li><li><b>Parking:</b> set the park brake or park lock and lower implements.</li><li><b>Heavy towed loads</b> without brakes can push the tractor.</li></ul>`,
+  terms: [["Independent brakes", "Separate left and right pedals"], ["Pedal lock", "Latch joining both pedals"], ["Wet brakes", "Brakes running in oil"], ["Park lock", "Pawl that locks the transmission"], ["Brake adjustment", "Setting free play"], ["Towed load", "Wagon or implement pulled behind"]],
+  traps: ["Unlocked pedals on the road can cause a swerve.", "Wet doesn't mean water.", "Lower implements when parking."],
+});
+L("4.13", {
+  big: "A/C moves heat out of the cab: compressor, condenser, metering device, evaporator. Handling refrigerant needs EPA 609 certification.",
+  body: `<ul><li><b>Compressor</b> squeezes vapor; <b>condenser</b> sheds heat; <b>expansion valve or orifice</b> drops pressure; <b>evaporator</b> absorbs cab heat.</li><li><b>Section 609</b> certification to service mobile A/C.</li><li><b>Never vent</b> refrigerant; recover it.</li><li><b>Heater</b> uses engine coolant in the heater core.</li><li><b>Cab filters</b> need frequent service in dust.</li></ul>`,
+  terms: [["Compressor", "Pumps refrigerant"], ["Condenser", "Releases heat outside"], ["Evaporator", "Absorbs heat in the cab"], ["Expansion valve", "Meters refrigerant and drops pressure"], ["Section 609", "EPA mobile A/C certification"], ["Heater core", "Small radiator in the cab"]],
+  traps: ["Evaporator absorbs; condenser releases.", "Venting refrigerant is illegal.", "Weak airflow? Check the cab filter first."],
+  widget: "accycle",
+});
+L("4.14", {
+  big: "Pneumatics uses compressed air for tools and controls. Keep air clean, dry and regulated, and never point it at people.",
+  body: `<ul><li><b>FRL:</b> filter, regulator, lubricator.</li><li><b>Drain the tank</b> daily to remove water.</li><li><b>Pressure switch</b> stops the compressor; <b>safety valve</b> opens if it fails.</li><li><b>Air compresses</b> (springy, lower force); <b>oil doesn't</b> (precise, high force).</li><li><b>Cleaning air:</b> under 30 psi with chip guarding; never on skin.</li></ul>`,
+  terms: [["FRL", "Filter, regulator, lubricator"], ["Regulator", "Sets output pressure"], ["Pressure switch", "Turns compressor on and off"], ["Safety relief valve", "Opens on overpressure"], ["Quick coupler", "Fast-connect air fitting"], ["CFM", "Air flow in cubic feet per minute"]],
+  traps: ["Never blow dust off your body.", "Undrained tanks rust from inside.", "Pneumatics is air, hydraulics is oil."],
+});
+L("5.1", {
+  big: "Voltage pushes, current flows, resistance slows. Ohm's law ties them together; circuits are series or parallel.",
+  body: `<ul><li><b>Ohm's law:</b> E = I × R. 12 V ÷ 4 Ω = 3 A.</li><li><b>Power:</b> P = E × I. 120 V × 10 A = 1,200 W.</li><li><b>Series:</b> one path; one break stops all. <b>Parallel:</b> many paths; others keep working.</li><li><b>AC</b> in buildings; <b>DC</b> in batteries and machines.</li><li><b>Wire gauge:</b> smaller number = thicker wire.</li><li><b>GFCI</b> trips on ground leakage; use near water.</li></ul>`,
+  terms: [["Volt", "Electrical pressure"], ["Amp", "Current flow"], ["Ohm", "Resistance"], ["Watt", "Power"], ["Series circuit", "One path"], ["Parallel circuit", "Multiple paths"]],
+  traps: ["14 gauge is thinner than 10 gauge.", "Series: one bulb out, all out.", "Watts = volts × amps."],
+  widget: "circuit",
+});
+L("5.9", {
+  big: "Welding changes metal with heat. Carbon content, heat input and cooling decide strength, cracking and distortion.",
+  body: `<ul><li><b>Carbon:</b> more carbon = harder, stronger, harder to weld. Mild steel is low carbon.</li><li><b>Preheat</b> high-carbon steel and cast iron to slow cooling and prevent cracks.</li><li><b>HAZ:</b> heat-affected zone next to the weld.</li><li><b>Distortion:</b> heating expands, cooling shrinks; tack and alternate welds.</li><li><b>Metal ID:</b> magnet test, spark test, appearance.</li></ul>`,
+  terms: [["Mild steel", "Low-carbon steel"], ["HAZ", "Heat-affected zone"], ["Preheat", "Warming metal before welding"], ["Distortion", "Warping from heat"], ["Ferrous", "Contains iron"], ["Spark test", "Identifying steel by grinding sparks"]],
+  traps: ["Aluminum isn't magnetic.", "Fast cooling cracks high-carbon steel.", "The HAZ didn't melt."],
+});
+L("5.10", {
+  big: "Ag shops weld with stick, MIG and oxy-fuel and cut with torch or plasma. Know the settings, gas safety and eye protection.",
+  body: `<ul><li><b>E7018:</b> 70,000 psi strength, all positions (1), low-hydrogen coating (8).</li><li><b>SMAW (stick):</b> coated electrode; shade 10 or darker.</li><li><b>GMAW (MIG):</b> wire feed with shielding gas, often 75/25 argon/CO2.</li><li><b>Oxy-acetylene:</b> acetylene never above 15 psig; neutral flame = clear inner cone.</li><li><b>Plasma</b> cuts any conductive metal.</li><li><b>On equipment:</b> disconnect the battery, ground close to the weld.</li></ul>`,
+  terms: [["SMAW", "Shielded metal arc (stick) welding"], ["GMAW", "Gas metal arc (MIG) welding"], ["Neutral flame", "Equal oxygen and acetylene"], ["Carburizing flame", "Extra acetylene, feathered cone"], ["Electrode", "Rod or wire that carries current"], ["Shade number", "Lens darkness rating"]],
+  traps: ["15 psig max for acetylene.", "The 70 is tensile strength, not amps.", "Ground near the weld, not through bearings."],
+  widget: "weldproc",
+});
+L("5.11", {
+  big: "Cold fabrication shapes metal without heat: layout, cutting, drilling, threading and fastening.",
+  body: `<ul><li><b>Layout:</b> combination square, scribe, center punch.</li><li><b>Hacksaw:</b> at least 3 teeth in contact.</li><li><b>Tap</b> = inside threads; <b>die</b> = outside threads.</li><li><b>1/2-13 UNC:</b> 1/2 inch diameter, 13 threads per inch, coarse.</li><li><b>Bolt grades:</b> lines + 2. 3 lines = Grade 5; 6 lines = Grade 8.</li></ul>`,
+  terms: [["Tap", "Cuts internal threads"], ["Die", "Cuts external threads"], ["Center punch", "Marks drill starting point"], ["UNC", "Unified coarse thread"], ["Grade 8", "High-strength bolt, 6 lines"], ["Scribe", "Sharp marking tool"]],
+  traps: ["Tap is inside, die is outside.", "6 lines is Grade 8, not 6.", "Thin metal needs a finer blade."],
+  widget: "boltgrade",
+});
+L("5.13", {
+  big: "Modern ag equipment is full of electronics: sensors, controllers, networks and GPS guidance.",
+  body: `<ul><li><b>Inputs</b> (sensors) → <b>controller</b> → <b>outputs</b> (solenoids, motors).</li><li><b>Diodes</b> allow one-way current; alternators use them.</li><li><b>CAN bus / ISOBUS</b> lets controllers and implements share data.</li><li><b>GPS auto-steer</b> cuts overlap and fatigue.</li><li><b>Yield monitors</b> map grain flow and moisture.</li><li><b>Test with high-impedance meters</b>, not test lights.</li></ul>`,
+  terms: [["Sensor", "Input that measures a condition"], ["Actuator", "Output that does work"], ["Diode", "One-way current device"], ["ISOBUS", "Standard tractor-implement network"], ["GPS", "Satellite positioning"], ["Controller (ECU)", "Computer that makes decisions"]],
+  traps: ["Sensors are inputs, not outputs.", "Test lights can damage electronics.", "ISOBUS works across brands."],
+  widget: "inout",
+});
+
+
+const CELEB = {
+  1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
+  2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
+  3: { rockets: 55, span: 11500, life: 15000, shake: 4, rings: 6, flash: 0.5, size: 1.7 },
+};
+const FW_COLORS = ["#ffd23f", "#ff8c1a", "#ff3b30", "#ffffff", "#4fd08f", "#ffb347", "#ff5e3a"];
+let FW = null;
+function celebrate(level, title, sub) {
+  if (FW) endCelebration();
+  const cfg = CELEB[level];
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const ov = document.createElement("div");
+  ov.className = `celebrate lv${level}`;
+  ov.innerHTML = `<canvas></canvas><div class="cele-flash"></div><div class="cele-text"><div class="cele-lob">${CFG.hero}</div><div class="cele-kicker">${level === 3 ? "★ ★ ★" : level === 2 ? "★ ★" : "★"}</div><h2>${title}</h2><p>${sub}</p><button class="btn amber" data-cele="close">${level === 3 ? "Let's go!" : "Keep going"}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const t0 = performance.now();
+  const rockets = [], parts = [], rings = [];
+  const n = reduced ? Math.ceil(cfg.rockets / 3) : cfg.rockets;
+  for (let i = 0; i < n; i++) rockets.push({ at: (i / n) * cfg.span * (reduced ? 0.5 : 1) + Math.random() * 250, launched: false });
+  FW = { ov, raf: 0, resize, timer: setTimeout(endCelebration, reduced ? 4000 : cfg.life + 1500) };
+  addEventListener("resize", resize);
+  const W = () => innerWidth, H = () => innerHeight;
+  function burst(x, y, big) {
+    const count = Math.round((big ? 140 : 80) * cfg.size * (reduced ? 0.5 : 1));
+    const c1 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], c2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const speed = (big ? 7.5 : 5.5) * Math.sqrt(cfg.size);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: Math.random() < 0.5 ? c1 : c2, r: 1.6 + Math.random() * 2.2, spark: Math.random() < 0.25 });
+    }
+    for (let i = 0; i < 14 * cfg.size; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.015, c: "#3a3a3a", r: 2.5 + Math.random() * 2, debris: true });
+    }
+    rings.push({ x, y, r: 6, life: 1, w: big ? 5 : 3 });
+    if (!reduced) {
+      const f = ov.querySelector(".cele-flash"); f.style.opacity = String(cfg.flash * (big ? 1 : 0.6));
+      setTimeout(() => (f.style.opacity = "0"), 70);
+      ov.style.setProperty("--shake", `${cfg.shake * (big ? 1 : 0.5)}px`); ov.classList.remove("shaking"); void ov.offsetWidth; ov.classList.add("shaking");
+    }
+  }
+  function frame(now) {
+    const t = now - t0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10,14,24,0.28)"; ctx.fillRect(0, 0, W(), H());
+    ctx.globalCompositeOperation = "lighter";
+    rockets.forEach((r, i) => {
+      if (!r.launched && t >= r.at) {
+        r.launched = true; r.x = W() * (0.12 + Math.random() * 0.76); r.y = H() + 10;
+        r.ty = H() * (0.12 + Math.random() * 0.38); r.vy = -(5.2 + Math.random() * 1.6) * Math.sqrt(H() / 800); r.big = level > 1 && (i % 5 === 4 || i >= n - 4); r.done = false;
+      }
+      if (r.launched && !r.done) {
+        r.y += r.vy; r.vy *= 0.993; r.x += Math.sin((t + i * 97) / 260) * 0.35;
+        ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+        for (let k = 0; k < 2; k++) parts.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 6, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 0.6, decay: 0.04, c: "#ff8c1a", r: 1.6 });
+        if (r.y <= r.ty || r.vy > -1.2) { r.done = true; burst(r.x, r.y, r.big); }
+      }
+    });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.debris ? 0.16 : 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.debris) { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = "lighter"; }
+      else { ctx.fillStyle = p.spark && Math.random() < 0.5 ? "#fff" : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 7); ctx.fill(); }
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i]; g.r += 7 * cfg.size; g.life -= 0.035;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = g.life * 0.8; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = g.w; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (t < cfg.life || parts.length) FW.raf = requestAnimationFrame(frame);
+  }
+  FW.raf = requestAnimationFrame(frame);
+  setTimeout(() => FW && burst(W() / 2, H() * 0.42, true), reduced ? 0 : 120);
+}
+function endCelebration() {
+  if (!FW) return;
+  cancelAnimationFrame(FW.raf); clearTimeout(FW.timer); removeEventListener("resize", FW.resize);
+  const ov = FW.ov; FW = null; ov.classList.add("out"); setTimeout(() => { ov.remove(); renderPet(); }, 300);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
+document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
+
+function checkCelebrate(before, quizPassedObj) {
+  const after = OBJS.map(status), green = (v) => v >= 3;
+  const grew = CFG.pet && petScore() > (S.petLast || 0), pet = grew ? ` <span class="cele-pet">${CFG.pet.emoji} Your ${CFG.pet.noun} grew: ${CFG.pet.he}’s a <b>${petStage(petScore())}</b> now.</span>` : "";
+  const allBefore = before.every(green), allAfter = after.every(green);
+  if (allAfter && !allBefore) return celebrate(3, CFG.winAll[0], CFG.winAll[1] + pet);
+  for (const d of DOMAINS) {
+    const idx = OBJS.map((o, k) => (dom(o) === d.n ? k : -1)).filter((k) => k >= 0);
+    if (idx.every((k) => green(after[k])) && !idx.every((k) => green(before[k])))
+      return celebrate(2, CFG.winDom(d)[0], CFG.winDom(d)[1] + pet);
+  }
+  if (quizPassedObj) return celebrate(1, CFG.winObj || "TOPIC MASTERED", `${quizPassedObj} ${OBJ[quizPassedObj]} is green on your map.` + pet);
+}
+
+const PET_SVG = CFG.pet ? CFG.pet.svg : "";
+const petMax = () => OBJS.length * 1.5 + DOMAINS.length * 3;
+const PET_STAGES = (CFG.pet && CFG.pet.stages) || [[1, "Legend"], [0.8, "Champion"], [0.55, "Bruiser"], [0.35, "Scrapper"], [0.15, "Juvenile"], [0.0001, "Hatchling"], [0, "Speck"]];
+function petScore() {
+  const st = OBJS.map(status); let sc = 0;
+  st.forEach((v) => { if (v >= 3) sc += 1; if (v === 4) sc += 0.5; });
+  DOMAINS.forEach((d) => { if (OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)) sc += 3; });
+  return sc;
+}
+const petStage = (sc) => PET_STAGES.find(([p]) => sc / petMax() >= p)[1];
+function petInfo() {
+  const st = OBJS.map(status), green = st.filter((v) => v >= 3).length, mast = st.filter((v) => v === 4).length;
+  const doms = DOMAINS.filter((d) => OBJS.every((o, k) => dom(o) !== d.n || st[k] >= 3)).length, sc = petScore();
+  const P = CFG.pet; return `<b>Your ${P.noun}: ${petStage(sc)}</b><br>${green}/${OBJS.length} topics green · ${mast} mastered · ${doms}/${DOMAINS.length} domains conquered<br><span class="muted">${P.He} grows with every topic you turn green, grows more when you master it, and gets a big boost for each domain you conquer.</span>`;
+}
+function renderPet() {
+  if (!CFG.pet) return;
+  if (typeof FW !== "undefined" && FW) return;
+  let el = document.getElementById("pet");
+  if (!el) {
+    el = document.createElement("button"); el.id = "pet"; el.type = "button"; el.setAttribute("aria-label", "Your " + CFG.pet.noun); el.innerHTML = PET_SVG;
+    const bub = document.createElement("div"); bub.id = "pet-bubble"; bub.hidden = true;
+    document.body.appendChild(el); document.body.appendChild(bub);
+    el.addEventListener("click", (e) => { e.stopPropagation(); bub.innerHTML = petInfo(); bub.hidden = !bub.hidden; });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#pet-bubble")) bub.hidden = true; });
+    el.addEventListener("animationend", (e) => { if (e.animationName === "pet-grow") el.classList.remove("grew"); });
+  }
+  const sc = petScore(), maxPx = innerWidth < 860 ? 92 : 130, size = 12 + (maxPx - 12) * (sc / petMax());
+  el.style.width = size.toFixed(1) + "px";
+  el.dataset.stage = petStage(sc);
+  if (S.petLast != null && sc > S.petLast) {
+    el.classList.remove("grew"); void el.offsetWidth; el.classList.add("grew");
+    const before = petStage(S.petLast), now = petStage(sc);
+    toast(now !== before ? `${CFG.pet.emoji} Your ${CFG.pet.noun} grew into a ${now}!` : `${CFG.pet.emoji} Your ${CFG.pet.noun} grew!`);
+  }
+  if (S.petLast !== sc) { S.petLast = sc; save(); }
+}
+addEventListener("resize", () => { if (document.getElementById("pet")) renderPet(); });
+
+const TEACHER_PASS_HASH = "0ki66v81xnitna";
+const LS_KEY = CFG.key + ".v1", CLASS_KEY = CFG.key + ".class", T_KEY = CFG.key + ".teacher";
+if (CFG.css) { const st = document.createElement("style"); st.textContent = CFG.css; document.head.appendChild(st); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const OBJS = Object.keys(OBJ);
+const dom = (o) => +o.split(".")[0];
+const LETTERS = "ABCDE";
+const DOM = (n) => DOMAINS.find((x) => x.n === n);
+const dlab = (d) => CFG.domLabel(d), dtag = (d) => CFG.domTag(d);
+const figHTML = (q) => q.fig ? (typeof q.fig === "function" ? q.fig() : q.fig) : "";
+const ord = (q) => shuffle(q.opts.map((_, i) => i));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+const qsFor = (o) => BANK.filter((b) => b.o === o);
+const DIAG = Object.fromEntries(OBJS.map((o) => [o, qsFor(o).slice(0, 2).map((b) => b.id)]));
+const BY_ID = Object.fromEntries(BANK.map((b) => [b.id, b]));
+
+function defaultState() { return { name: "", diag: {}, quiz: {}, read: {} }; }
+const NOBJ = OBJS.length;
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const ST = [
+  { k: "none", label: "Not checked", short: "?" },
+  { k: "gap", label: "Gap", short: "Gap" },
+  { k: "shaky", label: "Shaky", short: "Shaky" },
+  { k: "knows", label: "Knows it", short: "OK" },
+  { k: "mastered", label: "Mastered", short: "✓" },
+];
+function status(o) {
+  const q = S.quiz[o], d = S.diag[o];
+  if (q != null && q >= 70) return 4;
+  const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
+  const fromDiag = d == null ? null : [1, 2, 3][d];
+  if (fromQuiz == null && fromDiag == null) return 0;
+  if (fromQuiz == null) return fromDiag;
+  if (fromDiag == null) return fromQuiz;
+  return Math.min(fromQuiz, fromDiag);
+}
+const domDone = (n) => OBJS.filter((o) => dom(o) === n).every((o) => S.diag[o] != null);
+const anyDiag = () => OBJS.some((o) => S.diag[o] != null);
+function studyPath() {
+  const w = Object.fromEntries(DOMAINS.map((d) => [d.n, d.w]));
+  return OBJS.filter((o) => { const s = status(o); return s === 1 || s === 2; })
+    .sort((a, b) => status(a) - status(b) || w[dom(b)] - w[dom(a)] || a.localeCompare(b, undefined, { numeric: true }));
+}
+const chip = (o, extra) => { const s = status(o); return `<a class="tile s${s}" href="#learn/${o}" title="${o} ${OBJ[o]}: ${ST[s].label}"><b>${o}</b><span>${OBJ[o]}</span><i>${ST[s].label}</i>${extra || ""}</a>`; };
+
+function chk(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, "0"); }
+function makeCode() { const name = (S.name || "No name").replace(/[|\n]/g, " ").trim().slice(0, 40); const body = `${CFG.code}|${name}|${OBJS.map(status).join("")}`; return `${body}|${chk(body)}`; }
+function parseCode(line) {
+  const m = line.trim().match(new RegExp(CFG.code + "\\|([^|]{1,40})\\|([0-4]{" + NOBJ + "})\\|([0-9a-z]{2})"));
+  if (!m) return null;
+  if (chk(`${CFG.code}|${m[1]}|${m[2]}`) !== m[3]) return { bad: true, raw: line.trim().slice(0, 50) };
+  return { name: m[1], s: m[2].split("").map(Number) };
+}
+
+let D = null;
+function startDiag(n) {
+  const objs = OBJS.filter((o) => dom(o) === n);
+  const ids = shuffle(objs.flatMap((o) => DIAG[o]));
+  D = { n, ids, i: 0, ans: {}, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) };
+  location.hash = "#checkup"; route();
+}
+function finishDiag() {
+  const before = OBJS.map(status);
+  OBJS.filter((o) => dom(o) === D.n).forEach((o) => { S.diag[o] = DIAG[o].filter((id) => D.ans[id] === 0).length; });
+  save(); D.done = true; route(); window.scrollTo(0, 0); checkCelebrate(before);
+}
+function viewCheckup() {
+  if (D && !D.done) {
+    const id = D.ids[D.i], q = BY_ID[id], d = DOM(D.n);
+    return `<section class="page-head"><div class="eyebrow">Check-up · ${dlab(d)}</div><h2>${d.name}</h2>
+      <p>No score, no grade. Answer honestly so your map is right. If you don't know, tap <b>I don't know</b>. Guessing hides gaps.</p></section>
+      <div class="qcard"><div class="progress"><i style="width:${100 * D.i / D.ids.length}%"></i></div>
+      <div class="card"><div class="qmeta"><span>Question ${D.i + 1} of ${D.ids.length}</span></div>
+      ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+      <div class="opts">${D.orders[id].map((j, k) => `<button class="opt" data-act="diag-pick" data-j="${j}"><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`).join("")}
+      <button class="opt idk" data-act="diag-pick" data-j="-1"><span class="bub">?</span><span>I don't know</span></button></div>
+      <div class="qfoot"><a class="btn ghost sm" href="#checkup" data-act="diag-quit">Stop (this part won't be saved)</a></div></div></div>`;
+  }
+  if (D && D.done) {
+    const n = D.n, d = DOM(n), objs = OBJS.filter((o) => dom(o) === n);
+    const next = DOMAINS.find((x) => !domDone(x.n));
+    return `<section class="page-head"><div class="eyebrow">Check-up results</div><h2>${dlab(d)}: ${d.name}</h2>
+      <p>Each tile is one ${CFG.objWord}. Red and yellow tiles are what to study. Tap any tile to open its lesson.</p></section>
+      <div class="tiles">${objs.map((o) => chip(o)).join("")}</div>
+      <div class="row" style="margin-top:16px">${next ? `<button class="btn primary" data-act="diag-start" data-d="${next.n}">Next: check ${dlab(next)}</button>` : ""}<a class="btn" href="#home">See my study path</a><a class="btn ghost" href="#checkup">All parts</a></div>`;
+  }
+  return `<section class="page-head"><div class="eyebrow">Check-up</div><h2>Find your gaps</h2>
+    <p>Two questions for each of the ${NOBJ} ${CFG.objWord}s. Each part takes about 5–15 minutes. Do one ${CFG.domWord.toLowerCase()} at a time, in any order. Your results are saved on this device.</p>${CFG.checkupNote || ""}</section>
+    <div class="grid2">${DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), done = domDone(d.n), gaps = objs.filter((o) => status(o) === 1 || status(o) === 2).length;
+      return `<div class="card dom-card"><div class="dom-top"><h4>${dlab(d)}: ${d.name}</h4><span class="weight">${dtag(d)}</span></div>
+        <div class="small muted">${objs.length * 2} questions · ${done ? `<b>Done</b>${gaps ? ` · ${gaps} topic${gaps > 1 ? "s" : ""} to study` : " · no gaps"}` : "not checked yet"}</div>
+        <div class="minitiles">${objs.map((o) => `<span class="mt s${status(o)}" title="${o}">${o}</span>`).join("")}</div>
+        <button class="btn ${done ? "" : "primary"} sm" data-act="diag-start" data-d="${d.n}">${done ? "Retake" : "Start"} ${dlab(d)}</button></div>`; }).join("")}</div>`;
+}
+
+let QZ = null;
+let W = {};
+function viewLearnIndex() {
+  return `<section class="page-head"><div class="eyebrow">Lessons</div><h2>All ${NOBJ} topics</h2>
+    <p>Every ${CFG.objWord} has a short lesson and a mastery check. Start with your red and yellow tiles.</p></section>
+    ${DOMAINS.map((d) => `<h3 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h3><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>`;
+}
+function viewLesson(o) {
+  const Ls = LESSONS[o]; if (!Ls) return viewLearnIndex();
+  const i = OBJS.indexOf(o), prev = OBJS[i - 1], next = OBJS[i + 1], s = status(o);
+  return `<section class="page-head"><div class="eyebrow">${CFG.objWordCap} ${o} · ${dlab(DOM(dom(o)))}: ${DOM(dom(o)).name}</div><h2>${OBJ[o]}</h2>
+    <div class="row small"><span class="badge s${s}">${ST[s].label}</span>${S.quiz[o] != null ? `<span class="muted">Best check: ${S.quiz[o]}%</span>` : ""}</div></section>
+    <div class="lesson">
+    <div class="bigidea"><b>The big idea</b>${Ls.big}</div>
+    <div class="card prose">${Ls.body}</div>
+    ${Ls.widget ? `<div class="card widget" id="widget"></div>` : ""}
+    <div class="card"><h3>Key terms <span class="small muted">(tap a card to flip it)</span></h3>
+      <div class="flips">${Ls.terms.map(([t, d], k) => `<button class="flip" data-act="flip"><span class="f-front">${esc(t)}</span><span class="f-back">${esc(d)}</span></button>`).join("")}</div></div>
+    <div class="card traps"><h3>⚠ ${CFG.trapWord || "Exam traps"}</h3><ul>${Ls.traps.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card" id="quiz">${quizHTML(o)}</div>
+    <div class="row lesson-nav">${prev ? `<a class="btn" href="#learn/${prev}">← ${prev}</a>` : ""}<a class="btn ghost" href="#home">My study path</a>${next ? `<a class="btn" href="#learn/${next}" style="margin-left:auto">${next} →</a>` : ""}</div></div>`;
+}
+function quizHTML(o) {
+  const n = qsFor(o).length;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 70% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (QZ.i >= QZ.ids.length) {
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 70;
+    return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
+      <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
+      <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
+  }
+  const id = QZ.ids[QZ.i], q = BY_ID[id], order = QZ.orders[id], done = QZ.picked !== null, ok = QZ.picked === 0;
+  return `<div class="qmeta"><span><b>Check yourself</b> · question ${QZ.i + 1} of ${QZ.ids.length}</span><span>Score: ${QZ.right}</span></div>
+    ${figHTML(q)}<p class="qtext">${q.html ? q.text : esc(q.text)}</p>
+    <div class="opts">${order.map((j, k) => { let c = "opt"; if (done) { if (j === 0) c += " right"; else if (j === QZ.picked) c += " wrong"; } return `<button class="${c}" data-act="qz-pick" data-j="${j}" ${done ? "disabled" : ""}><span class="bub">${LETTERS[k]}</span><span>${esc(q.opts[j])}</span></button>`; }).join("")}</div>
+    ${done ? `<div class="why ${ok ? "ok" : "no"}"><b class="v">${ok ? "Correct." : `Not quite. The answer is ${LETTERS[order.indexOf(0)]}.`}</b>${q.html ? q.why : esc(q.why)}</div><div class="qfoot"><span></span><button class="btn primary" data-act="qz-next">${QZ.i + 1 < QZ.ids.length ? "Next →" : "See result"}</button></div>` : ""}`;
+}
+function rerenderQuiz() { const el = $("#quiz"); if (el && QZ) el.innerHTML = quizHTML(QZ.o); }
+
+function renderWidget(o) {
+  const el = $("#widget"); if (!el) return;
+  const kind = LESSONS[o].widget;
+  if (typeof SORT !== "undefined" && SORT[kind]) {
+    const cfg = SORT[kind];
+    if (!W.sort) W.sort = { order: shuffle(cfg.items.map((_, i) => i)), i: 0, right: 0, last: null };
+    const c = W.sort;
+    if (c.i >= cfg.items.length) { el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p><b>${c.right}/${cfg.items.length}</b> right.</p><button class="btn sm" data-act="w-reset">Play again</button>`; return; }
+    const [txt] = cfg.items[c.order[c.i]];
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">${c.i + 1} of ${cfg.items.length}${c.last ? ` · ${c.last}` : ""}</p><p class="qtext">${esc(txt)}</p><div class="row">${cfg.choices.map((s, k) => `<button class="btn" data-act="w-sort" data-k="${k}">${s}</button>`).join("")}</div>`;
+  } else if (typeof STEPS !== "undefined" && STEPS[kind]) {
+    const cfg = STEPS[kind];
+    if (!W.steps) W.steps = { pool: shuffle(cfg.items.map((_, i) => i)), got: [], msg: "" };
+    const s = W.steps, done = s.got.length === cfg.items.length;
+    el.innerHTML = `<h3>🎮 ${cfg.title}</h3><p class="small muted">Tap them from first to last.</p>
+      <ol class="stepdone">${s.got.map((i) => `<li>${cfg.items[i]}</li>`).join("")}</ol>
+      ${done ? `<p class="okmsg">✔ ${cfg.win}</p><button class="btn sm" data-act="w-reset">Again</button>` : `<div class="row">${s.pool.filter((i) => !s.got.includes(i)).map((i) => `<button class="btn" data-act="w-step" data-i="${i}">${cfg.items[i]}</button>`).join("")}</div><p class="badmsg">${s.msg}</p>`}`;
+  } else if (typeof WIDGETS !== "undefined" && WIDGETS[kind]) WIDGETS[kind](el);
+}
+
+function viewHome() {
+  const counts = [0, 0, 0, 0, 0]; OBJS.forEach((o) => counts[status(o)]++);
+  const path = studyPath(), unchecked = DOMAINS.filter((d) => !domDone(d.n));
+  const hero = !anyDiag()
+    ? `<section class="hero"><h2>Find out what you're missing</h2><p>Start with a quick check-up, one ${CFG.domWord.toLowerCase()} at a time. It builds a map of the ${NOBJ} ${CFG.objWord}s so you only study what you actually need.</p>
+       <div class="row"><button class="btn amber" data-act="diag-start" data-d="${DOMAINS[0].n}">Start the check-up</button><a class="btn" href="#learn">Browse lessons</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} ${CFG.pet.hint || `See the tiny ${CFG.pet.noun} in the bottom corner? ${CFG.pet.He}’s yours. Every topic you turn green makes ${CFG.pet.him} bigger.`}</p>` : ""}</section>`
+    : `<section class="hero"><h2>${counts[4] === OBJS.length ? "Every topic mastered" : path.length ? "Your study path" : unchecked.length ? "Keep checking" : "Looking good"}</h2>
+       <p>${counts[4]} mastered · ${counts[3]} know it · <b>${counts[2]} shaky</b> · <b>${counts[1]} gaps</b>${counts[0] ? ` · ${counts[0]} not checked` : ""}</p>
+       <div class="row">${path[0] ? `<a class="btn amber" href="#learn/${path[0]}">Study ${path[0]}: ${OBJ[path[0]]}</a>` : unchecked[0] ? `<button class="btn amber" data-act="diag-start" data-d="${unchecked[0].n}">Check ${dlab(unchecked[0])}</button>` : `<a class="btn amber" href="#learn">Review lessons</a>`}<a class="btn" href="#code">Send my progress</a></div>${CFG.pet ? `<p class="pet-hint">${CFG.pet.emoji} Your ${CFG.pet.noun} is a <b>${petStage(petScore())}</b>. Tap ${CFG.pet.him} in the corner to see how ${CFG.pet.he}’s growing.</p>` : ""}</section>`;
+  return `${hero}
+    ${path.length ? `<div class="card"><h3>Study these next, in this order</h3><p class="small muted">Biggest gaps first, then the topics worth the most points on the exam.</p><ol class="pathlist">${path.slice(0, 8).map((o) => `<li><a href="#learn/${o}"><span class="badge s${status(o)}">${ST[status(o)].label}</span> <b>${o}</b> ${OBJ[o]}</a></li>`).join("")}</ol>${path.length > 8 ? `<p class="small muted">…and ${path.length - 8} more on your map below.</p>` : ""}</div>` : ""}
+    ${unchecked.length && anyDiag() ? `<div class="card row"><span>Not checked yet: ${unchecked.map((d) => dlab(d)).join(", ")}</span><button class="btn sm primary" data-act="diag-start" data-d="${unchecked[0].n}" style="margin-left:auto">Check ${dlab(unchecked[0])}</button></div>` : ""}
+    <h3 style="margin:20px 0 6px">My map</h3>
+    ${DOMAINS.map((d) => `<h4 class="dom-h">${dlab(d)}: ${d.name} <span class="weight">${dtag(d)}</span></h4><div class="tiles">${OBJS.filter((o) => dom(o) === d.n).map((o) => chip(o)).join("")}</div>`).join("")}
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <div class="card" style="margin-top:16px"><h3>When your map is all green</h3>${CFG.allGreen}</div>`;
+}
+
+function viewCode() {
+  return `<section class="page-head"><div class="eyebrow">Progress</div><h2>Send my progress</h2><p>Type your name, copy your code and send it to your teacher. It shows which topics you've mastered and which still need work.</p></section>
+    <div class="card"><div class="row"><input id="student-name" type="text" placeholder="First and last name" value="${esc(S.name)}" maxlength="40"><button class="btn primary" data-act="copy-code">Copy my code</button></div>
+    <pre class="codebox" id="code-box">${esc(makeCode())}</pre><p class="small muted">Paste it into an email, Google Classroom or a chat. Your teacher pastes it into their guide.</p></div>
+    <div class="card"><h3>Use a different computer?</h3><p class="small">Paste your code here to bring your map with you.</p>
+    <div class="row"><input id="restore-code" type="text" placeholder="${CFG.code}|…" style="flex:1"><button class="btn" data-act="restore">Load my map</button></div><div id="restore-msg" class="small muted"></div></div>
+    <div class="card"><button class="btn ghost sm" data-act="reset-all">Reset my progress</button><div id="reset-confirm" class="confirm" hidden>This erases your check-up results and mastery on this browser. <div class="row" style="margin-top:8px"><button class="btn sm" data-act="reset-yes">Yes, erase it</button><button class="btn sm" data-act="reset-no">Cancel</button></div></div></div>`;
+}
+function viewTips() {
+  return `<section class="page-head"><div class="eyebrow">Test strategy</div><h2>How the exam asks questions</h2><p>${CFG.examLine}</p></section>
+    <div class="tips">${TIPS.map(([h, b]) => `<div class="card tip"><h3>${h}</h3><div>${b}</div></div>`).join("")}</div>${CFG.tipsExtra || ""}`;
+}
+
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+let CLASS_TEXT = "";
+try { CLASS_TEXT = localStorage.getItem(CLASS_KEY) || ""; } catch (e) {}
+function classGrid() {
+  const lines = CLASS_TEXT.split(/\n+/).filter((l) => l.includes(CFG.code + "|"));
+  const parsed = lines.map(parseCode).filter(Boolean), bad = parsed.filter((p) => p.bad), st = parsed.filter((p) => !p.bad);
+  const byName = new Map(); st.forEach((p) => byName.set(p.name.toLowerCase(), p));
+  const studs = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!studs.length) return `<p class="muted">${bad.length ? `${bad.length} code(s) didn't check out. Ask those students to copy their code again.` : "Paste student codes above to see the class map."}</p>`;
+  const need = OBJS.map((o, k) => ({ o, gap: studs.filter((s) => s.s[k] === 1), shaky: studs.filter((s) => s.s[k] === 2), none: studs.filter((s) => s.s[k] === 0) }));
+  const pri = need.filter((x) => x.gap.length + x.shaky.length).sort((a, b) => (b.gap.length * 2 + b.shaky.length) - (a.gap.length * 2 + a.shaky.length));
+  return `${bad.length ? `<p class="badmsg">${bad.length} code(s) were mistyped and skipped: ${bad.map((b) => esc(b.raw)).join("; ")}</p>` : ""}
+    <h3>Class map (${studs.length} student${studs.length > 1 ? "s" : ""})</h3>
+    <div class="tbl-wrap"><table class="cgrid"><thead><tr><th>Student</th>${OBJS.map((o) => `<th title="${OBJ[o]}">${o}</th>`).join("")}<th>Gaps</th></tr></thead><tbody>
+    ${studs.map((s) => `<tr><td class="nm">${esc(s.name)}</td>${s.s.map((v, k) => `<td class="c s${v}" title="${esc(s.name)} · ${OBJS[k]} ${OBJ[OBJS[k]]}: ${ST[v].label}">${ST[v].short === "?" ? "" : v === 4 ? "✓" : ""}</td>`).join("")}<td>${s.s.filter((v) => v === 1 || v === 2).length}</td></tr>`).join("")}
+    <tr class="tot"><td>Need help</td>${need.map((x) => `<td>${x.gap.length + x.shaky.length || ""}</td>`).join("")}<td></td></tr></tbody></table></div>
+    <div class="legend-row">${ST.map((s, i) => `<span><span class="mt s${i}"></span>${s.label}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Teach these first (whole class)</h3>
+    ${pri.length ? `<div class="tbl-wrap"><table><thead><tr><th>Objective</th><th>Gap</th><th>Shaky</th><th>Who</th></tr></thead><tbody>${pri.slice(0, 12).map((x) => `<tr><td><b>${x.o}</b> ${OBJ[x.o]}</td><td>${x.gap.length}</td><td>${x.shaky.length}</td><td class="small">${[...x.gap, ...x.shaky].map((s) => esc(s.name)).join(", ")}</td></tr>`).join("")}</tbody></table></div>` : `<p>No gaps or shaky topics in the codes you pasted. 🎉</p>`}
+    <h3 style="margin-top:18px">By student</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Mastered</th><th>Needs work</th><th>Not checked</th></tr></thead><tbody>${studs.map((s) => { const nw = OBJS.filter((o, k) => s.s[k] === 1 || s.s[k] === 2), nc = s.s.filter((v) => v === 0).length; return `<tr><td>${esc(s.name)}</td><td>${s.s.filter((v) => v === 4).length}/${OBJS.length}</td><td class="small">${nw.join(", ") || "–"}</td><td>${nc || "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>${CFG.teacherIntro}</p></section>
+  <div class="card"><h3>Class gap map</h3><p class="small">Students open <b>Send my progress</b>, type their name and copy their code. Paste all the codes below (one per line, any order; extra text around them is fine). The newest code for each name wins. Codes are saved in this browser only.</p>
+    <textarea id="class-codes" placeholder="${CFG.code}|Maria Gomez|1234…|k7">${esc(CLASS_TEXT)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="class-show">Show class map</button><button class="btn ghost sm" data-act="class-clear">Clear codes</button></div>
+    <div id="class-out" style="margin-top:14px">${classGrid()}</div></div>
+  <div class="card prose">
+    ${CFG.teacherBody}
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+
+
+function calcEval(x) {
+  const t = x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/,/g, "");
+  if (!/^[0-9+\-*/(). ]+$/.test(t)) return null;
+  try { const v = Function(`"use strict"; return (${t});`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch (e) { return null; }
+}
+function renderCalc() {
+  if (!CFG.calc || document.getElementById("calc-btn")) return;
+  const b = document.createElement("button"); b.id = "calc-btn"; b.type = "button"; b.textContent = "🧮 Calculator";
+  const p = document.createElement("div"); p.id = "calc"; p.hidden = true;
+  const keys = ["C", "⌫", "(", ")", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
+  p.innerHTML = `<div class="chist" id="calc-hist"></div><input class="cdisp" id="calc-disp" inputmode="decimal" autocomplete="off" aria-label="Calculator display"><div class="cgridk">${keys.map((k) => `<button type="button" data-ck="${k}" class="${"÷×−+".includes(k) ? "op" : k === "=" ? "eq" : ""}">${k}</button>`).join("")}</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const disp = p.querySelector("#calc-disp"), hist = p.querySelector("#calc-hist");
+  const run = () => { const v = calcEval(disp.value); if (v === null) { hist.textContent = "Can't work that out"; return; } hist.textContent = disp.value + " ="; disp.value = String(v); };
+  b.addEventListener("click", () => { p.hidden = !p.hidden; if (!p.hidden) disp.focus(); });
+  p.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.ck; if (!k) return; e.stopPropagation();
+    if (k === "C") { disp.value = ""; hist.textContent = ""; } else if (k === "⌫") disp.value = disp.value.slice(0, -1); else if (k === "=") run(); else disp.value += k; });
+  disp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+}
+
+function renderHeader() {
+  const c = [0, 0, 0, 0, 0]; OBJS.forEach((o) => c[status(o)]++);
+  $("#hdr").innerHTML = `<span class="hdr-stat"><span class="dot s4"></span><b>${c[4]}</b><span class="hide-sm"> mastered</span></span><span class="hdr-stat"><span class="dot s1"></span><b>${c[1] + c[2]}</b><span class="hide-sm"> to study</span></span>`;
+}
+function navItem(href, icon, label, extra) { const h = location.hash || "#home", cur = h === href || (href === "#learn" && h.startsWith("#learn/")); return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span>${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  const p = studyPath().length;
+  $("#nav").innerHTML = navItem("#home", "🗺", "My study path", p ? `<span class="ni-badge">${p}</span>` : "") + navItem("#checkup", "🩺", "Check-up", anyDiag() ? "" : `<span class="ni-badge">start</span>`) + navItem("#learn", "📘", "All lessons") +
+    `<div class="nav-sec">${CFG.domWord}s</div>` + DOMAINS.map((d) => { const objs = OBJS.filter((o) => dom(o) === d.n), m = objs.filter((o) => status(o) === 4).length; return navItem(`#learn/${objs[0]}`, `${d.n}`, CFG.navName ? CFG.navName(d) : d.name, `<span class="ni-prog">${m}/${objs.length}</span>`); }).join("") +
+    `<div class="nav-sec">More</div>` + (CFG.extraNav || "") + navItem("#tips", "🧭", "How the test asks") + navItem("#code", "📤", "Send my progress") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher guide");
+}
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  let html;
+  if (h.startsWith("learn/")) { const o = h.slice(6); if (QZ && QZ.o !== o) QZ = null; W = {}; html = viewLesson(o); }
+  else html = (Object.assign({ checkup: viewCheckup, learn: viewLearnIndex, code: viewCode, tips: viewTips, teacher: viewTeacher }, CFG.pages || {})[h] || viewHome)();
+  if (h !== "checkup" && D) D = null;
+  $("#main").innerHTML = html;
+  if (h.startsWith("learn/")) renderWidget(h.slice(6));
+  renderNav(); renderHeader(); document.body.classList.remove("nav-open");
+  setTimeout(renderPet, 0); renderCalc();
+}
+function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+
+document.addEventListener("click", (e) => {
+  const ck = e.target.closest('a[href="#checkup"]');
+  if (ck && D && D.done) { D = null; if (location.hash === "#checkup") { e.preventDefault(); route(); window.scrollTo(0, 0); return; } }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, h = (location.hash || "").slice(1), o = h.startsWith("learn/") ? h.slice(6) : null;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "diag-start") startDiag(+b.dataset.d);
+  else if (act === "diag-quit") { e.preventDefault(); D = null; route(); }
+  else if (act === "diag-pick") { const id = D.ids[D.i]; D.ans[id] = +b.dataset.j; D.i++; if (D.i >= D.ids.length) finishDiag(); else { route(); window.scrollTo(0, 0); } }
+  else if (act === "flip") b.classList.toggle("on");
+  else if (act === "qz-start") { const ids = shuffle(qsFor(b.dataset.o).map((x) => x.id)); QZ = { o: b.dataset.o, ids, i: 0, picked: null, right: 0, orders: Object.fromEntries(ids.map((id) => [id, ord(BY_ID[id])])) }; rerenderQuiz(); $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
+  else if (act === "qz-next") {
+    QZ.i++; QZ.picked = null;
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 70) checkCelebrate(before, QZ.o); }
+    else rerenderQuiz();
+  }
+  else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
+  else if (act === "w-step") { const s = W.steps, cfg = STEPS[LESSONS[o].widget], i = +b.dataset.i; if (i === s.got.length) { s.got.push(i); s.msg = ""; } else s.msg = `Not yet: "${cfg.items[i]}" comes later. What has to happen first?`; renderWidget(o); }
+  else if (typeof WIDGET_ACT !== "undefined" && WIDGET_ACT[act]) WIDGET_ACT[act](b, o);
+  else if (act === "w-reset") { W = {}; renderWidget(o); }
+  else if (act === "copy-code") { S.name = $("#student-name").value.trim(); save(); const c = makeCode(); $("#code-box").textContent = c; if (!S.name) toast("Add your name first so your teacher knows it's you."); try { navigator.clipboard.writeText(c).then(() => toast("Code copied."), () => {}); } catch (err) {} }
+  else if (act === "restore") {
+    const p = parseCode($("#restore-code").value), msg = $("#restore-msg");
+    if (!p || p.bad) { msg.textContent = "That code didn't check out. Copy it again exactly."; return; }
+    S = defaultState(); S.name = p.name; OBJS.forEach((ob, k) => { const v = p.s[k]; if (v >= 1 && v <= 3) S.diag[ob] = v - 1; if (v === 4) S.quiz[ob] = 100; }); save(); route(); toast("Map loaded.");
+  }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); save(); QZ = null; D = null; route(); toast("Progress reset."); }
+  else if (act === "class-show") { CLASS_TEXT = $("#class-codes").value; try { localStorage.setItem(CLASS_KEY, CLASS_TEXT); } catch (err) {} $("#class-out").innerHTML = classGrid(); }
+  else if (act === "class-clear") { CLASS_TEXT = ""; try { localStorage.removeItem(CLASS_KEY); } catch (err) {} $("#class-codes").value = ""; $("#class-out").innerHTML = classGrid(); }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>${CFG.file}</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code>, and replace it with:</p><pre class="passline">${esc(line)}</pre><p class="muted">Save, then re-upload the file to your site.</p>`;
+  }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+});
+document.addEventListener("input", (e) => { if (typeof WIDGET_INPUT !== "undefined" && e.target.dataset && e.target.dataset.w) WIDGET_INPUT(e.target); });
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+
+</script>
+</body>
+</html>
