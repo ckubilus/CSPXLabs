@@ -350,7 +350,7 @@ const CFG = {
     <h3>How it works</h3><ol>
       <li><b>Check-up:</b> 2 questions for each of the 22 blueprint outcomes (44 total), one strand at a time. "I don't know" keeps students from guessing past gaps.</li>
       <li><b>Map:</b> each outcome becomes <b>Gap</b>, <b>Shaky</b> or <b>Knows it</b>, and the study path starts with the strands that carry the most weight on the blueprint.</li>
-      <li><b>Lessons:</b> the big idea, details, flip cards, traps, sorting and ordering games, and a mastery check for each outcome. 70% or more turns the tile green.</li>
+      <li><b>Lessons:</b> the big idea, details, flip cards, traps, sorting and ordering games, and a mastery check for each outcome. 80% or more turns the tile green.</li>
       <li><b>The bighorn ram:</b> grows as tiles turn green.</li></ol>
     <h3>About the WebXam</h3><p>WebXam end-of-course tests are 40 questions drawn from a larger item bank. Outcome weights come from the public blueprint at webxam.org; they describe the item bank, so a given test form can lean a little differently. Outcome content follows Ohio's Transportation Systems career field technical content standards.</p>
     <h3>This set</h3><p>There are four automotive guides in this set: Automotive Braking Systems (177030), Automotive Steering and Suspension Systems (177031), Automotive Engine Performance (177006) and Ground Transportation Engine and Power Train (177001). They share lessons with the Ground Transportation Maintenance (177000) and Truck Diesel Engines (177007) guides, so shared outcomes are taught the same way. Each guide keeps its own progress and codes.</p>
@@ -1675,7 +1675,7 @@ const ST = [
 ];
 function status(o) {
   const q = S.quiz[o], d = S.diag[o];
-  if (q != null && q >= 70) return 4;
+  if (q != null && q >= 80) return 4;
   const fromQuiz = q == null ? null : q >= 50 ? 2 : 1;
   const fromDiag = d == null ? null : [1, 2, 3][d];
   if (fromQuiz == null && fromDiag == null) return 0;
@@ -1767,9 +1767,9 @@ function viewLesson(o) {
 }
 function quizHTML(o) {
   const n = qsFor(o).length;
-  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 70% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
+  if (!QZ || QZ.o !== o) return `<h3>✔ Check yourself</h3><p class="muted">${n} questions on this topic. Get 80% or more to mark it <b>Mastered</b>. You'll see the answer and why after each one.</p><button class="btn primary" data-act="qz-start" data-o="${o}">Start the check</button>`;
   if (QZ.i >= QZ.ids.length) {
-    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 70;
+    const pct = Math.round(100 * QZ.right / QZ.ids.length), ok = pct >= 80;
     return `<h3>${ok ? "🎉 Mastered" : "Not yet"}</h3><div class="big-score">${QZ.right}/${QZ.ids.length}</div>
       <p>${ok ? "Nice work. This topic is now green on your map." : "Reread the parts you missed (the explanations point to them), flip the key-term cards, then try again. Answer order changes every time."}</p>
       <div class="row"><button class="btn ${ok ? "" : "primary"}" data-act="qz-start" data-o="${o}">Try again</button>${ok && studyPath()[0] ? `<a class="btn primary" href="#learn/${studyPath()[0]}">Next on my path: ${studyPath()[0]}</a>` : ""}</div>`;
@@ -1935,7 +1935,7 @@ document.addEventListener("click", (e) => {
   else if (act === "qz-pick") { if (QZ.picked !== null) return; QZ.picked = +b.dataset.j; if (QZ.picked === 0) QZ.right++; rerenderQuiz(); }
   else if (act === "qz-next") {
     QZ.i++; QZ.picked = null;
-    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 70) checkCelebrate(before, QZ.o); }
+    if (QZ.i >= QZ.ids.length) { const before = OBJS.map(status), pct = Math.round(100 * QZ.right / QZ.ids.length); S.quiz[QZ.o] = Math.max(S.quiz[QZ.o] ?? 0, pct); save(); rerender(); $("#quiz").scrollIntoView({ block: "start" }); if (pct >= 80) checkCelebrate(before, QZ.o); }
     else rerenderQuiz();
   }
   else if (act === "w-sort") { const cfg = SORT[LESSONS[o].widget], c = W.sort, ans = cfg.items[c.order[c.i]][1], k = +b.dataset.k; c.last = k === ans ? "✔ right" : `✖ that one is ${cfg.choices[ans]}`; if (k === ans) c.right++; c.i++; renderWidget(o); }
