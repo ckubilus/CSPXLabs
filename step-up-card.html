@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step Up Card | CSP X Labs</title>
+<style>
+:root {
+  --bg: #0f1216; --panel: #171c22; --panel2: #1e252d; --line: #2a333d; --text: #e9eef3; --muted: #9aa7b4;
+  --accent: #3fb6ff; --green: #4fd18b; --amber: #f5b942; --red: #ff7a7a; --violet: #b28cff;
+  --l1: #ff7a7a; --l2: #f5b942; --l3: #3fb6ff; --l4: #4fd18b;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--sans); }
+a { color: var(--accent); }
+header { border-bottom: 1px solid var(--line); background: var(--panel); }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+.brand { font-weight: 800; font-size: 18px; color: var(--text); text-decoration: none; }
+.brand span { color: var(--accent); }
+.hero { padding: 26px 0 6px; }
+.hero h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; }
+.hero p { margin: 0; color: var(--muted); max-width: 700px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.who { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: end; }
+label.f { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+input[type=text], input[type=password] { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: inherit; }
+input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:disabled { opacity: .6; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { background: var(--panel2); color: var(--text); border: 0; padding: 10px 14px; font: 600 15px var(--sans); cursor: pointer; }
+.seg button.on { background: var(--accent); color: #04121c; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.btn { background: var(--accent); color: #04121c; border: 0; border-radius: 10px; padding: 10px 16px; font: 700 15px var(--sans); cursor: pointer; }
+.btn.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+.btn.small { padding: 6px 12px; font-size: 14px; }
+.btn.warn { background: var(--panel2); color: var(--red); border: 1px solid var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+.rounds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 4px; }
+.rtab { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; color: var(--text); cursor: pointer; text-align: center; font: 600 14px/1.3 var(--sans); }
+.rtab small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; margin-top: 2px; }
+.rtab.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.rtab.done small { color: var(--green); }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.scale div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; color: var(--muted); }
+.scale b { display: block; font-size: 15px; }
+.s1 b { color: var(--l1); } .s2 b { color: var(--l2); } .s3 b { color: var(--l3); } .s4 b { color: var(--l4); }
+.banner { border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: var(--panel2); border: 1px solid var(--line); }
+.banner b { color: var(--accent); }
+.banner.lock b { color: var(--amber); }
+.banner.ok b { color: var(--green); }
+.cat h2 { margin: 0; font-size: 19px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.cat h2 small { color: var(--muted); font-weight: 500; font-size: 13px; }
+.cat p.d { margin: 2px 0 8px; color: var(--muted); font-size: 14px; }
+.sk { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.sk .n { font-size: 15.5px; }
+.adv { display: inline-block; font-size: 11px; font-weight: 700; color: var(--violet); border: 1px solid var(--violet); border-radius: 6px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; }
+.pick { display: flex; gap: 6px; }
+.pick button { width: 42px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: 700 16px var(--sans); cursor: pointer; }
+.pick button.on[data-v="1"] { background: var(--l1); color: #1a0606; border-color: var(--l1); }
+.pick button.on[data-v="2"] { background: var(--l2); color: #1a1204; border-color: var(--l2); }
+.pick button.on[data-v="3"] { background: var(--l3); color: #04121c; border-color: var(--l3); }
+.pick button.on[data-v="4"] { background: var(--l4); color: #041a0e; border-color: var(--l4); }
+.pick button:disabled { cursor: default; }
+.pick button:disabled:not(.on) { opacity: .4; }
+.sticky { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); padding: 18px 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.count { color: var(--muted); font-size: 14px; }
+.gate { max-width: 420px; }
+.err { color: var(--red); font-size: 14px; min-height: 20px; margin-top: 6px; }
+.hide { display: none !important; }
+#sheet h2.t { margin: 0; font-size: 24px; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 16px; color: var(--muted); font-size: 14px; margin: 8px 0 4px; }
+.meta b { color: var(--text); font-weight: 600; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0 4px; }
+table.grid th, table.grid td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+table.grid th.c, table.grid td.c { text-align: center; width: 64px; }
+table.grid th { color: var(--muted); font-weight: 600; font-size: 13px; }
+table.grid tr.avg td { font-weight: 700; border-bottom: 0; }
+.lv { display: inline-block; min-width: 28px; padding: 2px 0; border-radius: 7px; font-weight: 800; text-align: center; }
+.lv1 { background: rgba(255,122,122,.18); color: var(--l1); }
+.lv2 { background: rgba(245,185,66,.18); color: var(--l2); }
+.lv3 { background: rgba(63,182,255,.18); color: var(--l3); }
+.lv4 { background: rgba(79,209,139,.18); color: var(--l4); }
+.lv0 { color: var(--muted); }
+.bars { display: grid; gap: 8px; margin: 10px 0; }
+.bar { display: grid; grid-template-columns: 150px 1fr 1fr 1fr; gap: 8px; align-items: center; font-size: 14px; }
+.bar .tr { height: 14px; background: var(--panel2); border-radius: 99px; overflow: hidden; position: relative; }
+.bar .tr i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; }
+.bar .hd { color: var(--muted); font-size: 12px; text-align: center; }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 10px; }
+.lists div { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.lists h3 { margin: 0 0 4px; font-size: 15px; }
+.lists ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.lists p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.sig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+.sig div { border-top: 1px solid var(--muted); padding-top: 4px; }
+footer { color: var(--muted); font-size: 13px; padding: 30px 0 40px; }
+@media (max-width: 640px) {
+  .who { grid-template-columns: 1fr; }
+  .rounds { grid-template-columns: repeat(2, 1fr); }
+  .scale { grid-template-columns: repeat(2, 1fr); }
+  .sk { grid-template-columns: 1fr; }
+  .pick button { width: 100%; }
+  .pick { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .bar { grid-template-columns: 1fr; }
+  .bar .hd { display: none; }
+}
+@media print {
+  :root { --bg: #fff; --panel: #fff; --panel2: #f3f5f7; --line: #c9d1d9; --text: #111; --muted: #555; }
+  body { font-size: 12px; }
+  header, .hero, #setup, .rounds, #rate, footer, .noprint { display: none !important; }
+  #cardView { display: block !important; }
+  .card { border: 0; padding: 0; margin: 0 0 8px; }
+  table.grid { font-size: 11px; page-break-inside: auto; }
+  table.grid tr { page-break-inside: avoid; }
+  table.grid th, table.grid td { padding: 3px 4px; }
+  .lv { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bar .tr, .bar .tr i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .lists div { page-break-inside: avoid; }
+  .lists { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">CSP X <span>Labs</span></a><span style="color:var(--muted);font-size:14px">Step Up Card</span></div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Step Up Card</h1>
+    <p>Rate yourself on real computer skills, then let a friend rate you, then your teacher. Where the three ratings agree, you know where you stand. Where they don't, you know exactly where to step up.</p>
+  </section>
+
+  <section class="card" id="setup">
+    <div class="who">
+      <div><label class="f" for="stuName">Your name</label><input type="text" id="stuName" maxlength="60" placeholder="First and last name" autocomplete="off"></div>
+      <div><label class="f">Grade</label><div class="seg" id="grade"><button data-g="11">11th</button><button data-g="12">12th</button></div></div>
+    </div>
+    <div class="tools noprint">
+      <button class="btn ghost small" id="saveFile">Save card to a file</button>
+      <button class="btn ghost small" id="openFile">Open a saved card</button>
+      <input type="file" id="fileIn" accept=".json,application/json" class="hide">
+      <button class="btn warn small" id="newCard">Start a new card</button>
+    </div>
+    <div class="err" id="setupMsg"></div>
+  </section>
+
+  <nav class="rounds" id="rounds"></nav>
+
+  <section id="rate">
+    <div class="scale">
+      <div class="s1"><b>1 &middot; Don't know it</b>Haven't done it, or wouldn't know where to start.</div>
+      <div class="s2"><b>2 &middot; Sort of</b>Have tried it. Need help or notes to finish.</div>
+      <div class="s3"><b>3 &middot; Know it</b>Can do it on my own and get it right.</div>
+      <div class="s4"><b>4 &middot; Can teach it</b>Could show someone else how and answer their questions.</div>
+    </div>
+    <div id="roundIntro"></div>
+    <div id="skills"></div>
+    <div class="sticky" id="finishBar"></div>
+  </section>
+
+  <section id="cardView" class="hide">
+    <div class="card" id="sheet"></div>
+    <div class="tools noprint" style="margin-bottom:20px"><button class="btn" id="printBtn">Print or save as PDF</button></div>
+  </section>
+</main>
+<footer class="wrap">CSP X Labs. Your card is saved on this device. Use "Save card to a file" to move it to another computer.</footer>
+
+<script>
+const CATS = [
+  { id: "dev", name: "Developer", d: "Writing, reading and fixing code.", skills: [
+    ["dev1", "Write a working program from scratch in Python"],
+    ["dev2", "Write a working program from scratch in Java"],
+    ["dev3", "Use variables, if statements, loops and functions correctly"],
+    ["dev4", "Read someone else's code and explain what it does"],
+    ["dev5", "Find and fix a bug using error messages and print statements"],
+    ["dev6", "Use a debugger with breakpoints to step through code"],
+    ["dev7", "Write SQL queries with SELECT, WHERE and ORDER BY"],
+    ["dev8", "Write SQL JOINs across two or more tables", 1],
+    ["dev9", "Build classes and objects (object-oriented programming)"],
+    ["dev10", "Use Git: commit, push, pull, and work on a branch", 1],
+    ["dev11", "Build a simple web page with HTML and CSS"],
+    ["dev12", "Read and write files from a program", 1],
+    ["dev13", "Plan a program before coding (pseudocode or flowchart)"],
+    ["dev14", "Pick up a new language (Lua, C, C++, Rust) using its docs", 1]
+  ]},
+  { id: "hw", name: "Hardware", d: "Building, upgrading and repairing computers.", skills: [
+    ["hw1", "Follow ESD safety (strap, mat, handling parts)"],
+    ["hw2", "Identify the main parts of a motherboard"],
+    ["hw3", "Install a CPU without bending pins and mount the cooler"],
+    ["hw4", "Install RAM in the right slots for dual channel"],
+    ["hw5", "Connect the front panel headers correctly"],
+    ["hw6", "Choose and install a power supply with the right wattage"],
+    ["hw7", "Install an SSD or NVMe drive"],
+    ["hw8", "Install a graphics card and its power cables"],
+    ["hw9", "Plan a complete build that fits a budget and is compatible", 1],
+    ["hw10", "Troubleshoot a PC that won't POST or turn on", 1],
+    ["hw11", "Replace a part in a laptop (RAM, drive, battery)", 1],
+    ["hw12", "Make and test an Ethernet cable (crimp and tester)"],
+    ["hw13", "Manage cables and airflow inside a case"]
+  ]},
+  { id: "os", name: "OS & troubleshooting", d: "Installing, fixing and supporting operating systems.", skills: [
+    ["os1", "Do a clean install of Windows"],
+    ["os2", "Make a bootable USB drive"],
+    ["os3", "Change BIOS/UEFI settings and the boot order"],
+    ["os4", "Install and update drivers in Device Manager"],
+    ["os5", "Use Task Manager to find what's slowing a computer down"],
+    ["os6", "Use the command line: ipconfig, ping, tracert, nslookup"],
+    ["os7", "Create user accounts and set permissions"],
+    ["os8", "Find and remove malware"],
+    ["os9", "Back up files and restore them"],
+    ["os10", "Use the CompTIA troubleshooting steps on a new problem"],
+    ["os11", "Use a Linux terminal: move around, copy, edit, install"],
+    ["os12", "Set up a printer and fix print queue problems"],
+    ["os13", "Give remote support (Quick Assist, Remote Desktop)", 1],
+    ["os14", "Reset passwords and unlock accounts in Active Directory", 1],
+    ["os15", "Write a simple PowerShell or Bash script", 1],
+    ["os16", "Create and run a virtual machine", 1]
+  ]},
+  { id: "net", name: "Networking & security", d: "Connecting computers and keeping them safe.", skills: [
+    ["net1", "Set up a router and a secure Wi-Fi network"],
+    ["net2", "Explain IP addresses, subnet masks and the default gateway"],
+    ["net3", "Explain what DNS and DHCP do"],
+    ["net4", "Name common ports (22, 53, 80, 443, 3389)"],
+    ["net5", "Spot a phishing email and explain the warning signs"],
+    ["net6", "Set up strong passwords and MFA"],
+    ["net7", "Explain the CIA triad with examples"],
+    ["net8", "Set up firewall rules", 1],
+    ["net9", "Configure VLANs on a switch", 1],
+    ["net10", "Read logs to find suspicious activity", 1],
+    ["net11", "Capture and read traffic in Wireshark", 1],
+    ["net12", "Run an Nmap scan and explain the results", 1]
+  ]},
+  { id: "prod", name: "Productivity software", d: "The tools every office uses every day.", skills: [
+    ["prod1", "Type at least 40 words per minute"],
+    ["prod2", "Use keyboard shortcuts (copy, paste, undo, switch windows, snap)"],
+    ["prod3", "Format a Word document with styles, headers and page numbers"],
+    ["prod4", "Build a table of contents in Word", 1],
+    ["prod5", "Use Excel formulas: SUM, AVERAGE, IF"],
+    ["prod6", "Use XLOOKUP or VLOOKUP in Excel", 1],
+    ["prod7", "Make charts in Excel"],
+    ["prod8", "Build a pivot table in Excel", 1],
+    ["prod9", "Make a clean PowerPoint presentation and present it"],
+    ["prod10", "Write a professional email"],
+    ["prod11", "Share files with the right permissions (OneDrive or Google Drive)"],
+    ["prod12", "Run or join a Teams or Zoom meeting and share your screen"],
+    ["prod13", "Fill out and sign a PDF"]
+  ]}
+];
+const ROUNDS = [
+  { id: "self", n: "1", name: "Me", who: "You rate yourself." },
+  { id: "friend", n: "2", name: "Friend", who: "A friend rates you." },
+  { id: "teacher", n: "3", name: "Teacher", who: "Your teacher rates you." }
+];
+const PASS_HASH = "4ed18a9c7c4760e514786868ee49e11cd87294ea4d0aa70af0d0eca0a6521f1f";
+const KEY = "cspx-stepup";
+
+function blank() { return { name: "", grade: "12", rounds: { self: { r: {} }, friend: { r: {} }, teacher: { r: {} } } }; }
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.rounds) return v; } catch (e) {}
+  return blank();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let S = load();
+let view = "self", teacherOpen = false, reopenFor = null;
+
+const $ = s => document.querySelector(s);
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function skillsFor(g) { return CATS.map(c => ({ ...c, skills: c.skills.filter(s => g === "12" || !s[2]) })); }
+function allSkills() { return skillsFor(S.grade).flatMap(c => c.skills); }
+function rated(rid) { const r = S.rounds[rid].r; return allSkills().filter(s => r[s[0]]).length; }
+function today() { return new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+
+async function checkPass(p) {
+  if (!window.crypto || !crypto.subtle) return false;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(p.trim()));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("") === PASS_HASH;
+}
+
+function drawSetup() {
+  $("#stuName").value = S.name || "";
+  $("#stuName").disabled = !!S.rounds.self.done;
+  document.querySelectorAll("#grade button").forEach(b => { b.classList.toggle("on", b.dataset.g === S.grade); b.disabled = !!S.rounds.teacher.done; });
+}
+
+function drawRounds() {
+  const total = allSkills().length;
+  $("#rounds").innerHTML = ROUNDS.map(r => {
+    const R = S.rounds[r.id];
+    const st = R.done ? "Done " + esc(R.date || "") : rated(r.id) + " of " + total + " rated";
+    return '<button class="rtab' + (view === r.id ? " on" : "") + (R.done ? " done" : "") + '" data-r="' + r.id + '">' + r.n + " &middot; " + r.name + "<small>" + st + "</small></button>";
+  }).join("") + '<button class="rtab' + (view === "card" ? " on" : "") + '" data-r="card">My card<small>View and print</small></button>';
+}
+
+function introHTML() {
+  const R = S.rounds[view];
+  if (view === "self") {
+    if (R.done) return '<div class="banner ok"><b>Round 1 is done.</b> Now hand this device to a friend for round 2.</div>';
+    return '<div class="banner"><b>Round 1: be honest.</b> Nobody gains anything from a card full of 4s. A true 2 tells you where to step up.</div>';
+  }
+  if (view === "friend") {
+    if (!S.rounds.self.done) return '<div class="banner lock"><b>Finish round 1 first.</b> Rate yourself before a friend rates you.</div>';
+    if (R.done) return '<div class="banner ok"><b>Round 2 is done.</b> Rated by ' + esc(R.by) + '. Next, show it to your teacher.</div>';
+    return '<div class="banner"><b>Round 2: friend, this part is for you.</b> Rate ' + esc(S.name || "your classmate") + ' on what you have actually seen them do. Their own ratings are hidden so you aren\'t swayed.</div>' +
+      '<div class="card gate"><label class="f" for="friendName">Friend\'s name</label><input type="text" id="friendName" maxlength="60" value="' + esc(R.by || "") + '" placeholder="Who is rating?"></div>';
+  }
+  if (view === "teacher") {
+    if (!S.rounds.friend.done) return '<div class="banner lock"><b>Finish round 2 first.</b> A friend rates you before your teacher does.</div>';
+    if (R.done) return '<div class="banner ok"><b>Signed by ' + esc(R.by) + ' on ' + esc(R.date) + '.</b> The card is complete. Open "My card" to print it.</div>';
+    if (!teacherOpen) return '<div class="banner lock"><b>Round 3 is for your teacher.</b> Hand the device to your teacher to unlock it.</div>' +
+      '<div class="card gate"><label class="f" for="tPass">Teacher passcode</label><input type="password" id="tPass" autocomplete="off"><div class="tools"><button class="btn" id="tUnlock">Unlock</button></div><div class="err" id="tErr"></div></div>';
+    return '<div class="banner"><b>Round 3: teacher rating.</b> Student and friend ratings are hidden. When you\'re done, sign the card to lock it.</div>' +
+      '<div class="card gate"><label class="f" for="teacherName">Teacher\'s name</label><input type="text" id="teacherName" maxlength="60" value="' + esc(R.by || "") + '"></div>';
+  }
+  return "";
+}
+
+function canEdit(rid) {
+  const R = S.rounds[rid];
+  if (R.done) return false;
+  if (rid === "friend") return !!S.rounds.self.done;
+  if (rid === "teacher") return !!S.rounds.friend.done && teacherOpen;
+  return true;
+}
+
+function drawRate() {
+  $("#roundIntro").innerHTML = introHTML();
+  const R = S.rounds[view];
+  const blocked = (view === "friend" && !S.rounds.self.done) || (view === "teacher" && (!S.rounds.friend.done || (!teacherOpen && !R.done)));
+  const edit = canEdit(view);
+  if (blocked) { $("#skills").innerHTML = ""; $("#finishBar").innerHTML = ""; bindIntro(); return; }
+  $("#skills").innerHTML = skillsFor(S.grade).map(c => {
+    const n = c.skills.filter(s => R.r[s[0]]).length;
+    return '<section class="card cat"><h2>' + c.name + "<small>" + n + " of " + c.skills.length + '</small></h2><p class="d">' + c.d + "</p>" +
+      c.skills.map(s => '<div class="sk"><div class="n">' + esc(s[1]) + (s[2] ? '<span class="adv" title="12th grade skill">12</span>' : "") + '</div><div class="pick" data-s="' + s[0] + '">' +
+        [1, 2, 3, 4].map(v => '<button data-v="' + v + '"' + (R.r[s[0]] === v ? ' class="on"' : "") + (edit ? "" : " disabled") + ' aria-label="' + v + '">' + v + "</button>").join("") + "</div></div>").join("") + "</section>";
+  }).join("");
+  const total = allSkills().length, got = rated(view);
+  let bar = '<span class="count">' + got + " of " + total + " rated</span>";
+  if (edit) {
+    const label = view === "teacher" ? "Sign and lock the card" : view === "friend" ? "Finish round 2" : "Finish round 1";
+    bar = '<button class="btn" id="finish"' + (got < total ? " disabled" : "") + ">" + label + "</button>" + bar;
+  } else if (R.done) {
+    bar = '<button class="btn ghost" id="reopen">Teacher: reopen this round</button>' + bar;
+  }
+  $("#finishBar").innerHTML = bar + '<div class="err" id="finErr" style="flex-basis:100%"></div>' + (reopenFor === view ? '<div class="card gate" style="flex-basis:100%;margin:0"><label class="f" for="rPass">Teacher passcode to reopen</label><input type="password" id="rPass" autocomplete="off"><div class="tools"><button class="btn" id="rGo">Reopen</button><button class="btn ghost" id="rCancel">Cancel</button></div><div class="err" id="rErr"></div></div>' : "");
+  bindIntro();
+  const fin = $("#finish");
+  if (fin) fin.onclick = finishRound;
+  const ro = $("#reopen");
+  if (ro) ro.onclick = () => { reopenFor = view; drawRate(); $("#rPass").focus(); };
+  const rg = $("#rGo");
+  if (rg) {
+    const go = async () => {
+      if (await checkPass($("#rPass").value)) {
+        const order = ["self", "friend", "teacher"], i = order.indexOf(view);
+        order.slice(i).forEach(k => { S.rounds[k].done = false; });
+        if (view === "teacher") teacherOpen = true;
+        reopenFor = null; save(); render();
+      } else $("#rErr").textContent = "That passcode isn't right.";
+    };
+    rg.onclick = go;
+    $("#rPass").onkeydown = e => { if (e.key === "Enter") go(); };
+    $("#rCancel").onclick = () => { reopenFor = null; drawRate(); };
+  }
+}
+
+function bindIntro() {
+  const fn = $("#friendName");
+  if (fn) fn.oninput = () => { S.rounds.friend.by = fn.value; save(); };
+  const tn = $("#teacherName");
+  if (tn) tn.oninput = () => { S.rounds.teacher.by = tn.value; save(); };
+  const tu = $("#tUnlock");
+  if (tu) {
+    const go = async () => {
+      if (await checkPass($("#tPass").value)) { teacherOpen = true; render(); }
+      else $("#tErr").textContent = window.crypto && crypto.subtle ? "That passcode isn't right." : "This page has to be opened from the website to unlock.";
+    };
+    tu.onclick = go;
+    $("#tPass").onkeydown = e => { if (e.key === "Enter") go(); };
+  }
+}
+
+function finishRound() {
+  const R = S.rounds[view], err = $("#finErr");
+  if (view === "self" && !S.name.trim()) { err.textContent = "Put your name at the top first."; $("#stuName").focus(); return; }
+  if (view === "friend" && !(R.by || "").trim()) { err.textContent = "Friend, type your name above first."; $("#friendName").focus(); return; }
+  if (view === "teacher" && !(R.by || "").trim()) { err.textContent = "Type your name above to sign the card."; $("#teacherName").focus(); return; }
+  R.done = true; R.date = today();
+  if (view === "self") view = "friend";
+  else if (view === "friend") view = "teacher";
+  else { teacherOpen = false; view = "card"; }
+  save(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function lv(v) { return v ? '<span class="lv lv' + v + '">' + v + "</span>" : '<span class="lv lv0">&ndash;</span>'; }
+function avg(rid, skills) {
+  const r = S.rounds[rid].r, vals = skills.map(s => r[s[0]]).filter(Boolean);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+}
+const COL = { self: "var(--violet)", friend: "var(--amber)", teacher: "var(--green)" };
+
+function drawCard() {
+  const cats = skillsFor(S.grade), all = cats.flatMap(c => c.skills), R = S.rounds;
+  const best = s => R.teacher.r[s[0]] || R.friend.r[s[0]] || R.self.r[s[0]] || 0;
+  const teach = all.filter(s => best(s) === 4);
+  const step = all.filter(s => best(s) && best(s) <= 2);
+  const over = all.filter(s => R.teacher.r[s[0]] && R.self.r[s[0]] && R.self.r[s[0]] - R.teacher.r[s[0]] >= 2);
+  const under = all.filter(s => R.teacher.r[s[0]] && R.self.r[s[0]] && R.teacher.r[s[0]] - R.self.r[s[0]] >= 2);
+  const li = (arr, empty) => arr.length ? "<ul>" + arr.slice(0, 12).map(s => "<li>" + esc(s[1]) + "</li>").join("") + (arr.length > 12 ? "<li>and " + (arr.length - 12) + " more</li>" : "") + "</ul>" : "<p>" + empty + "</p>";
+  const who = r => R[r].done ? (r === "self" ? "Done " : esc(R[r].by) + ", ") + esc(R[r].date) : "Not done yet";
+  $("#sheet").innerHTML = '<h2 class="t">Step Up Card</h2>' +
+    '<div class="meta"><span>Student: <b>' + esc(S.name || "(no name)") + "</b></span><span>Grade: <b>" + S.grade + 'th</b></span><span>Me: <b>' + who("self") + '</b></span><span>Friend: <b>' + who("friend") + '</b></span><span>Teacher: <b>' + who("teacher") + "</b></span></div>" +
+    '<div class="bars"><div class="bar"><span></span><span class="hd">Me</span><span class="hd">Friend</span><span class="hd">Teacher</span></div>' +
+    cats.map(c => '<div class="bar"><span>' + c.name + "</span>" + ["self", "friend", "teacher"].map(r => { const a = avg(r, c.skills); return '<span class="tr" title="' + r + " " + a.toFixed(1) + '"><i style="width:' + (a / 4 * 100) + "%;background:" + COL[r] + '"></i></span>'; }).join("") + "</div>").join("") +
+    '<div style="color:var(--muted);font-size:13px">Bars show the average rating out of 4. <span style="color:var(--violet)">Purple</span> is you, <span style="color:var(--amber)">gold</span> is your friend, <span style="color:var(--green)">green</span> is your teacher.</div></div>' +
+    '<div class="lists">' +
+      '<div><h3 style="color:var(--l4)">Ready to teach</h3>' + li(teach, "No 4s yet. Pick one skill and master it.") + "</div>" +
+      '<div><h3 style="color:var(--l2)">Step up next</h3>' + li(step, "Nothing rated 1 or 2. Nice work.") + "</div>" +
+      '<div><h3 style="color:var(--l1)">Check yourself</h3><p>You rated yourself 2 or more higher than your teacher did.</p>' + li(over, R.teacher.done ? "None. You know yourself well." : "Shows up after the teacher round.") + "</div>" +
+      '<div><h3 style="color:var(--l3)">Hidden strengths</h3><p>Your teacher rated you 2 or more higher than you did.</p>' + li(under, R.teacher.done ? "None this time." : "Shows up after the teacher round.") + "</div>" +
+    "</div>" +
+    cats.map(c => '<table class="grid"><tr><th>' + c.name + '</th><th class="c">Me</th><th class="c">Friend</th><th class="c">Teacher</th></tr>' +
+      c.skills.map(s => "<tr><td>" + esc(s[1]) + (s[2] ? '<span class="adv">12</span>' : "") + '</td><td class="c">' + lv(R.self.r[s[0]]) + '</td><td class="c">' + lv(R.friend.r[s[0]]) + '</td><td class="c">' + lv(R.teacher.r[s[0]]) + "</td></tr>").join("") +
+      '<tr class="avg"><td>Average</td>' + ["self", "friend", "teacher"].map(r => { const a = avg(r, c.skills); return '<td class="c">' + (a ? a.toFixed(1) : "&ndash;") + "</td>"; }).join("") + "</tr></table>").join("") +
+    '<div class="sig"><div>Student signature</div><div>Friend signature</div><div>Teacher signature</div></div>';
+}
+
+function render() {
+  drawSetup(); drawRounds();
+  const card = view === "card";
+  $("#rate").classList.toggle("hide", card);
+  $("#cardView").classList.toggle("hide", !card);
+  if (card) drawCard(); else drawRate();
+}
+
+$("#rounds").onclick = e => {
+  const b = e.target.closest("[data-r]"); if (!b) return;
+  if (view === "teacher" && b.dataset.r !== "teacher") teacherOpen = false;
+  view = b.dataset.r; reopenFor = null; render();
+};
+$("#skills").onclick = e => {
+  const b = e.target.closest(".pick button"); if (!b || b.disabled) return;
+  const sid = b.parentElement.dataset.s, v = +b.dataset.v;
+  if (!canEdit(view)) return;
+  S.rounds[view].r[sid] = v; save();
+  b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  const sec = b.closest(".cat"), cat = CATS.find(c => c.name === sec.querySelector("h2").firstChild.textContent);
+  if (cat) { const sk = skillsFor(S.grade).find(c => c.id === cat.id).skills; sec.querySelector("h2 small").textContent = sk.filter(s => S.rounds[view].r[s[0]]).length + " of " + sk.length; }
+  const total = allSkills().length, got = rated(view);
+  const fin = $("#finish"); if (fin) fin.disabled = got < total;
+  const cnt = $("#finishBar .count"); if (cnt) cnt.textContent = got + " of " + total + " rated";
+  drawRounds();
+};
+$("#stuName").oninput = e => { S.name = e.target.value; save(); };
+$("#grade").onclick = e => { const b = e.target.closest("[data-g]"); if (!b || b.disabled) return; S.grade = b.dataset.g; save(); render(); };
+$("#printBtn").onclick = () => window.print();
+$("#saveFile").onclick = () => {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Step Up Card - " + ((S.name || "student").replace(/[^A-Za-z0-9 _-]/g, "").trim() || "student") + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$("#openFile").onclick = () => $("#fileIn").click();
+$("#fileIn").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const v = JSON.parse(rd.result);
+      if (!v || !v.rounds || !v.rounds.self) throw 0;
+      S = blank();
+      S.name = String(v.name || ""); S.grade = v.grade === "11" ? "11" : "12";
+      ["self", "friend", "teacher"].forEach(k => {
+        const src = v.rounds[k] || {}, r = {};
+        Object.keys(src.r || {}).forEach(id => { const n = +src.r[id]; if (n >= 1 && n <= 4) r[id] = n; });
+        S.rounds[k] = { r, done: !!src.done, date: src.date ? String(src.date) : "", by: src.by ? String(src.by) : "" };
+      });
+      teacherOpen = false; view = S.rounds.teacher.done ? "card" : S.rounds.friend.done ? "teacher" : S.rounds.self.done ? "friend" : "self";
+      save(); render(); $("#setupMsg").textContent = "";
+    } catch (x) { $("#setupMsg").textContent = "That file isn't a Step Up Card."; }
+    e.target.value = "";
+  };
+  rd.readAsText(f);
+};
+let newArmed = null;
+$("#newCard").onclick = () => {
+  const b = $("#newCard");
+  if (!newArmed) {
+    b.textContent = "Tap again to erase this card";
+    newArmed = setTimeout(() => { newArmed = null; b.textContent = "Start a new card"; }, 4000);
+    return;
+  }
+  clearTimeout(newArmed); newArmed = null; b.textContent = "Start a new card";
+  const g = S.grade; S = blank(); S.grade = g; teacherOpen = false; view = "self"; save(); render();
+};
+
+if (S.rounds.teacher.done) view = "card"; else if (S.rounds.friend.done) view = "teacher"; else if (S.rounds.self.done) view = "friend";
+render();
+</script>
+</body>
+</html>

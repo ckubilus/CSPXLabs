@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Coach | CSP X Labs</title>
+<style>
+:root {
+  --bg: #0f1216; --panel: #171c22; --panel2: #1e252d; --line: #2a333d; --text: #e9eef3; --muted: #9aa7b4;
+  --accent: #3fb6ff; --green: #4fd18b; --amber: #f5b942; --red: #ff7a7a;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+a { color: var(--accent); }
+header { border-bottom: 1px solid var(--line); background: var(--panel); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+.brand { font-weight: 800; font-size: 18px; color: var(--text); text-decoration: none; }
+.brand span { color: var(--accent); }
+.hero { padding: 26px 0 6px; }
+.hero h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; }
+.hero p { margin: 0; color: var(--muted); max-width: 680px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 6px; }
+.tab { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 8px 16px; font: 600 15px var(--sans); cursor: pointer; }
+.tab.on { background: var(--accent); border-color: var(--accent); color: #04121c; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.chip { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 12px; font: 600 14px var(--sans); cursor: pointer; }
+.chip.on { background: var(--panel2); border-color: var(--accent); color: var(--accent); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
+.qmeta { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
+.q { font-size: 21px; font-weight: 700; margin: 8px 0 4px; line-height: 1.3; }
+.look { color: var(--muted); font-size: 15px; margin: 0 0 12px; }
+textarea { width: 100%; min-height: 150px; resize: vertical; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 12px; font: 16px/1.5 var(--sans); }
+textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.btn { background: var(--accent); color: #04121c; border: 0; border-radius: 10px; padding: 10px 16px; font: 700 15px var(--sans); cursor: pointer; }
+.btn.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+.wc { color: var(--muted); font-size: 14px; margin-left: auto; }
+.verdict { border-radius: 12px; padding: 14px 16px; margin-top: 16px; border: 1px solid var(--line); background: var(--panel2); }
+.verdict h3 { margin: 0 0 4px; font-size: 20px; }
+.v-strong h3 { color: var(--green); }
+.v-good h3 { color: var(--accent); }
+.v-work h3 { color: var(--amber); }
+.pts { list-style: none; padding: 0; margin: 10px 0 0; }
+.pts li { padding: 4px 0 4px 28px; position: relative; }
+.pts li::before { position: absolute; left: 0; top: 4px; width: 20px; text-align: center; font-weight: 800; }
+.pts li.hit::before { content: "\2713"; color: var(--green); }
+.pts li.miss::before { content: "\2715"; color: var(--red); }
+.pts li.miss { color: var(--muted); }
+.flags { margin: 10px 0 0; padding-left: 20px; color: var(--amber); }
+.model { margin-top: 14px; border-left: 3px solid var(--green); padding: 4px 0 4px 14px; }
+.model b { color: var(--green); }
+.tip { margin-top: 10px; color: var(--muted); font-size: 15px; }
+.tip b { color: var(--text); }
+.prog { height: 8px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin: 8px 0 2px; }
+.prog i { display: block; height: 100%; background: var(--green); width: 0; transition: width .3s; }
+.list { display: grid; gap: 8px; margin: 10px 0; }
+.li { display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; color: var(--text); font: 15px/1.35 var(--sans); width: 100%; }
+.li:hover { border-color: var(--accent); }
+.dot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.dot.strong { background: var(--green); }
+.dot.good { background: var(--accent); }
+.dot.work { background: var(--amber); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+.guide h2 { margin: 6px 0 6px; font-size: 21px; }
+.guide h3 { margin: 16px 0 4px; font-size: 17px; color: var(--accent); }
+.guide ul { margin: 6px 0; padding-left: 22px; }
+.guide li { margin: 4px 0; }
+.star { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 10px 0; }
+.star div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.star b { display: block; font-size: 22px; color: var(--accent); }
+.sum td, .sum th { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+.hide { display: none !important; }
+footer { color: var(--muted); font-size: 13px; padding: 30px 0 40px; }
+@media (max-width: 560px) { .q { font-size: 19px; } .card { padding: 14px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">CSP X <span>Labs</span></a><span style="color:var(--muted);font-size:14px">Interview Coach</span></div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Interview Coach</h1>
+    <p>Type the answer you would really say out loud. The coach checks it for the points an interviewer listens for, tells you if it's strong or needs work, then shows you a sample answer to learn from.</p>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-v="practice">Practice</button>
+    <button class="tab" data-v="mock">Mock interview</button>
+    <button class="tab" data-v="guide">What to expect</button>
+  </nav>
+
+  <section id="v-practice">
+    <div class="chips" id="cats"></div>
+    <div class="legend"><span><i class="dot"></i>Not tried</span><span><i class="dot work"></i>Needs work</span><span><i class="dot good"></i>Good</span><span><i class="dot strong"></i>Strong</span></div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div style="color:var(--muted);font-size:14px" id="progTxt"></div>
+    <div id="practiceList" class="list"></div>
+    <div id="practiceQ"></div>
+  </section>
+
+  <section id="v-mock" class="hide">
+    <div class="card" id="mockStart">
+      <div class="q" style="margin-top:0">Five questions, no peeking</div>
+      <p class="look">You get five random questions, at least one from each area. Answer each one like you're sitting across the table. You get your feedback at the end, just like a real interview.</p>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--muted)"><input type="checkbox" id="mockTimer" checked> Give me 2 minutes per question</label>
+      <div class="row"><button class="btn" id="mockGo">Start the interview</button></div>
+    </div>
+    <div id="mockQ"></div>
+    <div id="mockSum"></div>
+  </section>
+
+  <section id="v-guide" class="hide guide">
+    <div class="card">
+      <h2>Before the interview</h2>
+      <ul>
+        <li><b>Look them up.</b> Know what the company does, who they serve, and one thing you like about them.</li>
+        <li><b>Read the job posting twice.</b> Circle every skill they list. Have a short story ready for each one.</li>
+        <li><b>Bring proof.</b> A printed resume, a list of your certifications (Tech+, Network+, Security+, CySA+), and photos or links to builds and projects you're proud of.</li>
+        <li><b>Plan the trip.</b> Know where to park and which door to use. Arrive 10 to 15 minutes early, not 45.</li>
+        <li><b>Dress one step above the job.</b> For help desk, clean khakis and a collared shirt is usually right.</li>
+      </ul>
+      <h3>Kinds of interviews you might get</h3>
+      <ul>
+        <li><b>Phone screen:</b> 15 minutes with HR. They check that you're real, available, and can talk clearly.</li>
+        <li><b>Panel:</b> Two to four people taking turns. Look at the person who asked, then include the others.</li>
+        <li><b>Technical:</b> A tech lead asks how you'd fix things. They care more about how you think than a perfect answer.</li>
+        <li><b>Hands-on:</b> Fix a broken PC, find a problem in a network, or write a small program while they watch. Talk out loud as you work.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Answering story questions: STAR</h2>
+      <p class="look" style="margin:0">When they say "Tell me about a time...", they want a real story. Use four parts, and spend most of your time on what <i>you</i> did.</p>
+      <div class="star">
+        <div><b>S</b>Situation: where and when. One or two sentences.</div>
+        <div><b>T</b>Task: what needed to happen, and what your part was.</div>
+        <div><b>A</b>Action: the steps you took. Say "I", not "we".</div>
+        <div><b>R</b>Result: how it turned out and what you learned.</div>
+      </div>
+      <h3>When you don't know a technical answer</h3>
+      <ul>
+        <li>Never guess with confidence. Interviewers can tell, and it hurts more than "I don't know."</li>
+        <li>Say what you <i>do</i> know, then how you'd find the rest: "I haven't used that yet. I know it's related to ___, and I'd check the documentation or ask a senior tech."</li>
+        <li>Show the steps of your thinking. A good process beats a memorized fact.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>During and after</h2>
+      <ul>
+        <li><b>Firm handshake, eye contact, phone on silent and out of sight.</b></li>
+        <li><b>It's OK to pause.</b> "Good question, let me think for a second" sounds confident.</li>
+        <li><b>Keep it positive.</b> Never bad-mouth a teacher, a boss or a coworker, even if they earned it.</li>
+        <li><b>Always have questions ready</b> (see below). "No, I'm good" tells them you're not curious.</li>
+        <li><b>Send a thank-you email the same day.</b> Three sentences: thanks, one thing you enjoyed learning, you're excited about the job.</li>
+      </ul>
+      <h3>Good questions to ask them</h3>
+      <ul>
+        <li>What does a normal day look like for someone in this job?</li>
+        <li>What kind of training do new people get?</li>
+        <li>What would make someone really successful here in the first 90 days?</li>
+        <li>Do you help pay for certifications?</li>
+        <li>What are the next steps after today?</li>
+      </ul>
+      <h3>Wait to ask about</h3>
+      <ul><li>Pay, time off and remote work, until they bring it up or make you an offer.</li></ul>
+    </div>
+  </section>
+</main>
+<footer class="wrap">CSP X Labs. Your answers stay on this device.</footer>
+
+<script>
+const CATS = { help: "Help desk", net: "Networking & security", prog: "Programming", beh: "Behavioral & tough" };
+const STAR = [
+  ["Situation: sets the scene (when, where)", ["one time", "once", "last year", "last semester", "this year", "in class", "at work", "at my job", "there was", "we had", "when i was", "during", "in my", "a while ago", "freshman", "sophomore", "junior year", "senior year"]],
+  ["Task: says what needed to happen", ["needed to", "my job", "it was on me", "i was supposed", "had to", "my job was", "goal", "responsible", "supposed to", "my role", "i was in charge", "the problem was", "task", "assigned", "deadline"]],
+  ["Action: says what YOU did", ["i decided", "i started", "i talked", "i made", "i asked", "i fixed", "i set", "i spent", "so i", "i tried", "i went", "i looked", "i figured", "i reached out", "i explained", "i stayed", "i broke", "i took", "i used", "i read", "i practiced", "i helped", "i suggested", "i offered", "i built", "i wrote"]],
+  ["Result: says how it ended or what you learned", ["result", "in the end", "ended up", "learned", "finally", "after that", "now i", "because of that", "it worked", "we finished", "turned out", "outcome", "got an", "passed", "since then", "taught me", "fixed it", "on time"]]
+];
+const Q = [
+  { c: "help", id: "h1", q: "Walk me through how you troubleshoot a problem you've never seen before.",
+    look: "They want a repeatable process, not luck.",
+    pts: [["Gathers info / asks the user questions", ["ask", "question", "gather", "information", "what changed", "when did", "error message", "identify"]],
+      ["Reproduces or checks the symptoms", ["reproduce", "recreate", "see it", "try it myself", "check the", "look at the", "symptom"]],
+      ["Forms a theory / likely cause", ["theory", "probable", "likely cause", "guess", "hypothesis", "narrow", "isolate", "simple things first", "obvious"]],
+      ["Tests the theory and makes a plan", ["test", "try", "plan", "one change at a time", "one thing at a time"]],
+      ["Verifies it's fixed", ["verify", "confirm", "make sure it works", "check that it works", "test again", "user confirm", "working again"]],
+      ["Documents what was done", ["document", "write down", "notes", "ticket", "knowledge base", "record"]]],
+    model: "I follow a set process. First I ask the user what happened, when it started and what changed, and I read any error message. Then I try to reproduce it myself. I make a theory starting with the simple stuff, like cables and restarts, and test one change at a time. If my theory is wrong I try the next one or escalate. Once it's fixed I have the user confirm it works and I document what I did in the ticket so the next tech has it.",
+    tip: "This is the CompTIA troubleshooting method. Naming the steps in order tells them you were trained." },
+  { c: "help", id: "h2", q: "A user calls and says \"the internet is down.\" What do you do?",
+    look: "Scope first, then work up from the physical layer.",
+    pts: [["Finds the scope: one user or everyone?", ["everyone", "anyone else", "just them", "one user", "other people", "whole office", "scope", "only you", "coworker"]],
+      ["Checks physical connection / Wi-Fi", ["cable", "plugged", "wifi", "wi-fi", "wireless", "connected", "link light", "airplane"]],
+      ["Checks the IP address (ipconfig / 169.254)", ["ipconfig", "ip address", "169.254", "apipa", "ip config"]],
+      ["Pings the gateway or a website", ["ping", "gateway", "tracert", "traceroute"]],
+      ["Checks DNS", ["dns", "nslookup", "name resolution"]],
+      ["Escalates or logs a ticket if it's bigger", ["escalate", "ticket", "network team", "senior", "isp", "outage", "document"]]],
+    model: "First I'd ask if it's just them or other people too, because that tells me if it's their computer or the network. If it's just them, I'd check that they're plugged in or on the right Wi-Fi. Then I'd run ipconfig. If they have a 169.254 address, they're not getting DHCP. If the IP looks good, I'd ping the gateway, then ping a website by IP and by name to see if it's a DNS problem. If a lot of people are down, I'd escalate to the network team and put in a ticket.",
+    tip: "\"Is it just you?\" is the most valuable first question in IT. Say it early." },
+  { c: "help", id: "h3", q: "A user says their computer is running really slow. How do you handle it?",
+    look: "Measure before you guess.",
+    pts: [["Asks when it started / what changed", ["when did", "started", "what changed", "new program", "recently", "ask"]],
+      ["Opens Task Manager / checks CPU, memory, disk", ["task manager", "cpu", "memory", "ram usage", "disk usage", "resource monitor", "100%", "performance"]],
+      ["Checks startup programs", ["startup", "start up", "background"]],
+      ["Checks free disk space", ["disk space", "storage", "full", "free space", "cleanup", "clean up"]],
+      ["Scans for malware", ["malware", "virus", "scan", "defender", "antivirus"]],
+      ["Updates / restarts / considers hardware upgrade", ["update", "restart", "reboot", "ssd", "more ram", "upgrade", "hard drive", "driver"]]],
+    model: "I'd ask when it started and if anything new was installed. Then I'd open Task Manager to see what's using the CPU, memory and disk. A lot of times it's too many startup programs, so I'd disable the ones they don't need. I'd check that the drive isn't almost full and run a malware scan. I'd also make sure Windows is updated and the computer has actually been restarted. If it's an old hard drive or only has 4 GB of RAM, I'd recommend an SSD or a memory upgrade.",
+    tip: "Ask \"when was the last time you restarted?\" Lots of users think closing the lid counts." },
+  { c: "help", id: "h4", q: "A user is angry and yelling because their laptop died right before a big deadline. What do you do?",
+    look: "Calm the person first, then fix the problem.",
+    pts: [["Stays calm and listens", ["calm", "listen", "let them", "vent", "patient", "don't take it personal", "not personal"]],
+      ["Shows empathy", ["understand", "sorry", "frustrat", "empath", "i get it", "stressful", "apolog"]],
+      ["Focuses on the deadline / a workaround", ["loaner", "workaround", "another computer", "spare", "cloud", "onedrive", "backup", "deadline", "get them working", "temporary"]],
+      ["Sets clear expectations", ["expect", "how long", "time frame", "timeline", "let them know", "honest", "update them"]],
+      ["Follows up", ["follow up", "check back", "check in", "after", "make sure they"]]],
+    model: "I'd stay calm and let them finish, because they're mad at the situation, not me. I'd say I understand, a deadline with a dead laptop is really stressful. Then I'd focus on the deadline first. Can I get them on a loaner or another computer, and is their work saved to OneDrive? Once they can keep working, I'd tell them honestly how long the repair might take. After it's fixed I'd follow up to make sure everything's good.",
+    tip: "The user cares about the deadline, not the laptop. Solve the deadline first." },
+  { c: "help", id: "h5", q: "Someone calls saying they forgot their password and are locked out. Walk me through it.",
+    look: "Security first: is this really who they say they are?",
+    pts: [["Verifies the caller's identity", ["verify", "identity", "who they are", "employee id", "security question", "confirm it's them", "manager", "callback", "call back"]],
+      ["Follows company policy", ["policy", "procedure", "process"]],
+      ["Unlocks / resets the account", ["unlock", "reset", "active directory", "admin", "new password"]],
+      ["Forces a change at next login", ["temporary", "next login", "next logon", "change it", "must change", "one-time"]],
+      ["Never asks for or shares their password", ["never ask", "don't ask", "not ask for", "never share", "don't share", "social engineering", "mfa", "multi-factor"]]],
+    model: "First I'd verify they are who they say they are, using whatever the company policy is, like their employee ID, a callback to their number on file, or checking with their manager. Attackers call help desks pretending to be locked out all the time. Once they're verified, I'd unlock the account in Active Directory and set a temporary password that they have to change at their next login. I'd never ask for their old password, and I'd remind them about MFA if they don't have it set up.",
+    tip: "Saying \"social engineering\" here shows your Security+ training." },
+  { c: "help", id: "h6", q: "One user can't print, but everyone else can use the same printer. What do you check?",
+    look: "If it's one user, the problem is on their side.",
+    pts: [["Realizes it's that user's computer, not the printer", ["their computer", "their pc", "only them", "just them", "the printer is fine", "printer works", "user side", "on their end"]],
+      ["Checks the print queue / spooler", ["queue", "spooler", "stuck", "pending", "jobs"]],
+      ["Checks they picked the right printer", ["default", "right printer", "correct printer", "selected", "wrong printer"]],
+      ["Checks or reinstalls the driver", ["driver", "reinstall", "remove", "re-add", "readd", "add it again"]],
+      ["Checks network or connection to the printer", ["network", "ip", "ping", "connected", "offline"]]],
+    model: "Since everyone else can print, the printer is fine and the problem is on that user's computer. First I'd check they're sending to the right printer and it's not showing offline. Then I'd look at their print queue, because one stuck job can block everything after it. If needed I'd restart the Print Spooler service. If that doesn't work, I'd remove the printer and add it again so it gets a fresh driver.",
+    tip: "Restarting the Print Spooler fixes a surprising number of tickets. Mention it by name." },
+  { c: "help", id: "h7", q: "What do you do when you get a ticket and you have no idea how to fix it?",
+    look: "Honesty and resourcefulness, not panic.",
+    pts: [["Is honest about not knowing", ["honest", "admit", "don't know", "not sure", "never seen"]],
+      ["Researches it", ["research", "google", "search", "documentation", "knowledge base", "look it up", "vendor", "manual", "forum"]],
+      ["Asks a teammate or escalates", ["ask", "senior", "coworker", "teammate", "escalate", "supervisor", "lead"]],
+      ["Keeps the user updated", ["update", "let the user know", "tell the user", "keep them", "time frame", "communicate"]],
+      ["Learns from it / documents it", ["learn", "document", "notes", "next time", "write it down"]]],
+    model: "I'd be honest that it's new to me, but I wouldn't stop there. I'd check our knowledge base and past tickets, then search the error and the vendor documentation. If I'm still stuck after a reasonable time, I'd ask a senior tech or escalate, because the user shouldn't wait on my pride. I'd keep the user updated so they know it's being worked on. Once it's solved, I'd write up what fixed it so I know next time and so does everyone else.",
+    tip: "Every help desk lead wants to hear \"I'd escalate if I'm stuck.\" It shows you won't sit on a ticket." },
+  { c: "help", id: "h8", q: "You have five tickets open. How do you decide which one to work on first?",
+    look: "Impact and urgency, not who yelled loudest.",
+    pts: [["Considers how many people are affected", ["how many", "number of people", "whole", "everyone", "department", "impact"]],
+      ["Considers urgency / business impact", ["urgent", "critical", "can't work", "business", "money", "deadline", "severity", "down"]],
+      ["Follows priority rules or SLA", ["sla", "priority", "policy", "level", "p1"]],
+      ["Communicates with the users waiting", ["let them know", "communicate", "update", "tell the others", "expect"]]],
+    model: "I'd look at impact and urgency. Something that stops a whole department from working, like a server or network outage, comes before one person's wallpaper. Next would be one person who can't work at all, like a CEO or a cashier whose register is down. I'd follow our priority levels and SLA times. Then I'd send a quick update to the people waiting so they know where they stand.",
+    tip: "Using the words \"impact\" and \"urgency\" together is how ITIL describes priority." },
+  { c: "help", id: "h9", q: "A desktop won't turn on at all. No lights, no fans. What do you check?",
+    look: "Power path first, then isolate parts.",
+    pts: [["Checks the outlet, cable and power strip", ["outlet", "cable", "plug", "power strip", "surge", "cord", "wall"]],
+      ["Checks the power supply switch / PSU", ["psu", "power supply", "switch on the back", "rocker", "tester", "115"]],
+      ["Checks the front panel power button connection", ["front panel", "power button", "header", "jumper", "short the pins"]],
+      ["Isolates parts (reseats RAM, minimal build)", ["reseat", "ram", "minimal", "unplug", "isolate", "one at a time", "remove"]],
+      ["Knows when to replace a part / motherboard", ["replace", "motherboard", "swap", "known good", "bad part"]]],
+    model: "With no lights or fans, I'd start with the power path. Is it plugged into a working outlet, is the power strip on, and is the switch on the back of the PSU on? I'd try a known good power cable. If that's fine, I'd test the power supply with a PSU tester or swap in a known good one. Then I'd check that the front panel power button is connected to the right header. If it still won't start, I'd strip it down to a minimal build, just the CPU, one stick of RAM and the PSU, and add parts back one at a time.",
+    tip: "\"Known good part\" is a magic phrase. It shows you test by swapping, not guessing." },
+  { c: "help", id: "h10", q: "Why does it matter to write good notes in a ticket?",
+    look: "They want someone who thinks about the team.",
+    pts: [["Gives a history of what was done", ["history", "record", "what was done", "what i did", "steps"]],
+      ["Helps the next tech / team", ["next tech", "next person", "someone else", "team", "coworker", "hand off", "pick up"]],
+      ["Helps with repeat problems / knowledge base", ["again", "repeat", "recurring", "knowledge base", "pattern", "future", "next time"]],
+      ["Accountability and tracking", ["accountab", "track", "metric", "audit", "proof", "cover"]]],
+    model: "Good notes are the history of the problem. If I'm out sick or the user calls back, the next tech can see exactly what I tried and not start over. If the same problem keeps coming back, notes show the pattern and can become a knowledge base article. They also show what work was done for tracking and accountability.",
+    tip: "Write notes like the next tech has never met the user. Because they haven't." },
+
+  { c: "net", id: "n1", q: "What happens when you type a website address into a browser and press Enter?",
+    look: "A classic. They want the big steps in order.",
+    pts: [["DNS turns the name into an IP address", ["dns"]],
+      ["Mentions the IP address", ["ip address", "ip"]],
+      ["Opens a TCP connection (handshake)", ["tcp", "handshake", "syn"]],
+      ["Sets up HTTPS / TLS encryption", ["https", "tls", "ssl", "certificate", "encrypt"]],
+      ["Sends an HTTP request and gets a response", ["request", "response", "get", "server sends", "http"]],
+      ["Browser renders the page", ["render", "html", "displays", "shows the page", "loads the page"]]],
+    model: "First the computer checks its cache, and if it doesn't know the address it asks a DNS server to turn the name into an IP address. Then it opens a TCP connection to that IP, using the three-way handshake. Since most sites use HTTPS, it does a TLS handshake, checks the site's certificate and sets up encryption. Then the browser sends an HTTP GET request, the server sends back the HTML, and the browser renders the page and requests the images and scripts it needs.",
+    tip: "You don't need every detail. DNS, TCP, TLS, HTTP, render in that order is a strong answer." },
+  { c: "net", id: "n2", q: "What's the difference between a hub, a switch, and a router?",
+    look: "Know which layer and what each one uses to send traffic.",
+    pts: [["Hub sends to every port", ["every port", "all ports", "everyone", "broadcast", "repeats"]],
+      ["Switch uses MAC addresses", ["mac"]],
+      ["Router connects different networks using IP", ["between networks", "different networks", "ip address", "connects networks", "internet", "routes"]],
+      ["Mentions OSI layers", ["layer 1", "layer 2", "layer 3", "osi"]]],
+    model: "A hub is a layer 1 device that just repeats everything it gets out every port, so it's slow and not secure. A switch is layer 2. It learns the MAC addresses on each port and only sends a frame to the port that needs it. A router is layer 3. It uses IP addresses to move traffic between different networks, like between your home network and the internet.",
+    tip: "Hubs are basically extinct. Saying so shows you know the real world." },
+  { c: "net", id: "n3", q: "What's the difference between TCP and UDP? When would you use each?",
+    look: "Reliability vs speed, with examples.",
+    pts: [["TCP is connection-based (handshake)", ["connection", "handshake", "connection-oriented"]],
+      ["TCP is reliable (acknowledges, resends)", ["reliable", "acknowledg", "resend", "retransmit", "guarantee", "in order"]],
+      ["UDP is faster with no guarantee", ["faster", "no guarantee", "connectionless", "doesn't check", "best effort", "lighter"]],
+      ["UDP examples (streaming, gaming, DNS, VoIP)", ["stream", "gaming", "game", "voip", "voice", "video call", "dns"]],
+      ["TCP examples (web, email, files)", ["web", "email", "file", "download", "https", "ssh"]]],
+    model: "TCP is connection-oriented. It does a three-way handshake, numbers the packets, and resends anything that gets lost, so it's reliable. It's used for web pages, email, file transfers and SSH, where every byte has to arrive. UDP just sends and doesn't check, so it's faster with less overhead. It's used for live video, voice calls, online games and DNS lookups, where speed matters more than a lost packet.",
+    tip: "A quick memory hook: TCP is a phone call, UDP is shouting across the room." },
+  { c: "net", id: "n4", q: "What is DHCP, and what happens to a computer when DHCP fails?",
+    look: "Know what it hands out and the APIPA symptom.",
+    pts: [["Automatically gives out IP addresses", ["automatic", "assign", "gives out", "hands out", "lease"]],
+      ["Also gives gateway, DNS, subnet mask", ["gateway", "dns", "subnet", "mask"]],
+      ["Knows DORA (Discover, Offer, Request, Ack)", ["dora", "discover", "offer", "request", "acknowledge"]],
+      ["Gets a 169.254 APIPA address when it fails", ["169.254", "apipa", "self-assigned", "link-local"]],
+      ["Can't reach the network or internet", ["can't reach", "no internet", "can't get", "local only", "limited", "no access"]]],
+    model: "DHCP automatically hands out IP settings so you don't have to set every computer by hand. Besides the IP address, it gives the subnet mask, default gateway and DNS servers. It works with four steps called DORA: Discover, Offer, Request, Acknowledge. If DHCP fails, Windows gives itself a 169.254 APIPA address, which only works on the local link, so the user can't get to the internet. When I see 169.254, I know to look at DHCP or the connection to it.",
+    tip: "169.254 = \"DHCP didn't answer.\" Interviewers love hearing that connection." },
+  { c: "net", id: "n5", q: "Explain the CIA triad and give an example of each part.",
+    look: "The foundation of Security+. Name all three with examples.",
+    pts: [["Confidentiality (only the right people see it)", ["confidential"]],
+      ["Integrity (data isn't changed)", ["integrity"]],
+      ["Availability (it's there when needed)", ["availab"]],
+      ["Gives examples (encryption, hashing, backups...)", ["encrypt", "hash", "backup", "redundan", "permission", "access control", "ddos", "checksum", "raid", "uptime"]]],
+    model: "The CIA triad is the three goals of security. Confidentiality means only the right people can see the data, like using encryption and permissions. Integrity means the data isn't changed without anyone knowing, like using hashes to check a file wasn't tampered with. Availability means systems are up when people need them, like having backups, redundant power and protection from DDoS attacks.",
+    tip: "Give a real example for each one. Naming them alone sounds memorized." },
+  { c: "net", id: "n6", q: "A user tells you they clicked a link in a suspicious email. What do you do?",
+    look: "Act fast, contain it, report it, and don't shame the user.",
+    pts: [["Disconnects / isolates the computer", ["disconnect", "isolate", "unplug", "off the network", "pull the cable", "quarantine"]],
+      ["Reports it to security / follows incident response", ["report", "security team", "incident", "escalate", "soc", "supervisor"]],
+      ["Resets passwords / checks the account", ["password", "reset", "mfa", "account", "credential", "sign out"]],
+      ["Scans for malware", ["scan", "malware", "antivirus", "edr", "defender"]],
+      ["Thanks the user / training, no blame", ["thank", "training", "educate", "not their fault", "don't blame", "glad they told", "awareness"]]],
+    model: "First I'd thank them for telling me right away, because that's what we want people to do. I'd get the computer off the network so anything bad can't spread, and report it to the security team following our incident response plan. If they typed in a password, I'd reset it and check the account for strange sign-ins. Then the computer gets a full malware scan before it goes back on the network. Later I'd point them to phishing awareness training without making them feel bad.",
+    tip: "Thanking the user matters. People who get yelled at stop reporting." },
+  { c: "net", id: "n7", q: "What is the principle of least privilege?",
+    look: "Define it and say why it matters.",
+    pts: [["Only the access needed to do the job", ["only the access", "only what they need", "minimum", "least amount", "need to do their job", "only need", "bare minimum"]],
+      ["Limits the damage if an account is hacked", ["damage", "hacked", "compromised", "limit", "attacker", "breach", "malware"]],
+      ["Example (separate admin accounts, permissions)", ["admin", "administrator", "separate account", "permission", "file share", "folder", "standard user"]],
+      ["Reviews / removes access over time", ["review", "audit", "remove", "revoke", "when they leave", "change roles"]]],
+    model: "Least privilege means every user and program gets only the access it needs to do its job, and nothing more. If an account gets hacked, the attacker can only do what that account could do, so the damage is limited. For example, IT staff should use a normal account for email and a separate admin account only when they need it. Access should also be reviewed and removed when someone changes jobs or leaves.",
+    tip: "The separate admin account example is the one most interviewers are hoping for." },
+  { c: "net", id: "n8", q: "Name some common port numbers and what they're used for.",
+    look: "Know the big ones cold.",
+    pts: [["SSH 22", ["22"]], ["HTTP 80", ["80"]], ["HTTPS 443", ["443"]], ["DNS 53", ["53"]], ["RDP 3389", ["3389"]],
+      ["Explains why ports matter (firewalls, security)", ["firewall", "block", "open port", "close", "attack", "scan", "security"]]],
+    model: "Port 22 is SSH for secure remote command line. 80 is HTTP and 443 is HTTPS for websites. 53 is DNS. 3389 is RDP for Remote Desktop. 25 is SMTP for sending email and 21 is FTP. Knowing them matters for firewall rules, because you only want to open the ports a service needs. For example, RDP open to the whole internet is a big target for attackers.",
+    tip: "Say both the number and the name. \"443, HTTPS\" is better than either one alone." },
+  { c: "net", id: "n9", q: "What is MFA and why is it so important?",
+    look: "Factors, examples and the reason.",
+    pts: [["Two or more different factors", ["factor", "two", "more than one", "second"]],
+      ["Know / have / are", ["something you know", "something you have", "something you are", "know", "have", "biometric", "fingerprint", "face"]],
+      ["Examples (app, code, key)", ["authenticator", "app", "code", "text", "token", "key", "yubikey", "push"]],
+      ["A stolen password alone isn't enough", ["stolen", "password alone", "not enough", "even if", "leaked", "phish", "breach"]]],
+    model: "MFA, or multi-factor authentication, means proving who you are with two or more different kinds of factors: something you know like a password, something you have like a phone or security key, and something you are like a fingerprint. It matters because passwords get stolen through phishing and data breaches all the time. With MFA, a stolen password alone isn't enough to get in. Authenticator apps and hardware keys are stronger than text codes.",
+    tip: "Two passwords is NOT MFA. Both are something you know." },
+  { c: "net", id: "n10", q: "You're looking at the logs and see hundreds of failed logins on one account. What's going on, and what do you do?",
+    look: "A CySA+ style question: analyze, then respond.",
+    pts: [["Recognizes brute force / password spraying", ["brute", "spray", "guess", "attack", "credential stuffing", "dictionary"]],
+      ["Checks the source IP / location / time", ["source", "ip", "location", "country", "where", "time", "geo"]],
+      ["Checks if any login succeeded", ["succeed", "success", "got in", "successful", "did they get"]],
+      ["Locks the account / blocks the IP", ["lock", "block", "disable", "firewall", "ban"]],
+      ["Escalates and documents", ["escalate", "report", "document", "incident", "ticket", "notify", "supervisor"]]],
+    model: "Hundreds of failures on one account looks like a brute force attack, someone guessing passwords. First I'd check where it's coming from: the source IP, the country and the time. Then the most important thing is checking for a successful login after the failures, because that means they got in. I'd make sure the account is locked or reset and block the source IP at the firewall. Then I'd escalate following our incident process and document everything I found.",
+    tip: "\"Did any of them succeed?\" is the question that separates analysts from beginners." },
+  { c: "net", id: "n11", q: "What is a VLAN and why would you use one?",
+    look: "Logical separation on the same hardware.",
+    pts: [["Splits one switch into separate networks", ["separate", "split", "divide", "logical", "virtual", "segment"]],
+      ["Security / isolation (guests, cameras)", ["security", "isolat", "guest", "camera", "iot", "keep apart", "can't talk"]],
+      ["Reduces broadcast traffic", ["broadcast", "traffic", "performance"]],
+      ["Mentions tagging / trunks / routing between them", ["trunk", "tag", "802.1q", "router", "layer 3", "route"]]],
+    model: "A VLAN lets you split one physical switch into separate logical networks. Devices on different VLANs can't talk to each other unless traffic goes through a router or a layer 3 switch. You'd use them for security, like keeping guest Wi-Fi and security cameras away from the business computers. They also cut down broadcast traffic. To carry several VLANs between switches, you use a trunk port with 802.1Q tags.",
+    tip: "Guest Wi-Fi on its own VLAN is an example everyone understands." },
+
+  { c: "prog", id: "p1", q: "Tell me about a program you've written that you're proud of.",
+    look: "A real project, your part, a challenge and what you learned.",
+    pts: [["Says what the program does", ["it does", "it was", "program that", "app that", "game", "website", "tool", "it lets", "it would"]],
+      ["Names the language or tools", ["python", "java", "sql", "javascript", "html", "c++", "lua", "rust", "c#", "github"]],
+      ["Describes a problem or challenge", ["problem", "challenge", "hard", "stuck", "bug", "didn't work", "struggled", "difficult"]],
+      ["Explains how they solved it", ["solved", "figured", "fixed", "so i", "i used", "i changed", "rewrote", "researched"]],
+      ["What they learned or would improve", ["learned", "next time", "improve", "would add", "would change", "taught me"]]],
+    model: "I wrote an inventory program in Python with a SQL database for our class computer lab. It tracks parts, who checked them out and when they're due back. The hardest part was that two people could check out the same part at once. I fixed it by checking the database right before saving and showing an error if it was already taken. I learned a lot about planning the database first. Next time I'd add a web page so people could use it from their phones.",
+    tip: "Pick a project you can talk about for five minutes. They will ask follow-up questions." },
+  { c: "prog", id: "p2", q: "How do you debug code that isn't working?",
+    look: "A method, not random changes.",
+    pts: [["Reads the error message / stack trace", ["error message", "read the error", "stack trace", "traceback", "line number", "exception"]],
+      ["Reproduces the bug", ["reproduce", "same input", "happen again", "consistent", "every time"]],
+      ["Uses prints, logs, or a debugger", ["print", "log", "debugger", "breakpoint", "step through", "watch"]],
+      ["Narrows it down to a small part", ["narrow", "isolate", "small", "comment out", "one part", "section", "half"]],
+      ["Researches (docs, search)", ["google", "search", "documentation", "docs", "stack overflow", "look it up"]],
+      ["Tests the fix", ["test", "make sure", "verify", "run it again", "check"]]],
+    model: "First I read the error message carefully, because it usually tells me the line and what went wrong. Then I make sure I can reproduce the bug with the same input every time. I narrow it down by using print statements or setting breakpoints in the debugger and stepping through to see where the values stop being what I expect. If I'm stuck, I look up the error in the documentation or search it. Once I fix it, I test again, including the edge cases.",
+    tip: "\"I check what the values actually are, not what I think they are\" is a great line." },
+  { c: "prog", id: "p3", q: "What's the difference between an array or list and a dictionary or hash map?",
+    look: "How you get data out of each one.",
+    pts: [["List uses positions / indexes", ["index", "position", "order", "0", "numbered"]],
+      ["Dictionary uses key-value pairs", ["key"]],
+      ["Dictionary lookups are fast", ["fast", "quick", "o(1)", "constant", "right away", "without searching", "lookup"]],
+      ["Gives an example", ["example", "like", "student", "name", "phone", "for instance"]]],
+    model: "A list stores items in order, and you get them by their index, starting at 0. A dictionary stores key-value pairs, and you get a value by its key instead of a position. Finding something by key in a dictionary is very fast, close to O(1), while searching a list for a value means checking each item. For example, I'd use a list for a line of people waiting, and a dictionary to look up a student's grade by their name.",
+    tip: "Always end a definition with a short example. It proves you understand it." },
+  { c: "prog", id: "p4", q: "What is object-oriented programming?",
+    look: "Classes, objects, and at least two of the pillars.",
+    pts: [["Classes are blueprints, objects are instances", ["class", "object", "blueprint", "instance"]],
+      ["Encapsulation", ["encapsulat", "private", "hide", "getter", "setter"]],
+      ["Inheritance", ["inherit", "child class", "parent class", "extends", "subclass"]],
+      ["Polymorphism", ["polymorph", "override", "same method", "different ways"]],
+      ["Gives an example", ["example", "car", "dog", "animal", "student", "account", "like a"]]],
+    model: "Object-oriented programming organizes code around objects. A class is the blueprint and an object is one instance of it, like a Student class and one student named Sam. Encapsulation means an object keeps its data private and you change it through methods. Inheritance lets a class reuse another class, like a GraduateStudent extending Student. Polymorphism means different classes can share a method name but do it their own way, like every Animal having a speak method that a Dog and a Cat do differently.",
+    tip: "In Java you used extends and @Override. Mention that hands-on experience." },
+  { c: "prog", id: "p5", q: "What is a SQL JOIN? Give an example.",
+    look: "Combining tables on a matching column.",
+    pts: [["Combines rows from two or more tables", ["combine", "two tables", "multiple tables", "more than one table", "both tables", "together"]],
+      ["Matches on a key", ["key", "foreign", "primary", "match", "on ", "id"]],
+      ["Knows INNER vs LEFT", ["inner", "left", "outer", "right"]],
+      ["Gives an example", ["example", "students", "orders", "customers", "classes", "select"]]],
+    model: "A JOIN combines rows from two tables by matching a column they share, usually a primary key in one table and a foreign key in the other. For example, SELECT students.name, grades.score FROM students INNER JOIN grades ON students.id = grades.student_id. An INNER JOIN only returns rows that match in both tables. A LEFT JOIN returns every row from the left table even if there's no match, with NULLs where data is missing, like showing all students even ones with no grades yet.",
+    tip: "If they hand you a whiteboard, write the query. You know SQL, show it." },
+  { c: "prog", id: "p6", q: "What is Git, and why do developers use version control?",
+    look: "History, branches and teamwork.",
+    pts: [["Tracks changes to code over time", ["track", "changes", "history", "version"]],
+      ["Can go back to an earlier version", ["revert", "go back", "roll back", "undo", "previous", "older version"]],
+      ["Branches", ["branch"]],
+      ["Teamwork / merging", ["team", "collaborat", "merge", "pull request", "others", "same time"]],
+      ["Knows commands (commit, push, pull)", ["commit", "push", "pull", "clone", "github"]]],
+    model: "Git is a version control system that tracks every change to the code. Each commit is a snapshot with a message, so you can see who changed what and roll back if something breaks. Branches let you build a new feature without messing up the working code, then merge it in when it's ready. It's what lets a whole team work on the same project at once. I use commit, push and pull with GitHub.",
+    tip: "If you have a GitHub with real projects on it, put the link on your resume." },
+  { c: "prog", id: "p7", q: "What's the difference between a compiled language and an interpreted language?",
+    look: "When the code turns into something the computer runs.",
+    pts: [["Compiled: turned into machine code before running", ["compile", "before", "ahead", "machine code", "executable", "binary"]],
+      ["Interpreted: run line by line", ["interpret", "line by line", "at runtime", "while it runs", "on the fly"]],
+      ["Compiled is usually faster", ["faster", "speed", "performance", "slower"]],
+      ["Examples", ["c++", "c ", "rust", "python", "javascript", "java", "bytecode", "jvm", "lua"]]],
+    model: "A compiled language like C or Rust gets turned into machine code by a compiler before you run it, so it runs fast and catches some errors early. An interpreted language like Python is read and run line by line by an interpreter, which is easier to test quickly but usually slower. Java is in the middle: it compiles to bytecode, and the Java Virtual Machine runs that bytecode.",
+    tip: "Knowing Java is \"in the middle\" impresses people. Most students miss it." },
+  { c: "prog", id: "p8", q: "How would you reverse a string? Talk me through it.",
+    look: "A clear approach, edge cases, and talking while thinking.",
+    pts: [["Loops from the end to the start", ["loop", "for", "end", "backwards", "last character", "reverse order", "while"]],
+      ["Or uses a built-in / slicing", ["[::-1]", "slice", "reverse()", "built-in", "stringbuilder", "reversed"]],
+      ["Mentions edge cases (empty, one character)", ["empty", "edge", "one character", "null", "single", "blank"]],
+      ["Mentions efficiency", ["o(n)", "linear", "efficient", "time", "each character once"]]],
+    model: "In Python the quick way is slicing with [::-1]. To show I understand it, I could also loop from the last character to the first and add each one to a new string. In Java I'd use StringBuilder and its reverse method, because adding to a normal String in a loop makes a new string every time. I'd check edge cases like an empty string or one character. Either way it's O(n), since it touches each character once.",
+    tip: "On simple coding questions, they're grading how you talk through it, not just the answer." },
+  { c: "prog", id: "p9", q: "What is SQL injection and how do you prevent it?",
+    look: "Where programming and security meet.",
+    pts: [["User input gets run as part of the query", ["input", "user types", "form", "text box", "login box"]],
+      ["Attacker can read or change the database", ["attacker", "steal", "delete", "drop", "change", "access", "dump", "bypass"]],
+      ["Parameterized queries / prepared statements", ["parameter", "prepared statement", "placeholder", "bind"]],
+      ["Validates / sanitizes input", ["validat", "sanitiz", "check the input", "filter", "escape"]],
+      ["Least privilege for the database account", ["least privilege", "permission", "limited account", "read only"]]],
+    model: "SQL injection is when an app puts user input straight into a SQL query, so an attacker can type SQL code instead of normal text. Typing something like ' OR 1=1 -- in a login box could log them in without a password, or let them read or delete the whole database. The main fix is parameterized queries, also called prepared statements, so input is always treated as data and never as code. You should also validate input and give the app's database account only the permissions it needs.",
+    tip: "This one shows up in both developer and security interviews. Know it cold." },
+  { c: "prog", id: "p10", q: "How do you learn a new programming language or tool?",
+    look: "They're hiring someone who can keep learning.",
+    pts: [["Reads the official docs / tutorials", ["documentation", "docs", "tutorial", "official", "guide", "course", "video"]],
+      ["Builds something small", ["build", "small project", "make something", "project", "practice", "hands-on"]],
+      ["Connects it to languages they know", ["already know", "compare", "similar", "like python", "like java", "connect"]],
+      ["Practices consistently / asks for help", ["every day", "consistent", "practice", "ask", "community", "mentor"]]],
+    model: "I start with the official documentation or a getting-started tutorial so I learn it the right way. Then I build something small right away, because I learn by doing. I compare it to languages I already know, so I only have to learn what's different. In class I went from Python to Java to Lua this way. I practice a little every day, and if I get stuck I ask someone who knows it.",
+    tip: "Naming the languages you've already picked up is proof that you can learn fast." },
+
+  { c: "beh", id: "b1", q: "Tell me about yourself.",
+    look: "A 60-second pitch: present, past, future. Not your life story.",
+    pts: [["Who you are now (program, school)", ["senior", "student", "program", "class", "career center", "school", "junior", "graduat", "studying"]],
+      ["Skills or certifications", ["security+", "network+", "tech+", "cysa", "certif", "a+", "python", "java", "sql", "comptia"]],
+      ["Something you've done (builds, projects, work)", ["built", "project", "worked", "fixed", "repaired", "made", "helped", "job"]],
+      ["Why this job / where you're headed", ["want", "goal", "looking for", "interested", "excited", "career", "grow", "this role", "this job", "your company", "here"]]],
+    model: "I'm a senior in the IT program at our career center. I've earned my Security+ and I'm working on CySA+, and I'm comfortable in Python, Java and SQL. In class I've built and repaired computers, set up networks, and I help other students troubleshoot their builds. I really like the moment when I figure out what's wrong and fix it for someone. That's why I'm excited about this help desk job. I want to start building real experience and grow into cybersecurity.",
+    tip: "Practice this one out loud until it's smooth. It's almost always the first question." },
+  { c: "beh", id: "b2", q: "Tell me about a time you solved a difficult problem.", star: true,
+    look: "A STAR story where YOU did the solving.",
+    pts: [["Explains why it was hard", ["hard", "difficult", "tricky", "couldn't", "didn't work", "nobody", "stuck"]]],
+    model: "Last semester we built a gaming PC in class and it wouldn't POST. My job was to figure out why before we presented it two days later. I started with a minimal build, just the CPU, one stick of RAM and power. It still failed, so I checked the CPU socket with a flashlight and found two bent pins. I carefully straightened them, and it booted on the next try. We presented on time, and I learned to always check the socket before installing.",
+    tip: "Pick a real story with real details. Made-up stories fall apart on follow-up questions." },
+  { c: "beh", id: "b3", q: "Tell me about a time you disagreed with someone on a team. What happened?", star: true,
+    look: "Respect, listening, and a good outcome. No villains.",
+    pts: [["Listened to the other person", ["listen", "heard", "their side", "their idea", "understand"]],
+      ["Stayed respectful / found common ground", ["respect", "compromise", "agree", "middle", "both", "common ground", "calm"]]],
+    model: "In a group project we had to build a small network, and my partner wanted to skip the VLANs to save time. I needed us to finish and meet the requirements. I listened to why he was worried, which was the deadline. Then I suggested we split it up: he cabled and set up the switch while I wrote the VLAN configs. We finished a day early, got full credit, and I learned that most disagreements are about worries, not the idea itself.",
+    tip: "Never make the other person sound dumb. The interviewer wonders what you'd say about them." },
+  { c: "beh", id: "b4", q: "Tell me about a time you made a mistake.", star: true,
+    look: "Owning it, fixing it, learning from it.",
+    pts: [["Owns the mistake", ["my fault", "i messed up", "i made a mistake", "i forgot", "i didn't", "my mistake", "i was wrong", "i owned", "took responsibility", "admit", "on me", "i told"]]],
+    model: "In class I was reimaging a lab computer and wiped the wrong drive, which had another student's project on it. It was my job to set up that machine, so it was on me. I told my teacher and the student right away instead of hiding it. We recovered most of the files from the backup on the network, and I helped him redo the rest after school. Now I always double-check the drive label and serial number before I format anything.",
+    tip: "Don't pick a fake mistake. Pick a real, small one that you handled well." },
+  { c: "beh", id: "b5", q: "What is your greatest weakness?",
+    look: "A real weakness and what you're doing about it.",
+    pts: [["Names a real weakness", ["weakness", "struggle", "i tend to", "trouble", "not great at", "working on", "i can be", "sometimes i"]],
+      ["Explains what you're doing to improve", ["improve", "working on", "practice", "learning", "now i", "started", "trying", "getting better"]],
+      ["Gives a specific example", ["for example", "like when", "one time", "in class", "last", "recently"]]],
+    model: "I sometimes have trouble asking for help, because I want to figure everything out myself. That's fine for learning, but at work a user is waiting. In class I once spent a whole period stuck on a DNS problem that a classmate could have explained in five minutes. Now I give myself a time limit, about 20 minutes, and if I'm still stuck I ask. It's made me faster and I've learned more from other people.",
+    tip: "Avoid \"I'm a perfectionist\" or \"I work too hard.\" Interviewers hear it every day." },
+  { c: "beh", id: "b6", q: "Why should we hire you?",
+    look: "Match what you have to what they need, with proof.",
+    pts: [["Specific skills that fit the job", ["skill", "troubleshoot", "network", "hardware", "python", "java", "sql", "windows", "customer"]],
+      ["Certifications or training", ["certif", "security+", "network+", "tech+", "cysa", "comptia", "training", "program"]],
+      ["Proof / example", ["for example", "built", "fixed", "project", "i have", "i've", "experience"]],
+      ["Attitude (eager, reliable, learns fast)", ["learn", "eager", "reliable", "hard work", "on time", "dependable", "motivated", "willing", "attitude"]]],
+    model: "You need someone who can troubleshoot and take care of users. I've been trained in exactly that. I hold Security+, I've built and repaired computers in class, and I'm comfortable with Windows, networking and the command line. I'm also reliable. I show up on time and I don't leave a problem half done. I know I have a lot to learn, and I learn fast. I'd work hard to be useful from my first week.",
+    tip: "Reread the job posting right before. Use their words in your answer." },
+  { c: "beh", id: "b7", q: "Where do you see yourself in five years?",
+    look: "Ambition that still fits this job.",
+    pts: [["Growth in the IT field", ["grow", "advance", "move up", "more responsib", "senior", "lead"]],
+      ["A specific path or role", ["security analyst", "sysadmin", "system admin", "network admin", "developer", "engineer", "cyber", "soc", "cloud"]],
+      ["More certs or school", ["certif", "degree", "college", "cysa", "ccna", "school", "learning"]],
+      ["Ties it to this company", ["here", "this company", "with you", "your team", "this job", "start here"]]],
+    model: "In five years I want to be a security analyst. I'll have finished my CySA+ and I'd like to add something like the CCNA or start a degree while working. I see this help desk job as the best place to start, because you learn how everything really works when you're fixing it every day. If there's a path to grow here, I'd love to do it with this company.",
+    tip: "Don't say \"in your job\" or \"I don't know.\" Have a direction, even if it changes." },
+  { c: "beh", id: "b8", q: "Why do you want to work here?",
+    look: "Proof you looked them up.",
+    pts: [["Knows what the company does", ["you do", "your company", "you make", "you serve", "you provide", "i read", "i saw", "website", "hospital", "school", "plant", "customers"]],
+      ["Something specific you like about them", ["like that", "impressed", "reputation", "culture", "community", "values", "training", "growth"]],
+      ["Connects it to your goals", ["my goal", "i want", "learn", "career", "fit", "experience", "grow"]]],
+    model: "I read about your company before today. You support a lot of people in this community and run a big network, so I'd see a lot of different problems, which is how you learn fast. I also saw that you help employees get certifications, and that fits my goal of moving into security. I'd rather start somewhere I can learn a lot and grow than just take any job.",
+    tip: "Find one specific fact on their website and mention it. It works every time." },
+  { c: "beh", id: "b9", q: "You don't have any real work experience. Why should we take a chance on you?",
+    look: "A tough one. Stay confident and show proof.",
+    pts: [["Certifications", ["certif", "security+", "network+", "tech+", "cysa", "comptia"]],
+      ["Hands-on projects or labs", ["built", "lab", "project", "hands-on", "fixed", "repair", "network"]],
+      ["Training from the program", ["program", "class", "career center", "trained", "school", "teacher"]],
+      ["Eager, reliable, learns fast", ["learn", "eager", "reliable", "on time", "attendance", "hard work", "motivated", "willing", "dependable"]]],
+    model: "That's fair, I haven't had an IT job yet. But I have done the work. I've built and repaired computers, set up networks and VLANs, and practiced finding attacks in logs in my program. I passed Security+, which is a certification some people with jobs don't have yet. My teachers can tell you I show up on time and finish what I start. What you'd be taking a chance on is someone who is trained, motivated and really wants to learn your systems.",
+    tip: "Agree calmly, then pivot. Never get defensive on this one." },
+  { c: "beh", id: "b10", min: 20, q: "Do you have any questions for us?",
+    look: "Always say yes. Ask about the job, not the paycheck.",
+    pts: [["Says yes and asks a real question", ["yes", "what", "how", "?"]],
+      ["About the job or a typical day", ["typical day", "normal day", "day look like", "day to day", "responsibilit", "the role"]],
+      ["About training or growth", ["training", "learn", "grow", "certif", "mentor", "advance"]],
+      ["About next steps", ["next step", "hear back", "timeline", "process"]]],
+    model: "Yes, a few. What does a normal day look like for someone in this job? What kind of training do new people get, and do you help with certifications? And what are the next steps after today?",
+    tip: "Never say \"No, I think you covered everything.\" Bring two or three questions written down." },
+  { c: "beh", id: "b11", q: "Tell me about a time you had to learn something new very quickly.", star: true,
+    look: "A STAR story that proves you learn fast.",
+    pts: [["Explains how you learned it", ["read", "watched", "documentation", "practiced", "asked", "video", "tutorial", "studied", "notes"]]],
+    model: "Two weeks before a project was due, our class switched from Python to Lua for a game. I had to build the scoring system and I'd never used Lua. I read the official guide for a night, compared each part to how I'd do it in Python, and wrote a small test program every day. I asked my teacher about tables when I got confused. I finished the scoring on time, and the game worked at our demo. It showed me I can pick up a new language in days, not months.",
+    tip: "Make the time pressure clear in the Situation. That's what makes the story strong." }
+];
+Q.forEach(x => { if (x.star) x.pts = STAR.concat(x.pts); });
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("cspx-interview") || "{}"); } catch (e) { return {}; } },
+  set(v) { try { localStorage.setItem("cspx-interview", JSON.stringify(v)); } catch (e) {} }
+};
+let saved = store.get();
+const rank = { work: 1, good: 2, strong: 3 };
+
+function words(t) { return (t.trim().match(/[A-Za-z0-9'+#.-]+/g) || []).length; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+function hasKey(text, k) {
+  if (/^\d+$/.test(k)) return new RegExp("(^|[^0-9.])" + k + "([^0-9]|$)").test(text);
+  if (k.length <= 3 && /^[a-z]+$/.test(k)) return new RegExp("\\b" + k + "\\b").test(text);
+  return text.includes(k);
+}
+
+function grade(x, ans) {
+  const t = " " + ans.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ") + " ";
+  const res = x.pts.map(p => p[1].some(k => hasKey(t, k)));
+  const hits = res.filter(Boolean).length;
+  const pct = hits / x.pts.length;
+  const n = words(ans);
+  const flags = [];
+  if (n < (x.min ? 12 : 25)) flags.push("That's short. A strong spoken answer is usually 4 to 6 sentences (about 60 to 120 words).");
+  if (n > 230) flags.push("That's long. Out loud this would run past two minutes. Cut it down to your best points.");
+  const likes = (t.match(/\blike\b/g) || []).length;
+  if (likes >= 5) flags.push("You used \"like\" " + likes + " times. Out loud, that sounds unsure. Try pausing instead.");
+  if (/\b(hate|stupid|dumb|sucked|sucks|lazy|idiot|annoying)\b/.test(t)) flags.push("Some words sound negative (hate, stupid, lazy...). Keep it positive, even about people who were difficult.");
+  if (/\bi don'?t know\b/.test(t) && n < 40) flags.push("\"I don't know\" by itself ends the conversation. Say what you DO know and how you'd find out the rest.");
+  if (/perfectionist|work too hard|care too much/.test(t)) flags.push("\"Perfectionist\" and \"I work too hard\" are the most common fake weaknesses. Interviewers see right through them.");
+  if (x.star && !/\bi\b/.test(t.replace(/\bi'?m\b/g, ""))) flags.push("Say \"I\", not just \"we\". They're hiring you, not the group.");
+  if (x.id === "b10" && /\bno\b|nope|i'?m good|covered everything/.test(t) && n < 15) flags.push("Never say no here. Have two or three questions ready.");
+  const mn = x.min || 40;
+  let level = pct >= 0.75 && n >= mn ? "strong" : pct >= 0.5 && n >= Math.min(25, mn) ? "good" : "work";
+  if (level === "strong" && flags.some(f => /negative|perfectionist|Never say no/.test(f))) level = "good";
+  return { res, hits, pct, n, flags, level };
+}
+
+const LABEL = { strong: "Strong answer", good: "Good, but could be stronger", work: "Needs work" };
+const SAY = {
+  strong: "You hit the points an interviewer listens for. Compare with the sample below and borrow anything you like.",
+  good: "You're on the right track. Add the missing points below and this becomes a strong answer.",
+  work: "Look at what's missing below, read the sample answer, then try again in your own words."
+};
+
+function feedbackHTML(x, g, showModel) {
+  return '<div class="verdict v-' + g.level + '"><h3>' + LABEL[g.level] + '</h3><div style="color:var(--muted)">' + SAY[g.level] +
+    ' (' + g.hits + ' of ' + x.pts.length + ' key points, ' + g.n + ' words)</div>' +
+    '<ul class="pts">' + x.pts.map((p, i) => '<li class="' + (g.res[i] ? "hit" : "miss") + '">' + esc(p[0]) + '</li>').join("") + '</ul>' +
+    (g.flags.length ? '<ul class="flags">' + g.flags.map(f => "<li>" + esc(f) + "</li>").join("") + "</ul>" : "") +
+    (showModel ? '<div class="model"><b>Sample answer:</b> ' + esc(x.model) + '</div><div class="tip"><b>Tip:</b> ' + esc(x.tip) + '</div>' : "") +
+    '</div>';
+}
+
+let cat = "help", curId = null;
+const $ = s => document.querySelector(s);
+
+function drawCats() {
+  $("#cats").innerHTML = Object.keys(CATS).map(k => '<button class="chip' + (k === cat ? " on" : "") + '" data-c="' + k + '">' + CATS[k] + "</button>").join("");
+}
+function drawList() {
+  const qs = Q.filter(x => x.c === cat);
+  const done = qs.filter(x => saved[x.id] && saved[x.id].level === "strong").length;
+  $("#progBar").style.width = (100 * done / qs.length) + "%";
+  $("#progTxt").textContent = done + " of " + qs.length + " answered strong in " + CATS[cat];
+  $("#practiceList").innerHTML = qs.map((x, i) => '<button class="li" data-q="' + x.id + '"><i class="dot ' + (saved[x.id] ? saved[x.id].level : "") + '"></i><span>' + (i + 1) + ". " + esc(x.q) + "</span></button>").join("");
+  $("#practiceList").classList.toggle("hide", !!curId);
+}
+function openQ(id) {
+  curId = id;
+  const x = Q.find(z => z.id === id);
+  const qs = Q.filter(z => z.c === x.c);
+  const i = qs.indexOf(x);
+  const prev = saved[id] && saved[id].answer || "";
+  $("#practiceQ").innerHTML = '<div class="card"><div class="qmeta"><span>' + CATS[x.c] + " &middot; " + (i + 1) + " of " + qs.length + (x.star ? " &middot; use STAR" : "") + '</span><button class="btn ghost" id="back" style="padding:4px 12px;font-size:14px">All questions</button></div>' +
+    '<div class="q">' + esc(x.q) + '</div><p class="look">' + esc(x.look) + "</p>" +
+    '<textarea id="ans" placeholder="Type exactly what you would say to the interviewer...">' + esc(prev) + "</textarea>" +
+    '<div class="row"><button class="btn" id="check">Check my answer</button><button class="btn ghost" id="peek">Show sample answer</button><span class="wc" id="wc"></span></div>' +
+    '<div id="fb"></div><div class="row"><button class="btn ghost" id="prevQ"' + (i === 0 ? " disabled" : "") + '>Previous</button><button class="btn ghost" id="nextQ"' + (i === qs.length - 1 ? " disabled" : "") + ">Next question</button></div></div>";
+  drawList();
+  const ans = $("#ans"), wc = () => { $("#wc").textContent = words(ans.value) + " words"; };
+  ans.addEventListener("input", wc); wc();
+  $("#check").onclick = () => {
+    if (words(ans.value) < 3) { $("#fb").innerHTML = '<div class="verdict v-work"><h3>Type your answer first</h3><div style="color:var(--muted)">Write it the way you would say it out loud.</div></div>'; return; }
+    const g = grade(x, ans.value);
+    $("#fb").innerHTML = feedbackHTML(x, g, true);
+    const old = saved[id];
+    saved[id] = { level: old && rank[old.level] > rank[g.level] ? old.level : g.level, answer: ans.value };
+    store.set(saved); drawList();
+  };
+  $("#peek").onclick = () => { $("#fb").innerHTML = '<div class="verdict"><div class="model" style="margin-top:0"><b>Sample answer:</b> ' + esc(x.model) + '</div><div class="tip"><b>Tip:</b> ' + esc(x.tip) + '</div><div class="tip">Now close your eyes, then try it in your own words.</div></div>'; };
+  $("#back").onclick = () => { curId = null; $("#practiceQ").innerHTML = ""; drawList(); };
+  $("#prevQ").onclick = () => openQ(qs[i - 1].id);
+  $("#nextQ").onclick = () => openQ(qs[i + 1].id);
+  window.scrollTo({ top: $("#practiceQ").offsetTop - 10, behavior: "smooth" });
+}
+
+$("#cats").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; cat = b.dataset.c; curId = null; $("#practiceQ").innerHTML = ""; drawCats(); drawList(); };
+$("#practiceList").onclick = e => { const b = e.target.closest("[data-q]"); if (b) openQ(b.dataset.q); };
+$("#tabs").onclick = e => {
+  const b = e.target.closest("[data-v]"); if (!b) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t === b));
+  ["practice", "mock", "guide"].forEach(v => $("#v-" + v).classList.toggle("hide", v !== b.dataset.v));
+};
+
+let mock = null, tick = null;
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startMock() {
+  const pick = Object.keys(CATS).map(k => shuffle(Q.filter(x => x.c === k))[0]);
+  const rest = shuffle(Q.filter(x => !pick.includes(x)))[0];
+  const open = Q.find(x => x.id === "b1");
+  let list = shuffle(pick.concat(rest).filter(x => x !== open));
+  list = [open].concat(list).slice(0, 5);
+  mock = { list, i: 0, answers: [], timed: $("#mockTimer").checked };
+  $("#mockStart").classList.add("hide"); $("#mockSum").innerHTML = "";
+  showMock();
+}
+function showMock() {
+  clearInterval(tick);
+  const x = mock.list[mock.i];
+  $("#mockQ").innerHTML = '<div class="card"><div class="qmeta"><span>Question ' + (mock.i + 1) + " of " + mock.list.length + " &middot; " + CATS[x.c] + '</span><span class="timer" id="tm"></span></div>' +
+    '<div class="q">' + esc(x.q) + '</div><textarea id="mans" placeholder="Answer like you\'re in the room..."></textarea>' +
+    '<div class="row"><button class="btn" id="mnext">' + (mock.i === mock.list.length - 1 ? "Finish interview" : "Next question") + '</button><span class="wc" id="mwc">0 words</span></div></div>';
+  const a = $("#mans"); a.focus();
+  a.addEventListener("input", () => { $("#mwc").textContent = words(a.value) + " words"; });
+  if (mock.timed) {
+    let left = 120;
+    const show = () => { const m = Math.floor(left / 60), s = left % 60; $("#tm").textContent = m + ":" + String(s).padStart(2, "0"); $("#tm").style.color = left <= 20 ? "var(--red)" : ""; };
+    show();
+    tick = setInterval(() => { left--; if (left < 0) { clearInterval(tick); $("#tm").textContent = "Time's up"; return; } show(); }, 1000);
+  }
+  $("#mnext").onclick = () => {
+    mock.answers.push(a.value);
+    if (mock.i < mock.list.length - 1) { mock.i++; showMock(); } else finishMock();
+  };
+}
+function finishMock() {
+  clearInterval(tick);
+  $("#mockQ").innerHTML = "";
+  const gs = mock.list.map((x, i) => grade(x, mock.answers[i] || ""));
+  const pts = { strong: 3, good: 2, work: 1 };
+  const avg = gs.reduce((s, g) => s + pts[g.level], 0) / gs.length;
+  const overall = avg >= 2.6 ? ["You'd get a callback", "var(--green)"] : avg >= 1.8 ? ["Solid, with some gaps", "var(--accent)"] : ["Keep practicing", "var(--amber)"];
+  gs.forEach((g, i) => {
+    const id = mock.list[i].id, old = saved[id];
+    if (words(mock.answers[i] || "") >= 3) saved[id] = { level: old && rank[old.level] > rank[g.level] ? old.level : g.level, answer: mock.answers[i] };
+  });
+  store.set(saved); drawList();
+  $("#mockSum").innerHTML = '<div class="card"><div class="q" style="margin-top:0;color:' + overall[1] + '">' + overall[0] + "</div>" +
+    '<table class="sum"><tr><th>Question</th><th>Result</th></tr>' + mock.list.map((x, i) => "<tr><td>" + esc(x.q) + '</td><td style="white-space:nowrap"><i class="dot ' + gs[i].level + '" style="display:inline-block;vertical-align:-1px"></i> ' + LABEL[gs[i].level].split(",")[0] + "</td></tr>").join("") + "</table>" +
+    '<div class="row"><button class="btn" id="again">Another interview</button></div></div>' +
+    mock.list.map((x, i) => '<div class="card"><div class="qmeta"><span>Question ' + (i + 1) + '</span></div><div class="q">' + esc(x.q) + '</div><div class="tip" style="white-space:pre-wrap"><b>You said:</b> ' + (esc(mock.answers[i]) || "<i>(no answer)</i>") + "</div>" + feedbackHTML(x, gs[i], true) + "</div>").join("");
+  $("#again").onclick = () => { $("#mockSum").innerHTML = ""; $("#mockStart").classList.remove("hide"); window.scrollTo({ top: 0 }); };
+  window.scrollTo({ top: $("#mockSum").offsetTop - 10, behavior: "smooth" });
+}
+$("#mockGo").onclick = startMock;
+
+drawCats(); drawList();
+</script>
+</body>
+</html>
