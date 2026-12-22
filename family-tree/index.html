@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Family History Archive</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231A1918'/><circle cx='16' cy='16' r='7' fill='%23FAF8F4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <section id="lock-screen" class="lock-screen" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <p class="lock-kicker">Private collection</p>
+      <h1 id="lock-title">Family History Archive</h1>
+      <p class="lock-lead">This archive is encrypted in your browser. Enter the passphrase to open the collection.</p>
+      <form id="lock-form" class="lock-form" autocomplete="on">
+        <label for="passphrase">Passphrase</label>
+        <div class="pass-row">
+          <input id="passphrase" name="passphrase" type="password" autocomplete="current-password" spellcheck="false" required>
+          <button type="button" class="icon-btn" id="toggle-pass" aria-label="Show passphrase" aria-pressed="false">Show</button>
+        </div>
+        <p id="lock-error" class="lock-error" role="alert"></p>
+        <button type="submit" class="solid-btn" id="unlock-btn">Unlock archive</button>
+      </form>
+      <p class="lock-hint">Decryption stays on this device. Nothing is uploaded.</p>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="app-header">
+      <div class="brand-block">
+        <p class="brand-kicker">Family History Archive</p>
+        <h1 class="brand-title" id="archive-title">Family History Archive</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="ghost-btn" id="search-btn" aria-label="Search archive">Search</button>
+        <button type="button" class="ghost-btn" id="lock-btn">Lock</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section id="view-tree" class="view active" aria-label="Tree">
+        <div class="view-toolbar">
+          <div>
+            <h2>Family tree</h2>
+            <p id="tree-caption">Direct ancestors in a circular fan, with every relative a click away.</p>
+          </div>
+        </div>
+        <div id="fan-panel">
+          <div class="tree-stage" id="tree-stage">
+            <svg id="fan-svg" viewBox="-360 -360 720 720" role="img" aria-label="Circular ancestor fan chart"></svg>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i style="background:#c4b49a"></i>Root</span>
+            <span><i style="background:#9aafc4"></i>Paternal</span>
+            <span><i style="background:#c4a3a8"></i>Maternal</span>
+          </div>
+        </div>
+        <div id="relatives-panel" hidden>
+          <div id="relatives-grid" class="relatives-grid"></div>
+        </div>
+      </section>
+
+      <section id="view-artifacts" class="view" aria-label="Artifacts">
+        <div class="view-toolbar">
+          <div>
+            <h2>Artifacts</h2>
+            <p>Documents, census images, and source notes from the archive.</p>
+          </div>
+          <div class="seg" id="artifact-mode">
+            <button type="button" data-mode="gallery" class="on">Gallery</button>
+            <button type="button" data-mode="index">Index</button>
+          </div>
+        </div>
+        <div id="artifact-gallery" class="masonry"></div>
+        <div id="artifact-index" hidden>
+          <div class="filter-row">
+            <input id="artifact-search" type="search" placeholder="Search artifacts" aria-label="Search artifacts">
+            <select id="artifact-type" aria-label="Filter by type"><option value="">All types</option></select>
+            <select id="artifact-year" aria-label="Filter by year"><option value="">All years</option></select>
+            <select id="artifact-person" aria-label="Filter by person"><option value="">All people</option></select>
+          </div>
+          <div class="index-table-wrap">
+            <table class="index-table">
+              <thead>
+                <tr><th>Title</th><th>Type</th><th>Year</th><th>People</th></tr>
+              </thead>
+              <tbody id="artifact-index-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-timeline" class="view" aria-label="Timeline">
+        <div class="view-toolbar">
+          <div>
+            <h2>Timeline</h2>
+            <p>Curated stories and every dated life event in the collection.</p>
+          </div>
+          <div class="seg" id="timeline-mode">
+            <button type="button" data-mode="stories" class="on">Stories</button>
+            <button type="button" data-mode="events">All Events</button>
+          </div>
+        </div>
+        <div id="timeline-list" class="timeline-list"></div>
+      </section>
+
+      <section id="view-places" class="view" aria-label="Places">
+        <div class="view-toolbar">
+          <div>
+            <h2>Places</h2>
+            <p>Towns and regions connected to the people in this archive.</p>
+          </div>
+        </div>
+        <div class="map-wrap" id="map-wrap">
+          <div id="places-map"></div>
+          <div id="places-fallback" class="place-fallback" hidden></div>
+        </div>
+      </section>
+
+      <section id="view-summary" class="view" aria-label="Summary">
+        <div class="reading-progress" aria-hidden="true"><span id="reading-bar"></span></div>
+        <div class="summary-layout">
+          <nav class="toc" id="summary-toc" aria-label="Chapters"></nav>
+          <article class="book" id="summary-book"></article>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tab-pill" aria-label="Archive sections">
+      <button type="button" data-view="tree" class="on">Tree</button>
+      <button type="button" data-view="artifacts">Artifacts</button>
+      <button type="button" data-view="timeline">Timeline</button>
+      <button type="button" data-view="places">Places</button>
+      <button type="button" data-view="summary">Summary</button>
+    </nav>
+
+    <div class="float-controls" id="tree-controls">
+      <div class="panel">
+        <label class="sr-only" for="depth-select">Generation depth</label>
+        <select id="depth-select">
+          <option value="1">Through parents</option>
+          <option value="2">Through grandparents</option>
+          <option value="3" selected>All generations</option>
+        </select>
+        <div class="seg" id="tree-mode">
+          <button type="button" data-mode="fan" class="on">Fan Chart</button>
+          <button type="button" data-mode="relatives">All Relatives</button>
+        </div>
+      </div>
+      <div class="panel" id="zoom-panel">
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+        <span class="zoom-label" id="zoom-label">100%</span>
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-fit">Fit</button>
+      </div>
+    </div>
+
+    <div class="float-controls" id="place-controls">
+      <div class="panel">
+        <label class="sr-only" for="place-year">Filter places by year</label>
+        <select id="place-year"><option value="">All years</option></select>
+        <button type="button" id="fit-places">Fit bounds</button>
+      </div>
+    </div>
+
+    <div class="float-controls" id="summary-controls">
+      <div class="panel">
+        <button type="button" id="print-summary">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" hidden></div>
+
+  <aside id="person-drawer" class="drawer" aria-hidden="true" aria-labelledby="drawer-name">
+    <div class="drawer-head">
+      <div class="drawer-head-row">
+        <div class="card-top">
+          <div class="avatar" id="drawer-avatar">?</div>
+          <div>
+            <h2 id="drawer-name">Person</h2>
+            <div class="meta-line" id="drawer-maiden"></div>
+            <div class="meta-line" id="drawer-meta"></div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="drawer-close" aria-label="Close person details">Close</button>
+      </div>
+    </div>
+    <div class="drawer-tabs" id="drawer-tabs">
+      <button type="button" data-tab="story" class="on">Story</button>
+      <button type="button" data-tab="family">Family</button>
+      <button type="button" data-tab="sources">Sources</button>
+      <button type="button" data-tab="events">Life Events</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <aside id="location-panel" class="location-panel" aria-hidden="true">
+    <div class="panel-head">
+      <div class="panel-head-row">
+        <div>
+          <h2 id="place-name">Place</h2>
+          <div class="meta-line" id="place-meta"></div>
+        </div>
+        <button type="button" class="icon-btn" id="place-close" aria-label="Close location details">Close</button>
+      </div>
+    </div>
+    <div class="panel-body" id="place-body"></div>
+  </aside>
+
+  <div id="search-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="search-title">
+      <h2 id="search-title" class="sr-only">Search the archive</h2>
+      <div class="search-head">
+        <input id="search-input" type="search" placeholder="Search people, places, artifacts, and stories" autocomplete="off">
+        <button type="button" class="icon-btn" id="search-close" aria-label="Close search">Close</button>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <div id="doc-viewer" class="viewer" hidden>
+    <div class="viewer-bar">
+      <h2 id="viewer-title">Document</h2>
+      <div class="viewer-actions">
+        <button type="button" class="ghost-btn" id="viewer-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" class="ghost-btn" id="viewer-zoom-reset">Reset</button>
+        <button type="button" class="ghost-btn" id="viewer-zoom-in" aria-label="Zoom in">+</button>
+        <a class="ghost-btn" id="viewer-source" href="#" target="_blank" rel="noopener noreferrer">Original archive</a>
+        <button type="button" class="ghost-btn" id="viewer-info-toggle">Info & Transcription</button>
+        <button type="button" class="ghost-btn" id="viewer-close">Close</button>
+      </div>
+    </div>
+    <div class="viewer-stage" id="viewer-stage">
+      <button type="button" class="viewer-nav prev" id="viewer-prev" aria-label="Previous document">‹</button>
+      <div id="viewer-content"></div>
+      <button type="button" class="viewer-nav next" id="viewer-next" aria-label="Next document">›</button>
+      <aside class="viewer-info" id="viewer-info" hidden></aside>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="./crypto.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
