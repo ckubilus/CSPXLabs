@@ -282,14 +282,14 @@ textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 
 <script>
 
 // ============================================================
-//  Glue: the page talks to the Blood logic (compiled to WebAssembly).
+//  Glue: the page talks to the B logic (compiled to WebAssembly).
 //  All app logic, data, scoring and page HTML come from secplus-gap-finder-4q.wasm.
 // ============================================================
 const LS_KEY = "ssg4.v1", CLASS_KEY = "ssg4.class", T_KEY = "ssg4.teacher";
 const $ = (s) => document.querySelector(s);
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
 
-// ---------- celebrations (fireworks drawing; Blood decides when and what) ----------
+// ---------- celebrations (fireworks drawing; B decides when and what) ----------
 const CELEB = {
   1: { rockets: 9, span: 3600, life: 6500, shake: 2, rings: 1, flash: 0.2, size: 1 },
   2: { rockets: 24, span: 6500, life: 10000, shake: 3, rings: 3, flash: 0.35, size: 1.35 },
@@ -383,7 +383,7 @@ function endCelebration() {
 document.addEventListener("click", (e) => { if (e.target.closest("[data-cele]") || e.target.closest(".celebrate canvas")) endCelebration(); }, true);
 document.addEventListener("keydown", (e) => { if (FW && (e.key === "Escape" || e.key === "Enter")) endCelebration(); });
 
-// ---------- the lobster (drawing and placement; Blood decides size, stage and growth) ----------
+// ---------- the lobster (drawing and placement; B decides size, stage and growth) ----------
 const PET_SVG = `<svg viewBox="0 0 160 90" class="pet-svg" aria-hidden="true"> <g stroke="#7c1206" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"> <g class="ant"><path d="M40 34 C60 8 100 4 150 14" fill="none" stroke="#c4210f" stroke-width="2"/><path d="M42 36 C66 16 104 14 146 26" fill="none" stroke="#c4210f" stroke-width="2"/></g> <g class="legs" fill="none" stroke-width="3"> <path class="lg1" d="M62 58 L56 72 L50 78"/><path class="lg2" d="M72 60 L68 74 L64 80"/> <path class="lg1" d="M82 60 L80 74 L76 80"/><path class="lg2" d="M92 58 L92 72 L90 78"/> </g> <path d="M104 40 Q118 38 124 46 L120 60 Q110 62 102 58 Z" fill="#e0301a"/> <path d="M122 46 Q134 46 138 56 L130 66 Q124 64 119 60 Z" fill="#e0301a"/> <path d="M137 55 Q146 58 147 68 L138 72 Q134 70 130 66 Z" fill="#e0301a"/> <path d="M146 66 L158 78 L144 76 L150 88 L138 78 L134 72 Z" fill="#d22a16"/> <path d="M38 40 Q46 26 72 26 Q100 26 108 40 Q110 56 96 60 L54 62 Q38 58 38 40 Z" fill="#e8331c"/> <path d="M52 34 Q66 28 84 30" fill="none" stroke="#ffb199" stroke-width="3" opacity=".85"/> <path d="M74 30 L76 60" fill="none" stroke="#9c1a0b" stroke-width="2"/> <path d="M40 38 L22 36 L38 46 Z" fill="#e8331c"/> <path d="M42 34 L38 24" fill="none" stroke-width="3"/> <circle cx="37" cy="21" r="5" fill="#fff"/><circle cx="35.5" cy="21.5" r="2.4" fill="#111" stroke="none"/> <g class="claw2"><path d="M50 50 Q38 46 30 40 L28 46 Q38 54 50 56 Z" fill="#b8220f"/> <path d="M32 40 Q20 28 4 30 Q12 36 18 40 Q8 44 4 50 Q22 54 34 46 Z" fill="#c4210f"/></g> <g class="claw"> <path d="M50 54 Q38 60 30 58 L28 64 Q40 70 54 62 Z" fill="#e0301a"/> <path d="M32 56 Q20 42 0 46 Q10 52 18 56 Q6 60 0 68 Q22 76 36 64 Z" fill="#e8331c"/> <path d="M8 49 Q16 48 22 52" fill="none" stroke="#ffb199" stroke-width="2" opacity=".8"/> </g> </g> </svg>`;
 let PET_INFO = "";
 function renderPet() {
@@ -517,7 +517,7 @@ window.addEventListener("hashchange", () => apply(ev(1, 0, curHash())));
   const seed = BigInt(Date.now()) * 1000n + BigInt(Math.floor(Math.random() * 1000));
   H = X.gf_new(seed, sp, sb.length, cp, cb.length, teacher);
   apply(ev(0, 0, curHash()));
-  window.__bloodReady = true;
+  window.__bReady = true;
 })();
 
 </script>
