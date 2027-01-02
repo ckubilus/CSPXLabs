@@ -1,4 +1,19 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Basement</title><style>
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#1f1812;color:#f3e9d8;font:18px/1.55 "Trebuchet MS","Segoe UI",sans-serif}main{max-width:900px;margin:0 auto;padding:clamp(22px,5vw,56px) clamp(16px,4vw,40px) 80px}h1{font-size:clamp(34px,6vw,56px);line-height:1.05;margin:0 0 14px;color:#f4c430}h2{font-size:25px;line-height:1.2;margin:40px 0 10px}p{margin:0 0 12px;max-width:62ch}a{color:#f4c430}code{font:16px/1.5 Consolas,Menlo,monospace;background:#0e0a07;padding:2px 7px;overflow-wrap:anywhere}:focus-visible{outline:3px solid #fff;outline-offset:2px}
-</style></head><body><main><h1>The basement</h1><p>No page on this site links here. You got in by knowing the name. That's why hiding a page isn't the same as locking it.</p><p>Here's your flag: <code>flag{zero_links_in}</code></p><p hidden>flag{zoom_in_closer}</p><p><a href="curious.html">Go turn it in</a></p></main><script src="curious.js"></script></body></html>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:30px;align-items:center}.top img{width:100%;height:auto}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}input{flex:1 1 260px;min-width:0;font:18px Consolas,Menlo,monospace;padding:12px;border:2px solid #f4c430;background:#0e0a07;color:#fff}button{font:700 17px "Trebuchet MS","Segoe UI",sans-serif;padding:12px 20px;border:2px solid #f4c430;background:#f4c430;color:#1f1812;cursor:pointer}label{font-weight:700}
+.now{border-left:8px solid #f4c430;padding:4px 0 4px 20px}.now p:last-child{margin:0}ol{padding-left:26px}li{margin:0 0 10px}
+.badge{background:#f3e9d8;color:#1f1812;padding:28px;text-align:center;margin:26px 0;border:8px double #7a5232}.badge img{width:210px;height:auto}.badge h2{margin:6px 0;font-size:34px}.badge p{margin:0 auto 6px}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.top img{max-width:200px}}
+@media print{body{background:#fff;color:#000}main>*:not(#badge){display:none}#badge button,#badge form,#badge label{display:none}}
+.log{background:#0e0a07;padding:14px;overflow:auto;max-height:380px;font:14px/1.5 Consolas,Menlo,monospace;margin:12px 0 0}
+</style></head><body><main>
+<h1>The basement</h1><div id="b"></div></main><script src="hunts.js"></script><script>
+(()=>{const load=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const open=(p)=>{const k="csp-"+p,b=atob(HUNTS[p][1]);return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,(c,i)=>c.charCodeAt(0)^k.charCodeAt(i%k.length))))};
+const p=load("cspx.now").p,r=(new URLSearchParams(location.search).get("room")||"").trim().toLowerCase(),b=document.getElementById("b");let d=null;
+if(p&&Object.hasOwn(HUNTS,p))d=(open(p).s.find((s)=>s[2].d)||[0,0,{}])[2].d;
+if(d&&r===d[0]){b.innerHTML="<p>No page on this site links here. You got in by knowing the name. Hiding a page isn't the same as locking it.</p><p>Here's your flag: <code></code></p><p><a>Go turn it in</a></p>";b.querySelector("code").textContent=d[1];b.querySelector("a").href="curious.html?p="+p}
+else b.textContent=r?"There's nothing in that room.":"Which room?"})();
+</script></body></html>

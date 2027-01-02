@@ -1,7 +1,1 @@
-{
-  "from": "night shift",
-  "to": "day shift",
-  "subject": "Handoff",
-  "message": "All quiet. If you're reading this in the Network tab, you're doing it right.",
-  "flag": "flag{you_watched_the_wire}"
-}
+{"message": "Nothing in here. Look at what the page sent."}

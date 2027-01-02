@@ -7,29 +7,38 @@ form{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}input{flex:1 1 260px;min-
 .badge{background:#f3e9d8;color:#1f1812;padding:28px;text-align:center;margin:26px 0;border:8px double #7a5232}.badge img{width:210px;height:auto}.badge h2{margin:6px 0;font-size:34px}.badge p{margin:0 auto 6px}
 @media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.top img{max-width:200px}}
 @media print{body{background:#fff;color:#000}main>*:not(#badge){display:none}#badge button,#badge form,#badge label{display:none}}
+.log{background:#0e0a07;padding:14px;overflow:auto;max-height:380px;font:14px/1.5 Consolas,Menlo,monospace;margin:12px 0 0}
 </style></head><body><main>
-<div class="top"><div><h1>You found the hunt</h1><p>There are ten flags on this site. Each one uses something real analysts use. Turn a flag in here, and you'll get the hint for the next one.</p><p>It isn't graded. You have permission to look under the hood on this site. On anybody else's site, ask first.</p></div><img src="bear.svg" alt="A grizzly in a yellow hard hat, holding up a wrench. flag{inspect_everything}"></div>
-<h2 id="rank"></h2><p id="count"></p>
+<div class="top"><div><h1 id="t">The hunt</h1><div id="intro"></div></div><img id="bear" src="bear.svg" alt="A grizzly in a yellow hard hat, holding up a wrench"></div>
+<div id="play" hidden><h2 id="rank"></h2><p id="count"></p>
 <form id="f"><label for="v" style="flex-basis:100%">Turn in a flag</label><input id="v" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="flag{...}"><button>Turn it in</button></form><p id="msg" role="status"></p>
-<div id="badge" class="badge" hidden><img src="bear.svg" alt="A grizzly in a yellow hard hat"><h2>Operator</h2><p id="who"></p><p>Found all ten flags at CSP X Labs</p><form id="nf"><label for="nm" style="flex-basis:100%">Put your name on it</label><input id="nm" maxlength="40"><button type="button" id="pr">Print it</button></form></div>
-<div id="next" class="now"></div><h2>Flags you have</h2><ol id="got"></ol>
-<p>Your flags are saved on this computer. Write them down if you're going to switch.</p>
-</main><script>
-const H=["bfa15e67069bf0440c6686fd1a6b9968e7198c464cdd73265b0fa116cce347c4", "65527ef7daa2794a2fe4adfe5f0bc090bfe7ec27e8beaaacd869424be35cbe3a", "b3385ef0e2b4620e6de0b7484e2107bf716228f8484dde200e3496eb0f429589", "7450176337dab17d90975e674cc00cd74756a0c74eae1292ed3331869580fe27", "f7ac685d9a2a441f45b5ec3b31771c5cce9eec778d6c5ba3aa9be73826e5da90", "1e70eca14e5340561cce174cd3f52ec055fe6ac80a1543776ca4304747c1f802", "ff74ca7601d47f319c300f4b20e1d5e78349ed56e8771dd700ad41b856a631b5", "6f6afa89e926c169ae5886bd064daa6dc7326afc060b2fc2bd957e6ee0bfb8f9", "1a0b1c852206ca0044681fdc3004a86fb339acfe06312cc4932abfbf126877e8", "28374844d073d0561320f03f3f9754381131ed67274c0ca6b5b6c03821907fcc"],T=[["Look at the source","Open the home page of this site and view its source code. On most computers that's Ctrl and U. Read near the top."],["Cookies","Sites can leave a small note in your browser. It's called a cookie. Open the developer tools with F12, find the Application tab, and look under Cookies."],["Words behind a picture","Every picture can have words behind it for people who can't see it. Right-click the bear on this page and choose Inspect. Read his alt text."],["A page with no links","Some pages aren't linked from anywhere, but they're still there. This one's name is written backward: <code>lmth.tnemesab</code>"],["In the page, not on the screen","Go back to the page you just found. It has a second flag. The flag is in the page, but the page was told not to show it. Look in the Elements tab."],["Packed, not locked","Computers pack text so it can travel. It's called Base64, and anybody can unpack it. Type this in the console: <code>atob(\"ZmxhZ3tsb29rX3Bhc3RfdGhlX3dyYXBwZXJ9\")</code>"],["Listen to the page","This page asks the server for a file called a memo. Open the Network tab, reload, click the memo, and read what came back."],["Thirteen steps","Look in the Application tab again, this time under Local Storage. Find the key called nightshift. Every letter in it was moved 13 places in the alphabet. Move them back."],["Read the log","Open <a href='access-log.txt'>access-log.txt</a>. One address kept guessing a password until it got in. Put that address in a flag, like this: <code>flag{1.2.3.4}</code>"],["Put it together","Take the first letter inside each of your first seven flags. They spell a word. In the console, type <code>whoami(\"word\")</code> with your word in it."]],R=[[10,"Operator"],[8,"Investigator"],[5,"Analyst"],[3,"Scout"],[1,"Recruit"],[0,"Not ranked yet"]],K="cspx.curious";
-const $=(i)=>document.getElementById(i);let S={f:[],n:""},have={};
-try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+<div id="badge" class="badge" hidden><img src="bear.svg" alt="A grizzly in a yellow hard hat"><h2>Operator</h2><p id="who"></p><p id="what"></p><form id="nf"><label for="nm" style="flex-basis:100%">Put your name on it</label><input id="nm" maxlength="40"><button type="button" id="pr">Print it</button></form></div>
+<div id="next" class="now"></div><h2>Flags you have</h2><ol id="got"></ol><p>Your flags are saved on this computer. Write them down if you're going to switch.</p></div>
+<div id="list"></div>
+</main><script src="hunts.js"></script><script>
+(()=>{const load=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const open=(p)=>{const k="csp-"+p,b=atob(HUNTS[p][1]);return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,(c,i)=>c.charCodeAt(0)^k.charCodeAt(i%k.length))))};
+const $=(i)=>document.getElementById(i),R=[[10,"Operator"],[8,"Investigator"],[5,"Analyst"],[3,"Scout"],[1,"Recruit"],[0,"Not ranked yet"]],P="4ed18a9c7c4760e514786868ee49e11cd87294ea4d0aa70af0d0eca0a6521f1f";
 const sha=async(t)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
-function draw(){const n=Object.keys(have).length,i=H.findIndex((_,j)=>have[j]==null);
-$("rank").textContent="Rank: "+R.find(r=>n>=r[0])[1];$("count").textContent=n+" of 10 flags found";
-$("next").hidden=i<0;if(i>=0)$("next").innerHTML=`<h2 style="margin-top:0">Flag ${i+1}: ${T[i][0]}</h2><p>${T[i][1]}</p>`;
-$("got").innerHTML="";Object.keys(have).sort((a,b)=>a-b).forEach(j=>{const l=document.createElement("li"),c=document.createElement("code");l.value=+j+1;c.textContent=have[j];l.append(T[j][0]+" ",c);$("got").append(l)});
-$("badge").hidden=n<10;$("nm").value=S.n;$("who").textContent=S.n}
-$("f").onsubmit=async(e)=>{e.preventDefault();const v=$("v").value.trim();if(!v)return;const j=H.indexOf(await sha(v));
-if(j<0)$("msg").textContent="That isn't one of the flags. Check the spelling, and include the word flag and the curly brackets.";
-else if(have[j]!=null)$("msg").textContent="You already have that one.";
-else{have[j]=v;S.f=Object.values(have);save();$("v").value="";$("msg").textContent="That's flag "+(j+1)+". Good work.";draw()}};
-$("nf").onsubmit=(e)=>e.preventDefault();$("nm").oninput=(e)=>{S.n=e.target.value;$("who").textContent=S.n;save()};$("pr").onclick=()=>print();
-(async()=>{for(const v of S.f){const j=H.indexOf(await sha(String(v)));if(j>=0)have[j]=v}draw();try{await fetch("memo.json",{cache:"no-store"})}catch(e){}})();
-</script>
-<script src="curious.js"></script></body></html>
+const p=new URLSearchParams(location.search).get("p"),ok=p&&Object.hasOwn(HUNTS,p),fin=load("cspx.finished"),all=load("cspx.hunts");let have={},J=null,nm=load("cspx.name").n||"";
+const list=()=>{const a=Object.keys(HUNTS).filter(k=>fin[k]&&k!==p);$("list").innerHTML=a.length?"<h2>Hunts you've opened</h2><ul>"+a.map(k=>`<li><a href="?p=${k}">${HUNTS[k][0]}</a>, ${(all[k]||[]).length} of 10 flags</li>`).join("")+"</ul>":""};
+const draw=()=>{const n=Object.keys(have).length,i=J.h.findIndex((_,j)=>have[j]==null);$("rank").textContent="Rank: "+R.find(r=>n>=r[0])[1];$("count").textContent=n+" of 10 flags found";
+$("next").hidden=i<0;if(i>=0){$("next").innerHTML=`<h2 style="margin-top:0">Flag ${i+1}: ${J.s[i][0]}</h2><p>${J.s[i][1]}</p>`;if(J.s[i][2].l){const e=document.createElement("pre");e.className="log";e.tabIndex=0;e.textContent=J.s[i][2].l;$("next").append(e)}}
+$("got").innerHTML="";Object.keys(have).sort((a,b)=>a-b).forEach(j=>{const l=document.createElement("li"),c=document.createElement("code");l.value=+j+1;c.textContent=have[j];l.append(J.s[j][0]+" ",c);$("got").append(l)});
+$("badge").hidden=n<10;$("nm").value=nm;$("who").textContent=nm};
+const plant=()=>{J.s.forEach(([, ,x])=>{if(x.c)[["theme","dark"],["lang","en-us"],x.c,["views","12"]].forEach(([a,b])=>{document.cookie=a+"="+b+"; path=/curious.html; SameSite=Lax"});
+if(x.a)$("bear").alt="A grizzly in a yellow hard hat, holding up a wrench. "+x.a;
+if(x.h){const[m,f]=x.h;if(m===0){const e=document.createElement("p");e.hidden=true;e.textContent=f;$("play").append(e)}else if(m===1)$("rank").dataset.note=f;else $("play").append(document.createComment(" "+f+" "))}
+if(x.s)localStorage.setItem("secret",x.s);
+if(x.n)fetch("memo.json"+(x.n[0]?"":"?note="+encodeURIComponent(x.n[1])),{cache:"no-store",headers:x.n[0]?{"X-Note":x.n[1]}:{}}).catch(()=>{});
+if(x.u)window.unlock=(w)=>{w=String(w||"").replace(/\D/g,"");if(w.length!==7)return 'Put your seven numbers inside the quotes, like this: unlock("1234567")';const t=[...atob(x.u)].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^w.charCodeAt(i%7))).join("");return /^flag\{[a-z]+-\d{4}\}$/.test(t)?t:"Those aren't the numbers."}})};
+const start=async()=>{J=open(p);put("cspx.now",{p});$("t").textContent=J.n+" hunt";$("intro").innerHTML="<p>There are ten flags in this hunt. Each one uses something real analysts use. Turn a flag in here, and you'll get the hint for the next one.</p><p>It isn't graded. You have permission to look under the hood on this site. On anybody else's site, ask first.</p>";$("what").textContent="Found all ten flags in the "+J.n+" hunt at CSP X Labs";$("play").hidden=false;
+const find=async(v)=>J.h.indexOf((await sha(v)).slice(0,24));for(const v of all[p]||[]){const j=await find(String(v));if(j>=0)have[j]=v}draw();plant();
+$("f").onsubmit=async(e)=>{e.preventDefault();const v=$("v").value.trim().toLowerCase();if(!v)return;const j=await find(v);if(j<0)$("msg").textContent="That isn't one of this hunt's flags. Check the spelling, and include the word flag and the curly brackets.";else if(have[j]!=null)$("msg").textContent="You already have that one.";else{have[j]=v;all[p]=Object.values(have);put("cspx.hunts",all);$("v").value="";$("msg").textContent="That's flag "+(j+1)+". Good work.";draw()}};
+$("nf").onsubmit=(e)=>e.preventDefault();$("nm").oninput=(e)=>{nm=e.target.value;$("who").textContent=nm;put("cspx.name",{n:nm})};$("pr").onclick=()=>print()};
+list();
+if(ok&&fin[p])start();
+else if(ok){$("t").textContent="Finish it first";$("intro").innerHTML=`<p>This hunt opens after you finish <a href="${p}.html">${HUNTS[p][0]}</a> on this computer.</p><form id="tf"><label for="tp" style="flex-basis:100%">Teachers can open it with the passcode</label><input id="tp" type="password" autocomplete="off"><button>Open</button></form><p id="tm" role="status"></p>`;$("tf").onsubmit=async(e)=>{e.preventDefault();if(await sha($("tp").value.trim())===P){$("intro").innerHTML="";start()}else $("tm").textContent="That isn't the passcode."}}
+else{$("intro").innerHTML="<p>Every program on this site has its own hunt. Finish a program, then open the console on that page with F12.</p>"}
+})();
+</script></body></html>
