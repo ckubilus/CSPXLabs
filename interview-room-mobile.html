@@ -171,7 +171,7 @@ const MATEF = { who: "Ms. Coleman", r: "Works on the team", sk: "#7c4f35", hr: "
 const panel = (k) => { const j = JOBS[k], w = j.st === 0, t = w ? MATEF : MATEM; return [j, w ? HRM : HRF, k === "cio" ? { ...t, r: "Chief financial officer" } : t]; };
 
 const KEY = "cspx.interviewroom.mobile.v1", HASH = "4ed18a9c7c4760e514786868ee49e11cd87294ea4d0aa70af0d0eca0a6521f1f";
-const TF = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+const TF = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
 const RUDE = new RegExp("\\b(" + atob("ZnVja1x3KnxzaGl0XHcqfGJ1bGxzaGl0fGJpdGNoXHcqfGFzc2hvbGVcdyp8ZHVtYmFzc3xqYWNrYXNzfGJhc3RhcmRcdyp8ZGlja2hlYWR8cGlzcyBvZmZ8c2NyZXcgeW91fHNodXQgdXA=") + ")\\b", "i");
 const app = document.getElementById("app"), $ = (i) => document.getElementById(i), now = () => performance.now(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -179,22 +179,26 @@ const words = (t) => (t.match(/[a-z0-9'’]+/gi) || []).length;
 const hit = (t, r) => new RegExp("(^|[^a-z0-9])(" + r + ")", "i").test(t.replace(/[’‘]/g, "'"));
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let D = { mins: 15, past: [], mic: null, on: {}, pick: {}, trying: false }, teacher = false, run = null, gen = 0;
+let D = { mins: 15, past: [], mic: null, on: {}, pick: {}, trying: "" }, teacher = false, run = null, gen = 0;
 try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { return false; } };
 
 const EAR = { st: "off", msg: "" }, MIC = { st: "off", msg: "", lv: 0, floor: .01, talk: .05, rec: null };
 if (D.mic) Object.assign(MIC, D.mic);
+const stage = (x) => { if (D.trying !== x) { D.trying = x; save(); } };
 async function wakeEar() {
   if (EAR.st === "load" || EAR.st === "ready") return;
-  EAR.st = "load"; EAR.msg = "Starting"; D.trying = true; save(); paint();
+  EAR.st = "load"; EAR.msg = "Starting"; stage("loading the tool"); paint();
   try {
     const t = await import(TF), pc = (p) => { if (p.status === "progress" && p.total) { EAR.msg = Math.round(p.progress) + "% of " + String(p.file).split("/").pop(); if (p.progress >= 100) EAR.msg = "Almost there. Keep this page open"; paint(); } };
-    EAR.pipe = await t.pipeline("automatic-speech-recognition", "onnx-community/whisper-tiny.en", { progress_callback: pc, device: "wasm", dtype: "q8" });
+    t.env.allowLocalModels = false; t.env.backends.onnx.wasm.numThreads = 1;
+    stage("loading Whisper");
+    EAR.pipe = await t.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", { quantized: true, progress_callback: pc });
+    stage("the first listen");
     await EAR.pipe(new Float32Array(16000));
-    D.trying = false;
+    stage("");
     EAR.st = "ready"; EAR.msg = ""; D.on.ear = true; save();
-  } catch (e) { D.trying = false; EAR.st = "fail"; EAR.msg = (e.message || "It didn't start") + ". A network filter may be blocking huggingface.co."; }
+  } catch (e) { stage(""); EAR.st = "fail"; EAR.msg = (e.message || "It didn't start") + ". A network filter may be blocking huggingface.co."; }
   paint();
 }
 async function openMic() {
@@ -221,12 +225,13 @@ async function hear(a) {
   if (!a.length || EAR.st !== "ready") return "";
   const o = new Float32Array(a.reduce((x, y) => x + y.length, 0)); let i = 0;
   a.forEach((x) => { o.set(x, i); i += x.length; });
-  try { const r = await EAR.pipe(o, { chunk_length_s: 30, stride_length_s: 5 }); return String(r.text || "").replace(/\[[^\]]*\]|\([^)]*\)/g, "").trim(); } catch (e) { return ""; }
+  stage("writing down an answer");
+  try { const r = await EAR.pipe(o, { chunk_length_s: 30, stride_length_s: 5 }); return String(r.text || "").replace(/\[[^\]]*\]|\([^)]*\)/g, "").trim(); } catch (e) { return ""; } finally { stage(""); }
 }
 const keep = (k) => { if (!D.on[k]) { D.on[k] = true; save(); } };
 const talkOn = () => { openMic(); wakeEar(); };
 function boot() {
-  if (D.trying) { D.trying = false; save(); EAR.st = "fail"; EAR.msg = "Your phone ran out of memory and the page restarted. Close your other apps and tabs first"; paint(); }
+  if (D.trying) { EAR.st = "fail"; EAR.msg = "The page restarted during this step: " + D.trying + ". The phone probably ran out of memory. Close your other apps and tabs first"; stage(""); paint(); }
 }
 let awake = null;
 const stayOn = async () => { try { awake = await navigator.wakeLock.request("screen"); } catch (e) {} };
