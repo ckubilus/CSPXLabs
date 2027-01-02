@@ -331,10 +331,15 @@ async function grade(x, a) {
   return r && Array.isArray(r.points) && r.points.length === n ? { k: r.points.map(Boolean), f: String(r.follow || "").slice(0, 180), ok: r.correct !== false } : { k, f: "", ok: true };
 }
 const ums = (t) => (t.match(/\b(um+|uh+|you know|basically|kinda|i mean)\b/gi) || []).length + (t.match(/,\s*like,|\blike,/gi) || []).length;
+const DOWN = /\b(i'?m|i am|i feel)( just| so| really| kind of| kinda| pretty| very| too)*( an?| the)? (stupid|dumb|idiot|moron|loser|worthless|useless|ugly|lazy|fat|pathetic|failure|nobody|garbage|trash|worst|not smart|not good enough|not good at anything|(terrible|awful|horrible|bad) (person|worker|employee))\b|\bi suck\b|\bi hate myself\b/i;
+const down = (t) => DOWN.test(t.replace(/[’‘]/g, "'"));
+const counted = (x) => [x.a, x.b].filter((t) => t && !down(t)).join(" ");
 const points = (x) => {
-  const t = x.a + " " + x.b, n = words(t); if (!n) return 0;
-  const clear = Math.max(0, (n < 12 ? .3 : n < 25 ? .7 : 1) - Math.min(.4, Math.max(0, ums(t) - 2) * .08));
-  return Math.round(100 * Math.max(0, .82 * x.k.filter(Boolean).length / x.k.length + .18 * clear - (x.ok ? 0 : .2)));
+  const t = counted(x), n = words(t), most = x.k.length, got = x.k.filter(Boolean).length;
+  if (x.ask) return n < 4 ? 0 : Math.round(100 * (.82 * got / most + .18) * (n < 7 ? .8 : 1));
+  if (n < 5) return 0;
+  const clear = Math.max(0, 1 - Math.min(.4, Math.max(0, ums(t) - 2) * .08)), size = n < 8 ? .3 : n < 15 ? .6 : n < 25 ? .85 : 1;
+  return Math.round(100 * Math.max(0, .82 * Math.min(got, Math.floor(n / 7)) / most + .18 * clear - (x.ok ? 0 : .2)) * size);
 };
 
 function paint() {
@@ -388,14 +393,15 @@ async function interview(job, title, name) {
     return a;
   };
   const one = async (x) => {
-    const a = await turn(x.q, x.w), g = await grade(x, a.t), r = { q: x.q, m: x.m, p: x.k.map((v) => v[0]), a: a.t, b: "", f: "", k: g.k, ok: g.ok, s: a.s, typed: !!a.typed };
+    const a = await turn(x.q, x.w), low = down(a.t), g = await grade(x, low ? "" : a.t), r = { ask: !!x.last, q: x.q, m: x.m, p: x.k.map((v) => v[0]), a: a.t, b: "", f: "", k: g.k, ok: g.ok, s: a.s, typed: !!a.typed };
     log.push(r);
     if (x.last) return speak(r.k[0] ? "Good question. In a real interview, this is where I'd answer it." : "Always bring a question or two. It shows you care about the job.");
     if (!a.t) return speak("That's okay. Let's move on.");
-    if (left() > 75 && (g.k.some((v) => !v) || log.length % 3 === 0)) {
-      r.f = g.f && words(g.f) > 3 ? g.f : x.f;
+    const tiny = words(a.t) < 10;
+    if (left() > 75 && (low || tiny || g.k.some((v) => !v) || log.length % 3 === 0)) {
+      r.f = low ? "Don't talk yourself down in here. Let's try that again. " + x.q : tiny ? "Can you tell me more than that?" : g.f && words(g.f) > 3 ? g.f : x.f;
       const b = await turn(r.f); r.b = b.t; r.s += b.s;
-      if (b.t) { const h = await grade(x, a.t + " " + b.t); r.k = r.k.map((v, i) => v || h.k[i]); r.ok = r.ok && h.ok; }
+      if (b.t) { const h = await grade(x, counted(r)); r.k = r.k.map((v, i) => v || h.k[i]); r.ok = r.ok && h.ok; }
     }
     return speak(["Thank you.", "All right.", "Okay, thanks."][log.length % 3]);
   };
@@ -425,7 +431,7 @@ function result(r, from) {
   app.innerHTML = r.log.length ? `<h1>${esc(r.name)}, ${esc(r.title)}</h1><p class="score">${r.score}%</p><p style="font-size:21px">${r.score >= 85 ? "You'd be at the top of the pile." : r.score >= 70 ? "You'd probably get a second interview." : "Not yet. Work on the answers below and go again."}</p>
 <h2>Fix this first</h2><p><b>${esc(low.q)}</b></p><p class="model">A strong answer sounds like this: ${esc(low.m)}</p>
 <h2>How you came across</h2><ul><li>${um > 5 ? `You said "um," "you know" or "like" about ${um} times. Pause quietly and then talk.` : "You kept the filler words down."}</li>${wpm ? `<li>You talked at about ${wpm} words a minute. ${wpm > 185 ? "Slow down a little." : wpm < 95 ? "Try to keep it moving." : "That's a good speed."}</li>` : ""}${r.rude ? `<li class="miss">You got ${r.rude === 1 ? "a warning" : r.rude + " warnings"} for language. ${r.rude > 1 ? `It cost you ${(r.rude - 1) * 5} points.` : "The first one's free."}</li>` : ""}</ul>
-<h2>Every question</h2>${r.log.map((x) => `<div class="qa"><h3>${esc(x.q)} <span class="soft">${x.n}%</span></h3><p><b>You said:</b> ${esc(x.a) || "Nothing"}</p>${x.f ? `<p><b>Then:</b> ${esc(x.f)}</p><p><b>You said:</b> ${esc(x.b) || "Nothing"}</p>` : ""}<ul>${x.p.map((p, i) => `<li class="${x.k[i] ? "got" : "miss"}">${x.k[i] ? "Said it" : "Left out"}: ${esc(p)}</li>`).join("")}</ul>${x.ok ? "" : `<p class="miss">Part of this may be wrong. Look it up.</p>`}<p class="model soft">${esc(x.m)}</p></div>`).join("")}
+<h2>Every question</h2>${r.log.map((x) => `<div class="qa"><h3>${esc(x.q)} <span class="soft">${x.n}%</span></h3><p><b>You said:</b> ${esc(x.a) || "Nothing"}</p>${x.f ? `<p><b>Then:</b> ${esc(x.f)}</p><p><b>You said:</b> ${esc(x.b) || "Nothing"}</p>` : ""}<ul>${x.p.map((p, i) => `<li class="${x.k[i] ? "got" : "miss"}">${x.k[i] ? "Said it" : "Left out"}: ${esc(p)}</li>`).join("")}</ul>${down(x.a) || down(x.b) ? `<p class="miss">Putting yourself down doesn't earn points. Tell them what you do well.</p>` : ""}${!x.ask && words(counted(x)) < 25 ? `<p class="miss">${words(counted(x)) < 5 ? "Too short to get any points." : "Too short to get full points."} Aim for three or four sentences.</p>` : ""}${x.ok ? "" : `<p class="miss">Part of this may be wrong. Look it up.</p>`}<p class="model soft">${esc(x.m)}</p></div>`).join("")}
 <p class="soft">This is practice, and the computer can mishear you or miss a good answer.</p><div class="row np"><button class="btn" id="ag">${from ? "Back to transcripts" : "Next person"}</button><button class="btn ghost" id="pr">Print this</button></div>` : `<h1>No answers yet</h1><p>The interview ended before the first answer.</p><button class="btn" id="ag">Start over</button>`;
   $("ag").onclick = from ? past : home; if ($("pr")) $("pr").onclick = () => print();
   scrollTo(0, 0);
