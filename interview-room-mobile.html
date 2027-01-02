@@ -235,7 +235,7 @@ const live = () => MIC.st === "ready" && EAR.st === "ready";
 let VF = [], VM = [], VA = [];
 function voices() {
   const f = /aria|jenny|zira|michelle|ana\b|emma|ava\b|samantha|female|susan|hazel|google us/i, m = /guy|david|mark|christopher|eric|roger|brian|andrew|daniel|male|george|alex/i;
-  VA = speechSynthesis.getVoices().filter((x) => /^en[-_](US|GB|CA)/i.test(x.lang)).sort((a, b) => /US/i.test(b.lang) - /US/i.test(a.lang));
+  VA = speechSynthesis.getVoices().filter((x) => x.localService && /^en[-_]/i.test(x.lang)).sort((a, b) => /US/i.test(b.lang) - /US/i.test(a.lang));
   VF = VA.filter((x) => f.test(x.name)); VM = VA.filter((x) => m.test(x.name) && !f.test(x.name));
 }
 const voiceFor = (i) => {
@@ -262,9 +262,9 @@ async function speak(t, w = run.cur) {
   $("say").textContent = t; $("mic").classList.remove("hot"); $("mt").textContent = "Listen.";
   const mt = setInterval(() => mouth(w, Math.random() < .18 ? 0 : 1 + Math.floor(Math.random() * 3)), 105);
   await new Promise((ok) => {
-    if (!("speechSynthesis" in window) || !speechSynthesis.getVoices().length) return setTimeout(ok, 500 + words(t) * 260);
+    if (!("speechSynthesis" in window) || !VA.length) return setTimeout(ok, 500 + words(t) * 260);
     const max = setTimeout(ok, 2500 + words(t) * 620), u = new SpeechSynthesisUtterance(t), { v, pitch } = voiceFor(w);
-    if (v) u.voice = v; u.lang = "en-US"; u.rate = .97; u.pitch = pitch; speak.u = u;
+    u.voice = v; u.lang = "en-US"; u.rate = .97; u.pitch = pitch; speak.u = u;
     u.onend = u.onerror = () => { clearTimeout(max); setTimeout(ok, 150); };
     speechSynthesis.speak(u);
   });
