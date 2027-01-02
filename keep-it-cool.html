@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep It Cool: CPU Cooling Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #5cc8ff; --gold2: #a8e2ff; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+
+.stick-svg, .slot-svg, .board-svg { display: block; width: 100%; height: auto; }
+.hero-art { display: grid; gap: 6px; max-width: 320px; }
+.anat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; max-width: 720px; }
+.anat-labels { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #cdd3dc; margin-top: 8px; }
+.figs2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.figs2 .fig { padding: 10px; } .figs2 .fig figcaption { padding: 8px 2px 0; }
+.sub { font-size: 21px; margin: 30px 0 8px; color: var(--gold2); }
+.timeline { display: grid; gap: 12px; }
+.gen { display: grid; grid-template-columns: 260px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; align-items: start; }
+.gen-year { font: 600 13px var(--mono); color: var(--gold); } .gen h4 { font-size: 20px; margin: 2px 0 6px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .gen-meta span { font: 12.5px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+.gen ul { margin: 0; padding-left: 18px; color: #d3d9e1; font-size: 15px; } .gen li { margin: 3px 0; }
+.order-done { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin-bottom: 12px; }
+.order-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pool-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; color: var(--text); cursor: pointer; font: 600 14px var(--sans); display: grid; gap: 4px; text-align: center; }
+.pool-card:hover { border-color: var(--gold); }
+.fb { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fb:empty { display: none; } .fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+.notch-chart h4 { margin-bottom: 6px; } .nc-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; } .nc-row:last-child { border-bottom: 0; }
+.id-art { max-width: 560px; margin: 6px auto 14px; }
+.opts.four { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.kits { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.kit { display: grid; gap: 2px; text-align: center; min-width: 170px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; font: 15px var(--sans); }
+.kit:hover:not(:disabled) { border-color: var(--gold); } .kit b { font: 700 22px var(--display); } .kit-gen { font: 12px var(--mono); color: var(--muted); }
+.vs { font: 700 18px var(--display); color: var(--muted); }
+.row-c { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.calc-row { display: flex; gap: 12px; flex-wrap: wrap; } .calc-row label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.calc-row input { width: 140px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: 18px var(--mono); }
+.calc-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.calc-res > div { display: grid; gap: 4px; font-size: 14px; color: #cdd3dc; } .calc-res .big { font: 700 28px var(--display); color: var(--gold2); }
+.bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--gold); } .bar.g i { background: var(--ok); }
+.lane-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } #lanes { display: block; width: 100%; border-radius: 10px; }
+.lane-cap { margin-top: 8px; font-size: 15px; }
+.board-wrap { max-width: 420px; margin: 0 auto 12px; } .bslot:hover rect + rect { filter: brightness(1.3); }
+.stage { display: grid; gap: 12px; } .stage-slot { max-width: 620px; margin: 0 auto; width: 100%; }
+.pile { display: grid; gap: 8px; max-width: 620px; margin: 0 auto; width: 100%; }
+.pile .pile-stick { padding: 6px 0; text-align: left; }
+.pile-stick > span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+.ps-art { padding: 0 4.35%; }
+.pile-stick { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; color: var(--text); font: 600 14px var(--sans); display: grid; gap: 4px; }
+.pile-stick:hover { border-color: var(--gold); }
+.find-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.find-slot { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; color: var(--text); font: 600 14px var(--mono); display: grid; gap: 4px; }
+.find-slot:hover { border-color: var(--gold); }
+.screen { max-width: 520px; margin: 0 auto; border-radius: 12px; border: 10px solid #2a2f36; background: #000; aspect-ratio: 16 / 7; display: grid; place-items: center; position: relative; }
+.scr-cap { position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.screen.bios { background: #0b2a6b; color: #e8eefc; font: 15px/1.7 var(--mono); place-items: start; padding: 14px 18px; display: block; }
+.opt-btn { text-align: left; }
+@media (max-width: 600px) { .find-grid { grid-template-columns: 1fr; } }
+.figs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; } .figs3 .fig { padding: 8px; }
+.none-card { place-items: center; } .none-txt { font: 600 17px var(--display); padding: 18px 0; color: var(--gold2); text-align: center; }
+.choice-pile { grid-template-columns: 1fr; } .cp { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; } .cp span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) { .figs3 { grid-template-columns: 1fr; } }
+.fb > div { flex: 1 1 260px; line-height: 1.5; }
+@media (max-width: 600px) { .kits { flex-direction: column; gap: 6px; } .kit { width: 100%; max-width: 340px; } .vs { padding: 2px 0; } }
+.lock { max-width: 460px; } .passline { background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); overflow-x: auto; }
+.coach-msg { margin-top: 6px; color: #ffd9a8; font-size: 15px; }
+.story { display: grid; gap: 10px; }
+.st { display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.st-n { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.st h4 { font-size: 18px; } .st p, .st ul { margin: 0 0 6px; color: #d3d9e1; font-size: 15.5px; } .st ul { padding-left: 18px; } .moral { padding: 8px 12px; border-radius: 10px; background: #f5c53114; border: 1px solid #f5c53155; }
+.myth-s { font: 600 21px var(--display); text-align: center; margin: 8px 0 14px; }
+@media (max-width: 700px) { .gen { grid-template-columns: 1fr; } .gen-art { max-width: 300px; } .nc-row { grid-template-columns: 140px 1fr; } }
+
+
+.art-svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.art { max-width: 460px; margin: 0 auto 10px; } .art .art-svg.case, .art .art-svg.wide { max-width: 520px; }
+.q-line { font-size: 17px; margin: 8px 0 12px; }
+.opts.choice { grid-template-columns: 1fr; max-width: 640px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 620px; }
+.pcard { background: var(--panel2); border: 2px solid var(--line); border-radius: 12px; padding: 6px; color: var(--text); cursor: pointer; font: 600 14px var(--sans); display: grid; gap: 4px; }
+.pcard:hover:not(:disabled) { border-color: var(--gold); } .pcard:disabled { opacity: .7; cursor: default; }
+.tap-stage { max-width: 520px; margin: 0 auto 10px; cursor: crosshair; } .tap-stage [data-hit] { cursor: pointer; }
+.after { max-width: 200px; flex: 0 0 180px; }
+.fb .after .art-svg { border: 1px solid var(--line); }
+.monitor { max-width: 420px; margin: 0 auto; background: #0b1218; border: 1px solid #2c3a46; border-radius: 12px; padding: 12px 16px; font: 15px/1.6 var(--mono); }
+.mon-h { color: #5cc8ff; font-weight: 600; letter-spacing: .1em; margin-bottom: 6px; } .mon-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #24313c; padding: 3px 0; }
+.mon-row b.hot { color: #ff7a6b; } .mon-note { margin-top: 8px; font: 14px var(--sans); color: #b9c6d1; }
+.mini3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 640px; margin: 0 auto; } .mini3 figure { margin: 0; text-align: center; font: 700 16px var(--display); } .mini3 figcaption { margin-top: 4px; }
+.air-wrap { position: relative; max-width: 560px; margin: 0 auto; } #air-cv { position: absolute; left: 0; top: 0; pointer-events: none; }
+.air-stage [data-fan] { cursor: pointer; } .air-stage [data-fan]:hover rect + rect { filter: brightness(1.4); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 13px; color: var(--muted); margin: 8px 0; }
+.lg { display: inline-block; width: 18px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; border: 2px solid; } .lg.in { border-color: #5cc8ff; } .lg.out { border-color: #ff7a6b; } .lg.off { border-color: #5a636d; }
+.gauge .g-row { display: grid; gap: 6px; font-size: 15px; } .gauge input[type=range] { width: 100%; }
+.gauge-bar { height: 12px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 10px; } .gauge-bar i { display: block; height: 100%; background: var(--ok); } .gauge-bar i.warn { background: #ffb347; } .gauge-bar i.bad { background: #ff6a5c; }
+.g-txt { margin: 8px 0 0; } .g-txt.warn { color: #ffd08a; } .g-txt.bad { color: #ffb0a8; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; } .fact-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; font-size: 15px; color: #d3d9e1; } .fact-card b { display: block; color: var(--gold2); margin-bottom: 4px; font-family: var(--display); }
+.path-list li { margin: 6px 0; }
+.stage.card { padding: 14px; }
+@media (max-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } .mini3 { grid-template-columns: 1fr; max-width: 300px; } .after { flex-basis: 140px; } }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">Keep It <span>Cool</span></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+ 
+ 
+ 
+const SVGW = (vb, inner, label, cls) => `<svg viewBox="${vb}" class="${cls || "art-svg"}" role="img" aria-label="${label || ""}">${inner}</svg>`;
+
+ 
+ 
+ 
+function ihsGeom(shape) { return shape === "rect" ? { w: 124, h: 156 } : { w: 150, h: 150 }; }
+function pasteBlob(kind, shape) {
+  const { w, h } = ihsGeom(shape), c = "#b9bfc7", s = "#7d848d";
+  const long = shape === "rect" ? h * 0.55 : w * 0.5;
+  if (kind === "dot") return `<circle cx="120" cy="120" r="5" fill="${c}" stroke="${s}"/>`;
+  if (kind === "pea") return `<circle cx="120" cy="120" r="13" fill="${c}" stroke="${s}"/><circle cx="116" cy="116" r="4" fill="#d7dce1"/>`;
+  if (kind === "line") return `<rect x="114" y="${120 - long / 2}" width="12" height="${long}" rx="6" fill="${c}" stroke="${s}"/>`;
+  if (kind === "x") { const a = (shape === "rect" ? 0.32 : 0.3); const dx = w * a, dy = h * a; return `<g stroke="${c}" stroke-width="10" stroke-linecap="round"><line x1="${120 - dx}" y1="${120 - dy}" x2="${120 + dx}" y2="${120 + dy}"/><line x1="${120 + dx}" y1="${120 - dy}" x2="${120 - dx}" y2="${120 + dy}"/></g>`; }
+  if (kind === "glob") return `<path d="M88 96 C 96 70, 146 66, 156 94 C 176 110, 166 150, 148 158 C 128 176, 92 168, 84 146 C 70 128, 74 108, 88 96 Z" fill="${c}" stroke="${s}"/><circle cx="110" cy="106" r="8" fill="#d7dce1"/>`;
+  return "";
+}
+function pasteSpread(kind, shape) {
+  const { w, h } = ihsGeom(shape), c = "rgba(170,178,188,.92)";
+  const x0 = 120 - w / 2, y0 = 120 - h / 2;
+  if (kind === "dot") return `<circle cx="120" cy="120" r="26" fill="${c}"/>`;
+  if (kind === "pea") return shape === "rect" ? `<ellipse cx="120" cy="120" rx="54" ry="60" fill="${c}"/>` : `<circle cx="120" cy="120" r="62" fill="${c}"/>`;
+  if (kind === "line") return shape === "rect" ? `<ellipse cx="120" cy="120" rx="52" ry="74" fill="${c}"/>` : `<ellipse cx="120" cy="120" rx="54" ry="68" fill="${c}"/>`;
+  if (kind === "x") return `<rect x="${x0 + 9}" y="${y0 + 9}" width="${w - 18}" height="${h - 18}" rx="22" fill="${c}"/>`;
+  if (kind === "glob") return `<path d="M${x0 - 14} ${y0 + 10} Q ${x0 - 24} ${y0 + h / 2} ${x0 - 10} ${y0 + h - 6} Q ${120} ${y0 + h + 22} ${x0 + w + 14} ${y0 + h - 4} Q ${x0 + w + 26} ${y0 + h / 2} ${x0 + w + 12} ${y0 + 8} Q ${120} ${y0 - 22} ${x0 - 14} ${y0 + 10} Z" fill="${c}"/>`;
+  return "";
+}
+function ihsSVG(shape, paste, spread, o) {
+  o = o || {};
+  const { w, h } = ihsGeom(shape), x0 = 120 - w / 2, y0 = 120 - h / 2;
+  let g = `<rect width="240" height="240" fill="#1d2a24"/>`;
+  g += `<rect x="${x0 - 18}" y="${y0 - 18}" width="${w + 36}" height="${h + 36}" rx="6" fill="#1f6b45" stroke="#0d3622"/>`;
+  for (let i = 0; i < 10; i++) g += `<rect x="${x0 - 12 + i * ((w + 24) / 10)}" y="${y0 + h + 6}" width="5" height="3" fill="#c8a24a"/>`;
+  if (shape === "sq") {
+     
+    g += `<path d="M${x0} ${y0} H${x0 + w} V${y0 + 40} h-8 v${h - 80} h8 V${y0 + h} H${x0} V${y0 + h - 40} h8 v${-(h - 80)} h-8 Z" fill="#c9ced4" stroke="#8a929b" stroke-width="1.5" data-hit="ihs"/>`;
+  } else {
+    g += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="5" fill="#c9ced4" stroke="#8a929b" stroke-width="1.5" data-hit="ihs"/>`;
+  }
+  g += `<rect x="${x0 + 6}" y="${y0 + 6}" width="${w - 12}" height="${h - 12}" rx="3" fill="#d6dade" pointer-events="none"/>`;
+  g += `<g data-hit="paste">${spread ? pasteSpread(paste, shape) : pasteBlob(paste, shape)}</g>`;
+  if (o.cracked) g += `<g data-hit="paste"><rect x="${x0 + 14}" y="${y0 + 14}" width="${w - 28}" height="${h - 28}" rx="18" fill="#9aa08f"/><path d="M${x0 + 30} ${y0 + 40} l30 20 l-10 30 l40 18 M${x0 + w - 30} ${y0 + 30} l-24 34 l18 26 M${x0 + 40} ${y0 + h - 30} l40 -16 l30 8" stroke="#6c7062" stroke-width="2.5" fill="none"/></g>`;
+  if (o.caption) g += `<text x="120" y="232" text-anchor="middle" font-family="Arial" font-size="12" fill="#c9d4cf">${o.caption}</text>`;
+  return SVGW("0 0 240 240", g, "CPU heat spreader", "art-svg sq");
+}
+
+ 
+function baseSVG(film) {
+  let g = `<rect width="300" height="240" fill="#1d2228"/>`;
+  g += `<rect x="40" y="30" width="220" height="180" rx="10" fill="#3a4048" data-hit="frame"/>`;
+  for (const [x, y] of [[56, 46], [244, 46], [56, 194], [244, 194]]) g += `<circle cx="${x}" cy="${y}" r="9" fill="#9aa2ab" stroke="#5e656e" data-hit="screw"/><path d="M${x - 5} ${y}h10M${x} ${y - 5}v10" stroke="#5e656e" stroke-width="2" pointer-events="none"/>`;
+  g += `<rect x="90" y="60" width="120" height="120" rx="6" fill="#c87b4a" stroke="#8d4f2a" stroke-width="2" data-hit="base"/>`;
+  for (let i = 0; i < 4; i++) g += `<rect x="${100 + i * 27}" y="64" width="18" height="112" rx="9" fill="#d58b5b" opacity=".55" data-hit="base"/>`;
+  if (film) {
+    g += `<g data-hit="film"><path d="M86 56 H214 V170 L196 188 H86 Z" fill="rgba(220,235,255,.55)" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>`;
+    g += `<path d="M214 170 L196 188 L206 166 Z" fill="rgba(255,255,255,.85)"/>`;
+    g += `<path d="M96 70 L150 70 M96 80 L130 80" stroke="rgba(255,255,255,.8)" stroke-width="3"/>`;
+    g += `<text x="150" y="128" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#1f3c66">REMOVE BEFORE</text><text x="150" y="146" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#1f3c66">INSTALLATION</text></g>`;
+  }
+  g += `<text x="150" y="228" text-anchor="middle" font-family="Arial" font-size="12" fill="#a9b3bd">Bottom of the cooler (the part that touches the CPU)</text>`;
+  return SVGW("0 0 300 240", g, "bottom of a CPU cooler");
+}
+
+ 
+function mountSideSVG(tilt) {
+  let g = `<rect width="320" height="220" fill="#1d2228"/>`;
+  g += `<rect x="20" y="170" width="280" height="22" fill="#1f6b45" data-hit="board"/>`;
+  g += `<rect x="110" y="156" width="100" height="14" fill="#2b2f36" data-hit="socket"/><rect x="122" y="148" width="76" height="8" fill="#c9ced4" data-hit="cpu"/>`;
+  const rot = tilt ? `rotate(-4 118 146)` : "";
+  g += `<g transform="${rot}"><rect x="112" y="134" width="96" height="12" fill="#c87b4a" data-hit="base"/>`;
+  if (!tilt) g += `<rect x="122" y="146" width="76" height="2.5" fill="#b9bfc7" data-hit="paste"/>`;
+  for (let i = 0; i < 9; i++) g += `<rect x="${100 + i * 14}" y="40" width="4" height="96" fill="#b8c0c8" data-hit="fins"/>`;
+  g += `<rect x="96" y="126" width="128" height="8" fill="#5e656e" data-hit="bracket"/><rect x="96" y="128" width="10" height="44" fill="#8a929b" data-hit="screwL"/><rect x="214" y="128" width="10" height="${tilt ? 30 : 44}" fill="#8a929b" data-hit="screwR"/></g>`;
+  if (tilt) g += `<g data-hit="gap"><rect x="182" y="132" width="44" height="22" fill="transparent"/><path d="M190 146 h18" stroke="#ff6a5c" stroke-width="2"/></g>`;
+  g += `<text x="160" y="212" text-anchor="middle" font-family="Arial" font-size="12" fill="#a9b3bd">Side view: cooler on the CPU</text>`;
+  return SVGW("0 0 320 220", g, "side view of cooler mounted on CPU");
+}
+
+ 
+function fanFaceSVG(side, ctx) {
+   
+  let g = `<rect width="240" height="240" fill="${ctx === "rear" ? "#2a2f36" : "#24282e"}"/>`;
+  g += `<rect x="30" y="30" width="180" height="180" rx="18" fill="#15181c" stroke="#3a4048" stroke-width="2"/>`;
+  g += `<circle cx="120" cy="120" r="84" fill="#0c0e10"/>`;
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2 * Math.PI / 7;
+    g += `<path d="M120 120 Q ${120 + 70 * Math.cos(a + 0.5)} ${120 + 70 * Math.sin(a + 0.5)} ${120 + 80 * Math.cos(a + 0.9)} ${120 + 80 * Math.sin(a + 0.9)} Q ${120 + 45 * Math.cos(a + 1.1)} ${120 + 45 * Math.sin(a + 1.1)} 120 120" fill="#3c434c" opacity="${side === "struts" ? 0.55 : 1}"/>`;
+  }
+  if (side === "struts") {
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; g += `<line x1="120" y1="120" x2="${120 + 118 * Math.cos(a)}" y2="${120 + 118 * Math.sin(a)}" stroke="#22262b" stroke-width="9"/>`; }
+    g += `<circle cx="120" cy="120" r="30" fill="#e8e8e2"/><text x="120" y="117" text-anchor="middle" font-family="Arial" font-size="8" font-weight="700" fill="#333">DC 12V</text><text x="120" y="129" text-anchor="middle" font-family="Arial" font-size="7" fill="#333">0.20A</text>`;
+  } else g += `<circle cx="120" cy="120" r="26" fill="#2b3036"/>`;
+  for (const [x, y] of [[44, 44], [196, 44], [44, 196], [196, 196]]) g += `<circle cx="${x}" cy="${y}" r="6" fill="#0c0e10"/>`;
+  return SVGW("0 0 240 240", g, "case fan");
+}
+ 
+function fanProfileSVG(airRight) {
+  let g = `<rect width="320" height="200" fill="#24282e"/>`;
+  g += `<rect x="130" y="20" width="60" height="160" rx="8" fill="#15181c" stroke="#3a4048" stroke-width="2"/>`;
+  g += `<path d="M144 60 a18 18 0 1 1 0 30" fill="none" stroke="#e8ecf1" stroke-width="3"/><path d="M140 86 l4 6 l6 -4" fill="none" stroke="#e8ecf1" stroke-width="3"/>`;
+  const x1 = airRight ? 140 : 180, x2 = airRight ? 180 : 140, hd = airRight ? -8 : 8;
+  g += `<path d="M${x1} 130 H${x2}" stroke="#5cc8ff" stroke-width="4"/><path d="M${x2 + hd} 122 L${x2} 130 L${x2 + hd} 138" fill="none" stroke="#5cc8ff" stroke-width="4"/>`;
+  g += `<text x="160" y="196" text-anchor="middle" font-family="Arial" font-size="12" fill="#a9b3bd">Edge of the fan frame</text>`;
+  return SVGW("0 0 320 200", g, "fan seen from the side with direction arrows");
+}
+
+ 
+ 
+const FAN_POS = {
+  f1: { x: 34, y: 92, side: "front" }, f2: { x: 34, y: 160, side: "front" }, f3: { x: 34, y: 228, side: "front" },
+  t1: { x: 180, y: 30, side: "top" }, t2: { x: 260, y: 30, side: "top" }, r1: { x: 386, y: 96, side: "rear" }, b1: { x: 150, y: 302, side: "bottom" },
+};
+function arrowFor(pos, dir) {
+   
+  const p = FAN_POS[pos], L = 30;
+  const inward = { front: [1, 0], rear: [-1, 0], top: [0, 1], bottom: [0, -1] }[p.side];
+  const d = dir === "in" ? inward : [-inward[0], -inward[1]];
+  const sx = p.x - d[0] * L / 2, sy = p.y - d[1] * L / 2;
+  return [sx, sy, sx + d[0] * L, sy + d[1] * L];
+}
+function caseSVG(fans, o) {
+  o = o || {};
+  let g = `<rect width="420" height="340" fill="#161a1f"/>`;
+  g += `<rect x="18" y="14" width="384" height="312" rx="10" fill="#1f252c" stroke="#4a535d" stroke-width="2"/>`;
+  g += `<text x="30" y="332" font-family="Arial" font-size="11" fill="#7f8b96">FRONT</text><text x="390" y="332" text-anchor="end" font-family="Arial" font-size="11" fill="#7f8b96">REAR</text>`;
+  g += `<rect x="150" y="50" width="220" height="200" rx="4" fill="#173a2c" stroke="#2f5d49" data-hit="board"/>`;
+  g += `<rect x="190" y="268" width="196" height="50" fill="#2b3138" data-hit="psu"/><text x="288" y="298" text-anchor="middle" font-family="Arial" font-size="11" fill="#9aa5b0">PSU (under shroud)</text>`;
+  g += `<rect x="150" y="190" width="200" height="30" rx="4" fill="#3a4250" data-hit="gpu"/><text x="250" y="210" text-anchor="middle" font-family="Arial" font-size="11" fill="#c9d1da">GPU</text>`;
+  if (o.aio) {
+    g += `<rect x="290" y="96" width="34" height="34" rx="6" fill="#59636e" data-hit="pump"/><text x="307" y="146" text-anchor="middle" font-family="Arial" font-size="10" fill="#c9d1da">pump</text>`;
+  } else {
+    g += `<g data-hit="cooler"><rect x="282" y="70" width="46" height="74" fill="#8e98a3"/>`;
+    for (let i = 0; i < 8; i++) g += `<rect x="284" y="${74 + i * 9}" width="42" height="3" fill="#b9c2cb"/>`;
+    if (!o.noArrow) g += `<path d="M300 158 h22" stroke="#ffb347" stroke-width="3"/><path d="M318 152 l6 6 l-6 6" fill="none" stroke="#ffb347" stroke-width="3"/>`;
+    g += `</g>`;
+    g += `<text x="305" y="176" text-anchor="middle" font-family="Arial" font-size="10" fill="#ffcf8a">${o.noArrow ? "tower cooler" : "cooler blows →"}</text>`;
+  }
+  for (const [k, v] of Object.entries(fans)) {
+    if (v === undefined) continue;
+    const p = FAN_POS[k], horiz = p.side === "top" || p.side === "bottom";
+    const w = horiz ? 60 : 18, h = horiz ? 18 : 60;
+    const col = v === "in" ? "#5cc8ff" : v === "out" ? "#ff7a6b" : "#5a636d";
+    g += `<g data-hit="fan-${k}" class="${o.clickable ? "fan-hit" : ""}" data-fan="${k}"><rect x="${p.x - w / 2 - 6}" y="${p.y - h / 2 - 6}" width="${w + 12}" height="${h + 12}" fill="transparent"/><rect x="${p.x - w / 2}" y="${p.y - h / 2}" width="${w}" height="${h}" rx="4" fill="#0f1215" stroke="${col}" stroke-width="2.5"/>`;
+    if (v === "in" || v === "out") { const [x1, y1, x2, y2] = arrowFor(k, v); const ang = Math.atan2(y2 - y1, x2 - x1); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="4"/><path d="M${x2 - 9 * Math.cos(ang - 0.5)} ${y2 - 9 * Math.sin(ang - 0.5)} L${x2} ${y2} L${x2 - 9 * Math.cos(ang + 0.5)} ${y2 - 9 * Math.sin(ang + 0.5)}" fill="none" stroke="${col}" stroke-width="4"/>`; }
+    else g += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-family="Arial" font-size="10" fill="#9aa5b0">off</text>`;
+    g += `</g>`;
+  }
+  return SVGW("0 0 420 340", g, "side view of a PC case with fans", "art-svg case");
+}
+
+ 
+ 
+function aioSVG(mount, o) {
+  o = o || {};
+  let g = `<rect width="420" height="340" fill="#161a1f"/><rect x="18" y="14" width="384" height="312" rx="10" fill="#1f252c" stroke="#4a535d" stroke-width="2"/>`;
+  g += `<rect x="150" y="50" width="220" height="200" rx="4" fill="#173a2c" stroke="#2f5d49" data-hit="board"/>`;
+  g += `<rect x="150" y="190" width="200" height="30" rx="4" fill="#3a4250" data-hit="gpu"/>`;
+  const pump = { x: 290, y: 100 };
+  let rad, tubeEnd, high;
+  if (mount === "top") { rad = { x: 120, y: 24, w: 180, h: 26 }; tubeEnd = { x: 280, y: 50 }; high = { x: 210, y: 30 }; }
+  else if (mount === "bottom") { rad = { x: 80, y: 290, w: 180, h: 26 }; tubeEnd = { x: 240, y: 290 }; high = { x: 307, y: 104 }; }
+  else { rad = { x: 26, y: 70, w: 26, h: 180 }; tubeEnd = mount === "front-up" ? { x: 52, y: 84 } : { x: 52, y: 236 }; high = { x: 39, y: 76 }; }
+  g += `<g data-hit="radiator"><rect x="${rad.x}" y="${rad.y}" width="${rad.w}" height="${rad.h}" rx="4" fill="#3c444d" stroke="#8a95a1"/>`;
+  const horiz = rad.w > rad.h;
+  for (let i = 1; i < 12; i++) g += horiz ? `<line x1="${rad.x + i * rad.w / 12}" y1="${rad.y + 3}" x2="${rad.x + i * rad.w / 12}" y2="${rad.y + rad.h - 3}" stroke="#59636e"/>` : `<line x1="${rad.x + 3}" y1="${rad.y + i * rad.h / 12}" x2="${rad.x + rad.w - 3}" y2="${rad.y + i * rad.h / 12}" stroke="#59636e"/>`;
+  g += `</g>`;
+  g += `<g data-hit="tubes" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"><path d="M${tubeEnd.x} ${tubeEnd.y} C ${tubeEnd.x + 80} ${tubeEnd.y}, ${pump.x - 40} ${pump.y + 30}, ${pump.x} ${pump.y + 14}"/><path d="M${tubeEnd.x} ${tubeEnd.y + (horiz ? 0 : -10)} C ${tubeEnd.x + 90} ${tubeEnd.y - 20}, ${pump.x - 50} ${pump.y + 10}, ${pump.x + 4} ${pump.y + 4}"/></g>`;
+  g += `<rect x="${pump.x - 4}" y="${pump.y - 14}" width="40" height="40" rx="7" fill="#59636e" stroke="#9aa5b0" data-hit="pump"/><text x="${pump.x + 16}" y="${pump.y + 42}" text-anchor="middle" font-family="Arial" font-size="10" fill="#c9d1da">pump</text>`;
+  if (!o.hideAir) g += `<circle cx="${high.x}" cy="${high.y}" r="6" fill="#ffffff" opacity=".9"/><text x="${high.x + (high.x > 300 ? -10 : 10)}" y="${high.y - 10}" text-anchor="${high.x > 300 ? "end" : "start"}" font-family="Arial" font-size="10" fill="#ffffff">air collects here</text>`;
+  return SVGW("0 0 420 340", g, "AIO liquid cooler placement", "art-svg case");
+}
+
+ 
+const HEADERS = [
+  { id: "CPU_FAN", x: 168, y: 34 }, { id: "CPU_OPT", x: 238, y: 34 }, { id: "AIO_PUMP", x: 308, y: 34 },
+  { id: "CHA_FAN1", x: 30, y: 150 }, { id: "CHA_FAN2", x: 120, y: 290 }, { id: "CHA_FAN3", x: 250, y: 290 },
+];
+function headersSVG(o) {
+  o = o || {};
+  let g = `<rect width="400" height="320" rx="8" fill="#16332a"/>`;
+  g += `<rect x="150" y="70" width="110" height="110" rx="5" fill="#2a2f36" stroke="#5f6873"/><text x="205" y="130" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#9aa5b0">CPU</text>`;
+  for (let i = 0; i < 4; i++) g += `<rect x="${290 + i * 18}" y="70" width="10" height="170" rx="2" fill="${i % 2 ? "#7d858f" : "#25282c"}"/>`;
+  for (const h of HEADERS) {
+    const sel = o.sel === h.id;
+    g += `<g data-hit="hdr-${h.id}" data-hdr="${h.id}" class="${o.clickable ? "hdr-hit" : ""}"><rect x="${h.x - 12}" y="${h.y - 8}" width="62" height="40" fill="transparent"/>`;
+    g += `<rect x="${h.x}" y="${h.y}" width="30" height="12" rx="2" fill="#f2f2ee" stroke="${sel ? "#5cc8ff" : "#9a9a92"}" stroke-width="${sel ? 3 : 1}"/>`;
+    for (let k = 0; k < 4; k++) g += `<rect x="${h.x + 4 + k * 6.5}" y="${h.y + 4}" width="3" height="4" fill="#c8a24a"/>`;
+    g += `<text x="${h.x + 15}" y="${h.y + 26}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#d8dee5">${h.id}</text></g>`;
+  }
+  if (o.cable) {
+    const h = HEADERS.find((x) => x.id === o.cable);
+    const d = `M150 110 C 110 110, ${h.x + 15} ${h.y - 50}, ${h.x + 15} ${h.y}`;
+    g += `<path data-hit="cable" d="${d}" fill="none" stroke="rgba(0,0,0,0.01)" stroke-width="22"/><path data-hit="cable" d="${d}" fill="none" stroke="#111" stroke-width="5"/><rect data-hit="cable" x="${h.x + 2}" y="${h.y - 4}" width="26" height="10" rx="2" fill="#222"/>`;
+    g += `<text x="${h.x + 6}" y="${h.y - 58}" font-family="Arial" font-size="10" fill="#ffcf8a">CPU cooler fan cable</text>`;
+  }
+  return SVGW("0 0 400 320", g, "motherboard fan headers", "art-svg wide");
+}
+
+ 
+const SCREWS = { TL: [70, 60], TR: [230, 60], BL: [70, 200], BR: [230, 200] };
+function tightenSVG(state) {
+  let g = `<rect width="300" height="260" fill="#16332a"/><rect x="90" y="80" width="120" height="100" rx="6" fill="#2a2f36"/>`;
+  g += `<rect x="60" y="50" width="180" height="160" rx="14" fill="none" stroke="#8a929b" stroke-width="10" opacity=".6"/><rect x="100" y="90" width="100" height="80" rx="4" fill="#b8c0c8"/>`;
+  for (const [k, [x, y]] of Object.entries(SCREWS)) {
+    const n = state[k] || 0;
+    g += `<g data-screw="${k}" class="screw-hit" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="${n === 2 ? "#4fd08f" : n === 1 ? "#ffd479" : "#c3c9cf"}" stroke="#5e656e" stroke-width="2"/><path d="M${x - 7} ${y}h14M${x} ${y - 7}v14" stroke="#5e656e" stroke-width="2.5"/><text x="${x}" y="${y + 34}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#d8dee5">${n === 2 ? "snug" : n === 1 ? "half" : "loose"}</text></g>`;
+  }
+  return SVGW("0 0 300 260", g, "cooler screws seen from above", "art-svg sq");
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+const TEACHER_PASS_HASH = "0px1h0x156cgff";
+
+ 
+ 
+ 
+const QUIZZES = {
+  why: [
+    { q: "Where does the heat in a CPU come from?", opts: ["Electricity passing through tiny switches", "Friction from the fans rubbing on the case", "Warm air coming in from the room", "The power supply blowing warm air"], a: 0,
+      why: "Every transistor switching on and off turns a little electricity into heat. Billions of them add up fast." },
+    { q: "What is the IHS?", opts: ["The fan on the cooler", "The metal lid on top of the CPU", "A layer of paste under the cooler base", "The motherboard socket"], a: 1,
+      why: "IHS = Integrated Heat Spreader: the metal lid that spreads heat from the tiny chip underneath across a bigger surface." },
+    { q: "Why do we need thermal paste at all?", opts: ["It glues the cooler firmly onto the CPU lid", "It makes the CPU faster", "It fills tiny air gaps between surfaces", "It stops static electricity"], a: 2,
+      why: "Both metal surfaces look smooth but have microscopic bumps. Air in those gaps is a bad heat conductor; paste fills them." },
+    { q: "What happens if a CPU gets too hot?", opts: ["It shuts off the fans to save power", "It slows down to protect itself", "It speeds up to finish faster", "Nothing, CPUs can't overheat"], a: 1,
+      why: "That's thermal throttling. If it still gets too hot, the PC shuts down. Either way, you're losing performance." },
+  ],
+  paste: [
+    { q: "Which paste patterns work?", opts: ["Only an X", "Only a single dot", "A pea, a line or an X all work", "Spreading it with your finger only"], a: 2,
+      why: "What matters is covering the lid when the cooler presses down. A pea, line or X all do that." },
+    { q: "What usually happens with too little paste?", opts: ["Temps run high from air gaps", "Nothing, less paste always cools better", "The CPU sticks to the cooler", "The fans stop spinning"], a: 0,
+      why: "Uncovered spots are air gaps, and air carries heat badly." },
+    { q: "You took a cooler off to move it. What about the old paste?", opts: ["Reuse it, old paste is still perfectly fine", "Add new paste on top", "Clean both and apply fresh paste", "Scrape it off with a knife"], a: 2,
+      why: "Once the seal is broken, the old paste has gaps. Clean with isopropyl alcohol and start fresh." },
+    { q: "Most thermal pastes are…", opts: ["Electrically conductive", "Not electrically conductive", "Magnetic, so it sticks to the metal", "Water-based"], a: 1,
+      why: "That's why a little squeezed out the sides is just messy. Liquid metal is the big exception: it conducts and must never touch other parts." },
+  ],
+  mount: [
+    { q: "What should you do with the plastic film on a new cooler's base?", opts: ["Leave it on to protect the copper", "Peel it off before mounting", "Put paste on top of it", "Poke holes in it"], a: 1,
+      why: "The film blocks heat almost completely. Leaving it on is one of the most common causes of a brand-new PC overheating." },
+    { q: "How do you tighten the cooler's screws?", opts: ["One screw all the way, then the next", "A little at a time, in an X pattern", "As tight as you possibly can", "Only two of the four"], a: 1,
+      why: "Crossing diagonally a few turns at a time keeps the pressure even, so the cooler sits flat." },
+    { q: "Which way should a tower cooler's fan usually blow?", opts: ["Toward the rear exhaust fan", "Toward the front intake fans", "Down onto the graphics card", "Up into the top panel only"], a: 0,
+      why: "Front fans bring air in, the cooler passes it along, and the rear fan takes it out. Everything moves the same direction." },
+    { q: "What is a backplate?", opts: ["A metal plate behind the motherboard", "The back of the CPU", "The removable back side panel of the case", "A type of fan"], a: 0,
+      why: "It sits behind the motherboard so the cooler's pressure doesn't bend the board." },
+  ],
+  fans: [
+    { q: "On a fan's frame, what does the straight arrow show?", opts: ["Which way the air flows", "Which way the blades spin", "Where the cable goes", "The top of the fan"], a: 0,
+      why: "There are usually two arrows: a curved one for blade spin, and a straight one for airflow direction." },
+    { q: "Air comes OUT of which side of a fan?", opts: ["The open side with no support struts", "The side with the struts and label", "Both sides equally", "Neither side"], a: 1,
+      why: "Air goes in the open side and comes out the side with the struts holding the motor (usually where the sticker is)." },
+    { q: "What's a common, solid case layout?", opts: ["Front intake, rear and top exhaust", "Rear and top intake, front panel exhaust", "Every fan as intake", "Every fan as exhaust"], a: 0,
+      why: "Cool air comes in the front, hot air rises and leaves through the top and rear." },
+    { q: "“Positive pressure” means…", opts: ["More air is pushed in than pulled out", "The fans spin faster", "The case is sealed shut", "More air is pulled out than pushed in"], a: 0,
+      why: "With more intake, air leaks out of gaps instead of being sucked in through them, so dust mostly enters through the filters." },
+  ],
+  aio: [
+    { q: "What does AIO stand for?", opts: ["All-In-One", "Air In Only", "Automatic Input Output", "Active Ice Overclock"], a: 0,
+      why: "An All-In-One liquid cooler comes sealed and pre-filled: pump block, tubes and radiator in one unit." },
+    { q: "Where does an AIO's pump usually sit?", opts: ["On the CPU, in the block", "Inside the radiator only", "Under the power supply", "In the front panel"], a: 0,
+      why: "On most AIOs the pump is built into the block that sits on the CPU." },
+    { q: "What's the key rule for placing an AIO radiator?", opts: ["The radiator must always go in the top panel", "The pump must not be the highest point", "Always at the bottom", "Tubes must point up"], a: 1,
+      why: "Small air bubbles rise to the highest point. If that's the pump, it gets noisy and can wear out." },
+    { q: "Your PC shows “CPU Fan Error” at boot. What's the most likely cause?", opts: ["The CPU is broken", "The cooler's fan isn't on CPU_FAN", "The RAM is in the wrong slot", "The cooler's fan is spinning backwards"], a: 1,
+      why: "The motherboard checks the CPU_FAN header for a spinning fan. If the cooler is on a case-fan header instead, it reports an error." },
+  ],
+  temps: [
+    { q: "Roughly what's a normal CPU temperature when idle?", opts: ["About 30–50 °C", "About 90–100 °C", "Below 0 °C", "Exactly room temperature"], a: 0,
+      why: "Idle is usually somewhere in the 30s or 40s °C, depending on the CPU, the room and the cooler." },
+    { q: "During gaming, a CPU at about 70 °C is…", opts: ["Normal for gaming", "Overheating: shut it down now", "Too cold for a gaming PC", "A sign the paste is missing"], a: 0,
+      why: "Gaming temps of about 60–80 °C are common. Missing paste would make it hot even at idle." },
+    { q: "Where can you check CPU temperature?", opts: ["In the BIOS or a monitoring program", "In Windows Device Manager under Processors", "On the label on the cooler's fan", "On the sticker on the CPU's box"], a: 0,
+      why: "The BIOS hardware monitor and programs like HWiNFO show live temperatures and fan speeds." },
+    { q: "A new high-end CPU sits at 90 °C under a heavy load but keeps its speed. Is that a problem?", opts: ["Not always: many CPUs boost up to a set temp", "Yes, it means the CPU will soon burn out for good", "Yes, it needs a new motherboard", "It means the fans are backwards"], a: 0,
+      why: "Many recent chips are designed to run up to their temperature limit while boosting. Throttling (losing speed) is the real warning sign." },
+  ],
+};
+
+ 
+const PASTE_NAMES = { none: "No paste", dot: "Tiny dot", pea: "Pea-sized blob", line: "Thin line", x: "X shape", glob: "Big glob" };
+const PASTE_WHY = {
+  none: "No paste means metal touching metal with air gaps everywhere. Temps would shoot up.",
+  dot: "Too little. After squishing it only covers the very middle; the rest is air gaps.",
+  glob: "Too much. It squeezes out over the edges. Most paste isn't conductive, so it's mostly just messy, but it's wasteful and you'd need to clean it up.",
+  pea: "Good. When the cooler presses down, it spreads across most of the lid.",
+  line: "Good. A line spreads into an oval that covers most of the lid. Great on long, rectangular CPUs.",
+  x: "Good. An X spreads close to the corners.",
+};
+const GAMES = {
+  paste: { title: "Paste practice", rounds: [
+    { type: "cards", shape: "sq", q: "This is a square AMD-style CPU. Pick an amount and pattern of paste that will cover it well.", ok: ["pea", "line", "x"] },
+    { type: "cards", shape: "rect", q: "This is a long, rectangular Intel-style CPU. Pick a pattern that will cover it well.", ok: ["line", "x", "pea"] },
+    { type: "choice", art: () => ihsSVG("sq", "dot", true, { caption: "What the paste looked like after removing the cooler" }), q: "A PC hits 95 °C right away. You take the cooler off and see this. What went wrong?",
+      opts: [{ t: "Too little paste: big air gaps", ok: true }, { t: "Too much paste squeezed into the socket", why: "There's only a small circle in the middle. That's too little, not too much." }, { t: "The paste was the wrong color", why: "Color doesn't matter. Look at how little of the lid is covered." }] },
+    { type: "choice", art: () => ihsSVG("rect", "glob", true, { caption: "After mounting, paste squeezed out the sides" }), q: "You used a big glob and it squeezed out over the edges. Normal (non-conductive) paste. What now?",
+      opts: [{ t: "Wipe off the extra; it's just messy", ok: true }, { t: "Throw away the CPU, it's been ruined", why: "Normal paste doesn't conduct electricity. Clean up the extra and you're fine." }, { t: "Leave it: extra paste cools better", why: "Extra paste doesn't help. Clean it so it doesn't collect dust or get on the socket." }] },
+    { type: "choice", art: () => ihsSVG("sq", "none", false, { cracked: true, caption: "Old paste on a CPU from a 6-year-old PC" }), q: "You're replacing the cooler on an old PC and find this. What do you do?",
+      opts: [{ t: "Clean it with isopropyl alcohol, then repaste", ok: true }, { t: "Spread fresh paste right on top of the old layer", why: "Old, dried paste has to come off first, or you'll have lumps and gaps." }, { t: "Leave it, dried paste works fine", why: "Dried, cracked paste leaves gaps. Clean it and use fresh paste." }] },
+  ] },
+  fandir: { title: "Which way is it blowing?", rounds: [
+    { type: "choice", art: () => fanFaceSVG("open"), q: "You're outside the case, looking at the <b>front panel</b>. This is the side of the fan you see. Is it intake or exhaust?", opts: FANOPTS("in"),
+      ok: "The open side (no struts) faces you, so air goes in that side and out the back, into the case: intake." },
+    { type: "choice", art: () => fanFaceSVG("struts", "rear"), q: "You're outside the case, looking at the <b>rear panel</b>. You see this side. Intake or exhaust?", opts: FANOPTS("out"),
+      ok: "The strut side with the label faces you, so air is coming out toward you: exhaust." },
+    { type: "choice", art: () => fanFaceSVG("struts", "rear"), q: "You're looking down at the <b>top panel</b> from outside. You see this side. Intake or exhaust?", opts: FANOPTS("out"),
+      ok: "Struts face out, so air leaves the case: exhaust. That's the usual choice for top fans, since hot air rises." },
+    { type: "choice", art: () => fanFaceSVG("struts"), q: "Outside the case, looking at the <b>front panel</b>, you see this side. Intake or exhaust?", opts: FANOPTS("out"),
+      ok: "Struts face out, so this front fan is blowing air out: exhaust. That's backwards for a front fan. It should be flipped around." },
+    { type: "choice", art: () => fanProfileSVG(true), q: "This fan is on the <b>front panel</b>. The outside of the case is on the left. Use the straight arrow on the frame. Intake or exhaust?", opts: FANOPTS("in"),
+      ok: "The straight arrow points right, from outside (left) to inside: intake." },
+    { type: "choice", art: () => fanProfileSVG(true), q: "This fan is on the <b>rear panel</b>. The outside of the case is on the right. Intake or exhaust?", opts: FANOPTS("out"),
+      ok: "The straight arrow points right, toward the outside: exhaust." },
+  ] },
+  headers: { title: "Which header?", rounds: [
+    { type: "tap", art: () => headersSVG({ clickable: true }), q: "Plug in the <b>fan on a tower CPU cooler</b>. Tap the header.", correct: ["hdr-CPU_FAN"], ok: "CPU_FAN. The motherboard watches this header and warns you if the cooler's fan stops.", wrong: "The cooler's main fan goes on the header the board checks at startup. Read the labels." },
+    { type: "tap", art: () => headersSVG({ clickable: true }), q: "The tower cooler has a <b>second fan</b>. Where does it go?", correct: ["hdr-CPU_OPT"], ok: "CPU_OPT (optional): a second CPU fan header. By default it usually speeds up and slows down with the CPU temperature, like CPU_FAN, but the board doesn't check it at startup.", wrong: "CPU_FAN already has the first fan. Look for the other header meant for CPU fans (OPT = optional)." },
+    { type: "tap", art: () => headersSVG({ clickable: true }), q: "Plug in an <b>AIO's pump</b> cable.", correct: ["hdr-AIO_PUMP"], ok: "AIO_PUMP (sometimes just PUMP). On many boards it runs at full speed by default, which is what most pumps want. Check your cooler's manual: some AIOs use a different setup.", wrong: "Look for the header named after the pump." },
+    { type: "tap", art: () => headersSVG({ clickable: true }), q: "Plug in the <b>AIO radiator fans</b> (joined with a splitter cable).", correct: ["hdr-CPU_FAN"], ok: "CPU_FAN, so the radiator fans speed up with the CPU temperature. Some AIOs use their own hub instead; follow the manual.", wrong: "The radiator fans are now the fans cooling the CPU. Which header does the board check for the CPU's fan?" },
+    { type: "tap", art: () => headersSVG({ clickable: true }), q: "Plug in a <b>front case fan</b>.", correct: ["hdr-CHA_FAN1", "hdr-CHA_FAN2", "hdr-CHA_FAN3"], ok: "Any CHA_FAN header (chassis fan; some boards say SYS_FAN). Pick the one whose cable reaches.", wrong: "Leave the CPU and pump headers for the cooler. Case fans go on a chassis (CHA) header." },
+  ] },
+  aio: { title: "Radiator check", rounds: [
+    { type: "choice", art: () => aioSVG("front-down", { hideAir: true }), after: () => aioSVG("front-down"), q: "Front-mounted radiator, tubes at the bottom. Good placement?", opts: AIOOPTS(true), ok: "Good. The radiator's top is above the pump, so air collects at the top of the radiator, away from the pump. This is a recommended way to mount it." },
+    { type: "choice", art: () => aioSVG("bottom", { hideAir: true }), after: () => aioSVG("bottom"), q: "Radiator mounted on the floor of the case. Good placement?", opts: AIOOPTS(false), ok: "Problem. The pump is now the highest point, so air bubbles collect in the pump. It gets noisy and can wear out early." },
+    { type: "choice", art: () => aioSVG("top", { hideAir: true }), after: () => aioSVG("top"), q: "Radiator mounted in the top of the case. Good placement?", opts: AIOOPTS(true), ok: "Good. The radiator is the highest point, so air stays up there and away from the pump." },
+    { type: "choice", art: () => aioSVG("front-up", { hideAir: true }), after: () => aioSVG("front-up"), q: "Front-mounted radiator, but this time the tubes come out of the top. How is this placement?",
+      opts: [{ t: "OK, but tubes-down would be better", ok: true },
+        { t: "Problem: the pump is the highest point", why: "Compare heights: the top of the radiator is still above the pump, so air collects there, not in the pump. It works, but it isn't the best choice." },
+        { t: "Perfect: tubes-up is the best way to mount it", why: "With tubes up, the air that collects at the top of the radiator sits right where the tubes connect, so it can get pulled toward the pump and make noise. Many cooler makers recommend tubes-down instead." }],
+      ok: "It works, because the radiator's top is still above the pump. But the air at the top of the radiator sits right where the tubes connect, so it can get pulled toward the pump and be noisier. Many cooler makers recommend tubes-down." },
+  ] },
+  temps: { title: "Temperature detective", rounds: [
+    { type: "choice", art: () => monitorHTML({ idle: 38, load: 74, fan: "1100 RPM", note: "Gaming PC, 2 years old" }), q: "Is anything wrong here?",
+      opts: [{ t: "No, these are normal temperatures", ok: true }, { t: "Yes, it's overheating and will shut down", why: "Idle in the 30s and gaming in the 70s is normal." }, { t: "Yes, it's too cold", why: "There's no such thing as too cold here. These are normal numbers." }] },
+    { type: "choice", art: () => monitorHTML({ idle: 92, load: 100, fan: "2400 RPM", note: "Brand new build · builder says they applied paste · it throttles and shuts down" }), q: "What's the most likely cause?",
+      opts: [{ t: "The cooler's plastic film is still on", ok: true }, { t: "Too much RAM is heating up the CPU", why: "RAM doesn't heat the CPU. A brand-new build this hot right away points to the cooler contact." }, { t: "The case fans are set too quiet in the BIOS", why: "Case fans matter, but not this much. 92 °C at idle on a new build is a contact problem." }] },
+    { type: "choice", art: () => monitorHTML({ idle: 55, load: 96, fan: "1800 RPM", pump: "0 RPM", note: "AIO liquid cooler · temps climb within seconds of a game starting" }), q: "What's the most likely cause?",
+      opts: [{ t: "The AIO pump isn't powered", ok: true }, { t: "The radiator is too big for this case", why: "Look at the pump speed: 0 RPM. No coolant is moving." }, { t: "Normal for liquid coolers", why: "A working AIO keeps temps much lower. The pump reading says 0 RPM." }] },
+    { type: "choice", art: () => monitorHTML({ idle: 50, load: 92, fan: "2600 RPM", note: "Classroom PC, 4 years old · temps slowly got worse · fans are loud · front filter looks gray and fuzzy" }), q: "What's the most likely cause?",
+      opts: [{ t: "Dust clogging the filters and heatsink", ok: true }, { t: "The CPU has simply worn out after four years", why: "CPUs don't wear out like that. Slowly rising temps and a gray filter point to dust." }, { t: "The paste color faded", why: "Color doesn't matter. Clean the dust first." }] },
+    { type: "choice", art: () => monitorHTML({ idle: 45, load: 88, fan: "1500 RPM", note: "New high-end CPU · heavy video export · clock speed stays high the whole time" }), q: "Is something wrong?",
+      opts: [{ t: "Probably not: many CPUs boost to a set temp", ok: true }, { t: "Yes, the plastic film was left on the cooler", why: "With the film on, it would be hot at idle and lose speed. It's holding its speed under heavy load." }, { t: "Yes, the CPU is damaged", why: "Holding full speed at 88 °C under a heavy load is expected for many recent CPUs." }] },
+  ] },
+  spot: { title: "Spot the mistake", rounds: [
+    { type: "tap", art: () => baseSVG(true), q: "A student is about to mount this cooler. Find the mistake, or say nothing's wrong.", correct: ["film"], ok: "The protective film is still on the base. It blocks heat almost completely. Peel it off first.", msgs: { base: "That's the copper base itself, and it's fine. Look at what's covering it.", screw: "The mounting screws are fine." } },
+    { type: "tap", art: () => caseSVG({ f1: "in", f2: "in", t1: "out", r1: "in" }), q: "Here's the airflow in a gaming PC. Find the mistake, or say nothing's wrong.", correct: ["fan-r1"], ok: "The rear fan is pulling air in, fighting the cooler, which blows hot air toward the back. Flip it to exhaust." },
+    { type: "tap", art: () => aioSVG("bottom", { hideAir: true }), q: "Here's an AIO install. Find the mistake, or say nothing's wrong.", correct: ["radiator", "pump", "tubes"], ok: "The radiator is below the pump, so the pump is the highest point and collects air. Move the radiator to the front or top." },
+    { type: "tap", art: () => headersSVG({ cable: "CHA_FAN1" }), q: "This PC shows “CPU Fan Error” at boot. Find the mistake, or say nothing's wrong.", correct: ["cable", "hdr-CHA_FAN1"], ok: "The cooler's fan is plugged into CHA_FAN1. It belongs in CPU_FAN." },
+    { type: "tap", art: () => mountSideSVG(true), q: "Side view of a cooler that was just installed. Find the mistake, or say nothing's wrong.", correct: ["gap", "screwR", "base"], ok: "One side is lifted: that screw was never tightened, so the cooler only touches part of the CPU. Tighten evenly in an X pattern." },
+    { type: "tap", art: () => ihsSVG("rect", "x", true, { caption: "Paste after the cooler was removed for a check" }), q: "A student pulled their cooler off to check the paste. Find the mistake, or say nothing's wrong.", correct: ["none"], ok: "Nothing wrong: the paste covered nearly the whole lid. (They'll still need fresh paste before putting the cooler back.)" },
+    { type: "tap", art: () => caseSVG({ f1: "in", f2: "in", f3: "in", t1: "out", t2: "out", r1: "out" }), q: "Another gaming PC's airflow. Find the mistake, or say nothing's wrong.", correct: ["none"], ok: "Nothing wrong: front intake, top and rear exhaust. A textbook layout." },
+  ] },
+  myth: { title: "Myth or fact?", rounds: [
+    MYTH("More thermal paste always means better cooling.", false, "Enough to cover the lid is what matters. Extra just squeezes out."),
+    MYTH("You have to apply paste in an X for it to work.", false, "A pea, a line or an X all work if the lid ends up covered."),
+    MYTH("Liquid metal paste conducts electricity.", true, "That's why it's only for experts: a drop on the motherboard can short something. It also damages aluminum."),
+    MYTH("Hot air rises, so top fans are usually exhaust.", true, "Working with the natural rise of hot air makes the layout more effective."),
+    MYTH("Liquid coolers are always better than air coolers.", false, "Big air coolers can match many AIOs, with fewer parts that can fail. Each has pros and cons."),
+    MYTH("“CPU Fan Error” usually means the fan is broken.", false, "Most of the time the fan is just plugged into the wrong header."),
+    MYTH("A CPU that gets too hot will slow itself down to protect itself.", true, "That's thermal throttling. If that isn't enough, the PC shuts down."),
+    MYTH("Positive pressure helps keep dust out when the intakes have filters.", true, "More air comes in through the filters than goes out, so less dust sneaks in through gaps."),
+  ] },
+};
+function FANOPTS(ans) {
+  return [{ t: "Intake: air goes into the case", ok: ans === "in", why: "Check which side faces the outside of the case: air goes in the open side and out the strut side. On the edge view, follow the straight arrow." },
+    { t: "Exhaust: air goes out of the case", ok: ans === "out", why: "Check which side faces the outside of the case: air goes in the open side and out the strut side. On the edge view, follow the straight arrow." },
+    { t: "You can't tell which way a fan blows by looking", ok: false, why: "You can: the open side is where air goes in, and the strut side (or the straight arrow) shows where it comes out." }];
+}
+function AIOOPTS(good) {
+  return [{ t: "Good: the radiator's top is above the pump", ok: good, why: "Compare heights. Air rises to the highest point of the loop. Here the radiator is lower than the pump, so the pump is the highest point." },
+    { t: "Problem: the pump is the highest point", ok: !good, why: "Compare heights. The top of the radiator is above the pump, so air collects in the radiator, not the pump." },
+    { t: "Problem: liquid can't be pumped up to the radiator", ok: false, why: "The pump pushes the liquid around a sealed loop, so uphill is no problem. The only rule is that the pump shouldn't be the highest point." }];
+}
+function MYTH(s, fact, why) {
+  return { type: "choice", q: `“${s}”`, opts: [{ t: "Fact", ok: fact, why: `Not quite: it's a myth. ${why}` }, { t: "Myth", ok: !fact, why: `Not quite: it's a fact. ${why}` }], ok: `<b>${fact ? "Fact" : "Myth"}.</b> ${why}`, myth: true };
+}
+function monitorHTML(o) {
+  return `<div class="monitor"><div class="mon-h">HARDWARE MONITOR</div>
+    <div class="mon-row"><span>CPU idle</span><b class="${o.idle >= 70 ? "hot" : ""}">${o.idle} °C</b></div>
+    <div class="mon-row"><span>CPU under load</span><b class="${o.load >= 95 ? "hot" : ""}">${o.load} °C</b></div>
+    <div class="mon-row"><span>CPU fan</span><b>${o.fan}</b></div>
+    ${o.pump ? `<div class="mon-row"><span>Pump</span><b class="hot">${o.pump}</b></div>` : ""}
+    <div class="mon-note">${o.note}</div></div>`;
+}
+
+ 
+const AIRFLOW = [
+  { fans: { f1: "off", f2: "off", r1: "off" }, goal: "Set up the most common layout: the two front fans pull cool air in and the rear fan pushes hot air out. Tap a fan to change it.", need: { f1: "in", f2: "in", r1: "out" } },
+  { fans: { f1: "off", f2: "off", f3: "off", t1: "off", t2: "off", r1: "off" }, goal: "Six fans. Use all of them: front intake, top and rear exhaust.", need: { f1: "in", f2: "in", f3: "in", t1: "out", t2: "out", r1: "out" } },
+  { fans: { f1: "off", f2: "off", t1: "off", r1: "off", b1: "off" }, goal: "This case has a bottom fan slot too. Cool air should come in low and hot air should leave high. Use all five fans.", need: { f1: "in", f2: "in", b1: "in", t1: "out", r1: "out" } },
+  { fans: { f1: "in", f2: "in", t1: "out", t2: "out", r1: "out" }, goal: "Dust is a problem in this room. Only the front has dust filters. Change it to <b>positive pressure</b>: more fans blowing in than out. Keep the front as intake and the rear as exhaust; you can turn fans off.", positive: true },
+  { fans: { f1: "out", r1: "in", t1: "in" }, goal: "This PC runs hot. Someone installed every fan backwards. Fix it.", need: { f1: "in", r1: "out", t1: "out" } },
+];
+
+ 
+const LEVELS = [
+  { name: "Tower cooler · new build", fact: "Paste, film off, even pressure, airflow toward the rear, CPU_FAN. That's a perfect air-cooler install.",
+    steps: [{ t: "paste", shape: "sq", q: "This square CPU is ready for paste. Pick a good amount." },
+      { t: "choice", art: () => baseSVG(true), q: "Before you set the cooler on the CPU, what do you do?", opts: [{ t: "Peel off the plastic film on the base", ok: true }, { t: "Leave the film on to protect the copper", why: "The film blocks heat almost completely. It has to come off." }, { t: "Spread paste on top of the film", why: "Paste on the film doesn't help. The film itself blocks the heat. Peel it off." }] },
+      { t: "tighten" },
+      { t: "choice", art: () => caseSVG({ f1: "in", f2: "in", r1: "out" }, { noArrow: true }), q: "Which way should the cooler's fan blow?", opts: [{ t: "Toward the rear exhaust fan", ok: true }, { t: "Toward the front of the case", why: "That fights the front intake fans. Blow toward the rear, where the exhaust fan takes the hot air out." }, { t: "Down at the graphics card", why: "Tower coolers blow sideways. Point it toward the rear exhaust fan." }] },
+      { t: "tap", art: () => headersSVG({ clickable: true }), q: "Plug in the cooler's fan. Tap the header.", correct: ["hdr-CPU_FAN"], wrong: "The cooler's fan goes in CPU_FAN so the board can watch it and control its speed." }] },
+  { name: "Reseat a cooler", fact: "Twist, clean with isopropyl alcohol, fresh paste, X pattern. Never reuse old paste.",
+    steps: [{ t: "choice", q: "You need to take the old cooler off. How?", opts: [{ t: "Loosen it evenly, then twist gently", ok: true }, { t: "Unscrew it, then pull straight up firmly", why: "Old paste can act like glue. Pulling straight up can rip the CPU out of the socket with the cooler (especially older AMD CPUs with pins). Twist gently first." }, { t: "Pry up one corner with a screwdriver", why: "That can slip and scratch the motherboard. Loosen the screws evenly and twist the cooler gently instead." }] },
+      { t: "choice", art: () => ihsSVG("rect", "none", false, { cracked: true }), q: "How do you clean off the old paste?", opts: [{ t: "Isopropyl alcohol on a lint-free cloth", ok: true }, { t: "Warm soapy water and a paper towel", why: "Water doesn't dissolve paste and shouldn't be near electronics. Paper towels leave fibers. Use isopropyl alcohol." }, { t: "Scrape it off carefully with a craft knife", why: "That scratches the metal. Wipe it with isopropyl alcohol." }] },
+      { t: "paste", shape: "rect", q: "Clean and dry. Now apply fresh paste on this long Intel-style CPU." },
+      { t: "tighten" }] },
+  { name: "AIO liquid cooler", fact: "AIOs need the pump below the radiator's top, the pump on its header, and front radiators set as intake.",
+    steps: [{ t: "choice", art: () => `<div class="mini3"><figure>${aioSVG("front-down", { hideAir: true })}<figcaption>A</figcaption></figure><figure>${aioSVG("bottom", { hideAir: true })}<figcaption>B</figcaption></figure><figure>${aioSVG("top", { hideAir: true })}<figcaption>C</figcaption></figure></div>`, q: "Which radiator spots are good in this case?", opts: [{ t: "A or C", ok: true }, { t: "B only, low radiators run coolest", why: "In B the pump is the highest point, so air bubbles collect in it." }, { t: "Any of them, it doesn't matter", why: "B puts the pump at the highest point, which traps air in it." }] },
+      { t: "choice", q: "The pump block already has gray paste on it. What do you do?", opts: [{ t: "Use the paste that's already there", ok: true }, { t: "Add a pea of extra paste on top of it", why: "Pre-applied paste is already the right amount. Adding more just makes a mess." }, { t: "Wipe it off and use no paste", why: "Then there'd be no paste at all. Use what's there." }] },
+      { t: "tap", art: () => headersSVG({ clickable: true }), q: "Plug in the pump. Tap the header.", correct: ["hdr-AIO_PUMP"], wrong: "The pump goes on AIO_PUMP (or PUMP), which runs it at full speed." },
+      { t: "choice", art: () => aioSVG("front-down", { hideAir: true }), q: "The radiator is in the front. Which way should its fans blow?", opts: [{ t: "Intake: pull outside air through it", ok: true }, { t: "Exhaust: push case air out the front", why: "Front fans are normally intake. Fresh outside air through the radiator cools the CPU best." }, { t: "One in, one out", why: "Fans on the same radiator should all blow the same way." }] }] },
+  { name: "Hot PC call", fact: "Brand-new build + very hot at idle = check the cooler contact first: film, paste, pressure.",
+    steps: [{ t: "choice", art: () => monitorHTML({ idle: 94, load: 100, fan: "2500 RPM", note: "Built yesterday · builder says they used paste · cooler fan is spinning" }), q: "What's the first thing to check?", opts: [{ t: "Whether the cooler's film was left on", ok: true }, { t: "Whether the RAM sticks are fast enough", why: "RAM doesn't make the CPU hot. A new build this hot at idle points to the cooler's contact." }, { t: "Whether the case fans are plugged in", why: "Case fans help, but a well-mounted cooler wouldn't hit 94 °C at idle even without them. New build + very hot at idle = check the cooler contact." }] },
+      { t: "choice", art: () => baseSVG(true), q: "You take the cooler off and find the film still on. How do you fix it?", opts: [{ t: "Peel it, clean, repaste, remount", ok: true }, { t: "Peel the film and put the cooler right back", why: "The paste was disturbed when you took it off. Clean and apply fresh paste." }, { t: "Leave it and add a case fan", why: "No fan can fix film blocking the heat. It has to come off." }] }] },
+  { name: "CPU fan error", fact: "“CPU Fan Error” almost always means the cooler isn't on the CPU_FAN header.",
+    steps: [{ t: "choice", art: () => `<div class="screen bios"><div>CPU Fan Error!</div><div>Press F1 to Run SETUP</div></div>`, q: "A PC shows this when it starts, but temperatures are fine. What's the most likely cause?", opts: [{ t: "The cooler's fan is on the wrong header", ok: true }, { t: "The CPU is overheating as soon as it starts", why: "Temps are fine. The board just can't see a fan on the CPU_FAN header." }, { t: "The cooler's fan is spinning backwards", why: "Fans can't spin backwards. The board can't see the fan on CPU_FAN." }] },
+      { t: "tap", art: () => headersSVG({ clickable: true, cable: "CHA_FAN1" }), q: "The cooler cable is in the wrong spot. Tap the header it should move to.", correct: ["hdr-CPU_FAN"], ignore: ["cable"], wrong: "Move it to CPU_FAN. That's the header the board checks at startup." }] },
+  { name: "Dusty office PC", fact: "Power off, compressed air in short bursts, hold the fans still, clean the filters.",
+    steps: [{ t: "choice", q: "A dusty PC needs cleaning. What's the right way?", opts: [{ t: "Unplug it, hold the fans, use short air bursts", ok: true }, { t: "Vacuum the motherboard carefully while it's still running", why: "Never clean a running PC. Vacuums can also build up static electricity." }, { t: "Spray it with water and let it dry", why: "Never spray water into a PC. Use compressed air with the power off." }] },
+      { t: "choice", art: () => caseSVG({ f1: "in", f2: "in", r1: "out" }), q: "Why hold the fan blades still while blowing air on them?", opts: [{ t: "Air can over-spin and damage the fan", ok: true }, { t: "So the dust sticks to the blades better", why: "Holding them stops the compressed air from over-spinning the fan and damaging it." }, { t: "So the blades don't get scratched", why: "It's to stop the air from spinning the fan too fast and damaging it." }] },
+      { t: "choice", q: "The front dust filter is caked with gray fuzz. What next?", opts: [{ t: "Clean it, let it dry fully, put it back", ok: true }, { t: "Throw it away so more air can flow through the case", why: "Without a filter, dust goes straight into the PC. Clean it instead." }, { t: "Leave it, filters work better dirty", why: "A clogged filter blocks airflow and raises temps. Clean it." }] }] },
+];
+const CERT_COUNT = 5;
+
+ 
+ 
+ 
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function seeded(key) { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h + 0x6d2b79f5) >>> 0; return (h % 100000) / 100000; }; }
+function seededOrder(n, key) { const r = seeded(key), a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const QSEED = "|kc354";
+
+ 
+const LS_KEY = "keepcool.v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, rg: {}, tight: false, air: {}, levels: {}, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+const XP = { quiz: 10, round: 10, tap: 15, tight: 40, air: 20, perfect: 100, ok: 50, cert: 300 };
+const RANKS = [[0, "Rookie"], [250, "Builder"], [650, "PC Tech"], [1100, "Senior Tech"], [1600, "Cooling Pro"]];
+function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const n = RANKS[i + 1]; return { i, name: RANKS[i][1], floor: RANKS[i][0], next: n ? n[0] : null }; }
+
+const quizDone = (k) => QUIZZES[k].filter((q, i) => S.quiz[k + i]).length;
+const cnt = (o, n) => Array.from({ length: n }, (_, i) => i).filter((i) => o && o[i]).length;
+const gDone = (g) => cnt(S.rg[g], GAMES[g].rounds.length);
+const gTot = (g) => GAMES[g].rounds.length;
+const MODULES = [
+  { id: "why", n: "1", title: "Why Cooling Matters", icon: "🔥", items: () => [quizDone("why"), QUIZZES.why.length] },
+  { id: "paste", n: "2", title: "Thermal Paste", icon: "🧴", items: () => [quizDone("paste") + gDone("paste"), QUIZZES.paste.length + gTot("paste")] },
+  { id: "mount", n: "3", title: "Coolers & Mounting", icon: "🔩", items: () => [quizDone("mount") + (S.tight ? 1 : 0), QUIZZES.mount.length + 1] },
+  { id: "fans", n: "4", title: "Fans & Airflow", icon: "🌬️", items: () => [quizDone("fans") + gDone("fandir") + cnt(S.air, AIRFLOW.length), QUIZZES.fans.length + gTot("fandir") + AIRFLOW.length] },
+  { id: "aio", n: "5", title: "Fan Headers & Liquid Coolers", icon: "💧", items: () => [quizDone("aio") + gDone("headers") + gDone("aio"), QUIZZES.aio.length + gTot("headers") + gTot("aio")] },
+  { id: "temps", n: "6", title: "Reading Temperatures", icon: "🌡️", items: () => [quizDone("temps") + gDone("temps"), QUIZZES.temps.length + gTot("temps")] },
+  { id: "spot", n: "7", title: "Spot the Mistake", icon: "🔍", items: () => [gDone("spot"), gTot("spot")] },
+  { id: "install", n: "8", title: "Install Simulator", icon: "🛠️", items: () => [cnt(S.levels, LEVELS.length), LEVELS.length] },
+  { id: "facts", n: "9", title: "Myths & Fun Facts", icon: "🧊", items: () => [gDone("myth"), gTot("myth")] },
+];
+const modDone = (m) => { const [a, b] = m.items(); return a === b; };
+const certReady = () => gDone("paste") === gTot("paste") && gDone("spot") === gTot("spot") && cnt(S.levels, LEVELS.length) === LEVELS.length;
+
+const BADGES = [
+  { id: "paste", icon: "🧴", name: "Pea Brain", desc: "Mastered thermal paste", test: () => modDone(MODULES[1]) },
+  { id: "x", icon: "✖️", name: "X Marks the Spot", desc: "Tightened a cooler in an X pattern", test: () => S.tight },
+  { id: "air", icon: "🌬️", name: "Wind Tunnel", desc: "Solved every airflow puzzle", test: () => cnt(S.air, AIRFLOW.length) === AIRFLOW.length },
+  { id: "hdr", icon: "🔌", name: "Header Hunter", desc: "Plugged every fan into the right header", test: () => gDone("headers") === gTot("headers") },
+  { id: "temp", icon: "🌡️", name: "Temp Detective", desc: "Solved every temperature case", test: () => gDone("temps") === gTot("temps") },
+  { id: "eye", icon: "🔍", name: "Eagle Eye", desc: "Spotted every mistake", test: () => gDone("spot") === gTot("spot") },
+  { id: "jobs", icon: "🛠️", name: "Field Tech", desc: "Finished every simulator job", test: () => cnt(S.levels, LEVELS.length) === LEVELS.length },
+  { id: "cert", icon: "🏅", name: "Certified", desc: "Passed the cooling certification", test: () => !!S.cert },
+];
+function checkBadges() { BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } }); save(); }
+function addXP(n, why) {
+  const before = rankOf(S.xp).i; S.xp += n; toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp); if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div"); el.className = "toast " + (kind || ""); el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) { const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|keep-it-cool"; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6); }
+const today = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+ 
+function quizHTML(key) {
+  return QUIZZES[key].map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}"><div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${seededOrder(q.opts.length, id + QSEED).map((j) => `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(q.opts[j])}</button>`).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = QUIZZES[key][qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id]; S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done"); save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else { b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save(); why.innerHTML = "<b>Not that one.</b> Try again."; why.className = "why wrong"; why.hidden = false; }
+}
+
+ 
+const RG_I = {}, RG_MISS = {};
+function roundBody(r, ctx, seedKey, opts) {
+  opts = opts || {};
+  let h = "";
+  if (r.type === "cards" || r.t === "paste") {
+    const shape = r.shape;
+    const kinds = ["none", "dot", "pea", "line", "x", "glob"];
+    h += `<div class="q-line">${r.q}</div><div class="cards">${seededOrder(6, seedKey).map((i) => kinds[i]).map((k) => `<button class="pcard" data-act="ans" data-ctx="${ctx}" data-v="${k}">${ihsSVG(shape, k, false)}<span>${PASTE_NAMES[k]}</span></button>`).join("")}</div>`;
+    return h;
+  }
+  const art = typeof r.art === "function" ? r.art() : "";
+  if (r.type === "tap" || r.t === "tap") {
+    h += `<div class="q-line">${r.q}</div><div class="tap-stage" data-ctx="${ctx}">${art}</div>`;
+    if (opts.none) h += `<div class="row-c"><button class="btn" data-act="ans" data-ctx="${ctx}" data-v="none">Nothing's wrong here</button></div>`;
+    return h;
+  }
+  h += art ? `<div class="art">${art}</div>` : "";
+  h += `<div class="q-line">${r.q}</div><div class="opts choice">${(r.myth ? r.opts.map((x, k) => k) : seededOrder(r.opts.length, seedKey)).map((k) => `<button class="opt" data-act="ans" data-ctx="${ctx}" data-v="${k}">${esc(r.opts[k].t)}</button>`).join("")}</div>`;
+  return h;
+}
+function hitMsg(r, v) {
+  if (r.msgs && r.msgs[v]) return r.msgs[v];
+  if (r.correct && r.correct.includes("none")) return v === "none" ? "" : "That part looks fine. Is anything actually wrong here?";
+  if (v === "none") return "Look again: something here is wrong.";
+  if (v.startsWith("fan-")) return "That fan is set the right way. Check the others.";
+  if (v.startsWith("hdr-")) return r.wrong || "Not that header. Read the labels next to each one.";
+  return "That part is fine. Look again.";
+}
+function judge(r, v) {
+  if (r.type === "cards" || r.t === "paste") {
+    const ok = (r.ok || ["pea", "line", "x"]).includes(v);
+    let msg = PASTE_WHY[v];
+    if (ok && v === "pea" && r.shape === "rect") msg += " On a long CPU like this, a line or X covers the ends a little better, but a pea works too.";
+    return { ok, msg, after: ihsSVG(r.shape, v, true, { caption: "After the cooler pressed it flat" }) };
+  }
+  if (r.type === "tap" || r.t === "tap") { const ok = r.correct.includes(v); return { ok, msg: ok ? r.ok || "" : hitMsg(r, v) }; }
+  const o = r.opts[+v];
+  return { ok: !!o.ok, msg: o.ok ? (r.ok || "") : o.why, after: o.ok && typeof r.after === "function" ? r.after() : null };
+}
+function gameHTML(g) {
+  const G = GAMES[g], n = G.rounds.length;
+  if (RG_I[g] === undefined) { const f = G.rounds.findIndex((r, i) => !(S.rg[g] || {})[i]); RG_I[g] = f >= 0 ? f : 0; }
+  const i = RG_I[g], r = G.rounds[i];
+  return `<div class="dots">${G.rounds.map((x, k) => `<button class="dot${k === i ? " cur" : ""}${(S.rg[g] || {})[k] ? " done" : ""}" data-act="g-go" data-g="${g}" data-i="${k}">${(S.rg[g] || {})[k] ? "✓" : k + 1}</button>`).join("")}</div>
+    <div class="card game" id="game-${g}"><div class="pg-q">${esc(G.title)} · ${i + 1} of ${n}</div>${roundBody(r, "g:" + g, g + i + "|o27", { none: g === "spot" })}<div class="fb" id="fb-${g}" aria-live="polite"></div></div>`;
+}
+function renderGame(g) { const box = $(`#gw-${g}`); if (box) box.innerHTML = gameHTML(g); }
+function gameAnswer(g, v, btn) {
+  const i = RG_I[g], r = GAMES[g].rounds[i], fb = $(`#fb-${g}`), card = $(`#game-${g}`);
+  if (!card || card.dataset.solved) return;
+  const res = judge(r, v);
+  if (res.ok) {
+    card.dataset.solved = "1"; $$(`#game-${g} [data-act=ans]`).forEach((x) => { x.disabled = true; });
+    if (btn) btn.classList.add("right");
+    const last = GAMES[g].rounds.every((x, k) => k === i || (S.rg[g] || {})[k]);
+    fb.className = "fb right";
+    fb.innerHTML = (res.after ? `<div class="after">${res.after}</div>` : "") + `<div>✓ ${res.msg}</div>` + (last ? "" : `<button class="btn primary sm" data-act="g-next" data-g="${g}">Next →</button>`);
+    S.rg[g] = S.rg[g] || {};
+    if (!S.rg[g][i]) { S.rg[g][i] = true; save(); if (!RG_MISS[g + i]) addXP(r.type === "tap" ? XP.tap : XP.round, GAMES[g].title.toLowerCase()); else { checkBadges(); renderNav(); } }
+  } else {
+    RG_MISS[g + i] = true; if (btn && btn.classList.contains("opt")) { btn.classList.add("wrong"); btn.disabled = true; }
+    fb.className = "fb wrong"; fb.innerHTML = (res.after ? `<div class="after">${res.after}</div>` : "") + `<div>✗ ${res.msg}</div>`;
+  }
+}
+
+ 
+const OPP = { TL: "BR", BR: "TL", TR: "BL", BL: "TR" };
+function tightRule(st, k) {
+  const lv = st.lv, min = Math.min(...Object.values(lv));
+  if (lv[k] >= 2) return "That screw is already snug.";
+  if (lv[k] > min) return "Bring all four up together. Turn the looser screws before going further on this one.";
+  if (st.prev && lv[OPP[st.prev]] < lv[st.prev] && k !== OPP[st.prev]) return "Go across diagonally: after one corner, turn the corner opposite it (an X pattern).";
+  return "";
+}
+function tightHTML(ctx, st) {
+  const done = Object.values(st.lv).every((x) => x === 2);
+  return `<div class="q-line">${done ? "All four screws are snug. The cooler is pressing evenly." : "Tighten the cooler. Each tap turns a screw a few turns. Go a little at a time, crossing in an X pattern, until all four are snug."}</div>
+    <div class="tight-stage" data-ctx="${ctx}">${tightenSVG(st.lv)}</div>`;
+}
+let TIGHT = null;
+function newTight() { return { lv: { TL: 0, TR: 0, BL: 0, BR: 0 }, prev: null }; }
+
+ 
+let AIRI = 0, AIRF = null, PART = null;
+function airHTML() {
+  const r = AIRFLOW[AIRI];
+  return `<div class="dots">${AIRFLOW.map((x, k) => `<button class="dot${k === AIRI ? " cur" : ""}${S.air[k] ? " done" : ""}" data-act="air-go" data-i="${k}">${S.air[k] ? "✓" : k + 1}</button>`).join("")}</div>
+  <div class="card game"><div class="pg-q">Airflow puzzle · ${AIRI + 1} of ${AIRFLOW.length}</div><div class="q-line">${r.goal}</div>
+  <div class="air-wrap"><div class="air-stage">${caseSVG(AIRF, { clickable: true })}</div><canvas id="air-cv" aria-hidden="true"></canvas></div>
+  <div class="legend"><span><i class="lg in"></i>intake</span><span><i class="lg out"></i>exhaust</span><span><i class="lg off"></i>off</span><span>Tap a fan to change it.</span></div>
+  <div class="row-c"><button class="btn primary" data-act="air-check">Check airflow</button><button class="btn ghost" data-act="air-reset">Reset</button></div>
+  <div class="fb" id="air-fb" aria-live="polite"></div></div>`;
+}
+function airLoad(i) { AIRI = i; AIRF = Object.assign({}, AIRFLOW[i].fans); }
+function airRender() { const w = $("#air-w"); if (!w) return; w.innerHTML = airHTML(); startParticles(); }
+function airCheck() {
+  const r = AIRFLOW[AIRI], f = AIRF, fb = $("#air-fb");
+  const v = Object.values(f), ins = v.filter((x) => x === "in").length, outs = v.filter((x) => x === "out").length;
+  let err = "";
+  const front = Object.keys(f).filter((k) => k[0] === "f"), tops = Object.keys(f).filter((k) => k[0] === "t");
+  if (front.some((k) => f[k] === "out")) err = "Front fans should pull cool air <b>in</b>.";
+  else if (f.r1 === "in") err = "The CPU cooler blows hot air toward the back. The rear fan should carry it <b>out</b>, not push it back in.";
+  else if (tops.some((k) => f[k] === "in")) err = "Hot air rises. Top fans are normally <b>exhaust</b>.";
+  else if (f.b1 === "out") err = "Bottom fans pull cool air in from under the case.";
+  else if (!ins || !outs) err = !ins ? "No air is coming in." : "No air is going out. Hot air would be trapped inside.";
+  else if (r.positive) { if (front.some((k) => f[k] !== "in") || f.r1 !== "out") err = "Keep the front fans as intake and the rear as exhaust."; else if (!(ins > outs)) err = `Right now ${ins} fans blow in and ${outs} blow out. For positive pressure you need more in than out. Try turning some top fans off.`; }
+  else if (r.need) { const k = Object.keys(r.need).find((x) => f[x] !== r.need[x]); if (k) err = f[k] === "off" ? "Use every fan in this one: none should be off." : "Almost. Check each fan again."; }
+  if (err) { fb.className = "fb wrong"; fb.innerHTML = `<div>✗ ${err}</div>`; return; }
+  fb.className = "fb right";
+  const last = AIRFLOW.every((x, k) => k === AIRI || S.air[k]);
+  fb.innerHTML = `<div>✓ ${r.positive ? `${ins} in, ${outs} out: positive pressure. Air now leaks out through gaps instead of dust being sucked in through them.` : "Cool air in low and front, hot air out high and back. The particles show the path."}</div>` + (last ? "" : `<button class="btn primary sm" data-act="air-next">Next →</button>`);
+  if (!S.air[AIRI]) { S.air[AIRI] = true; save(); addXP(XP.air, "airflow"); }
+}
+function startParticles() {
+  if (PART) cancelAnimationFrame(PART.raf);
+  const cv = $("#air-cv"), stage = $(".air-stage svg"); if (!cv || !stage) return;
+  const box = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = box.width * dpr; cv.height = box.height * dpr; cv.style.width = box.width + "px"; cv.style.height = box.height + "px";
+  const ctx = cv.getContext("2d"), sc = box.width / 420;
+  PART = { list: [], raf: 0, last: performance.now(), acc: 0 };
+  const inward = { front: [1, 0], rear: [-1, 0], top: [0, 1], bottom: [0, -1] };
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - PART.last) / 1000); PART.last = now; PART.acc += dt;
+    const fans = AIRF || {};
+    const outs = Object.keys(fans).filter((k) => fans[k] === "out").map((k) => FAN_POS[k]);
+    if (PART.acc > 0.12) {
+      PART.acc = 0;
+      for (const [k, v] of Object.entries(fans)) if (v === "in" && PART.list.length < 260) {
+        const p = FAN_POS[k], d = inward[p.side];
+        PART.list.push({ x: p.x + d[0] * 8 + (Math.random() - 0.5) * (d[0] ? 4 : 40), y: p.y + d[1] * 8 + (Math.random() - 0.5) * (d[1] ? 4 : 40), vx: d[0] * 70, vy: d[1] * 70, heat: 0, age: 0 });
+      }
+    }
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); ctx.clearRect(0, 0, 420, 340);
+    PART.list.forEach((q) => {
+      q.age += dt;
+      if (outs.length) {
+        let best = outs[0], bd = 1e9; for (const o of outs) { const d = (o.x - q.x) ** 2 + (o.y - q.y) ** 2; if (d < bd) { bd = d; best = o; } }
+        const dx = best.x - q.x, dy = best.y - q.y, L = Math.hypot(dx, dy) || 1;
+        q.vx += (dx / L * 90 - q.vx) * dt * 1.6; q.vy += (dy / L * 90 - q.vy) * dt * 1.6;
+        if (L < 14) q.dead = true;
+      } else { q.vx += (Math.random() - 0.5) * 120 * dt; q.vy += (Math.random() - 0.5) * 120 * dt; q.vx *= 0.98; q.vy *= 0.98; q.heat += dt * 0.15; }
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      if (q.x > 280 && q.x < 330 && q.y > 66 && q.y < 148) q.heat += dt * 1.6;
+      if (q.x > 150 && q.x < 350 && q.y > 186 && q.y < 224) q.heat += dt * 1.2;
+      q.x = Math.max(20, Math.min(400, q.x)); q.y = Math.max(16, Math.min(324, q.y));
+      if (q.age > 9) q.dead = true;
+      const h = Math.min(1, q.heat);
+      ctx.fillStyle = `rgba(${Math.round(92 + 163 * h)},${Math.round(200 - 80 * h)},${Math.round(255 - 180 * h)},.85)`;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, 7); ctx.fill();
+    });
+    PART.list = PART.list.filter((q) => !q.dead);
+    PART.raf = requestAnimationFrame(tick);
+  };
+  PART.raf = requestAnimationFrame(tick);
+}
+
+ 
+const pager = (prev, next) => `<div class="pager">${prev ? `<a class="btn ghost" href="${prev[0]}">← ${prev[1]}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="${next[0]}">${next[1]} →</a>` : ""}</div>`;
+const modHead = (n, title, intro) => `<section class="page-head"><div class="eyebrow">Module ${n}</div><h2>${title}</h2><p>${intro}</p></section>`;
+const gw = (g) => `<div id="gw-${g}">${gameHTML(g)}</div>`;
+
+function viewWhy() {
+  return modHead(1, "Why Cooling Matters", "A CPU turns electricity into heat. A lot of it, in a space smaller than a postage stamp. If that heat can't get away fast enough, the CPU slows down to protect itself, and eventually the PC shuts off.") + `
+  <h3 class="sub">The heat path</h3>
+  <p>Heat has to travel from the tiny silicon chip all the way out of the case. Every step has to work:</p>
+  <ol class="path-list">
+    <li><b>The die</b>: the actual silicon chip inside the CPU, where the heat is made.</li>
+    <li><b>The IHS</b> (Integrated Heat Spreader): the metal lid on top of the CPU that spreads the heat over a bigger area.</li>
+    <li><b>Thermal paste</b> (also called <b>TIM</b>, Thermal Interface Material): a thin layer that fills the tiny gaps between the lid and the cooler.</li>
+    <li><b>The cooler</b>: a metal base and fins (a heatsink), or a liquid cooler, that soaks up the heat and spreads it into air.</li>
+    <li><b>The case fans</b>: move the warm air out and bring cool air in.</li>
+  </ol>
+  <div class="figs2"><figure class="fig">${ihsSVG("sq", "none", false)}<figcaption>The CPU's metal lid (IHS). It looks smooth, but under a microscope it's full of tiny scratches and bumps.</figcaption></figure>
+  <figure class="fig">${mountSideSVG(false)}<figcaption>The cooler sits on top. Paste fills the gaps between the two metal surfaces.</figcaption></figure></div>
+  <div class="callout tip"><div class="callout-label">Why not just metal on metal?</div>Even polished metal has microscopic bumps. Where they don't touch, there's air, and air is a terrible heat conductor. Thermal paste is much better than air at carrying heat, so it fills those gaps. It isn't glue, and it isn't better than metal: it's just much better than air.</div>
+  <div class="callout warn"><div class="callout-label">What happens when cooling fails</div>Modern CPUs protect themselves. When they get too hot they <b>throttle</b>: they lower their <b>clock speed</b> (how many steps per second the CPU runs, measured in GHz) to make less heat. If that isn't enough, the PC <b>shuts down</b>. You won't usually wreck a CPU this way, but a badly cooled PC is slow, loud and unreliable.</div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("why")}` + pager(["#home", "Home"], ["#paste", "2. Thermal Paste"]);
+}
+function viewPaste() {
+  return modHead(2, "Thermal Paste", "The right amount of paste is less than most people think, and the exact pattern matters less than most people argue about.") + `
+  <h3 class="sub">How much, and what shape?</h3>
+  <p>When the cooler is tightened down, the paste spreads out. The goal is for it to cover most of the CPU's lid in a thin layer. All of these common methods work:</p>
+  <div class="figs3">${["pea", "line", "x"].map((k) => `<figure class="fig">${ihsSVG(k === "line" ? "rect" : "sq", k, false)}<figcaption><b>${PASTE_NAMES[k]}</b>. ${k === "pea" ? "About the size of a pea, in the middle." : k === "line" ? "Good for long, rectangular CPUs." : "Reaches toward the corners."}</figcaption></figure>`).join("")}</div>
+  <div class="tbl-wrap"><table><thead><tr><th>Amount</th><th>What happens</th></tr></thead><tbody>
+    <tr><td><b>Too little</b></td><td>Parts of the lid stay uncovered, leaving air gaps. Temperatures run high.</td></tr>
+    <tr><td><b>About right</b></td><td>A thin layer over most of the lid. This is the goal.</td></tr>
+    <tr><td><b>Too much</b></td><td>It squeezes out over the edges. Most paste is <b>not</b> electrically conductive, so this is usually just messy and wasteful. Wipe the extra away.</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><div class="callout-label">Two rules</div><b>1. Never reuse paste.</b> Once a cooler has been lifted off, clean both surfaces with <b>isopropyl alcohol</b> (rubbing alcohol, 90% or higher) on a lint-free cloth, and apply fresh paste.<br><b>2. Liquid metal is different.</b> It's a special paste made mostly of the metal gallium. It cools very well, but it <b>conducts electricity</b> and damages aluminum. It's for experts only.</div>
+  <h2 class="sec-title">🧴 Paste practice</h2>${gw("paste")}
+  <h2 class="sec-title">Quick check</h2>${quizHTML("paste")}` + pager(["#why", "1. Why Cooling"], ["#mount", "3. Coolers & Mounting"]);
+}
+function viewMount() {
+  TIGHT = newTight();
+  return modHead(3, "Coolers & Mounting", "There are three main kinds of CPU cooler. They all mount the same basic way: paste, film off, even pressure.") + `
+  <div class="tbl-wrap"><table><thead><tr><th>Type</th><th>What it is</th><th>Good to know</th></tr></thead><tbody>
+    <tr><td><b>Stock cooler</b></td><td>The small cooler that comes in the box with some CPUs.</td><td>Often has paste already applied. Fine for normal use; louder under load.</td></tr>
+    <tr><td><b>Tower air cooler</b></td><td>A tall heatsink with metal fins and one or two fans, connected to the base by copper <b>heat pipes</b> (sealed tubes that carry heat up to the fins).</td><td>Quiet and reliable. Check that it fits under the case's side panel and clears the RAM.</td></tr>
+    <tr><td><b>AIO liquid cooler</b></td><td>All-In-One: a pump block on the CPU, two tubes, and a <b>radiator</b> (a thin panel of metal fins) with fans.</td><td>Moves heat to a radiator elsewhere in the case. More parts, covered in Module 5.</td></tr>
+  </tbody></table></div>
+  <h3 class="sub">The mounting hardware</h3>
+  <p>Many coolers use a <b>backplate</b>: a metal plate that goes behind the motherboard, so the cooler can screw down firmly without bending the board. <b>Standoffs</b> are the posts that the cooler's bracket screws onto. Every cooler is different, so follow its manual for which parts go with which socket.</p>
+  <div class="figs2"><figure class="fig">${baseSVG(true)}<figcaption>A new cooler with its protective <b>plastic film</b> still on the base. This film must come off before mounting. Leaving it on is one of the most common reasons a brand-new PC overheats.</figcaption></figure>
+  <figure class="fig">${mountSideSVG(true)}<figcaption>One side never got tightened, so the cooler is tilted and only touches part of the CPU.</figcaption></figure></div>
+  <div class="callout tip"><div class="callout-label">Paste that's already on</div>Many stock coolers and AIOs come with a gray patch of paste <b>already applied</b> to the base. That is the right amount: use it as it is and don't add more. If you ever take the cooler off again, clean it off and use fresh paste.</div>
+  <div class="callout tip"><div class="callout-label">Tighten in an X</div>Turn each screw a few turns, crossing diagonally (top-left, then bottom-right, then top-right, then bottom-left), and repeat until all are snug. That keeps the pressure even so the cooler sits flat. Snug means it stops turning easily; don't force it past that.</div>
+  <h2 class="sec-title">🔩 Practice: tighten a cooler</h2>
+  <div class="card game" id="tight-solo">${tightHTML("solo", TIGHT)}<div class="fb" id="tight-fb" aria-live="polite"></div><div class="row-c"><button class="btn ghost sm" data-act="tight-reset">Start over</button></div></div>
+  <div class="callout warn"><div class="callout-label">Taking a cooler off</div>Loosen the screws a little at a time in the same X pattern. Then <b>twist the cooler gently</b> side to side before lifting it. Old paste can stick like glue: pulling straight up can rip the CPU out of its socket along with the cooler (a known problem with older AMD CPUs that have pins on the bottom). Never pry it off with a tool.</div>
+  <h3 class="sub">Which way does the cooler face?</h3>
+  <p>Most cases have a fan in the back panel that blows hot air out of the case: the <b>rear exhaust fan</b> (more on intake and exhaust in Module 4). A tower cooler's fan should blow <b>toward the rear exhaust fan</b>. Air comes in the front, passes through the cooler, and leaves out the back: everything moves the same way.</p>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("mount")}` + pager(["#paste", "2. Thermal Paste"], ["#fans", "4. Fans & Airflow"]);
+}
+function viewFans() {
+  if (AIRF === null) airLoad(Math.max(0, AIRFLOW.findIndex((r, i) => !S.air[i])));
+  return modHead(4, "Fans & Airflow", "Case fans move cool air in and hot air out. Getting their direction right matters more than how many you have.") + `
+  <h3 class="sub">Which way does a fan blow?</h3>
+  <p>Every fan has two sides. Air goes <b>in the open side</b> (where you just see blades) and comes <b>out the side with the struts</b> (the arms holding the motor, usually where the sticker is). Most fans also have two small arrows on the frame: a <b>curved arrow</b> shows which way the blades spin, and a <b>straight arrow</b> shows which way the air flows.</p>
+  <div class="figs3"><figure class="fig">${fanFaceSVG("open")}<figcaption><b>Open side</b>: air goes in here.</figcaption></figure><figure class="fig">${fanFaceSVG("struts")}<figcaption><b>Strut side</b>: air comes out here.</figcaption></figure><figure class="fig">${fanProfileSVG(true)}<figcaption><b>Frame arrows</b>: the straight one shows airflow.</figcaption></figure></div>
+  <h3 class="sub">Intake and exhaust</h3>
+  <p>An <b>intake</b> fan pulls outside air <i>into</i> the case. An <b>exhaust</b> fan pushes warm air <i>out</i>. A solid, common layout is <b>front (and bottom) intake, rear and top exhaust</b>, because hot air naturally rises.</p>
+  <div class="figs2"><figure class="fig">${caseSVG({ f1: "in", f2: "in", f3: "in", t1: "out", t2: "out", r1: "out" })}<figcaption>Front intake (blue), top and rear exhaust (red).</figcaption></figure>
+  <div class="callout tip" style="margin:0"><div class="callout-label">Positive vs negative pressure</div><b>Positive pressure</b>: more air blowing in than out. Extra air leaks out of the case's gaps, so dust mostly enters through the <b>dust filters</b> (fine mesh screens over the intakes).<br><br><b>Negative pressure</b>: more air going out than in. The case sucks air in through every unfiltered gap, bringing dust with it.<br><br>Slightly positive is a good goal, but direction matters more.</div></div>
+  <h3 class="sub">Cleaning out dust</h3>
+  <p>Over time dust clogs filters and heatsink fins, and temperatures slowly creep up. To clean a PC:</p>
+  <ol class="path-list"><li><b>Shut it down and unplug it.</b> Never clean a running PC.</li>
+    <li>Use <b>compressed air in short bursts</b> on the heatsink, fans and filters (outside or over a trash can if you can).</li>
+    <li><b>Hold each fan's blades still</b> while you blow on it. Compressed air can spin a fan far faster than it was made for and damage it.</li>
+    <li>Take out the <b>dust filters</b>, brush or rinse them, and let them <b>dry fully</b> before putting them back.</li></ol>
+  <h2 class="sec-title">🧭 Which way is it blowing?</h2>${gw("fandir")}
+  <h2 class="sec-title">🌬️ Airflow puzzle</h2><p class="muted">Tap fans to switch them between intake, exhaust and off. Watch the air: blue is cool, orange has picked up heat.</p>
+  <div id="air-w">${airHTML()}</div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("fans")}` + pager(["#mount", "3. Coolers & Mounting"], ["#aio", "5. Headers & Liquid Coolers"]);
+}
+function viewAio() {
+  return modHead(5, "Fan Headers & Liquid Coolers", "Every fan and pump plugs into a <b>header</b>: a small 4-pin connector on the motherboard. Using the right one matters.") + `
+  <div class="tbl-wrap"><table><thead><tr><th>Header</th><th>What plugs in</th></tr></thead><tbody>
+    <tr><td><code>CPU_FAN</code></td><td>The CPU cooler's fan (or an AIO's radiator fans). The board checks this one at startup.</td></tr>
+    <tr><td><code>CPU_OPT</code></td><td>A second CPU cooler fan. OPT means optional. It usually follows the CPU temperature like CPU_FAN, but it isn't checked at startup.</td></tr>
+    <tr><td><code>AIO_PUMP</code> / <code>PUMP</code></td><td>A liquid cooler's pump. On many boards it runs at full speed by default.</td></tr>
+    <tr><td><code>CHA_FAN</code> / <code>SYS_FAN</code></td><td>Case fans (chassis or system fans).</td></tr>
+  </tbody></table></div>
+  <p>Names vary a little between motherboard brands. Check the manual. Fan cables have <b>4 pins</b> (PWM: the board can control speed precisely) or <b>3 pins</b> (speed controlled by voltage). Both fit a 4-pin header.</p>
+  <div class="callout warn"><div class="callout-label">“CPU Fan Error!”</div>If the cooler's fan isn't on <code>CPU_FAN</code>, many boards stop at startup with a <b>CPU Fan Error</b>. The fan is usually fine; it's just plugged into the wrong header.</div>
+  <h2 class="sec-title">🔌 Which header?</h2>${gw("headers")}
+  <h3 class="sub">AIO liquid coolers</h3>
+  <p>An <b>AIO</b> (All-In-One) liquid cooler is sealed and pre-filled. The <b>pump</b> is built into the block that sits on the CPU. Two <b>tubes</b> carry warm liquid to a <b>radiator</b>, where fans blow air through thin fins to cool it, and the liquid returns to the CPU.</p>
+  <p>A tiny bit of air is always inside, and air rises to the <b>highest point</b>. That spot should be the radiator, <b>never the pump</b>. Air in the pump makes it gurgle and can wear it out. Good spots are the front (tubes at the bottom is best) or the top. A radiator on the floor of the case puts the pump highest.</p>
+  <p>The radiator's fans follow the normal airflow rules: a <b>front radiator's fans are intake</b>, pulling cool outside air through the fins, and a top radiator's fans are usually exhaust.</p>
+  <div class="figs2"><figure class="fig">${aioSVG("front-down")}<figcaption><b>Good</b>: front mount, tubes at the bottom. The white dot shows where air collects.</figcaption></figure><figure class="fig">${aioSVG("bottom")}<figcaption><b>Problem</b>: the pump is the highest point, so air collects in it.</figcaption></figure></div>
+  <h2 class="sec-title">💧 Radiator check</h2>${gw("aio")}
+  <h2 class="sec-title">Quick check</h2>${quizHTML("aio")}` + pager(["#fans", "4. Fans & Airflow"], ["#temps", "6. Reading Temperatures"]);
+}
+function viewTemps() {
+  return modHead(6, "Reading Temperatures", "Temperature numbers tell you whether the cooling is doing its job. Here's what normal looks like.") + `
+  <div class="tbl-wrap"><table><thead><tr><th>Situation</th><th>Typical range</th></tr></thead><tbody>
+    <tr><td>Idle (desktop, browsing)</td><td>About 30–50 °C</td></tr>
+    <tr><td>Gaming</td><td>About 60–80 °C</td></tr>
+    <tr><td>Heavy work (video export, stress test)</td><td>About 75–95 °C, depending on the CPU</td></tr>
+    <tr><td>Throttle point (the CPU's limit)</td><td>About 90–95 °C for most recent AMD Ryzen CPUs (some X3D models are lower), about 100–105 °C for recent Intel CPUs</td></tr>
+  </tbody></table></div>
+  <p class="muted">These are rough guides. Every CPU model is different, and a warm room raises everything. Many recent high-end CPUs are designed to boost until they reach their temperature limit, so a high number under heavy load isn't automatically a problem. <b>Losing speed (throttling) or high temps at idle are the real warning signs.</b></p>
+  <h3 class="sub">How to check</h3>
+  <p>Open the <b>BIOS</b> (the setup screen you reach by pressing Delete or F2 while the PC starts) and look for the hardware monitor, or use a monitoring program like HWiNFO in Windows. Watch the temperature at idle, then during a game. Fan and pump speeds show up in <b>RPM</b> (revolutions per minute: how many times it spins each minute).</p>
+  <div class="card gauge"><h4>🌡️ Temperature checker</h4><label class="g-row">CPU temperature: <b id="t-val">45 °C</b> <span id="t-f" class="muted"></span><input id="t-in" type="range" min="20" max="105" value="45"></label><div id="t-out"></div></div>
+  <h2 class="sec-title">🕵️ Temperature detective</h2>${gw("temps")}
+  <h2 class="sec-title">Quick check</h2>${quizHTML("temps")}` + pager(["#aio", "5. Headers & Liquid Coolers"], ["#spot", "7. Spot the Mistake"]);
+}
+function renderGauge() {
+  const el = $("#t-in"); if (!el) return;
+  const c = +el.value, f = Math.round(c * 9 / 5 + 32);
+  $("#t-val").textContent = `${c} °C`; $("#t-f").textContent = `(${f} °F)`;
+  let cls = "ok", txt;
+  if (c < 50) txt = "Normal for idle or light use.";
+  else if (c < 80) txt = "Normal while gaming or under load. Too warm if the PC is just sitting idle.";
+  else if (c < 90) txt = "Warm. Expected for heavy work on many CPUs. If it happens during light use, check the cooling.";
+  else if (c < 95) { cls = "warn"; txt = "Hot. Close to the limit for many CPUs. Watch for throttling."; }
+  else { cls = "bad"; txt = "At or near the throttle point for many CPUs (about 90–95 °C for most recent AMD, 100–105 °C for recent Intel). The CPU will slow itself down to stay under its limit."; }
+  $("#t-out").innerHTML = `<div class="gauge-bar"><i style="width:${Math.round((c - 20) / 85 * 100)}%" class="${cls}"></i></div><p class="g-txt ${cls}">${txt}</p>`;
+}
+function viewSpot() {
+  return modHead(7, "Spot the Mistake", "Each picture shows a cooling setup. Tap the part that's wrong. Some pictures have nothing wrong; then tap “Nothing's wrong here.”") + gw("spot") + pager(["#temps", "6. Reading Temperatures"], ["#install", "8. Install Simulator"]);
+}
+function viewFacts() {
+  return modHead(9, "Myths & Fun Facts", "Cooling is full of strong opinions. Test yourself, then read some surprising facts.") + gw("myth") + `
+  <h3 class="sub">Fun facts</h3>
+  <div class="facts">
+    <div class="fact-card"><b>Laptops cool with tiny pipes of boiling liquid.</b> A heat pipe is a sealed copper tube with a little liquid inside. It boils at the hot end, the vapor flows to the cool end, turns back to liquid, and flows back. Tower coolers use them too.</div>
+    <div class="fact-card"><b>Gallium melts in your hand.</b> Pure gallium melts at about 30 °C (86 °F). The liquid metal used on CPUs mixes gallium with other metals so it stays liquid even at room temperature.</div>
+    <div class="fact-card"><b>Paste isn't really metal.</b> Most thermal paste is silicone or oil mixed with tiny particles of materials like metal oxides or ceramics that carry heat well.</div>
+    <div class="fact-card"><b>Some CPUs have solder inside.</b> Under the metal lid, some CPUs use solder instead of paste to connect the chip to the lid, which moves heat better.</div>
+    <div class="fact-card"><b>Early PCs didn't need coolers.</b> The first PC processors made so little heat they had no heatsink at all. Heatsinks, and then fans on them, became normal in the 1990s as CPUs got faster.</div>
+  </div>` + pager(["#install", "8. Install Simulator"], ["#cert", "Certification"]);
+}
+
+ 
+let PLAY = null;
+const STEP_NAMES = { paste: "Paste", choice: "Decide", tighten: "Tighten", tap: "Find" };
+function makeLevel(idx, cert) { const src = LEVELS[idx]; return { idx, name: src.name, fact: src.fact, steps: src.steps, seed: cert ? String(Math.random()) : "p" + idx }; }
+function startLevel(idx) { PLAY = { mode: "practice", L: makeLevel(idx, false) }; resetPlay(); renderPlay(); }
+function startCert() { const order = shuffle(LEVELS.map((l, i) => i)).slice(0, CERT_COUNT); PLAY = { mode: "cert", order, pos: 0, L: makeLevel(order[0], true) }; resetPlay(); renderPlay(); }
+function resetPlay() { Object.assign(PLAY, { si: 0, mistakes: 0, msg: "", done: false, tight: newTight(), answered: null }); }
+function step() { return PLAY.L.steps[PLAY.si]; }
+function nextStep() { PLAY.si++; PLAY.tight = newTight(); PLAY.answered = null; if (PLAY.si >= PLAY.L.steps.length) finishLevel(); else renderPlay(); }
+function finishLevel() {
+  const P = PLAY, L = P.L; P.done = true;
+  if (P.mode === "practice") {
+    const perfect = P.mistakes === 0, prev = S.levels[L.idx];
+    if (!prev) { S.levels[L.idx] = perfect ? "perfect" : "ok"; save(); addXP(perfect ? XP.perfect : XP.ok, perfect ? "perfect job" : "job complete"); }
+    else if (prev === "ok" && perfect) { S.levels[L.idx] = "perfect"; save(); addXP(XP.perfect - XP.ok, "upgraded to perfect"); }
+  } else if (P.pos + 1 >= P.order.length) { passCert(); return; }
+  renderPlay();
+}
+function playHTML() {
+  const P = PLAY, L = P.L, cert = P.mode === "cert";
+  const chips = L.steps.map((s, i) => `<span class="chip${P.done || i < P.si ? " done" : i === P.si ? " cur" : ""}">${i + 1}. ${STEP_NAMES[s.t]}</span>`).join("");
+  let body, cls = "", actions = "";
+  if (P.done) {
+    cls = "good";
+    body = cert ? `<b>Done. ${P.pos + 1} of ${P.order.length} jobs complete.</b>` : `<b>${P.mistakes === 0 ? "★ Perfect job." : "✓ Job complete."}</b> <span class="fact">${L.fact}</span>`;
+    actions = cert ? `<button class="btn primary big" data-act="cert-next">Next job →</button>` : (P.mistakes === 0 ? "" : `<button class="btn big" data-act="level" data-i="${L.idx}">↺ Replay</button>`) + (L.idx + 1 < LEVELS.length ? `<button class="btn primary big" data-act="level" data-i="${L.idx + 1}">Next level →</button>` : `<a class="btn primary big" href="#cert" data-act="exit-play">Go to certification →</a>`);
+    return wrapPlay(chips, body, cls, "", actions);
+  }
+  const st = step();
+  let stage;
+  if (st.t === "tighten") stage = tightHTML("play", P.tight);
+  else stage = roundBody(st, "play", L.seed + "s" + P.si + "|6", { none: false });
+  return wrapPlay(chips, `<b>Step ${P.si + 1} of ${L.steps.length}</b>`, cls, stage, "");
+}
+function wrapPlay(chips, coach, cls, stage, actions) {
+  const P = PLAY, L = P.L, cert = P.mode === "cert";
+  const title = cert ? `Certification · job ${P.pos + 1} of ${P.order.length}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
+  return `<div class="play"><div class="play-head"><div><div class="eyebrow">${title}</div><h2>${esc(L.name)}</h2></div><button class="btn ghost sm" data-act="exit-play">✕ ${cert ? "Quit run" : "All levels"}</button></div>
+    <div class="chips">${chips}</div><div class="coach ${cls}" id="coach" aria-live="polite">${coach}${P.msg ? `<div class="coach-msg">${P.msg}</div>` : ""}</div>
+    <div class="stage card">${stage}<div class="fb" id="play-fb" aria-live="polite"></div></div><div class="actions">${actions}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = playHTML(); PLAY.msg = ""; window.scrollTo(0, 0); }
+function playMistake(text, after) {
+  PLAY.mistakes++; if (PLAY.mode === "practice") { S.mistakes++; save(); }
+  const fb = $("#play-fb");
+  if (PLAY.mode === "cert") {
+    S.certFails++; save();
+    fb.className = "fb wrong"; fb.innerHTML = (after ? `<div class="after">${after}</div>` : "") + `<div>✗ <b>This run is over.</b> ${text} Certification needs every job right the first time.</div><button class="btn primary sm" data-act="cert-start">Start certification over</button>`;
+    $$(".stage [data-act=ans]").forEach((x) => { x.disabled = true; }); PLAY.dead = true;
+    return;
+  }
+  fb.className = "fb wrong"; fb.innerHTML = (after ? `<div class="after">${after}</div>` : "") + `<div>✗ ${text}</div>`;
+}
+function playAnswer(v, btn) {
+  if (!PLAY || PLAY.done || PLAY.dead || PLAY.answered) return;
+  const st = step(), res = judge(st, v);
+  if (res.ok) {
+    if (st.t === "paste" || res.msg) {
+      PLAY.answered = true; $$(".stage [data-act=ans]").forEach((x) => { x.disabled = true; });
+      const fb = $("#play-fb"); fb.className = "fb right";
+      fb.innerHTML = (res.after ? `<div class="after">${res.after}</div>` : "") + `<div>✓ ${res.msg || "Correct."}</div><button class="btn primary sm" data-act="play-next">Next step →</button>`;
+    } else nextStep();
+  } else { if (btn && btn.classList.contains("opt")) { btn.classList.add("wrong"); btn.disabled = true; } playMistake(res.msg, res.after); }
+}
+function tightTap(ctx, k) {
+  const st = ctx === "play" ? PLAY.tight : TIGHT, fb = ctx === "play" ? $("#play-fb") : $("#tight-fb");
+  if (Object.values(st.lv).every((x) => x === 2)) return;
+  if (ctx === "play" && (PLAY.dead || PLAY.done)) return;
+  const err = tightRule(st, k);
+  if (err && st.lv[k] >= 2) { fb.className = "fb"; fb.innerHTML = `<div>${err} Turn one of the others.</div>`; return; }
+  if (err) { if (ctx === "play") playMistake(err); else { fb.className = "fb wrong"; fb.innerHTML = `<div>✗ ${err}</div>`; } return; }
+  st.lv[k]++; st.prev = k;
+  const stage = $(`.tight-stage[data-ctx="${ctx}"]`);
+  const done = Object.values(st.lv).every((x) => x === 2);
+  stage.parentElement.querySelector(".q-line").textContent = done ? "All four screws are snug. The cooler is pressing evenly." : "Tighten the cooler. Each tap turns a screw a few turns. Go a little at a time, crossing in an X pattern, until all four are snug.";
+  stage.innerHTML = tightenSVG(st.lv);
+  if (done) {
+    fb.className = "fb right";
+    if (ctx === "play") fb.innerHTML = `<div>✓ Even pressure: the cooler sits flat on the CPU.</div><button class="btn primary sm" data-act="play-next">Next step →</button>`;
+    else { fb.innerHTML = `<div>✓ Perfect: even pressure, X pattern, a little at a time.</div>`; if (!S.tight) { S.tight = true; save(); addXP(XP.tight, "tightening"); } }
+  } else if (ctx === "solo") { fb.className = "fb"; fb.innerHTML = ""; }
+}
+function viewInstall() {
+  if (PLAY && PLAY.mode === "practice") return playHTML();
+  return modHead(8, "Install Simulator", "Six jobs: a new build, a reseat, a liquid cooler, an overheating PC, a fan error and a dusty office PC. Each one tests something different. A perfect job is worth 100 XP.") + `
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="level" data-i="${i}"><span class="lvl-num">Level ${i + 1}</span><b>${esc(l.name)}</b><small>${l.steps.map((s) => STEP_NAMES[s.t]).filter((v, k, a) => a.indexOf(v) === k).join(" · ")}</small><span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done (retry for ★)" : "Start →"}</span></button>`).join("")}</div>` +
+  pager(["#spot", "7. Spot the Mistake"], ["#facts", "9. Myths & Fun Facts"]);
+}
+function passCert() {
+  const first = !S.cert, date = today();
+  S.cert = { name: S.name, date, code: certCode(S.name, date) }; save(); PLAY = null;
+  if (first) addXP(XP.cert, "certified"); else checkBadges();
+  route();
+}
+function viewCert() {
+  if (PLAY && PLAY.mode === "cert") return playHTML();
+  let body = "";
+  if (S.cert) body += `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">Certificate of completion</div><h3>${esc(S.cert.name)}</h3>
+    <p>is <b>Keep It Cool certified</b>: ${CERT_COUNT} cooling jobs in a row done right the first time.</p><div class="cert-meta"><span>Date: <b>${S.cert.date}</b></span><span>Code: <b>${S.cert.code}</b></span></div></div>`;
+  if (!certReady()) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${gDone("paste") === gTot("paste") ? "ok" : ""}">Paste practice (${gDone("paste")}/${gTot("paste")})</li>
+    <li class="${gDone("spot") === gTot("spot") ? "ok" : ""}">Spot the Mistake (${gDone("spot")}/${gTot("spot")})</li>
+    <li class="${cnt(S.levels, LEVELS.length) === LEVELS.length ? "ok" : ""}">All simulator jobs (${cnt(S.levels, LEVELS.length)}/${LEVELS.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>The certification run</h3><ul class="need plain"><li>${CERT_COUNT} random jobs from the simulator, with the answers shuffled.</li><li>One mistake ends the run.</li></ul>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name (goes on the certificate)" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">${S.cert ? "Run it again" : "Begin certification"}</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">Final</div><h2>Certification</h2><p>Prove it: ${CERT_COUNT} cooling jobs in a row, each one right the first time.</p></section>${body}`;
+}
+
+ 
+function viewHome() {
+  const next = MODULES.find((m) => !modDone(m));
+  return `<section class="hero"><div class="hero-text"><div class="eyebrow">CPU coolers · thermal paste · airflow</div><h1>Keep It <span>Cool</span></h1>
+    <p>By the end of this training you'll be able to <b>apply thermal paste correctly</b>, <b>mount a cooler with even pressure</b>, <b>set up case airflow</b>, <b>plug fans and pumps into the right headers</b>, and <b>read temperatures to tell when something's wrong</b>.</p>
+    <div class="hero-cta"><a class="btn primary big" href="#${next ? next.id : "cert"}">${S.xp ? "Continue" : "Start"} →</a><a class="btn ghost big" href="#cheatsheet">📋 Quick reference</a></div></div>
+    <div class="hero-art">${ihsSVG("sq", "pea", false)}</div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${MODULES.map((m) => { const [a, b] = m.items(); return `<a class="step-card${a === b ? " complete" : ""}" href="#${m.id}"><span class="sc-num">${a === b ? "✓" : m.n}</span><div><h3>${m.icon} ${m.title}</h3><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * a / b)}%"></div></div><span>${a}/${b}</span></div></div></a>`; }).join("")}
+    <a class="step-card${S.cert ? " complete" : ""}" href="#cert"><span class="sc-num">${S.cert ? "✓" : "🏅"}</span><div><h3>Certification</h3><p class="muted">${CERT_COUNT} perfect jobs in a row.</p></div></a></div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="14"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button><span id="reset-confirm" hidden>This erases everything in this browser. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewCheat() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 Quick reference</h2><p>Print this page or keep it open at the bench.</p></section>
+  <div class="card checklist"><h3>Air cooler install</h3><ul>
+    <li>Backplate and standoffs for your socket (check the cooler manual).</li><li>Thermal paste: pea, line or X. Never reuse old paste.</li><li><b>Peel the plastic film off the cooler base.</b></li>
+    <li>Tighten a little at a time in an X pattern until snug.</li><li>Fan blows toward the rear exhaust fan.</li><li>Fan cable to <code>CPU_FAN</code>.</li></ul>
+    <h3>Liquid cooler (AIO)</h3><ul><li>Pump must not be the highest point. Front (tubes down) or top are good.</li><li>Pump cable to <code>AIO_PUMP</code>; radiator fans to <code>CPU_FAN</code> (or as the manual says).</li><li>Front radiator fans as intake.</li></ul>
+    <h3>Airflow</h3><ul><li>Air goes in the open side, out the strut side.</li><li>Front and bottom intake, rear and top exhaust.</li><li>Slightly more intake than exhaust, with dust filters.</li></ul>
+    <h3>Temperatures</h3><ul><li>Idle about 30–50 °C, gaming about 60–80 °C.</li><li>Hot at idle on a new build? Check film, paste and pressure.</li><li>CPU Fan Error? Check the cable is on <code>CPU_FAN</code>.</li></ul></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "kc|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem("kc.teacher") === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+  <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>Keep It Cool is a self-paced, game-based training on CPU cooling: thermal paste, cooler mounting, case airflow, fan headers, AIO liquid coolers and reading temperatures.</p></section>
+  <div class="card prose">
+    <h3>The point of it</h3><p>Students finish able to: apply a sensible amount of paste, remember to remove the cooler's protective film, tighten a cooler evenly, orient fans for intake and exhaust, choose the right fan and pump headers, place an AIO radiator correctly, and recognize normal vs problem temperatures.</p>
+    <h3>Running it (about 45–60 minutes)</h3><ol>
+      <li>Modules 1–3 (heat path, paste, mounting) and 7–8 (Spot the Mistake, simulator) are the core. Certification requires the paste practice, Spot the Mistake and every simulator job.</li>
+      <li>Modules 4–6 (airflow, headers and AIOs, temperatures) work well as a second session.</li>
+      <li>Sign-off: certificate screen, or the progress report from the Home page (it shows practice mistakes too).</li>
+      <li>At the bench: have students show you the film removed and the X tightening order before they mount a real cooler.</li></ol>
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>Drawings are simplified diagrams, not to scale. The square CPU is drawn like an AMD AM5 heat spreader and the rectangular one like an Intel LGA1700 heat spreader.</li>
+      <li>Temperature ranges are rough guides (idle about 30–50 °C, gaming about 60–80 °C). Maximum operating temperatures checked Nov 2026: Ryzen 7000/9000 95 °C, Ryzen 7000 X3D 89 °C, Ryzen 7 9800X3D 95 °C, Ryzen 5000 90–95 °C; Intel 12th–14th gen 100 °C, Core Ultra 200S 105 °C. Specific models vary; the manufacturer's listed maximum is the real limit.</li>
+      <li>Header behavior is described as on typical ASUS boards: CPU_OPT is fan-curve controlled by default but not checked at boot; AIO_PUMP / W_PUMP default to full speed. Other brands are similar but check the board manual.</li>
+      <li>In the games the AIO drawings hide the "air collects here" marker so students must judge the highest point themselves; the marker appears after a correct answer.</li>
+      <li>Header names vary by motherboard brand (CHA_FAN, SYS_FAN, W_PUMP, AIO_PUMP, PUMP_FAN…). AIO wiring varies too: some use their own controller hub or USB. Follow the cooler's manual.</li>
+      <li>AIO placement guidance follows cooler-maker advice: keep the radiator's top above the pump, and prefer tubes at the bottom for front mounts.</li>
+      <li>The airflow animation is a visual aid, not a fluid simulation.</li></ul>
+    <h3>Hosting</h3><ul><li>One HTML file, no outside dependencies except optional web fonts. Works offline.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3>
+    <p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div><p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  const lines = [`KEEP IT COOL progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
+  MODULES.forEach((m) => { const [a, b] = m.items(); lines.push(`${m.n}. ${m.title}: ${a}/${b}`); });
+  lines.push(`   Simulator jobs perfect: ${LEVELS.filter((l, i) => S.levels[i] === "perfect").length}/${LEVELS.length}`, `   Mistakes in simulator practice: ${S.mistakes}`);
+  lines.push(`Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`);
+  return lines.join("\n");
+}
+
+ 
+function renderHeader() { const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100; $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`; $("#xpfill").style.width = pct + "%"; }
+function navItem(href, icon, label, extra) { const cur = (location.hash || "#home") === href; return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    MODULES.map((m) => { const [a, b] = m.items(); return navItem("#" + m.id, m.n, m.title, `<span class="ni-prog${a === b ? " done" : ""}">${a === b ? "✓" : a + "/" + b}</span>`); }).join("") +
+    navItem("#cert", "🏅", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#cheatsheet", "📋", "Quick Reference") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher Guide");
+}
+document.addEventListener("click", (e) => {
+   
+  const fan = e.target.closest(".air-stage [data-fan]");
+  if (fan) { const k = fan.dataset.fan; AIRF[k] = { in: "out", out: "off", off: "in" }[AIRF[k]]; $(".air-stage").innerHTML = caseSVG(AIRF, { clickable: true }); $("#air-fb").className = "fb"; $("#air-fb").innerHTML = ""; return; }
+  const screw = e.target.closest(".tight-stage [data-screw]");
+  if (screw) { tightTap(screw.closest(".tight-stage").dataset.ctx, screw.dataset.screw); return; }
+  const tapStage = e.target.closest(".tap-stage");
+  if (tapStage) {
+    const hit = e.target.closest("[data-hit]");
+    if (!hit) return;  
+    const v = hit.dataset.hit;
+    const ctx = tapStage.dataset.ctx;
+    const cur = ctx === "play" ? (PLAY && !PLAY.done ? step() : null) : GAMES[ctx.slice(2)].rounds[RG_I[ctx.slice(2)]];
+    if (cur && cur.ignore && cur.ignore.includes(v)) return;  
+    if (ctx === "play") playAnswer(v, null); else gameAnswer(ctx.slice(2), v, null);
+    return;
+  }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "answer") answerQuiz(b);
+  else if (act === "ans") { const ctx = b.dataset.ctx; if (ctx === "play") playAnswer(b.dataset.v, b); else gameAnswer(ctx.slice(2), b.dataset.v, b); }
+  else if (act === "g-go") { RG_I[b.dataset.g] = +b.dataset.i; renderGame(b.dataset.g); }
+  else if (act === "g-next") { const g = b.dataset.g, n = GAMES[g].rounds.findIndex((r, i) => !(S.rg[g] || {})[i]); RG_I[g] = n >= 0 ? n : (RG_I[g] + 1) % GAMES[g].rounds.length; renderGame(g); }
+  else if (act === "tight-reset") { TIGHT = newTight(); $("#tight-solo").innerHTML = tightHTML("solo", TIGHT) + `<div class="fb" id="tight-fb" aria-live="polite"></div><div class="row-c"><button class="btn ghost sm" data-act="tight-reset">Start over</button></div>`; }
+  else if (act === "air-go") { airLoad(+b.dataset.i); airRender(); }
+  else if (act === "air-next") { const n = AIRFLOW.findIndex((r, i) => !S.air[i]); airLoad(n >= 0 ? n : (AIRI + 1) % AIRFLOW.length); airRender(); }
+  else if (act === "air-reset") { airLoad(AIRI); airRender(); }
+  else if (act === "air-check") airCheck();
+  else if (act === "level") startLevel(+b.dataset.i);
+  else if (act === "play-next") nextStep();
+  else if (act === "exit-play") { PLAY = null; if (b.tagName !== "A") route(); }
+  else if (act === "cert-start") {
+    const n = $("#cert-name"); if (n) { S.name = n.value.trim(); save(); }
+    if (!S.name) { const m = $("#cert-msg"); if (m) m.textContent = "Enter your name first."; else { PLAY = null; location.hash = "#cert"; route(); } return; }
+    startCert();
+  }
+  else if (act === "cert-next" && PLAY && PLAY.mode === "cert" && PLAY.done) { PLAY.pos++; PLAY.L = makeLevel(PLAY.order[PLAY.pos], true); resetPlay(); renderPlay(); }
+  else if (act === "copy-report") { const t = reportText(), box = $("#report-box"); box.value = t; box.hidden = false; try { navigator.clipboard.writeText(t).then(() => toast("Report copied.", ""), () => { box.select(); }); } catch (err) { box.select(); } }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); try { localStorage.removeItem(LS_KEY); } catch (err) {} PLAY = null; for (const k in RG_I) delete RG_I[k]; AIRF = null; renderHeader(); route(); toast("Progress reset.", ""); }
+  else if (act === "verify") { const n = $("#v-name").value, d = $("#v-date").value.trim(), c = $("#v-code").value.trim().toUpperCase(), out = $("#v-out"); out.innerHTML = !n.trim() || !d || !c ? "Fill in all three boxes." : certCode(n, d) === c ? "✅ <b>Valid.</b>" : "❌ <b>No match.</b> Check spelling and date format."; }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>keep-cool.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code> near the top of the script, and replace it with:</p><pre class="passline">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line;
+  }
+  else if (act === "copy-pass") { const line = $("#pass-out").dataset.line; try { navigator.clipboard.writeText(line).then(() => toast("Copied.", "")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem("kc.teacher"); } catch (err) {} route(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return; e.preventDefault();
+  const p = $("#lock-pass").value;
+  if (passHash(p) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem("kc.teacher", TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+document.addEventListener("input", (e) => { if (e.target.id === "t-in") renderGauge(); });
+function route() {
+  if (PART) { cancelAnimationFrame(PART.raf); PART = null; }
+  const h = (location.hash || "#home").slice(1);
+  if (PLAY && !((PLAY.mode === "practice" && h === "install") || (PLAY.mode === "cert" && h === "cert"))) PLAY = null;
+  const views = { why: viewWhy, paste: viewPaste, mount: viewMount, fans: viewFans, aio: viewAio, temps: viewTemps, spot: viewSpot, install: viewInstall, facts: viewFacts, cert: viewCert, cheatsheet: viewCheat, teacher: viewTeacher };
+  $("#main").innerHTML = (views[h] || viewHome)();
+  if (h === "fans") startParticles();
+  if (h === "temps") renderGauge();
+  renderNav(); document.body.classList.remove("nav-open"); window.scrollTo(0, 0);
+}
+let rT = null; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if ($("#air-cv")) startParticles(); }, 200); });
+window.addEventListener("hashchange", route);
+renderHeader(); route(); checkBadges();
+})();
+
+</script>
+</body>
+</html>

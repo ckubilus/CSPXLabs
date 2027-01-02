@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP X Labs — Cyber Range</title>
+<style>
+:root{--bg:#0a0e17;--bg2:#0d1420;--panel:#121a27;--panel2:#18212f;--line:#263141;--text:#e6ecf5;--muted:#8a97ab;--dim:#5e6b80;--green:#35d07f;--green2:#7ef0b0;--amber:#f5b944;--red:#ff6b5e;--blue:#4ea1ff;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+code{font-family:var(--mono);background:#ffffff14;padding:.08em .4em;border-radius:5px;font-size:.88em}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#0a0e17ee;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{font:700 18px var(--sans);white-space:nowrap}.logo .x{color:var(--green)}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tab{background:none;border:1px solid transparent;color:var(--muted);border-radius:9px;padding:6px 14px;font:600 14px var(--sans);cursor:pointer}
+.tab:hover{color:var(--text)}.tab.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{font:600 12px var(--mono);color:var(--green);border:1px solid #35d07f44;background:#35d07f10;border-radius:999px;padding:4px 11px}
+#view{max-width:1120px;margin:0 auto}
+.pane{padding:22px 20px 60px}
+.brief{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 28px}
+.brief.center{text-align:center}.big-ico{font-size:52px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--green)}
+.brief h1{font-size:34px;margin:6px 0 8px}
+.tagline{color:#cdd6e5;font-size:16px;margin:0 0 16px}
+.safe{background:#4ea1ff12;border:1px solid #4ea1ff40;border-radius:10px;padding:10px 14px;font-size:13.5px;color:#cfe0f5;margin:12px 0}
+.mission{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:14px 0}
+.mission h3{margin:4px 0 6px;font-size:16px}.mission ol{margin:0;padding-left:20px}.mission li{margin:4px 0}
+.muted{color:var(--muted);font-size:13.5px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--green)}.btn.big{background:var(--green);color:#07120b;border-color:var(--green);padding:12px 20px;margin-top:10px}
+.btn.sm{padding:5px 11px;font-size:13px}.btn.ghost{background:transparent}
+.recap{text-align:left;max-width:560px;margin:14px auto;display:grid;gap:4px;font:13.5px var(--mono);color:var(--green2)}
+.defense{text-align:left;color:#cdd6e5}.defense li{margin:7px 0}
+
+#termwrap{padding:16px 18px 40px;max-width:1120px;margin:0 auto}
+.term-top{display:flex;align-items:center;gap:8px;color:var(--dim);font:12px var(--mono);margin-bottom:6px}
+.term-dots{display:flex;gap:6px}.term-dots i{width:11px;height:11px;border-radius:50%;display:inline-block}.term-dots i:nth-child(1){background:#ff5f56}.term-dots i:nth-child(2){background:#ffbd2e}.term-dots i:nth-child(3){background:#27c93f}
+#term{background:#070b12;border:1px solid var(--line);border-radius:12px 12px 0 0;padding:14px 16px;height:60vh;min-height:360px;overflow-y:auto;font:13.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word}
+.line{white-space:pre-wrap}.line.dim{color:var(--dim)}.line.err{color:var(--red)}.line.ok{color:var(--green2)}
+.line.cmdline .ps{color:var(--green)}
+.inputbar{display:flex;align-items:center;gap:8px;background:#070b12;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:10px 16px}
+#ps{color:var(--green);font:13.5px var(--mono);white-space:nowrap}
+#cmd{flex:1;background:none;border:0;outline:0;color:var(--text);font:13.5px var(--mono)}
+.term-tip{color:var(--dim);font:12px var(--mono);margin-top:8px}
+
+.tasks-pane{max-width:760px;margin:0 auto}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.prog-bar{flex:1;height:9px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+#prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--green2));transition:width .4s}
+#prog-text{font:600 13px var(--mono);color:var(--muted);white-space:nowrap}
+.task{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.task.done{border-color:#35d07f55}
+.task-h{display:flex;gap:12px;align-items:center;padding:13px 15px;cursor:pointer}
+.chk{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 14px var(--mono);background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.task.done .chk{background:#35d07f22;color:var(--green);border-color:#35d07f55}
+.task-q{font-size:14.5px}
+.task-b{display:none;padding:0 15px 14px 55px}
+.task.open .task-b{display:block}
+.hint{background:#f5b94410;border:1px solid #f5b94440;border-radius:9px;padding:9px 12px;font-size:13px;color:#f0dcae;margin-bottom:10px}
+.ans{display:flex;gap:8px}
+.ans input{flex:1;background:#070b12;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 12px;font:13.5px var(--mono)}
+.solved{color:var(--green);font:600 13px var(--mono)}
+
+.guide table.flags{border-collapse:collapse;margin:8px 0}.guide .flags td{border:1px solid var(--line);padding:7px 12px}
+.guide h3{margin:22px 0 8px;color:var(--green2);font-size:17px}
+.walk li,.teach li{margin:9px 0}.walk .a{display:inline-block;margin-left:6px;font:600 12px var(--mono);color:var(--green);background:#35d07f12;border:1px solid #35d07f40;border-radius:6px;padding:1px 8px}
+.lock{display:flex;gap:8px;max-width:360px;margin:10px 0}
+.lock input{flex:1;background:#070b12;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 12px;font:14px var(--mono)}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;align-items:flex-end}
+.toast{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13.5px;max-width:330px;transform:translateY(16px);opacity:0;transition:.3s;box-shadow:0 10px 30px #0009}
+.toast.on{transform:none;opacity:1}.toast.good{border-color:#35d07f66}.toast.bad{border-color:#ff6b5e66}
+
+.cmdtoggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:12px;cursor:pointer}
+.cmdtoggle input{accent-color:var(--green)}
+.task.cur{border-color:#4ea1ff66}
+.task.locked{opacity:.55}.task.locked .task-h{cursor:default}
+.lbl{display:block;font:700 10.5px var(--mono);letter-spacing:.14em;color:var(--green);margin-bottom:5px}
+.lesson{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:9px;padding:11px 14px;font-size:13.7px;line-height:1.55;color:#d7dfea;margin-bottom:11px}
+.lesson .lbl{color:var(--blue)}
+.do{background:#070b12;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin-bottom:11px}
+.cmdrow{display:flex;align-items:center;gap:8px;margin:4px 0}
+.cmdrow code.copy{flex:1;background:#0d1420;border:1px solid var(--line);color:var(--green2);padding:6px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+.cmdrow code.copy:hover{border-color:var(--green)}
+.runbtn{flex:none;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 11px;font:600 12.5px var(--sans);cursor:pointer}
+.runbtn:hover{border-color:var(--green)}
+.ask-q{font-size:14.5px;font-weight:600;margin:4px 0 10px}
+.hintbox{margin-bottom:10px}.hintbox summary{cursor:pointer;color:var(--amber);font-size:13px;font-weight:600}
+.task.cur .chk{background:#4ea1ff22;color:var(--blue);border-color:#4ea1ff66}
+@media(max-width:760px){.brief{padding:18px 16px}#term{height:52vh}.tab{padding:6px 10px}}
+@media print{header,#toasts,.btn{display:none!important}body{background:#fff;color:#000}.brief{border:0}.guide code{background:#eee}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Cyber<span class="x">Range</span></div>
+  <div class="tabs">
+    <button class="tab" data-tab="brief">Brief</button>
+    <button class="tab" data-tab="term">Terminal</button>
+    <button class="tab" data-tab="tasks">Tasks</button>
+    <button class="tab" data-tab="teacher">🔒 Teacher</button>
+  </div>
+  <div class="hdr-right"><span class="pill" id="hdrpill">SIMULATION</span></div>
+</header>
+<div id="view"></div>
+
+
+<div id="termwrap" hidden>
+  <div class="term-top"><span class="term-dots"><i></i><i></i><i></i></span> student@attackbox — cyber range (simulated)</div>
+  <div id="term"></div>
+  <div class="inputbar"><span id="ps">student@attackbox:~$</span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus></div>
+  <div class="term-tip">Simulated shell · try <code>help</code> · nothing here touches a real network</div>
+</div>
+
+<div id="toasts"></div>
+
+<script> 
+ 
+ 
+ 
+ 
+ 
+function F(plain) {  
+  return "CSPX{" + btoa(plain).replace(/=/g, "") + "}";
+}
+const FLAG_USER = "the_front_desk_was_unlocked";
+const FLAG_ROOT = "dispatch_owned_root_2026";
+
+const ATTACK_FS = { "/": { t: "dir", c: {
+  home: { t: "dir", c: { student: { t: "dir", c: {
+    "readme.txt": { t: "file", own: "student", content: "Welcome to the attack box.\nYour target for this room is the host at 10.10.20.8.\nStart by scanning it:  nmap 10.10.20.8\nType 'hint' any time you're stuck, or 'tasks' to see the checklist." },
+    "wordlist.txt": { t: "file", own: "student", content: "(a small password list lives here — used by cracking tools in later rooms)" },
+  } } } },
+  etc: { t: "dir", c: { hostname: { t: "file", content: "attackbox" } } },
+} } };
+
+const DISPATCH_FS = { "/": { t: "dir", c: {
+  home: { t: "dir", c: {
+    jsmith: { t: "dir", c: {
+      "user.txt": { t: "file", own: "jsmith", perm: "-rw-r--r--", content: F(FLAG_USER) },
+      "notes.txt": { t: "file", own: "jsmith", content: "Reminder: the night backup job runs as root.\nIT said I can run it myself if the server is slow — check 'sudo -l'." },
+      ".bash_history": { t: "file", own: "jsmith", content: "ls\ncd /var/www\ncat config.php\nexit" },
+    } },
+  } },
+  root: { t: "dir", c: {
+    "root.txt": { t: "file", own: "root", root: true, perm: "-rw-------", content: F(FLAG_ROOT) },
+  } },
+  var: { t: "dir", c: { www: { t: "dir", c: {
+    "index.html": { t: "file", own: "www-data", content: "<h1>Dispatch Logistics — internal</h1>" },
+    "config.php": { t: "file", own: "www-data", content: "<?php\n// DB connection for the dispatch portal\n$DB_USER = 'jsmith';\n$DB_PASS = 'Spring2026!';\n// TODO: move these out of the webroot before go-live\n?>" },
+  } } } },
+  etc: { t: "dir", c: {
+    hostname: { t: "file", content: "dispatch" },
+    passwd: { t: "file", content: "root:x:0:0:root:/root:/bin/bash\njsmith:x:1000:1000:J. Smith:/home/jsmith:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin" },
+  } },
+  usr: { t: "dir", c: { bin: { t: "dir", c: {
+    tar: { t: "file", own: "root", perm: "-rwxr-xr-x", content: "(binary)" },
+  } } } },
+} } };
+
+const ROOM = {
+  id: "dispatch",
+  name: "Dispatch",
+  tagline: "A small-business server, soup to nuts. Scan it, get in, become root.",
+  difficulty: "Pilot · full chain",
+  phase: "Phase 1-4 · full chain",
+  target: "10.10.20.8",
+  mission: [
+    "Scan the target and map what's running.",
+    "Explore the web service and find what was left exposed.",
+    "Recover a credential and log in over SSH (grab the <b>user flag</b>).",
+    "Find the misconfiguration that makes you root (grab the <b>root flag</b>).",
+  ],
+  hosts: {
+    attack: { key: "attack", ip: "10.10.20.2", hostname: "attackbox", user: "student", fs: ATTACK_FS, ports: {}, accounts: {} },
+    dispatch: {
+      key: "dispatch", ip: "10.10.20.8", hostname: "dispatch", banner: "Ubuntu 22.04.3 LTS",
+      ports: { 22: { name: "ssh", version: "OpenSSH 8.9p1" }, 80: { name: "http", version: "Apache 2.4.52" } },
+      fs: DISPATCH_FS,
+      web: { pages: {
+        "/": "<!DOCTYPE html>\n<html><head><title>Dispatch Logistics</title></head>\n<body>\n  <h1>Dispatch Logistics</h1>\n  <p>Internal operations portal.</p>\n  <!-- dev note: staging files are under /dev-portal until launch -->\n  <a href=\"/login\">Staff login</a>\n</body></html>",
+        "/robots.txt": "User-agent: *\nDisallow: /dev-portal\nDisallow: /backup",
+        "/dev-portal": "<!DOCTYPE html>\n<html><head><title>Dev Portal (staging)</title></head>\n<body>\n  <h1>Dev Portal — DO NOT SHIP</h1>\n  <p>Portal source is in <code>config.php</code>. DB login is reused for the jsmith SSH account.</p>\n  <p>Credentials are in the config file left in this folder.</p>\n  <a href=\"/dev-portal/config.php\">config.php</a>\n</body></html>",
+        "/dev-portal/config.php": "// DB connection for the dispatch portal\n// (the PHP would normally run server-side, but staging left it readable)\n$DB_USER = 'jsmith';\n$DB_PASS = 'Spring2026!';",
+        "/backup": "<!DOCTYPE html>\n<html><head><title>backup</title></head><body>\n<h1>Index of /backup</h1>\n<p>(empty — backups moved to the night job)</p>\n</body></html>",
+      } },
+      accounts: {
+        jsmith: { pass: "Spring2026!", sudo: [{ cmd: "/usr/bin/tar", as: "root", nopass: true, grantsRoot: true }] },
+        root: { pass: "(disabled)", sudo: [{ cmd: "ALL", as: "root" }] },
+      },
+    },
+  },
+  flags: { user: F(FLAG_USER), root: F(FLAG_ROOT) },
+  tasks: [
+    { id: "t1", title: "Reconnaissance: scan the target",
+      lesson: "Every attack starts with <b>recon</b> — looking before you touch. A machine has ~65,000 ports, and a <b>port scanner</b> knocks on each one to see which are <b>open</b> and what <b>service</b> answers. Think of open ports as doors, and each service as a possible way in. <code>nmap</code> is the standard scanner.",
+      cmd: ["nmap 10.10.20.8"],
+      q: "Scan the target at 10.10.20.8. How many TCP ports are open?", answer: "2",
+      accept: ["2", "two"], hint: "Run <code>nmap 10.10.20.8</code> and count the lines that say <b>open</b>.",
+      teach: "nmap reports two open ports: <b>22/ssh</b> and <b>80/http</b>. Recon always comes first — you can't attack a service you haven't found." },
+    { id: "t2", title: "Web recon: find what's hidden",
+      lesson: "A web server only links to the pages it wants you to see — but the others are still there if you know the path. <code>robots.txt</code> tells search engines which folders to skip, which makes it a <b>list of exactly what someone wanted hidden</b>. Reading it (and the page's HTML source) often uncovers staging areas and admin panels.",
+      cmd: ["curl http://10.10.20.8/", "curl http://10.10.20.8/robots.txt"],
+      q: "Browse the web service. What hidden path is disallowed in robots.txt (besides /backup)?", answer: "/dev-portal",
+      accept: ["/dev-portal", "dev-portal", "/dev-portal/"], hint: "Fetch <code>curl http://10.10.20.8/robots.txt</code>. robots.txt often lists the exact folders someone wanted hidden.",
+      teach: "robots.txt is meant to hide pages from search engines, but it hands an attacker a map. It lists <b>/dev-portal</b>. (The homepage source also hints at it in an HTML comment.)" },
+    { id: "t3", title: "Loot the config file",
+      lesson: "Web apps need passwords — for their database, for example — and developers sometimes leave those in files that end up <b>readable</b>. A config file left in a staging folder is a classic slip. If you can read it, you can read the secrets inside. That's why secrets never belong in the web folder.",
+      cmd: ["curl http://10.10.20.8/dev-portal/config.php"],
+      q: "Read the staging config in the dev portal. What is the password for the jsmith account?", answer: "Spring2026!",
+      accept: ["spring2026!", "spring2026"], hint: "Visit <code>curl http://10.10.20.8/dev-portal/config.php</code>. Developers often leave credentials in config files by mistake.",
+      teach: "The config exposes <code>$DB_PASS = 'Spring2026!'</code>, and the note says that DB password is <b>reused</b> for the jsmith SSH login. Password reuse turns one small leak into a full login." },
+    { id: "t4", title: "Get a foothold over SSH",
+      lesson: "<b>SSH</b> (Secure Shell) is how you log into a remote Linux machine's command line. A valid username and password gets you a <b>shell</b> on that box — your <b>foothold</b>. Here the leaked database password was reused for the <code>jsmith</code> login, so it works for SSH too. The flag in the user's home folder proves you got in.",
+      cmd: ["ssh jsmith@10.10.20.8", "cat user.txt"],
+      q: "Log in over SSH as jsmith and read the user flag.", flag: "user",
+      hint: "<code>ssh jsmith@10.10.20.8</code>, then enter the password you found. Once in, <code>cat user.txt</code> and submit it below.",
+      teach: "<code>ssh jsmith@10.10.20.8</code> with <code>Spring2026!</code> lands a shell as jsmith. The user flag is in <code>/home/jsmith/user.txt</code>. This is the <b>foothold</b>: a normal account on the target." },
+    { id: "t5", title: "Enumerate for privilege escalation",
+      lesson: "You're in, but as a <b>limited user</b>. <b>Privilege escalation</b> is turning that into full admin — <b>root</b>. First question to ask on any Linux box: what is this user allowed to run with <code>sudo</code>? The command <code>sudo -l</code> lists it. If an account can run one specific program as root, that program may be the ladder up.",
+      cmd: ["sudo -l"],
+      q: "You're jsmith, a normal user. What command can jsmith run as root without a password?", answer: "/usr/bin/tar",
+      accept: ["/usr/bin/tar", "tar", "usr/bin/tar"], hint: "Run <code>sudo -l</code>. It lists exactly what this account may run as root.",
+      teach: "<code>sudo -l</code> shows jsmith may run <b>/usr/bin/tar</b> as root with <b>NOPASSWD</b>. That's the misconfiguration: tar can be made to run other commands, so 'just tar' quietly means 'anything, as root.'" },
+    { id: "t6", title: "Escalate to root",
+      lesson: "jsmith can run <code>tar</code> as root. tar just makes archives — but it has an option to run a command while it works, so <b>'run tar as root' quietly means 'run anything as root.'</b> Ordinary tools with one dangerous option like this are catalogued publicly (look up <b>GTFOBins</b>). Use it to become root, then read the flag only root can see.",
+      cmd: ["sudo /usr/bin/tar", "whoami", "cat /root/root.txt"],
+      q: "Use that misconfiguration to become root and read the root flag.", flag: "root",
+      hint: "Run <code>sudo /usr/bin/tar</code> (in the real world, with options that spawn a shell). Then <code>whoami</code> should say root, and you can <code>cat /root/root.txt</code>.",
+      teach: "Running the permitted <code>sudo /usr/bin/tar</code> yields a root shell (the range simulates the known tar shell-escape). Now <code>cat /root/root.txt</code> works where it was denied before. That's <b>privilege escalation</b>: low user to full admin via one bad sudo rule." },
+  ],
+  defense: [
+    "Never store credentials in files inside the web root — and never ship staging folders like /dev-portal to a live server.",
+    "Don't reuse one password across a database and a login account. A single leak then opens everything.",
+    "robots.txt hides nothing from an attacker. Protect sensitive paths with real authentication, not a disallow line.",
+    "Grant sudo narrowly. 'NOPASSWD: /usr/bin/tar' looks small but tar can spawn a shell, so it effectively grants full root. Audit sudo rules against GTFOBins-style escapes.",
+  ],
+  teacherHash: "4ed18a9c7c4760e514786868ee49e11cd87294ea4d0aa70af0d0eca0a6521f1f",
+};
+</script>
+<script> 
+ 
+ 
+ 
+ 
+ 
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const LS_KEY = "cspx.cyber." + ROOM.id;
+function fresh() { return { tasks: {}, flags: {}, hintsUsed: {}, started: 0, done: 0, host: "attack", user: ROOM.hosts.attack.user, cwd: "/home/" + ROOM.hosts.attack.user, hist: [], seen: {} }; }
+let S = fresh();
+try { const r = localStorage.getItem(LS_KEY); if (r) S = Object.assign(fresh(), JSON.parse(r)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+ 
+function host() { return ROOM.hosts[S.host]; }
+function node(path, h) {
+  h = h || host();
+  const parts = path.split("/").filter(Boolean);
+  let cur = h.fs["/"];
+  for (const p of parts) {
+    if (!cur || cur.t !== "dir" || !cur.c[p]) return null;
+    cur = cur.c[p];
+  }
+  return cur;
+}
+function resolve(arg) {
+  if (!arg || arg === "~") return "/home/" + S.user;
+  let base = arg.startsWith("/") ? [] : S.cwd.split("/").filter(Boolean);
+  if (arg.startsWith("~/")) { base = ("/home/" + S.user).split("/").filter(Boolean); arg = arg.slice(2); }
+  for (const p of arg.split("/")) {
+    if (p === "" || p === ".") continue;
+    if (p === "..") base.pop();
+    else base.push(p);
+  }
+  return "/" + base.join("/");
+}
+
+ 
+const OUT = (t, cls) => ({ t, cls });
+function cmd_help() {
+  return [OUT("Commands available in this range:", "dim"),
+    OUT("  Navigation : ls, cd, pwd, cat, grep, find, whoami, id, hostname, clear"),
+    OUT("  Network    : nmap <ip>, curl <url>, gobuster dir -u <url>"),
+    OUT("  Access     : ssh <user>@<ip>, exit"),
+    OUT("  Privilege  : sudo -l, sudo <command>"),
+    OUT("  Range      : hint, tasks, submit <flag>"),
+    OUT("Type a command and press Enter. ↑/↓ for history.", "dim")];
+}
+function cmd_ls(args) {
+  const long = args.includes("-l") || args.includes("-la") || args.includes("-al");
+  const all = args.includes("-a") || args.includes("-la") || args.includes("-al");
+  const target = args.filter(a => !a.startsWith("-"))[0];
+  const n = node(resolve(target || "."));
+  if (!n) return [OUT("ls: cannot access '" + (target || ".") + "': No such file or directory", "err")];
+  if (n.t === "file") return [OUT(target)];
+  const names = Object.keys(n.c).filter(k => all || !k.startsWith("."));
+  if (!long) return [OUT(names.join("  ") || "")];
+  return names.map(k => {
+    const c = n.c[k];
+    const perm = c.t === "dir" ? "drwxr-xr-x" : (c.perm || "-rw-r--r--");
+    const own = c.own || "root";
+    return OUT(`${perm}  ${own}  ${c.t === "dir" ? k + "/" : k}`);
+  });
+}
+function cmd_cat(args) {
+  if (!args[0]) return [OUT("cat: missing operand", "err")];
+  const out = [];
+  for (const a of args) {
+    const n = node(resolve(a));
+    if (!n) { out.push(OUT("cat: " + a + ": No such file or directory", "err")); continue; }
+    if (n.t === "dir") { out.push(OUT("cat: " + a + ": Is a directory", "err")); continue; }
+    if (n.root && S.user !== "root") { out.push(OUT("cat: " + a + ": Permission denied", "err")); continue; }
+    S.seen[S.host + resolve(a)] = 1;
+    (n.content || "").split("\n").forEach(l => out.push(OUT(l)));
+  }
+  return out;
+}
+function cmd_grep(args) {
+  const pat = args[0]; const file = args[1];
+  if (!pat || !file) return [OUT("usage: grep <pattern> <file>", "err")];
+  const n = node(resolve(file));
+  if (!n || n.t !== "file") return [OUT("grep: " + file + ": No such file", "err")];
+  return (n.content || "").split("\n").filter(l => l.toLowerCase().includes(pat.toLowerCase().replace(/['"]/g, ""))).map(l => OUT(l)) || [];
+}
+function cmd_find(args) {
+   
+  const start = args[0] && !args[0].startsWith("-") ? args[0] : ".";
+  const ni = args.indexOf("-name"); const glob = ni >= 0 ? args[ni + 1].replace(/['"]/g, "") : "*";
+  const permI = args.indexOf("-perm"); const wantSuid = permI >= 0 && (args[permI + 1] || "").includes("4000");
+  const base = resolve(start); const root = node(base); const hits = [];
+  const rx = new RegExp("^" + glob.replace(/[.+]/g, "\\$&").replace(/\*/g, ".*") + "$");
+  (function walk(n, path) {
+    if (!n) return;
+    if (n.t === "file") { if ((wantSuid && n.suid) || (!wantSuid && rx.test(path.split("/").pop()))) hits.push(path); return; }
+    for (const k of Object.keys(n.c)) walk(n.c[k], path + "/" + k);
+  })(root, base === "/" ? "" : base);
+  if (wantSuid && hits.length) S.seen[S.host + ":suid"] = 1;
+  return hits.length ? hits.map(h => OUT(h)) : [OUT("", "dim")];
+}
+function cmd_nmap(args) {
+  const ip = args.filter(a => !a.startsWith("-")).pop();
+  const h = Object.values(ROOM.hosts).find(x => x.ip === ip);
+  if (!ip) return [OUT("Usage: nmap <ip>", "err")];
+  if (!h || h.key === "attack") return [OUT("Starting Nmap scan..."), OUT("Note: Host seems down or is not a scannable target in this range.", "dim")];
+  S.seen["nmap:" + ip] = 1;
+  const lines = [OUT("Starting Nmap 7.94 ( simulated ) at " + new Date().toDateString()),
+    OUT("Nmap scan report for " + h.ip + " (" + h.hostname + ")"),
+    OUT("Host is up (0.00042s latency)."), OUT("")];
+  lines.push(OUT("PORT     STATE SERVICE  VERSION"));
+  Object.entries(h.ports).forEach(([p, svc]) => lines.push(OUT(`${(p + "/tcp").padEnd(8)} open  ${svc.name.padEnd(8)} ${svc.version || ""}`)));
+  lines.push(OUT(""), OUT("Nmap done: 1 IP address (1 host up) scanned", "dim"));
+  return lines;
+}
+function cmd_curl(args) {
+  const url = args.filter(a => !a.startsWith("-")).pop() || "";
+  const m = url.replace(/^https?:\/\//, "").match(/^([^/]+)(\/.*)?$/);
+  if (!m) return [OUT("curl: malformed url", "err")];
+  const h = Object.values(ROOM.hosts).find(x => x.ip === m[1] || x.hostname === m[1]);
+  if (!h || !h.web) return [OUT("curl: (7) Failed to connect to " + m[1] + " port 80: Connection refused", "err")];
+  const path = (m[2] || "/").replace(/\/$/, "") || "/";
+  const page = h.web.pages[path] || h.web.pages[path + "/"];
+  if (!page) return [OUT("<!DOCTYPE html>"), OUT('<html><head><title>404 Not Found</title></head>'), OUT("<body><h1>404 Not Found</h1></body></html>")];
+  S.seen["web:" + h.ip + path] = 1;
+  return page.split("\n").map(l => OUT(l));
+}
+function cmd_gobuster(args) {
+  const i = args.indexOf("-u"); const url = i >= 0 ? args[i + 1] : args.filter(a => !a.startsWith("-") && a !== "dir").pop();
+  const m = (url || "").replace(/^https?:\/\//, "").match(/^([^/]+)/);
+  const h = m && Object.values(ROOM.hosts).find(x => x.ip === m[1] || x.hostname === m[1]);
+  if (!h || !h.web) return [OUT("Error: the target is not reachable over http.", "err")];
+  S.seen["gobuster:" + h.ip] = 1;
+  const lines = [OUT("==============================================================="),
+    OUT("Gobuster (simulated)  —  target: http://" + h.ip + "/"), OUT("==============================================================="), OUT("")];
+  Object.keys(h.web.pages).filter(p => p !== "/").forEach(p => lines.push(OUT(p.padEnd(22) + " (Status: 200)", "ok")));
+  lines.push(OUT(""), OUT("Finished", "dim"));
+  return lines;
+}
+function cmd_ssh(args) {
+  const spec = args.filter(a => !a.startsWith("-"))[0] || "";
+  const mm = spec.match(/^(\w+)@([\d.]+|\w+)$/);
+  if (!mm) return [OUT("usage: ssh user@host", "err")];
+  const [, user, hostn] = mm;
+  const h = Object.values(ROOM.hosts).find(x => x.ip === hostn || x.hostname === hostn);
+  if (!h || !h.ports[22]) return [OUT("ssh: connect to host " + hostn + " port 22: Connection refused", "err")];
+  PENDING_SSH = { h, user };
+  TERM_MODE = "password";
+  return [OUT(user + "@" + hostn + "'s password: ", "inline-prompt")];
+}
+function trySshPassword(pw) {
+  const { h, user } = PENDING_SSH; PENDING_SSH = null; TERM_MODE = "cmd";
+  const acct = (h.accounts || {})[user];
+  if (!acct || acct.pass !== pw) return [OUT("Permission denied, please try again.", "err")];
+  S.host = h.key; S.user = user; S.cwd = "/home/" + user; S.seen["ssh:" + h.key + ":" + user] = 1; save();
+  return [OUT(""), OUT("Welcome to " + h.banner + " (simulated)", "ok"), OUT("Last login: " + new Date().toDateString()), OUT("")];
+}
+function cmd_sudo(args) {
+  const h = host();
+  const acct = (h.accounts || {})[S.user] || {};
+  if (args[0] === "-l") {
+    S.seen["sudo-l:" + h.key + ":" + S.user] = 1;
+    if (!acct.sudo || !acct.sudo.length) return [OUT("Sorry, user " + S.user + " may not run sudo on " + h.hostname + ".", "err")];
+    const lines = [OUT("Matching Defaults entries for " + S.user + " on " + h.hostname + ":", "dim"), OUT(""),
+      OUT("User " + S.user + " may run the following commands on " + h.hostname + ":")];
+    acct.sudo.forEach(r => lines.push(OUT("    (" + (r.as || "root") + ") " + (r.nopass ? "NOPASSWD: " : "") + r.cmd)));
+    return lines;
+  }
+   
+  const full = args.join(" ");
+  const rule = (acct.sudo || []).find(r => full.startsWith(r.cmd.split(" ")[0].replace(/^\//, "").split("/").pop()) || full.startsWith(r.cmd) || r.cmd === "ALL");
+  if (!rule) return [OUT("[sudo] password for " + S.user + ": ", "dim"), OUT("Sorry, user " + S.user + " is not allowed to execute '" + full + "' as root.", "err")];
+   
+  if (rule.grantsRoot) {
+    const was = S.user; S.user = "root"; S.seen["root:" + h.key] = 1; save();
+    return [OUT("# (root shell obtained via sudo " + rule.cmd + ")", "ok"),
+      OUT("You are now operating as root on " + h.hostname + ". Try: whoami, then read the root flag.", "dim")];
+  }
+  return [OUT("(ran as root) " + full, "dim")];
+}
+
+const COMMANDS = {
+  help: cmd_help, "?": cmd_help,
+  clear: () => { $("#term").innerHTML = ""; return []; },
+  whoami: () => [OUT(S.user)],
+  id: () => [OUT(`uid=${S.user === "root" ? 0 : 1000}(${S.user}) gid=${S.user === "root" ? 0 : 1000}(${S.user})`)],
+  hostname: () => [OUT(host().hostname)],
+  pwd: () => [OUT(S.cwd)],
+  echo: (a) => [OUT(a.join(" "))],
+  ls: cmd_ls, cat: cmd_cat, grep: cmd_grep, find: cmd_find,
+  cd: (a) => { const p = resolve(a[0] || "~"); const n = node(p); if (!n) return [OUT("cd: " + a[0] + ": No such file or directory", "err")]; if (n.t !== "dir") return [OUT("cd: " + a[0] + ": Not a directory", "err")]; S.cwd = p || "/"; save(); return []; },
+  nmap: cmd_nmap, curl: cmd_curl, gobuster: cmd_gobuster, ssh: cmd_ssh, sudo: cmd_sudo,
+  exit: () => { if (S.host === "attack") return [OUT("logout", "dim")]; S.host = "attack"; S.user = ROOM.hosts.attack.user; S.cwd = "/home/" + S.user; save(); return [OUT("logout", "dim"), OUT("Connection to target closed.", "dim")]; },
+  hint: () => { showHint(); return []; },
+  tasks: () => { location.hash = "#tasks"; return [OUT("(opening task list)", "dim")]; },
+  submit: (a) => { trySubmit(a[0]); return []; },
+};
+
+let TERM_MODE = "cmd", PENDING_SSH = null;
+function runLine(raw) {
+  const line = raw.trim();
+  if (TERM_MODE === "password") { printPrompt(raw, true); return trySshPassword(raw).forEach(printOut), checkTasks(), save(); }
+  printPrompt(line);
+  if (!line) return;
+  S.hist.push(line); if (S.hist.length > 80) S.hist.shift();
+  const parts = line.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
+  const name = parts[0]; const args = parts.slice(1).map(a => a.replace(/"/g, ""));
+  const fn = COMMANDS[name];
+  let out;
+   
+  if (!fn && (name.startsWith("/") || name.startsWith("./"))) {
+    const bn = node(resolve(name));
+    if (bn && bn.t === "file" && bn.suidRoot && S.user !== "root") {
+      S.user = "root"; S.seen["root:" + host().key] = 1; save();
+      out = [OUT("# shell spawned by SUID binary " + name, "ok"),
+        OUT("You are now root on " + host().hostname + ". Try: whoami, then read the root flag.", "dim")];
+      out.forEach(printOut); checkTasks(); save(); return;
+    }
+  }
+  if (!fn) out = [OUT(name + ": command not found", "err")];
+  else { try { out = fn(args) || []; } catch (e) { out = [OUT("error: " + e.message, "err")]; } }
+  out.forEach(printOut);
+  checkTasks(); save();
+}
+</script>
+<script> 
+function printOut(o) {
+  const t = $("#term");
+  const div = document.createElement("div");
+  div.className = "line " + (o.cls || "");
+  div.innerHTML = o.cls === "inline-prompt" ? esc(o.t) : esc(o.t);
+  t.appendChild(div);
+  t.scrollTop = t.scrollHeight;
+}
+function printPrompt(line, masked) {
+  const t = $("#term");
+  const div = document.createElement("div");
+  div.className = "line cmdline";
+  const p = S.host === "attack" ? `student@attackbox:${shortCwd()}$` : `${S.user}@${host().hostname}:${shortCwd()}${S.user === "root" ? "#" : "$"}`;
+  div.innerHTML = `<span class="ps">${esc(p)}</span> ${esc(masked ? "" : line)}`;
+  t.appendChild(div); t.scrollTop = t.scrollHeight;
+}
+function shortCwd() {
+  const home = "/home/" + S.user;
+  if (S.cwd === home) return "~";
+  if (S.cwd.startsWith(home + "/")) return "~" + S.cwd.slice(home.length);
+  return S.cwd;
+}
+function promptStr() {
+  return S.host === "attack" ? `student@attackbox:${shortCwd()}$` : `${S.user}@${host().hostname}:${shortCwd()}${S.user === "root" ? "#" : "$"}`;
+}
+function refreshPrompt() { if (!$("#ps")) return; $("#ps").textContent = promptStr(); if (TERM_MODE === "password") { $("#ps").textContent = "password:"; $("#cmd").type = "password"; } else { $("#cmd").type = "text"; } }
+
+ 
+function done(t) { return t.flag ? S.flags[t.flag] : S.tasks[t.id]; }
+function progress() { return { d: ROOM.tasks.filter(done).length, n: ROOM.tasks.length }; }
+function checkTasks() {
+   
+  if (S.seen["ssh:dispatch:jsmith"] && !S.tasks.t4seen) S.tasks.t4seen = 1;
+  renderTasks(); refreshPrompt();
+}
+function trySubmit(val) {
+  if (!val) return toast("Type a flag or answer after submit.", "bad");
+  tryAnswerValue(val);
+}
+function tryAnswerValue(val) {
+  val = String(val).trim();
+   
+  for (const t of ROOM.tasks) {
+    if (t.flag && !S.flags[t.flag]) {
+      if (val.replace(/\s/g, "") === ROOM.flags[t.flag]) {
+        const rooted = Object.keys(S.seen).some(k => k.startsWith("root:"));
+        const shelled = Object.keys(S.seen).some(k => k.startsWith("ssh:"));
+        if (t.flag === "root" && !rooted) return toast("That's the root flag, but you need to become root first.", "bad");
+        if (t.flag === "user" && !shelled && !rooted) return toast("Get an SSH shell on the target first.", "bad");
+        S.flags[t.flag] = 1; save(); toast("Flag accepted ✓  " + t.q.split(".")[0], "good"); finishIfDone(); return renderTasks();
+      }
+    }
+  }
+   
+  for (const t of ROOM.tasks) {
+    if (!t.flag && !S.tasks[t.id]) {
+      const ok = (t.accept || [t.answer]).some(a => a.toLowerCase() === val.toLowerCase());
+      if (ok) { S.tasks[t.id] = 1; save(); toast("Correct ✓", "good"); finishIfDone(); return renderTasks(); }
+    }
+  }
+  if (Object.values(ROOM.flags).includes(val.replace(/\s/g, ""))) return toast("Right flag, wrong moment — follow the task order.", "bad");
+  toast("Not a match. Check the task you're on, or type 'hint'.", "bad");
+}
+function finishIfDone() {
+  const p = progress();
+  if (p.d === p.n && !S.done) { S.done = Date.now(); save(); setTimeout(() => { location.hash = "#done"; }, 400); }
+}
+function toast(msg, kind) {
+  const b = $("#toasts"); const el = document.createElement("div");
+  el.className = "toast " + (kind || ""); el.textContent = msg; b.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("on"));
+  setTimeout(() => { el.classList.remove("on"); setTimeout(() => el.remove(), 300); }, 3400);
+}
+let HINT_I = 0;
+function showHint() {
+  const t = ROOM.tasks.find(x => !done(x)) || ROOM.tasks[ROOM.tasks.length - 1];
+  S.hintsUsed["open-" + t.id] = 1; save();
+  location.hash = "#tasks";
+  setTimeout(() => { renderTasks(); const el = $("#task-" + t.id); if (el) { const d = el.querySelector(".hintbox"); if (d) d.open = true; el.scrollIntoView({ block: "center" }); } }, 60);
+  toast("Hint opened under Task " + (ROOM.tasks.indexOf(t) + 1), "");
+}
+
+ 
+function renderTasks() {
+  const box = $("#tasklist"); if (!box) return;
+  if (S.showCmd === undefined) S.showCmd = true;
+  const p = progress();
+  const pf = $("#prog-fill"); if (pf) pf.style.width = Math.round(100 * p.d / p.n) + "%";
+  const pt = $("#prog-text"); if (pt) pt.textContent = `${p.d} / ${p.n} tasks`;
+  const sc = $("#showcmd"); if (sc) sc.checked = S.showCmd;
+   
+  let cur = 0; while (cur < ROOM.tasks.length && done(ROOM.tasks[cur])) cur++;
+  box.innerHTML = ROOM.tasks.map((t, i) => {
+    const d = done(t);
+    const locked = i > cur;
+    const expanded = (i === cur) || S.hintsUsed["open-" + t.id];
+    if (locked) return `<div class="task locked" id="task-${t.id}"><div class="task-h"><span class="chk">🔒</span><span class="task-q">Task ${i + 1} — locked until you finish the step above</span></div></div>`;
+    const cmds = (t.cmd || []).map(c => `<div class="cmdrow"><code class="copy" data-copy="${esc(c)}">${esc(c)}</code><button class="runbtn" data-run="${esc(c)}">▶ Run</button></div>`).join("");
+    return `<div class="task ${d ? "done" : "cur"} ${expanded ? "open" : ""}" id="task-${t.id}">
+      <div class="task-h" data-toggle="open-${t.id}">
+        <span class="chk">${d ? "✓" : i + 1}</span>
+        <span class="task-q"><b>Task ${i + 1}.</b> ${t.title || t.q}</span>
+      </div>
+      <div class="task-b">
+        ${t.lesson ? `<div class="lesson"><span class="lbl">LEARN</span>${t.lesson}</div>` : ""}
+        ${cmds && S.showCmd ? `<div class="do"><span class="lbl">DO — run this in the Terminal tab</span>${cmds}</div>` : ""}
+        <div class="ask-q">${t.q}</div>
+        ${t.hint ? `<details class="hintbox"><summary>Need a hint?</summary><div class="hint">${t.hint}</div></details>` : ""}
+        ${d ? `<div class="solved">✓ Solved</div>` : `<div class="ans">
+          <input type="text" placeholder="${t.flag ? "paste the flag (CSPX{...})" : "your answer"}" data-ans="${t.id}" autocomplete="off">
+          <button class="btn sm" data-check="${t.id}">Submit</button>
+        </div>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+function viewBrief() {
+  const mission = (ROOM.mission || []).map(m => `<li>${m}</li>`).join("");
+  return `<div class="pane">
+    <div class="brief">
+      <div class="eyebrow">${ROOM.kind === "blue" ? "Blue-team room · simulated" : "Simulated range"}${ROOM.phase ? " · " + ROOM.phase : ""}</div>
+      <h1>${ROOM.name}</h1>
+      <p class="tagline">${ROOM.tagline}</p>
+      <div class="safe">🛡️ Everything here is a <b>simulation</b>. No real systems are contacted; all "hosts" are scripted data inside this page.</div>
+      ${mission ? `<div class="mission"><h3>Your mission</h3><ol>${mission}</ol></div>` : ""}
+      <p class="muted">${ROOM.target ? "Target: <code>" + ROOM.target + "</code> · " : ""}Work in the <b>Terminal</b> tab, track progress in <b>Tasks</b>. Stuck? Open a hint on the task.</p>
+      <button class="btn big" data-go="term">Open the terminal →</button>
+    </div>
+  </div>`;
+}
+function viewDone() {
+  return `<div class="pane"><div class="brief center">
+    <div class="big-ico">🏁</div>
+    <h1>Box owned.</h1>
+    <p class="tagline">You ran the full chain: recon → web → credentials → foothold → privilege escalation.</p>
+    <div class="recap">${ROOM.tasks.map(t => `<div>✓ ${t.q}</div>`).join("")}</div>
+    <h3>Now the blue side — how you'd have stopped this</h3>
+    <ul class="defense">${ROOM.defense.map(d => `<li>${d}</li>`).join("")}</ul>
+    <button class="btn big" data-go="brief">Back to the brief</button>
+  </div></div>`;
+}
+function viewTeacher() {
+  if (!TEACHER_OK) {
+    return `<div class="pane"><div class="brief">
+      <div class="eyebrow">For teachers</div><h1>🔒 Teacher Answer Guide</h1>
+      <p class="tagline">The complete walkthrough — every command, every answer, every flag — so you can hand-test the room and teach it cold.</p>
+      <div class="lock"><input type="password" id="tpass" placeholder="Passcode" autocomplete="off"><button class="btn" data-tunlock>Unlock</button></div>
+      <p class="muted" id="tmsg"></p>
+    </div></div>`;
+  }
+  const flagRows = Object.entries(ROOM.flags || {}).map(([k, v]) =>
+    `<tr><td>${k[0].toUpperCase() + k.slice(1)} flag</td><td><code>${v}</code></td></tr>`).join("");
+  const walk = ROOM.tasks.map((t, i) => {
+    const cmds = (t.cmd || []).map(c => `<code>${esc(c)}</code>`).join(" , ");
+    const ans = t.flag ? `${t.flag} flag — <code>${ROOM.flags[t.flag]}</code>` : esc(t.answer || "");
+    return `<li><b>Task ${i + 1} — ${esc(t.title || "")}.</b> ${cmds ? "Run " + cmds + ". " : ""}<span class="a">Answer: ${ans}</span></li>`;
+  }).join("");
+  return `<div class="pane"><div class="brief guide">
+    <div class="eyebrow">For teachers · answer key</div><h1>Teacher Answer Guide — ${ROOM.name}</h1>
+    <button class="btn sm" onclick="window.print()">🖨 Print</button>
+    <div class="safe">${esc(ROOM.tagline || "")} Below is the exact path, the commands to type, and the answer to every task. Flags are shown in full.</div>
+
+    <h3>The flags</h3>
+    <table class="flags">${flagRows}</table>
+
+    <h3>Full walkthrough</h3>
+    <ol class="walk">${walk}</ol>
+
+    <h3>What to emphasize while teaching</h3>
+    <ul class="teach">${ROOM.tasks.map((t, i) => `<li><b>Task ${i + 1}.</b> ${t.teach || ""}</li>`).join("")}</ul>
+
+    <h3>The blue-team debrief (the point of every room)</h3>
+    <ul class="defense">${(ROOM.defense || []).map(d => `<li>${d}</li>`).join("")}</ul>
+
+    <h3>Notes on the simulation</h3>
+    <ul class="teach">
+      <li>Every host is scripted data. <code>nmap</code>, <code>curl</code>, <code>ssh</code>, <code>sudo</code> and the rest produce output generated from that data — no real traffic leaves the browser.</li>
+      <li>Flags are Base64-wrapped in the page source, so a student viewing source sees <code>CSPX{...}</code> gibberish, not the answer. A determined student could still decode them — treat flags as a progress check, not a secret.</li>
+      <li>Student progress is saved in their browser only. No server, no accounts.</li>
+    </ul>
+    <p><button class="btn sm ghost" data-tlock>Lock the guide</button></p>
+  </div></div>`;
+}
+
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem("cspx.cyber.t") === "1"; } catch (e) {}
+
+function route() {
+  const h = (location.hash || "#brief").slice(1);
+  $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === h));
+  const main = $("#view"); const tw = $("#termwrap");
+  if (h === "term") { main.innerHTML = ""; if (tw) tw.hidden = false; setTimeout(() => $("#cmd") && $("#cmd").focus(), 10); refreshPrompt(); }
+  else {
+    if (tw) tw.hidden = true;
+    if (h === "tasks") { main.innerHTML = `<div class="pane"><div class="tasks-pane"><div class="prog"><div class="prog-bar"><div id="prog-fill"></div></div><span id="prog-text"></span></div><label class="cmdtoggle"><input type="checkbox" id="showcmd" checked> Show the commands (uncheck for challenge mode)</label><div id="tasklist"></div></div></div>`; renderTasks(); }
+    else if (h === "done") main.innerHTML = viewDone();
+    else if (h === "teacher") main.innerHTML = viewTeacher();
+    else main.innerHTML = viewBrief();
+  }
+}
+
+ 
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-go],[data-toggle],[data-check],[data-tunlock],[data-tlock],[data-run],[data-copy],.tab,[data-reset]");
+  if (!b) return;
+  if (b.dataset.go) location.hash = "#" + b.dataset.go;
+  else if (b.classList.contains("tab")) location.hash = "#" + b.dataset.tab;
+  else if (b.dataset.run) { const c = b.dataset.run; location.hash = "#term"; setTimeout(() => { const inp = $("#cmd"); if (inp) { inp.value = c; inp.focus(); } }, 60); }
+  else if (b.dataset.copy) { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy); toast("Copied: " + b.dataset.copy, "good"); }
+  else if (b.dataset.toggle) { S.hintsUsed[b.dataset.toggle] = S.hintsUsed[b.dataset.toggle] ? 0 : 1; save(); renderTasks(); }
+  else if (b.dataset.check) { const inp = $(`[data-ans="${b.dataset.check}"]`); tryAnswerValue(inp.value); inp.value = ""; }
+  else if (b.hasAttribute("data-tunlock")) {
+    const v = $("#tpass").value;
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.trim())).then((d) => {
+      const h = [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (h === ROOM.teacherHash) { TEACHER_OK = true; try { sessionStorage.setItem("cspx.cyber.t", "1"); } catch (e) {} route(); }
+      else $("#tmsg").textContent = "That's not it.";
+    });
+  }
+  else if (b.hasAttribute("data-tlock")) { TEACHER_OK = false; try { sessionStorage.removeItem("cspx.cyber.t"); } catch (e) {} route(); }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "showcmd") { S.showCmd = e.target.checked; save(); renderTasks(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "cmd" && e.key === "Enter") { const v = e.target.value; e.target.value = ""; runLine(v); refreshPrompt(); }
+  else if (e.target.id === "cmd" && e.key === "ArrowUp") { if (S.hist.length) { HINT_I = Math.min(HINT_I + 1, S.hist.length); e.target.value = S.hist[S.hist.length - HINT_I] || ""; e.preventDefault(); } }
+  else if (e.target.id === "cmd" && e.key === "ArrowDown") { HINT_I = Math.max(HINT_I - 1, 0); e.target.value = HINT_I ? S.hist[S.hist.length - HINT_I] : ""; }
+  else if (e.target.dataset && e.target.dataset.ans && e.key === "Enter") { tryAnswerValue(e.target.value); e.target.value = ""; }
+  else if (e.target.id === "tpass" && e.key === "Enter") { $("[data-tunlock]").click(); }
+});
+window.addEventListener("hashchange", route);
+
+ 
+(function boot() {
+  if (!S.started) { S.started = Date.now(); save(); }
+   
+  route();
+  const term = $("#term");
+  if (term && !term.children.length) {
+    [`CSP X Labs — Cyber Range  ·  room: ${ROOM.name}  (simulation)`,
+     (ROOM.target ? `Target: ${ROOM.target}    ` : "") + `Type 'help' for commands, 'tasks' for the checklist.`, ""].forEach(l => printOut(OUT(l, "dim")));
+  }
+  renderTasks();
+})();
+</script>
+</body>
+</html>

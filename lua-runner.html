@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lua Runner</title>
+<meta name="claude:search" content="A side-scrolling Lua puzzle game. A ram runs into fences, ditches, low ceilings, shutters and saws, and you edit a few lines of Lua (jump power, speed, timing, tables and small functions) to get it through 30 levels. Pixel-art platformer with a code editor beside it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #15131a; --panel: #1f1c26; --line: #353041; --ink: #ece7df; --dim: #a59fae;
+  --accent: #f2b33d; --good: #7ccf7a; --bad: #ef6f5c; --code: #120f17;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.top { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+.brand { font: 14px "Press Start 2P", monospace; color: var(--accent); letter-spacing: 1px; }
+.where { color: var(--dim); font-size: 14px; }
+.where b { color: var(--ink); font-weight: 600; }
+.top .grow { flex: 1; }
+.btn { background: var(--panel); border: 2px solid var(--line); border-radius: 6px; padding: 7px 14px; }
+.btn:hover { border-color: #4a4458; }
+.btn.go { background: var(--accent); border-color: var(--accent); color: #241a05; font-weight: 600; }
+.btn.go:disabled { opacity: .6; cursor: wait; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px 18px 40px; }
+.stage { position: relative; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.banner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font: 22px "Press Start 2P", monospace; text-shadow: 3px 3px 0 #000; pointer-events: none; display: none; }
+.banner.win { color: var(--good); display: block; }
+.banner.lose { color: var(--bad); display: block; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .grid > section:last-child { order: -1; } }
+.card { background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.card h2 { margin: 0 0 6px; font: 12px "Press Start 2P", monospace; color: var(--accent); line-height: 1.6; }
+.goal { font-size: 16px; margin: 0 0 8px; }
+.tip { color: var(--dim); margin: 0; font-size: 14px; }
+.editor { position: relative; background: var(--code); border: 2px solid var(--line); border-radius: 8px; display: flex; font: 15px/1.6 "IBM Plex Mono", ui-monospace, monospace; }
+.gutter { padding: 12px 8px 12px 12px; color: #5d5768; text-align: right; user-select: none; white-space: pre; }
+.code-wrap { position: relative; flex: 1; overflow-x: auto; }
+.code-wrap pre, .code-wrap textarea { margin: 0; padding: 12px 12px 12px 6px; font: inherit; white-space: pre; tab-size: 2; border: 0; min-height: 230px; }
+.code-wrap pre { pointer-events: none; color: var(--ink); }
+.code-wrap textarea { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; color: transparent; caret-color: var(--accent); resize: none; outline: none; overflow: hidden; }
+.k { color: #e58fbd; } .s { color: #a5d68a; } .n { color: #f2b33d; } .c { color: #6f6880; font-style: italic; } .f { color: #8fc4f0; }
+.bar-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.bar-row .hint { color: var(--dim); font-size: 13px; margin-left: auto; }
+.result { margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: var(--code); border: 2px solid var(--line); min-height: 46px; }
+.result.win { border-color: #3f6b3e; }
+.result.lose { border-color: #7a3a31; }
+.result.err { border-color: #7a3a31; font-family: "IBM Plex Mono", monospace; font-size: 14px; white-space: pre-wrap; }
+.result small { display: block; color: var(--dim); margin-top: 4px; }
+table.plan { width: 100%; border-collapse: collapse; font: 13px "IBM Plex Mono", monospace; margin-top: 8px; }
+table.plan th, table.plan td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+table.plan th { color: var(--dim); font-weight: 400; }
+table.plan td.num { text-align: right; }
+table.plan tr.stop td { color: var(--bad); }
+dl.ref { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; }
+dl.ref dt { font-family: "IBM Plex Mono", monospace; color: var(--accent); }
+dl.ref dd { margin: 0; color: var(--dim); }
+.overlay { position: fixed; inset: 0; background: #0009; display: none; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+.overlay.open { display: flex; }
+.dialog { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 18px; width: min(760px, 100%); max-height: 90vh; overflow: auto; }
+.dialog h2 { font: 13px "Press Start 2P", monospace; color: var(--accent); margin: 0 0 12px; }
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.world-name { grid-column: 1 / -1; margin: 10px 0 0; color: var(--dim); font-size: 13px; }
+.lv { text-align: left; background: var(--code); border: 2px solid var(--line); border-radius: 6px; padding: 8px; font-size: 13px; }
+.lv b { display: block; font: 10px "Press Start 2P", monospace; color: var(--dim); margin-bottom: 4px; }
+.lv.done { border-color: #3f6b3e; } .lv.done b { color: var(--good); }
+.lv.now { border-color: var(--accent); }
+.lv:disabled { opacity: .35; cursor: not-allowed; }
+.foot { margin-top: 26px; color: var(--dim); font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; }
+.foot button { background: none; border: 0; color: var(--dim); text-decoration: underline; padding: 0; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; background: var(--code); border: 2px solid var(--line); border-radius: 6px; color: var(--ink); padding: 8px 10px; font: 16px "IBM Plex Mono", monospace; }
+.sol { white-space: pre; font: 13px/1.5 "IBM Plex Mono", monospace; background: var(--code); border-radius: 6px; padding: 8px 10px; overflow-x: auto; margin: 4px 0 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
+</head>
+<body>
+<header class="top">
+  <span class="brand">LUA RUNNER</span>
+  <span class="where" id="where"></span>
+  <span class="grow"></span>
+  <button class="btn" id="pick">Levels</button>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="view" width="800" height="300" aria-label="Game view"></canvas>
+    <div class="banner" id="banner"></div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div class="editor">
+        <div class="gutter" id="gutter">1</div>
+        <div class="code-wrap">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Lua code"></textarea>
+        </div>
+      </div>
+      <div class="bar-row">
+        <button class="btn go" id="run">Run</button>
+        <button class="btn" id="reset">Reset code</button>
+        <button class="btn" id="next" hidden>Next level</button>
+        <span class="hint">Ctrl + Enter runs</span>
+      </div>
+      <div class="result" id="result">Change the code, then press Run.</div>
+      <div id="plan"></div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2 id="title"></h2>
+        <p class="goal" id="goal"></p>
+        <p class="tip" id="tip"></p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Hero settings</h2>
+        <dl class="ref" id="ref"></dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span id="count"></span>
+    <button id="teacher">Teacher</button>
+  </div>
+</main>
+
+<div class="overlay" id="levelsBox"><div class="dialog">
+  <h2>Levels</h2>
+  <div class="levels" id="levels"></div>
+  <div class="bar-row"><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<div class="overlay" id="teacherBox"><div class="dialog">
+  <h2>Teacher</h2>
+  <div id="teacherBody"></div>
+  <div class="bar-row"><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<script>
+const G = 1000;
+const DT = 1 / 120;
+const HERO_W = 40;
+const HERO_H = 34;
+const DUCK_H = 18;
+const MAX_JUMP = 10;
+const MAX_SPEED = 420;
+const TIME_LIMIT = 40;
+
+function gateOpen(o, t) {
+  const p = (((t + (o.offset || 0)) % o.period) + o.period) % o.period;
+  return p < o.open * o.period;
+}
+
+function sawY(o, t) {
+  return o.y + o.amp * Math.sin((2 * Math.PI * t) / o.period + (o.phase || 0));
+}
+
+function nextOpening(o, t) {
+  let a = t - (((t + (o.offset || 0)) % o.period) + o.period) % o.period;
+  if (!gateOpen(o, t)) a += o.period;
+  return [a, a + o.open * o.period];
+}
+
+function overlaps(ax, aw, bx, bw) {
+  return ax < bx + bw && ax + aw > bx;
+}
+
+function obstaclesOf(course) {
+  return course.filter((o) => o.kind !== "roof");
+}
+
+function simulate(level, plan) {
+  const course = level.course;
+  const obs = obstaclesOf(course);
+  const notes = [];
+  let speed = Math.max(0, Math.min(MAX_SPEED, plan.speed));
+  if (plan.speed > MAX_SPEED) notes.push(`Speed tops out at ${MAX_SPEED}.`);
+  const steps = plan.steps.map((s) => {
+    const j = Math.max(0, Math.min(MAX_JUMP, s.jump));
+    if (s.jump > MAX_JUMP && !notes.some((n) => n.startsWith("Jump"))) notes.push(`Jump tops out at ${MAX_JUMP}.`);
+    return { ...s, jump: j };
+  });
+
+  let x = 0, y = 0, vy = 0, t = 0;
+  let grounded = true, duckUntil = -1, best = 0;
+  let jumpT = -1, jumpStep = null, doubled = false;
+  const done = obs.map(() => false);
+  const frames = [];
+
+  const support = () => {
+    let s = -Infinity;
+    const cx = x + HERO_W / 2;
+    const inPit = course.some((o) => o.kind === "pit" && cx > o.x && cx < o.x + o.w);
+    if (!inPit) s = 0;
+    for (const o of course) {
+      if (o.kind === "wall" && overlaps(x, HERO_W, o.x, o.w)) s = Math.max(s, o.h);
+    }
+    return s;
+  };
+
+  const finish = (ok, why, at) => ({
+    ok, why, notes, frames, time: t,
+    progress: Math.min(1, Math.max(best, x) / level.length),
+    obstacle: at,
+  });
+
+  while (t < TIME_LIMIT) {
+    const height = x < duckUntil && grounded ? DUCK_H : HERO_H;
+    frames.push([t, x, y, height, grounded ? (t < plan.wait ? 0 : 1) : 2]);
+
+    for (let i = 0; i < obs.length; i++) {
+      if (done[i]) continue;
+      const o = obs[i], s = steps[i];
+      if (x + HERO_W < o.x - s.at) break;
+      if (x > o.x + (o.w || 0)) { done[i] = true; continue; }
+      if (!grounded) break;
+      done[i] = true;
+      if (s.action === "jump" && s.jump > 0) {
+        vy = 60 * s.jump;
+        grounded = false;
+        jumpT = t; jumpStep = s; doubled = false;
+      } else if (s.action === "duck") {
+        duckUntil = o.x + (o.w || 0);
+      }
+      break;
+    }
+
+    if (!grounded && jumpStep && jumpStep.double && !doubled && t - jumpT >= jumpStep.doubleAfter) {
+      vy = 60 * jumpStep.jump;
+      doubled = true;
+    }
+
+    const prevY = y;
+    if (t >= plan.wait) x += speed * DT;
+    if (!grounded) {
+      vy -= G * DT;
+      y += vy * DT;
+    }
+
+    const sup = support();
+    if (grounded && sup < y) { grounded = false; vy = 0; }
+    if (!grounded && vy <= 0 && sup > -Infinity && prevY >= sup - 0.01 && y <= sup) {
+      y = sup; vy = 0; grounded = true;
+    }
+
+    const h = x < duckUntil && grounded ? DUCK_H : HERO_H;
+    for (let i = 0; i < course.length; i++) {
+      const o = course[i];
+      if (o.kind === "pit") {
+        const cx = x + HERO_W / 2;
+        if (y < -4 && cx > o.x && cx < o.x + o.w) {
+          return finish(false, `Fell in the pit, ${Math.round(o.x + o.w - cx)} px short of the far side.`, i);
+        }
+        continue;
+      }
+      if (o.kind === "saw") {
+        const cy = sawY(o, t);
+        const nx = Math.max(x, Math.min(o.x, x + HERO_W));
+        const ny = Math.max(y, Math.min(cy, y + h));
+        if ((nx - o.x) ** 2 + (ny - cy) ** 2 < o.r * o.r) return finish(false, `The saw got you at ${t.toFixed(2)} s.`, i);
+        continue;
+      }
+      if (!overlaps(x, HERO_W, o.x, o.w)) continue;
+      if (o.kind === "wall" && y < o.h - 0.5) {
+        return finish(false, `Hit the wall. Your feet were ${Math.round(o.h - y)} px below the top.`, i);
+      }
+      if ((o.kind === "bar" || o.kind === "roof") && y + h > o.y + 0.5) {
+        const peak = vy > 0 ? y + (vy * vy) / (2 * G) : y;
+        const over = Math.max(1, Math.round(peak + h - o.y));
+        const what = o.kind === "bar" ? "bar" : "ceiling";
+        return finish(false, vy > 0 ? `Hit the ${what}. That jump would peak about ${over} px too high.` : `Hit the ${what}. You were ${over} px too tall to fit under it.`, i);
+      }
+      if (o.kind === "gate" && !gateOpen(o, t)) {
+        const [a, b] = nextOpening(o, t);
+        return finish(false, `The gate was shut when you got there at ${(Math.floor(t * 100) / 100).toFixed(2)} s. Next open: ${a.toFixed(2)}–${b.toFixed(2)} s.`, i);
+      }
+    }
+
+    best = Math.max(best, x);
+    if (x >= level.length) return finish(true, `Made it in ${t.toFixed(2)} s.`, -1);
+    t += DT;
+  }
+  return finish(false, speed === 0 ? "You never moved. Is speed 0?" : "Out of time.", -1);
+}
+
+if (typeof module !== "undefined") module.exports = { simulate, obstaclesOf, gateOpen, sawY, HERO_W, HERO_H, DUCK_H };
+
+function obstacleInfo(course) {
+  return obstaclesOf(course).map((o) => {
+    const info = { kind: o.kind, x: o.x, width: o.w || 0 };
+    if (o.kind === "wall") info.height = o.h;
+    if (o.kind === "bar") info.height = o.y;
+    if (o.kind === "gate") { info.period = o.period; info.open = o.open; }
+    const r = course.find((c) => c.kind === "roof" && overlaps(o.x, o.w || 1, c.x, c.w));
+    if (r) info.roof = r.y;
+    return info;
+  });
+}
+
+function luaLiteral(v) {
+  if (Array.isArray(v)) return "{" + v.map(luaLiteral).join(", ") + "}";
+  if (v && typeof v === "object") return "{" + Object.entries(v).map(([k, x]) => `${k} = ${luaLiteral(x)}`).join(", ") + "}";
+  if (typeof v === "string") return JSON.stringify(v);
+  return String(v);
+}
+
+function longString(s) {
+  let eq = "";
+  while (s.includes("]" + eq + "]")) eq += "=";
+  return "[" + eq + "[\n" + s + "]" + eq + "]";
+}
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+if (typeof module !== "undefined") Object.assign(module.exports, { obstacleInfo, luaLiteral, longString, mulberry32 });
+
+const wall = (x, h, w = 30) => ({ kind: "wall", x, h, w });
+const pit = (x, w) => ({ kind: "pit", x, w });
+const bar = (x, y, w) => ({ kind: "bar", x, y, w });
+const roof = (x, y, w) => ({ kind: "roof", x, y, w });
+const gate = (x, period, open, offset = 0) => ({ kind: "gate", x, w: 16, period, open, offset });
+const saw = (x, y, amp, period, r = 20, phase = 0) => ({ kind: "saw", x, y, amp, period, r, phase });
+
+const WORLDS = [
+  { name: "Pasture", sky: ["#9fd3e6", "#d8eef2"], hill: "#6f9e4c", hill2: "#4f7a37", ground: "#6b4a2b", top: "#7fb04f" },
+  { name: "Caves", sky: ["#1d1a24", "#2c2735"], hill: "#3a3344", hill2: "#29232f", ground: "#3b3029", top: "#5a4a3c" },
+  { name: "Mill", sky: ["#e2b77a", "#f3d9a8"], hill: "#8a6e52", hill2: "#6d5340", ground: "#4a3b33", top: "#7d6a5c" },
+  { name: "Ridge", sky: ["#26324a", "#4c5d80"], hill: "#59657a", hill2: "#3d4658", ground: "#3f3a36", top: "#8b8f96" },
+  { name: "Canyon", sky: ["#e98b4f", "#f6c27c"], hill: "#b5583a", hill2: "#8e3f2a", ground: "#6a3422", top: "#c46b45" },
+  { name: "Summit", sky: ["#3a2d3f", "#7a5c6e"], hill: "#e9e4ea", hill2: "#b9b0bd", ground: "#4a4048", top: "#dcd6de" },
+];
+
+function between(rand, a, b) {
+  return a + Math.floor(rand() * (b - a + 1));
+}
+
+const LEVELS = [
+  {
+    title: "The fence", world: 0, length: 700,
+    goal: "The ram can't clear the fence yet. Make it jump higher.",
+    tip: "Bigger jump, higher hop. Try a few values.",
+    course: [wall(400, 60)],
+    code: `hero.speed = 150
+hero.jump = 4`,
+    solution: `hero.speed = 150
+hero.jump = 6.5`,
+  },
+  {
+    title: "Taller fence", world: 0, length: 700,
+    goal: "Same idea, taller fence.",
+    tip: "A jump of n rises about 1.8 × n × n pixels.",
+    course: [wall(400, 110)],
+    code: `hero.speed = 150
+hero.jump = 6`,
+    solution: `hero.speed = 150
+hero.jump = 9`,
+  },
+  {
+    title: "Ditch", world: 0, length: 800,
+    goal: "The jump is fine. The ram is just too slow to get across.",
+    tip: "speed is pixels per second.",
+    course: [pit(400, 110)],
+    code: `hero.speed = 100
+hero.jump = 6`,
+    solution: `hero.speed = 320
+hero.jump = 6`,
+  },
+  {
+    title: "Too soon", world: 0, length: 700,
+    goal: "The ram jumps way before the fence and lands in front of it.",
+    tip: "at is how many pixels before an obstacle the ram jumps.",
+    course: [wall(400, 70)],
+    code: `hero.speed = 150
+hero.jump = 7
+hero.at = 220`,
+    solution: `hero.speed = 150
+hero.jump = 7
+hero.at = 60`,
+  },
+  {
+    title: "Fence, then ditch", world: 0, length: 1100,
+    goal: "Two obstacles, two numbers to fix.",
+    tip: "Get past the fence first, then worry about the ditch.",
+    course: [wall(380, 80), pit(700, 120)],
+    code: `hero.speed = 150
+hero.jump = 6`,
+    solution: `hero.speed = 240
+hero.jump = 8.5`,
+  },
+
+  {
+    title: "Low roof", world: 1, length: 800,
+    goal: "Jump too high in here and you hit the ceiling.",
+    tip: "Now there's a top limit as well as a bottom one.",
+    course: [roof(250, 120, 320), wall(400, 50)],
+    code: `hero.speed = 150
+hero.jump = 9`,
+    solution: `hero.speed = 150
+hero.jump = 6.2`,
+  },
+  {
+    title: "Duck", world: 1, length: 800,
+    goal: "This bar is too low to jump over and too low to walk under.",
+    tip: 'action can be "jump", "duck" or "none". Text goes in quotes.',
+    course: [bar(400, 26, 120)],
+    code: `hero.speed = 150
+hero.action = "jump"`,
+    solution: `hero.speed = 150
+hero.action = "duck"`,
+  },
+  {
+    title: "Wet floor", world: 1, length: 850,
+    goal: "A ditch under a low ceiling. You can't jump higher, so go faster.",
+    tip: "Speed stretches a jump sideways without making it taller.",
+    course: [roof(250, 110, 360), pit(400, 120)],
+    code: `hero.speed = 120
+hero.jump = 6`,
+    solution: `hero.speed = 320
+hero.jump = 6`,
+  },
+  {
+    title: "Crawlspace", world: 1, length: 800,
+    goal: "A small step under a very low ceiling. Whole numbers won't do.",
+    tip: "Lua numbers can have decimals: 5.5 is fine.",
+    course: [roof(250, 95, 300), wall(400, 40)],
+    code: `hero.speed = 150
+hero.jump = 7`,
+    solution: `hero.speed = 150
+hero.jump = 5.5`,
+  },
+  {
+    title: "Cave mouth", world: 1, length: 1100,
+    goal: "A ditch and a step, both under the same ceiling.",
+    tip: "One jump value has to work for both.",
+    course: [roof(250, 120, 650), pit(400, 100), wall(700, 55)],
+    code: `hero.speed = 130
+hero.jump = 8`,
+    solution: `hero.speed = 280
+hero.jump = 6.6`,
+  },
+
+  {
+    title: "Shutter", world: 2, length: 800,
+    goal: "The shutter opens and closes on a timer. You keep arriving while it's shut.",
+    tip: "wait is how many seconds the ram stands still before it starts.",
+    course: [gate(500, 2, 0.4)],
+    code: `hero.speed = 150
+hero.wait = 0`,
+    solution: `hero.speed = 150
+hero.wait = 1.1`,
+  },
+  {
+    title: "Quick shutter", world: 2, length: 800,
+    goal: "No waiting allowed this time. Change your speed to hit the opening.",
+    tip: "The message tells you when the shutter opens next.",
+    course: [gate(520, 1.6, 0.35, 0.3)],
+    code: `hero.speed = 150
+hero.wait = 0`,
+    solution: `hero.speed = 320
+hero.wait = 0`,
+  },
+  {
+    title: "Saw", world: 2, length: 800,
+    goal: "A saw swings up and down. Walk under it while it's up.",
+    tip: 'action "none" means just keep walking.',
+    course: [saw(500, 70, 60, 1.6)],
+    code: `hero.speed = 150
+hero.wait = 1
+hero.action = "none"`,
+    solution: `hero.speed = 150
+hero.wait = 0.4
+hero.action = "none"`,
+  },
+  {
+    title: "Two shutters", world: 2, length: 1150,
+    goal: "Two shutters on different timers. Find a speed that makes both.",
+    tip: "Try speeds in steps of 5 and read the times in each message.",
+    course: [gate(450, 2, 0.5), gate(850, 3, 0.45, 1)],
+    code: `hero.speed = 150
+hero.wait = 0`,
+    solution: `hero.speed = 157
+hero.wait = 0`,
+  },
+  {
+    title: "Shutter and fence", world: 2, length: 1000,
+    goal: "Time the shutter, then clear the fence behind it.",
+    tip: "Change one thing at a time.",
+    course: [gate(450, 2.2, 0.4), wall(700, 70)],
+    code: `hero.speed = 150
+hero.wait = 0
+hero.jump = 5`,
+    solution: `hero.speed = 150
+hero.wait = 1.9
+hero.jump = 7`,
+  },
+
+  {
+    title: "Cliff", world: 3, length: 800,
+    goal: "Even the biggest jump (10) won't clear this. Jump again in mid-air.",
+    tip: "double = true jumps a second time, doubleAfter seconds after the first.",
+    course: [wall(450, 200)],
+    code: `hero.speed = 150
+hero.jump = 10
+hero.at = 140
+hero.double = false
+hero.doubleAfter = 0.3`,
+    solution: `hero.speed = 150
+hero.jump = 10
+hero.at = 140
+hero.double = true
+hero.doubleAfter = 0.3`,
+  },
+  {
+    title: "Higher cliff", world: 3, length: 800,
+    goal: "The second jump comes too early to do much good.",
+    tip: "The first jump is highest around 0.6 seconds in.",
+    course: [wall(450, 260)],
+    code: `hero.speed = 150
+hero.jump = 10
+hero.at = 140
+hero.double = true
+hero.doubleAfter = 0.05`,
+    solution: `hero.speed = 150
+hero.jump = 10
+hero.at = 140
+hero.double = true
+hero.doubleAfter = 0.45`,
+  },
+  {
+    title: "Overhang", world: 3, length: 900,
+    goal: "A wide gap under a rock ledge. A high jump hits the ledge.",
+    tip: "Jump again on the way down, not on the way up.",
+    course: [roof(300, 150, 400), pit(450, 220)],
+    code: `hero.speed = 220
+hero.jump = 6.5
+hero.double = true
+hero.doubleAfter = 0.2`,
+    solution: `hero.speed = 220
+hero.jump = 6.5
+hero.double = true
+hero.doubleAfter = 0.7`,
+  },
+  {
+    title: "Steps", world: 3, length: 900,
+    goal: "A wide ledge, then a tall one right after it.",
+    tip: "Jump earlier so you're already high when you reach the ledge.",
+    course: [wall(400, 100, 140), wall(540, 220)],
+    code: `hero.speed = 150
+hero.jump = 10
+hero.at = 90
+hero.double = true
+hero.doubleAfter = 0.3`,
+    solution: `hero.speed = 150
+hero.jump = 10
+hero.at = 180
+hero.double = true
+hero.doubleAfter = 0.3`,
+  },
+  {
+    title: "Ridge line", world: 3, length: 1200,
+    goal: "Ditch, cliff, ditch. Speed, jump and timing all matter.",
+    tip: "Slow down if the double jump carries you into the far wall.",
+    course: [pit(380, 100), wall(700, 210), pit(980, 90)],
+    code: `hero.speed = 260
+hero.jump = 8
+hero.at = 60
+hero.double = false
+hero.doubleAfter = 0.3`,
+    solution: `hero.speed = 180
+hero.jump = 10
+hero.at = 140
+hero.double = true
+hero.doubleAfter = 0.3`,
+  },
+
+  {
+    title: "One for each", world: 4, length: 1100,
+    goal: "A short fence under a ledge, then a tall one in the open. One jump value can't do both.",
+    tip: "A table gives one value per obstacle, in order: {first, second}.",
+    course: [roof(300, 95, 260), wall(400, 40), wall(800, 130)],
+    code: `hero.speed = 150
+hero.jump = 7`,
+    solution: `hero.speed = 150
+hero.jump = {5.3, 9.2}`,
+  },
+  {
+    title: "Duck, jump, duck", world: 4, length: 1100,
+    goal: "Bar, fence, bar.",
+    tip: 'Tables can hold text too: {"duck", "jump", "duck"}.',
+    course: [bar(400, 26, 100), wall(650, 60), bar(850, 26, 100)],
+    code: `hero.speed = 150
+hero.jump = 7
+hero.action = "duck"`,
+    solution: `hero.speed = 150
+hero.jump = 7
+hero.action = {"duck", "jump", "duck"}`,
+  },
+  {
+    title: "Ditch, then fence", world: 4, length: 1050,
+    goal: "A ditch wants a late jump and the fence wants an early one. One at value can't do both.",
+    tip: "at can be a table too.",
+    course: [pit(400, 160), wall(730, 80)],
+    code: `hero.speed = 220
+hero.jump = 8
+hero.at = 60`,
+    solution: `hero.speed = 220
+hero.jump = 8
+hero.at = {10, 80}`,
+  },
+  {
+    title: "Mixed bag", world: 4, length: 1450,
+    goal: "Five obstacles. Most of the plan is right; a couple of entries aren't.",
+    tip: "The message says which obstacle stopped you. Count from 1.",
+    course: [wall(380, 50), pit(620, 90), bar(880, 26, 90), roof(1050, 110, 180), wall(1120, 45), pit(1300, 70)],
+    code: `hero.speed = 260
+hero.action = {"jump", "jump", "jump", "jump", "jump"}
+hero.jump = {6, 6, 6, 9, 6}`,
+    solution: `hero.speed = 260
+hero.action = {"jump", "jump", "duck", "jump", "jump"}
+hero.jump = {6, 6, 6, 5.6, 6}`,
+  },
+  {
+    title: "Canyon run", world: 4, length: 1400,
+    goal: "A shutter, then three fences of different heights.",
+    tip: "wait is a single number. jump is a table.",
+    course: [gate(400, 2, 0.45), wall(650, 50), wall(880, 120), roof(1050, 100, 220), wall(1120, 45)],
+    code: `hero.speed = 180
+hero.wait = 0
+hero.action = {"none", "jump", "jump", "jump"}
+hero.jump = {0, 7, 7, 7}`,
+    solution: `hero.speed = 180
+hero.wait = 0.4
+hero.action = {"none", "jump", "jump", "jump"}
+hero.jump = {0, 6.5, 9, 5.4}`,
+  },
+
+  {
+    title: "Changing fences", world: 5, length: 1300, random: true,
+    goal: "The fences change height every run, so no fixed numbers will work. jump can be a function that gets each obstacle as o.",
+    tip: "o.height is the fence's height in pixels. Tune the one number.",
+    make(rand) {
+      const c = [];
+      [380, 700, 1020].forEach((x) => {
+        const h = between(rand, 40, 140);
+        c.push(roof(x - 110, h + 80, 250), wall(x, h));
+      });
+      return c;
+    },
+    code: `hero.speed = 150
+hero.at = 60
+hero.jump = function(o)
+  return math.sqrt((o.height + 0) / 1.8)
+end`,
+    solution: `hero.speed = 150
+hero.at = 60
+hero.jump = function(o)
+  return math.sqrt((o.height + 25) / 1.8)
+end`,
+  },
+  {
+    title: "Bar or fence?", world: 5, length: 1400, random: true,
+    goal: "Each obstacle is a bar or a fence, at random.",
+    tip: 'o.kind is "wall", "bar", "pit" or "gate".',
+    make(rand) {
+      return [380, 640, 900, 1160].map((x) => (rand() < 0.5 ? bar(x, 26, 90) : wall(x, 60)));
+    },
+    code: `hero.speed = 150
+hero.jump = 7
+hero.action = function(o)
+  if o.kind == "bar" then
+    return "jump"
+  end
+  return "jump"
+end`,
+    solution: `hero.speed = 150
+hero.jump = 7
+hero.action = function(o)
+  if o.kind == "bar" then
+    return "duck"
+  end
+  return "jump"
+end`,
+  },
+  {
+    title: "Fence or ditch?", world: 5, length: 1400, random: true,
+    goal: "Fences need an early jump. Ditches need a late one.",
+    tip: "For a ditch, jump close to the edge.",
+    make(rand) {
+      return [380, 680, 980].map((x) => (rand() < 0.5 ? pit(x, 140) : wall(x, 70)));
+    },
+    code: `hero.speed = 240
+hero.jump = 7
+hero.at = function(o)
+  if o.kind == "pit" then
+    return 60
+  end
+  return 60
+end`,
+    solution: `hero.speed = 240
+hero.jump = 7
+hero.at = function(o)
+  if o.kind == "pit" then
+    return 10
+  end
+  return 60
+end`,
+  },
+  {
+    title: "Rockfall", world: 5, length: 1500, random: true,
+    goal: "Random fences and random bars, all under ledges.",
+    tip: "Two functions this time. Each needs one fix.",
+    make(rand) {
+      return [380, 660, 940, 1220].flatMap((x) => {
+        if (rand() < 0.4) return [bar(x, 26, 80)];
+        const h = between(rand, 40, 120);
+        return [roof(x - 110, h + 80, 250), wall(x, h)];
+      });
+    },
+    code: `hero.speed = 150
+hero.action = function(o)
+  if o.kind == "wall" then
+    return "duck"
+  end
+  return "duck"
+end
+hero.jump = function(o)
+  if o.kind == "bar" then
+    return 0
+  end
+  return math.sqrt((o.height + 0) / 1.8)
+end`,
+    solution: `hero.speed = 150
+hero.action = function(o)
+  if o.kind == "wall" then
+    return "jump"
+  end
+  return "duck"
+end
+hero.jump = function(o)
+  if o.kind == "bar" then
+    return 0
+  end
+  return math.sqrt((o.height + 25) / 1.8)
+end`,
+  },
+  {
+    title: "The summit", world: 5, length: 2600, random: true,
+    goal: "Everything at once, different every run. To clear it, your plan has to get through this course and five more random ones.",
+    tip: "Read each failure message. It tells you which number to move.",
+    make(rand) {
+      const c = [];
+      for (let i = 0; i < 8; i++) {
+        const x = 380 + i * 270, r = rand();
+        if (r < 0.33) {
+          const h = between(rand, 40, 120);
+          c.push(roof(x - 110, h + 80, 250), wall(x, h));
+        } else if (r < 0.66) c.push(pit(x, between(rand, 60, 100)));
+        else c.push(bar(x, 26, 80));
+      }
+      return c;
+    },
+    code: `hero.speed = 150
+hero.action = function(o)
+  if o.kind == "bar" then
+    return "duck"
+  end
+  return "jump"
+end
+hero.jump = function(o)
+  if o.kind == "pit" then
+    return 5
+  end
+  return math.sqrt((o.height + 25) / 1.8)
+end
+hero.at = function(o)
+  if o.kind == "pit" then
+    return 60
+  end
+  return 60
+end`,
+    solution: `hero.speed = 150
+hero.action = function(o)
+  if o.kind == "bar" then
+    return "duck"
+  end
+  return "jump"
+end
+hero.jump = function(o)
+  if o.kind == "pit" then
+    return 8
+  end
+  return math.sqrt((o.height + 25) / 1.8)
+end
+hero.at = function(o)
+  if o.kind == "pit" then
+    return 10
+  end
+  return 60
+end`,
+  },
+];
+
+if (typeof module !== "undefined") module.exports = { LEVELS, WORLDS };
+
+const DRIVER = "-- Runs the player's code, then turns `hero` into a plan for each obstacle.\n-- Expects globals SRC (the code) and OBS (the obstacles); leaves RESULT as JSON.\n\nlocal function encode(v)\n  local t = type(v)\n  if t == \"number\" then\n    if v ~= v or v == math.huge or v == -math.huge then return \"null\" end\n    return string.format(\"%.10g\", v)\n  elseif t == \"boolean\" then\n    return tostring(v)\n  elseif t == \"string\" then\n    return '\"' .. v:gsub('[%c\"\\\\]', function(c)\n      return string.format(\"\\\\u%04x\", c:byte())\n    end) .. '\"'\n  elseif t == \"table\" then\n    local parts = {}\n    if #v > 0 or next(v) == nil then\n      for _, x in ipairs(v) do parts[#parts + 1] = encode(x) end\n      return \"[\" .. table.concat(parts, \",\") .. \"]\"\n    end\n    for k, x in pairs(v) do parts[#parts + 1] = encode(tostring(k)) .. \":\" .. encode(x) end\n    return \"{\" .. table.concat(parts, \",\") .. \"}\"\n  end\n  return \"null\"\nend\n\nlocal KINDS = {\n  speed = \"number\", wait = \"number\", jump = \"number\", at = \"number\",\n  action = \"string\", double = \"boolean\", doubleAfter = \"number\",\n}\nlocal ACTIONS = { jump = true, duck = true, none = true }\n\nlocal function fail(msg)\n  RESULT = encode({ error = msg })\nend\n\nlocal function check(name, v, which)\n  if type(v) ~= KINDS[name] then\n    error(string.format(\"hero.%s%s should be a %s, but it's %s\", name, which, KINDS[name],\n      v == nil and \"missing\" or \"a \" .. type(v)), 0)\n  end\n  if name == \"action\" and not ACTIONS[v] then\n    error(string.format('hero.action%s is \"%s\"; use \"jump\", \"duck\" or \"none\"', which, v), 0)\n  end\n  return v\nend\n\nlocal function pick(name, i, o, default)\n  local v = hero[name]\n  local which = \"\"\n  if type(v) == \"function\" then\n    which = \" (for obstacle \" .. i .. \")\"\n    local ok, r = pcall(v, o, i)\n    if not ok then error(\"hero.\" .. name .. \" crashed: \" .. tostring(r), 0) end\n    v = r\n  elseif type(v) == \"table\" then\n    which = \"[\" .. i .. \"]\"\n    v = v[i]\n  end\n  if v == nil then v = default end\n  return check(name, v, which)\nend\n\nlocal function run()\n  hero = {}\n  course = OBS\n  local chunk, err = load(SRC, \"=code\", \"t\")\n  if not chunk then return fail(err) end\n  local ok, e = pcall(chunk)\n  if not ok then return fail(tostring(e)) end\n  if type(hero) ~= \"table\" then return fail(\"hero should be a table\") end\n\n  local plan = { speed = 0, wait = 0, steps = {} }\n  local ok2, e2 = pcall(function()\n    plan.speed = check(\"speed\", hero.speed == nil and 150 or hero.speed, \"\")\n    plan.wait = check(\"wait\", hero.wait == nil and 0 or hero.wait, \"\")\n    for i, o in ipairs(OBS) do\n      plan.steps[i] = {\n        action = pick(\"action\", i, o, \"jump\"),\n        jump = pick(\"jump\", i, o, 5),\n        at = pick(\"at\", i, o, 60),\n        double = pick(\"double\", i, o, false),\n        doubleAfter = pick(\"doubleAfter\", i, o, 0.3),\n      }\n    end\n  end)\n  if not ok2 then return fail(tostring(e2)) end\n  RESULT = encode(plan)\nend\n\nrun()\n";
+</script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const canvas = $("#view"), ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+const VIEW_W = 800, VIEW_H = 300, GROUND = 250;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("luarunner." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("luarunner." + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+let done = store.get("done", []);
+let current = Math.min(store.get("current", 0), LEVELS.length - 1);
+let unlockedAll = false;
+let course = null, lastRun = null, anim = null, randomSeed = 1;
+
+const FIELDS = [
+  [0, "speed", "How fast the ram runs, in pixels per second (0 to 420)."],
+  [0, "jump", "Jump power, 0 to 10. A jump of n rises about 1.8 × n × n px."],
+  [3, "at", "How many pixels before an obstacle the ram jumps or ducks."],
+  [6, "action", '"jump", "duck" or "none".'],
+  [10, "wait", "Seconds to stand still before starting."],
+  [15, "double", "true to jump again in mid-air."],
+  [15, "doubleAfter", "Seconds between the first and second jump."],
+  [20, "{ … }", "Any setting except speed and wait can be a table: one value per obstacle, in order."],
+  [25, "function(o)", "Or a function that gets the obstacle o and returns the value. o.kind, o.height, o.width, o.roof."],
+];
+
+const RAM = {
+  body: [
+    "...........hh...",
+    "..........h..h..",
+    "...wwwww..h.hff.",
+    "..wwwwwwwwwhhfef",
+    ".wwwwwwwwwwwffff",
+    ".wwwwwwwwwwwfff.",
+    ".swwwwwwwwws.f..",
+    ".sswwwwwwwss....",
+    "..ssssssssss....",
+  ],
+  legs: [
+    ["..l.l....l.l....", "..l.l....l.l....", "..k.k....k.k...."],
+    ["...ll....ll.....", "..l..l..l..l....", ".k....kk....k..."],
+    ["..ll.....ll.....", "...k......k.....", "................"],
+  ],
+};
+const RAM_COLORS = { w: "#efe8da", s: "#c9bfac", f: "#5a4a3e", e: "#141014", h: "#b0814f", l: "#4b3b30", k: "#1d1a1a" };
+
+function drawRam(sx, sy, frame, squash, hurt) {
+  const rows = RAM.body.concat(RAM.legs[frame]);
+  const px = 3, py = squash ? 1.6 : 3;
+  rows.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === ".") continue;
+      ctx.fillStyle = hurt && ch === "e" ? "#ef6f5c" : RAM_COLORS[ch];
+      ctx.fillRect(Math.round(sx + c * px), Math.round(sy + r * py), px, Math.ceil(py));
+    }
+  });
+}
+
+function hills(color, seed, base, amp, scale, off) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, VIEW_H);
+  for (let x = 0; x <= VIEW_W; x += 8) {
+    const wx = x + off;
+    const y = base - amp * (0.6 * Math.sin(wx / scale + seed) + 0.4 * Math.sin(wx / (scale * 0.37) + seed * 2));
+    ctx.lineTo(x, Math.round(y / 4) * 4);
+  }
+  ctx.lineTo(VIEW_W, VIEW_H);
+  ctx.fill();
+}
+
+function hex(c) {
+  return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+}
+
+function drawBackground(world, cam) {
+  const W = WORLDS[world];
+  const a = hex(W.sky[0]), b = hex(W.sky[1]);
+  for (let i = 0; i < 8; i++) {
+    const k = i / 7;
+    ctx.fillStyle = `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(",")})`;
+    ctx.fillRect(0, i * 22, VIEW_W, 22);
+  }
+  ctx.fillStyle = W.sky[1];
+  ctx.fillRect(0, 176, VIEW_W, VIEW_H);
+  hills(W.hill2, world + 1, 190, 34, 90, cam * 0.2);
+  hills(W.hill, world + 4, 222, 22, 60, cam * 0.45);
+}
+
+function drawGround(world, cam, pits) {
+  const W = WORLDS[world];
+  ctx.fillStyle = W.ground;
+  ctx.fillRect(0, GROUND, VIEW_W, VIEW_H - GROUND);
+  ctx.fillStyle = W.top;
+  ctx.fillRect(0, GROUND, VIEW_W, 6);
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  for (let x = -(cam % 24); x < VIEW_W; x += 24) ctx.fillRect(Math.round(x), GROUND + 16 + ((x + cam) % 48 ? 0 : 14), 6, 4);
+  for (const p of pits) {
+    const x = p.x - cam;
+    ctx.fillStyle = "#0b090d";
+    ctx.fillRect(x, GROUND, p.w, VIEW_H - GROUND);
+    ctx.fillStyle = "#6b6670";
+    for (let s = 0; s < p.w - 6; s += 12) {
+      ctx.beginPath();
+      ctx.moveTo(x + s + 2, VIEW_H);
+      ctx.lineTo(x + s + 8, VIEW_H - 16);
+      ctx.lineTo(x + s + 14, VIEW_H);
+      ctx.fill();
+    }
+  }
+}
+
+function drawObstacle(o, cam, t, world) {
+  const W = WORLDS[world];
+  const x = Math.round(o.x - cam);
+  if (x > VIEW_W + 60 || x + (o.w || 40) < -60) return;
+  if (o.kind === "wall") {
+    const top = GROUND - o.h;
+    ctx.fillStyle = W.hill2;
+    ctx.fillRect(x, top, o.w, o.h);
+    ctx.fillStyle = W.top;
+    ctx.fillRect(x, top, o.w, 4);
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    for (let y = top + 12; y < GROUND; y += 12) ctx.fillRect(x, y, o.w, 2);
+    ctx.fillRect(x + o.w - 4, top, 4, o.h);
+  } else if (o.kind === "roof") {
+    const bottom = GROUND - o.y;
+    ctx.fillStyle = W.hill2;
+    ctx.fillRect(x, 0, o.w, bottom);
+    ctx.fillStyle = "rgba(0,0,0,.3)";
+    for (let i = 0; i < o.w; i += 10) ctx.fillRect(x + i, bottom - (i % 20 ? 4 : 8), 10, i % 20 ? 4 : 8);
+    ctx.fillStyle = W.top;
+    ctx.fillRect(x, bottom - 2, o.w, 2);
+  } else if (o.kind === "bar") {
+    const y = GROUND - o.y;
+    ctx.fillStyle = "#5c5560";
+    for (let cx = x + 6; cx < x + o.w; cx += o.w - 14) ctx.fillRect(cx, 0, 3, y - 12);
+    ctx.fillStyle = "#8a5a33";
+    ctx.fillRect(x, y - 14, o.w, 14);
+    ctx.fillStyle = "#6a4426";
+    ctx.fillRect(x, y - 4, o.w, 4);
+  } else if (o.kind === "gate") {
+    const open = gateOpen(o, t);
+    ctx.fillStyle = "#3b3640";
+    ctx.fillRect(x - 6, 0, 4, GROUND);
+    ctx.fillRect(x + o.w + 2, 0, 4, GROUND);
+    const lift = open ? GROUND - 40 : 0;
+    ctx.fillStyle = open ? "#4f6b48" : "#8d3f33";
+    ctx.fillRect(x, 0, o.w, GROUND - lift);
+    ctx.fillStyle = "rgba(0,0,0,.3)";
+    for (let y = 8; y < GROUND - lift; y += 10) ctx.fillRect(x, y, o.w, 2);
+  } else if (o.kind === "saw") {
+    const cy = GROUND - sawY(o, t);
+    ctx.fillStyle = "#3b3640";
+    ctx.fillRect(x - 2, 0, 4, GROUND - (o.y - o.amp) + 4);
+    ctx.save();
+    ctx.translate(x, cy);
+    ctx.rotate(t * 9);
+    ctx.fillStyle = "#c9cdd2";
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2, r = i % 2 ? o.r - 5 : o.r;
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.fill();
+    ctx.fillStyle = "#4b4f55";
+    ctx.fillRect(-4, -4, 8, 8);
+    ctx.restore();
+  }
+}
+
+function drawFlag(level, cam) {
+  const x = level.length - cam;
+  if (x > VIEW_W + 20) return;
+  ctx.fillStyle = "#ddd";
+  ctx.fillRect(x, GROUND - 90, 3, 90);
+  ctx.fillStyle = "#f2b33d";
+  ctx.fillRect(x + 3, GROUND - 90, 26, 16);
+}
+
+function drawTrail(frames, cam) {
+  ctx.fillStyle = "rgba(255,255,255,.35)";
+  for (let i = 0; i < frames.length; i += 6) {
+    const f = frames[i];
+    if (f[4] !== 2) continue;
+    ctx.fillRect(Math.round(f[1] + HERO_W / 2 - cam) - 1, Math.round(GROUND - f[2] - f[3] / 2) - 1, 3, 3);
+  }
+}
+
+function render(t, f, state) {
+  const level = LEVELS[current];
+  const heroX = f ? f[1] : 0;
+  const cam = Math.max(0, Math.min(heroX - 220, level.length + 120 - VIEW_W));
+  drawBackground(level.world, cam);
+  drawGround(level.world, cam, course.filter((o) => o.kind === "pit"));
+  course.forEach((o) => drawObstacle(o, cam, t, level.world));
+  drawFlag(level, cam);
+  if (state && state.trail) drawTrail(state.trail, cam);
+  const y = f ? f[2] : 0, h = f ? f[3] : HERO_H;
+  const frame = !f || f[4] === 0 ? 0 : f[4] === 2 ? 2 : Math.floor(t * 8) % 2;
+  const squash = h < HERO_H;
+  drawRam(Math.round(heroX - 4 - cam), Math.round(GROUND - y - (squash ? 22 : 36)), frame, squash, state && state.hurt);
+}
+
+function newCourse() {
+  const level = LEVELS[current];
+  randomSeed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  course = level.random ? level.make(mulberry32(randomSeed)) : level.course;
+}
+
+async function runLua(src, obsCourse) {
+  const prog = `SRC = ${longString(src)}\nOBS = ${luaLiteral(obstacleInfo(obsCourse))}\n${DRIVER}`;
+  let out;
+  if (window.fengari) out = fengariRun(prog);
+  else if (window.__luaEval) out = await window.__luaEval(prog);
+  else return { error: "Lua didn't load. This page needs to reach cdn.jsdelivr.net once to download it." };
+  try { return JSON.parse(out); } catch (e) { return { error: String(out) }; }
+}
+
+function fengariRun(prog) {
+  const { lua, lauxlib, lualib, to_luastring } = window.fengari;
+  const L = lauxlib.luaL_newstate();
+  lualib.luaL_openlibs(L);
+  const start = Date.now();
+  lua.lua_sethook(L, (L) => {
+    if (Date.now() - start > 2000) {
+      lua.lua_pushstring(L, to_luastring("code ran for over 2 seconds. Is there an endless loop?"));
+      lua.lua_error(L);
+    }
+  }, lua.LUA_MASKCOUNT, 5000);
+  const buf = to_luastring(prog);
+  let st = lauxlib.luaL_loadbuffer(L, buf, buf.length, to_luastring("=runner"));
+  if (st === lua.LUA_OK) st = lua.lua_pcall(L, 0, 0, 0);
+  if (st !== lua.LUA_OK) return JSON.stringify({ error: lua.lua_tojsstring(L, -1) });
+  lua.lua_getglobal(L, to_luastring("RESULT"));
+  return lua.lua_tojsstring(L, -1);
+}
+
+function friendlyError(msg) {
+  return String(msg).replace(/^code:(\d+):\s*/, "Line $1: ").replace(/<eof>/g, "the end of the code");
+}
+
+function showPlan(plan, stopAt) {
+  const obs = obstaclesOf(course);
+  if (!plan || !plan.steps || !obs.length) { $("#plan").innerHTML = ""; return; }
+  const level = LEVELS[current];
+  const showDouble = current >= 15;
+  const rows = obs.map((o, i) => {
+    const s = plan.steps[i];
+    const what = o.kind === "wall" ? `fence ${o.h}` : o.kind === "pit" ? `ditch ${o.w}` : o.kind === "bar" ? "bar" : o.kind;
+    return `<tr class="${i === stopAt ? "stop" : ""}"><td>${i + 1}</td><td>${what}</td><td>${s.action}</td><td class="num">${+s.jump.toFixed(2)}</td><td class="num">${+s.at.toFixed(1)}</td>${showDouble ? `<td>${s.double ? "yes, " + s.doubleAfter + " s" : "no"}</td>` : ""}</tr>`;
+  }).join("");
+  $("#plan").innerHTML = `<table class="plan"><thead><tr><th>#</th><th>obstacle</th><th>action</th><th>jump</th><th>at</th>${showDouble ? "<th>double</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>
+    <p class="tip" style="margin-top:6px">speed ${+plan.speed.toFixed(1)}${plan.wait ? `, wait ${plan.wait} s` : ""}${level.random ? " · this course was random" : ""}</p>`;
+}
+
+function setResult(cls, html) {
+  const r = $("#result");
+  r.className = "result " + cls;
+  r.innerHTML = html;
+}
+
+async function run() {
+  const level = LEVELS[current];
+  const src = $("#code").value;
+  store.set("code" + current, src);
+  $("#run").disabled = true;
+  $("#banner").className = "banner";
+  if (level.random) newCourse();
+  const plan = await runLua(src, course);
+  if (plan.error) {
+    $("#run").disabled = false;
+    setResult("err", escapeHtml(friendlyError(plan.error)));
+    showPlan(null);
+    render(0, null, { trail: lastRun && lastRun.frames });
+    return;
+  }
+  const res = simulate({ course, length: level.length }, plan);
+  showPlan(plan, res.ok ? -1 : res.obstacle);
+  setResult("", "Running…");
+  await play(res);
+  let extra = "";
+  if (res.ok && level.random) {
+    let passes = 0;
+    for (let i = 0; i < 5; i++) {
+      const c = level.make(mulberry32(randomSeed + 1000 + i));
+      const p = await runLua(src, c);
+      if (!p.error && simulate({ course: c, length: level.length }, p).ok) passes++;
+    }
+    extra = `<small>Also tried 5 more random courses: ${passes} of 5 passed.</small>`;
+    if (passes < 5) res.ok = false;
+  }
+  lastRun = res;
+  $("#run").disabled = false;
+  const notes = res.notes.length ? `<small>${res.notes.join(" ")}</small>` : "";
+  if (res.ok) {
+    setResult("win", `<b>${res.why}</b>${extra}${notes}`);
+    if (!done.includes(current)) { done.push(current); store.set("done", done); }
+    $("#next").hidden = current >= LEVELS.length - 1;
+    $("#banner").textContent = "MADE IT";
+    $("#banner").className = "banner win";
+    updateHeader();
+  } else {
+    const msg = level.random && extra ? "Made it on this course, but not every time." : res.why;
+    setResult("lose", `<b>${msg}</b> <small>Got ${Math.round(res.progress * 100)}% of the way.</small>${extra}${notes}`);
+    $("#banner").textContent = "OUCH";
+    $("#banner").className = "banner lose";
+  }
+}
+
+function play(res) {
+  return new Promise((resolve) => {
+    if (anim) cancelAnimationFrame(anim);
+    const frames = res.frames, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    const step = (now) => {
+      const i = reduce ? frames.length - 1 : Math.min(frames.length - 1, Math.floor(((now - start) / 1000) * 120));
+      const f = frames[i];
+      const last = i === frames.length - 1;
+      render(f[0], f, { trail: frames.slice(0, i + 1), hurt: last && !res.ok });
+      if (last) { anim = null; resolve(); } else anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const KEYWORDS = new Set("and break do else elseif end false for function if in local nil not or repeat return then true until while".split(" "));
+function highlight(src) {
+  const re = /(--[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += escapeHtml(src.slice(last, m.index));
+    const t = escapeHtml(m[0]);
+    if (m[1]) out += `<span class="c">${t}</span>`;
+    else if (m[2]) out += `<span class="s">${t}</span>`;
+    else if (m[3]) out += `<span class="n">${t}</span>`;
+    else if (KEYWORDS.has(m[0])) out += `<span class="k">${t}</span>`;
+    else if (m[0] === "math" || m[0] === "hero") out += `<span class="f">${t}</span>`;
+    else out += t;
+    last = re.lastIndex;
+  }
+  return out + escapeHtml(src.slice(last)) + "\n";
+}
+
+function paintCode() {
+  const ta = $("#code");
+  $("#hl").innerHTML = highlight(ta.value);
+  const n = ta.value.split("\n").length;
+  $("#gutter").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
+}
+
+function updateHeader() {
+  const level = LEVELS[current];
+  $("#where").innerHTML = `${WORLDS[level.world].name} · <b>Level ${current + 1}</b> of ${LEVELS.length}`;
+  $("#count").textContent = `${done.length} of ${LEVELS.length} levels cleared.`;
+}
+
+function load(i) {
+  current = i;
+  store.set("current", i);
+  const level = LEVELS[i];
+  $("#title").textContent = `${i + 1}. ${level.title}`;
+  $("#goal").textContent = level.goal;
+  $("#tip").textContent = level.tip;
+  $("#code").value = store.get("code" + i, level.code);
+  $("#next").hidden = true;
+  $("#banner").className = "banner";
+  setResult("", "Change the code, then press Run.");
+  $("#ref").innerHTML = FIELDS.filter((f) => f[0] <= i).map((f) => `<dt>${escapeHtml(f[1])}</dt><dd>${escapeHtml(f[2])}</dd>`).join("");
+  lastRun = null;
+  newCourse();
+  showPlan(null);
+  paintCode();
+  updateHeader();
+  render(0, null, null);
+}
+
+function isOpen(i) {
+  return unlockedAll || i === 0 || done.includes(i - 1) || done.includes(i);
+}
+
+function showLevels() {
+  let html = "";
+  LEVELS.forEach((lv, i) => {
+    if (i === 0 || LEVELS[i - 1].world !== lv.world) html += `<p class="world-name">${WORLDS[lv.world].name}</p>`;
+    html += `<button class="lv ${done.includes(i) ? "done" : ""} ${i === current ? "now" : ""}" data-level="${i}" ${isOpen(i) ? "" : "disabled"}><b>${String(i + 1).padStart(2, "0")}</b>${escapeHtml(lv.title)}</button>`;
+  });
+  $("#levels").innerHTML = html;
+  $("#levelsBox").classList.add("open");
+}
+
+function passHash(p) {
+  const run = (seed) => {
+    let h = seed >>> 0;
+    const t = "ml|" + p.trim();
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return ("0000000" + h.toString(36)).slice(-7);
+  };
+  return run(2166136261) + run(3735928559);
+}
+
+function teacherView() {
+  const body = $("#teacherBody");
+  if (!unlockedAll) {
+    body.innerHTML = `<p class="tip">Enter the passcode to unlock every level and see the solutions.</p>
+      <div class="row"><input id="pass" type="password" autocomplete="off" aria-label="Passcode"><button class="btn go" id="unlock">Unlock</button></div><p class="tip" id="passMsg"></p>`;
+  } else {
+    body.innerHTML = `<p class="tip">All levels are unlocked for this visit. Levels 26 to 30 use random courses, so their solutions are functions. Students' progress is saved in their own browser.</p>` +
+      LEVELS.map((lv, i) => `<p style="margin:10px 0 0"><b>${i + 1}. ${escapeHtml(lv.title)}</b></p><div class="sol">${highlight(lv.solution)}</div>`).join("");
+  }
+  $("#teacherBox").classList.add("open");
+}
+
+$("#run").addEventListener("click", run);
+$("#reset").addEventListener("click", () => { $("#code").value = LEVELS[current].code; store.set("code" + current, LEVELS[current].code); paintCode(); });
+$("#next").addEventListener("click", () => load(current + 1));
+$("#pick").addEventListener("click", showLevels);
+$("#teacher").addEventListener("click", teacherView);
+document.addEventListener("click", (e) => {
+  const lv = e.target.closest("[data-level]");
+  if (lv) { $("#levelsBox").classList.remove("open"); load(+lv.dataset.level); }
+  if (e.target.matches("[data-close]") || e.target.classList.contains("overlay")) e.target.closest(".overlay").classList.remove("open");
+  if (e.target.id === "unlock") {
+    if (passHash($("#pass").value) === "0ki66v81xnitna") { unlockedAll = true; teacherView(); }
+    else $("#passMsg").textContent = "That passcode isn't right.";
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach((o) => o.classList.remove("open"));
+  if (e.key === "Enter" && e.target.id === "pass") $("#unlock").click();
+});
+const ta = $("#code");
+ta.addEventListener("input", paintCode);
+ta.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); if (!$("#run").disabled) run(); return; }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const s = ta.selectionStart;
+    ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(ta.selectionEnd);
+    ta.selectionStart = ta.selectionEnd = s + 2;
+    paintCode();
+  }
+});
+
+load(isOpen(current) ? current : 0);
+}
+</script>
+</body>
+</html>

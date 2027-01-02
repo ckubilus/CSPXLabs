@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead PC Detective: Won't-Boot Troubleshooting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+
+.stick-svg, .slot-svg, .board-svg { display: block; width: 100%; height: auto; }
+.hero-art { display: grid; gap: 6px; max-width: 320px; }
+.anat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; max-width: 720px; }
+.anat-labels { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #cdd3dc; margin-top: 8px; }
+.figs2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.figs2 .fig { padding: 10px; } .figs2 .fig figcaption { padding: 8px 2px 0; }
+.sub { font-size: 21px; margin: 30px 0 8px; color: var(--gold2); }
+.timeline { display: grid; gap: 12px; }
+.gen { display: grid; grid-template-columns: 260px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; align-items: start; }
+.gen-year { font: 600 13px var(--mono); color: var(--gold); } .gen h4 { font-size: 20px; margin: 2px 0 6px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .gen-meta span { font: 12.5px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+.gen ul { margin: 0; padding-left: 18px; color: #d3d9e1; font-size: 15px; } .gen li { margin: 3px 0; }
+.order-done { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin-bottom: 12px; }
+.order-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pool-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; color: var(--text); cursor: pointer; font: 600 14px var(--sans); display: grid; gap: 4px; text-align: center; }
+.pool-card:hover { border-color: var(--gold); }
+.fb { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fb:empty { display: none; } .fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+.notch-chart h4 { margin-bottom: 6px; } .nc-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; } .nc-row:last-child { border-bottom: 0; }
+.id-art { max-width: 560px; margin: 6px auto 14px; }
+.opts.four { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.kits { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.kit { display: grid; gap: 2px; text-align: center; min-width: 170px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; font: 15px var(--sans); }
+.kit:hover:not(:disabled) { border-color: var(--gold); } .kit b { font: 700 22px var(--display); } .kit-gen { font: 12px var(--mono); color: var(--muted); }
+.vs { font: 700 18px var(--display); color: var(--muted); }
+.row-c { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.calc-row { display: flex; gap: 12px; flex-wrap: wrap; } .calc-row label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.calc-row input { width: 140px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: 18px var(--mono); }
+.calc-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.calc-res > div { display: grid; gap: 4px; font-size: 14px; color: #cdd3dc; } .calc-res .big { font: 700 28px var(--display); color: var(--gold2); }
+.bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--gold); } .bar.g i { background: var(--ok); }
+.lane-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } #lanes { display: block; width: 100%; border-radius: 10px; }
+.lane-cap { margin-top: 8px; font-size: 15px; }
+.board-wrap { max-width: 420px; margin: 0 auto 12px; } .bslot:hover rect + rect { filter: brightness(1.3); }
+.stage { display: grid; gap: 12px; } .stage-slot { max-width: 620px; margin: 0 auto; width: 100%; }
+.pile { display: grid; gap: 8px; max-width: 620px; margin: 0 auto; width: 100%; }
+.pile .pile-stick { padding: 6px 0; text-align: left; }
+.pile-stick > span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+.ps-art { padding: 0 4.35%; }
+.pile-stick { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; color: var(--text); font: 600 14px var(--sans); display: grid; gap: 4px; }
+.pile-stick:hover { border-color: var(--gold); }
+.find-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.find-slot { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; color: var(--text); font: 600 14px var(--mono); display: grid; gap: 4px; }
+.find-slot:hover { border-color: var(--gold); }
+.screen { max-width: 520px; margin: 0 auto; border-radius: 12px; border: 10px solid #2a2f36; background: #000; aspect-ratio: 16 / 7; display: grid; place-items: center; position: relative; }
+.scr-cap { position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.screen.bios { background: #0b2a6b; color: #e8eefc; font: 15px/1.7 var(--mono); place-items: start; padding: 14px 18px; display: block; }
+.opt-btn { text-align: left; }
+@media (max-width: 600px) { .find-grid { grid-template-columns: 1fr; } }
+.figs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; } .figs3 .fig { padding: 8px; }
+.none-card { place-items: center; } .none-txt { font: 600 17px var(--display); padding: 18px 0; color: var(--gold2); text-align: center; }
+.choice-pile { grid-template-columns: 1fr; } .cp { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; } .cp span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) { .figs3 { grid-template-columns: 1fr; } }
+.fb > div { flex: 1 1 260px; line-height: 1.5; }
+@media (max-width: 600px) { .kits { flex-direction: column; gap: 6px; } .kit { width: 100%; max-width: 340px; } .vs { padding: 2px 0; } }
+.lock { max-width: 460px; } .passline { background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); overflow-x: auto; }
+.coach-msg { margin-top: 6px; color: #ffd9a8; font-size: 15px; }
+.story { display: grid; gap: 10px; }
+.st { display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.st-n { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.st h4 { font-size: 18px; } .st p, .st ul { margin: 0 0 6px; color: #d3d9e1; font-size: 15.5px; } .st ul { padding-left: 18px; } .moral { padding: 8px 12px; border-radius: 10px; background: #f5c53114; border: 1px solid #f5c53155; }
+.myth-s { font: 600 21px var(--display); text-align: center; margin: 8px 0 14px; }
+@media (max-width: 700px) { .gen { grid-template-columns: 1fr; } .gen-art { max-width: 300px; } .nc-row { grid-template-columns: 140px 1fr; } }
+
+.status-svg, .boot-svg { display: block; width: 100%; height: auto; }
+.status-wrap { max-width: 560px; margin: 10px auto; width: 100%; }
+.case-grid .status-wrap { margin-top: 0; }
+.spin { animation: spin 0.6s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.stage-text { margin-top: 10px; } .stage-text h4 { font-size: 19px; color: var(--gold2); } .stage-text p { margin: 4px 0; color: #d3d9e1; } .sym { padding: 8px 12px; border-radius: 10px; background: #f5c53112; border: 1px solid #f5c53144; }
+.plain-list li { margin: 6px 0; color: #d3d9e1; }
+.case-q { font-size: 17px; font-weight: 500; text-align: center; max-width: 640px; margin: 10px auto; }
+.choices { display: grid; gap: 8px; max-width: 760px; margin: 10px auto 0; }
+.choices .opt-btn { text-align: left; justify-content: flex-start; line-height: 1.4; }
+.case-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; margin-bottom: 12px; }
+.case-brief p { margin: 0 0 10px; font-size: 16px; color: #e3e8ee; }
+.clues, .log { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+.clues ul { margin: 6px 0 0; padding-left: 18px; } .clues li { margin: 3px 0; color: #d3d9e1; }
+.log { border-color: #4fd08f55; } .log p { margin: 6px 0 0; font-size: 14.5px; color: #d3d9e1; }
+.order-done { margin: 0 0 12px; padding-left: 22px; min-height: 26px; } .order-done li { margin: 4px 0; color: var(--ok); font-weight: 500; }
+.order-pool { display: grid; gap: 8px; }
+.pool-item { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--text); font: 15px var(--sans); cursor: pointer; }
+.pool-item:hover { border-color: var(--gold); }
+.fb { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fb:empty { display: none; } .fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+.fb > div { flex: 1 1 260px; line-height: 1.5; }
+.row-c { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.sub { font-size: 21px; margin: 30px 0 8px; color: var(--gold2); }
+.myth-s { font: 600 21px var(--display); text-align: center; margin: 8px 0 14px; }
+.coach-msg { margin-top: 6px; color: #ffd9a8; font-size: 15px; }
+.lock { max-width: 460px; } .passline { background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); overflow-x: auto; }
+.hero-art { max-width: 380px; }
+@media (max-width: 800px) { .case-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { td:first-child { white-space: normal; } th, td { padding: 8px 9px; } table { font-size: 14px; } }
+.boot-narrow { display: none; } @media (max-width: 600px) { .boot-wide { display: none; } .boot-narrow { display: block; } }
+.opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .row input { min-width: 100%; } }
+.gloss { margin: 4px 0 0; padding-left: 18px; } .gloss li { margin: 4px 0; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">Dead PC <span>Detective</span></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+ 
+ 
+ 
+const LEDS = ["CPU", "DRAM", "VGA", "BOOT"];
+
+ 
+ 
+function statusSVG(st) {
+  st = st || {};
+  const on = !!st.power;
+  let g = `<rect width="560" height="260" rx="14" fill="#141a20"/>`;
+   
+  g += `<rect x="24" y="22" width="150" height="216" rx="10" fill="#262d35" stroke="#3d4650"/>`;
+  g += `<rect x="38" y="36" width="122" height="120" rx="6" fill="#1b2026" stroke="#353d47"/>`;
+   
+  const spin = st.fans ? ` class="spin"` : "";
+  g += `<g transform="translate(99,96)"><circle r="44" fill="#11151a" stroke="#4a535e" stroke-width="2"/><g${spin}>`;
+  for (let i = 0; i < 7; i++) g += `<path d="M0,0 C10,-12 28,-14 34,-6 C22,-4 10,2 0,0Z" fill="${st.fans ? "#7c8792" : "#4a535e"}" transform="rotate(${i * 360 / 7})"/>`;
+  g += `<circle r="9" fill="#2b323a"/></g></g>`;
+  g += `<text x="99" y="172" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="#b4bec9">${st.fans ? "fans spinning" : "fans stopped"}</text>`;
+   
+  g += `<circle cx="99" cy="204" r="13" fill="#1b2026" stroke="#4a535e" stroke-width="2"/><path d="M99,196 v8 M93,199 a8,8 0 1 0 12,0" stroke="${on ? "#4fd08f" : "#5b646e"}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  g += `<circle cx="132" cy="204" r="4" fill="${on ? "#4fd08f" : "#2b323a"}"/>`;
+   
+  g += `<text x="198" y="36" font-family="IBM Plex Mono, monospace" font-size="13" fill="#b4bec9">DEBUG LEDs (on the board)</text>`;
+  LEDS.forEach((L, i) => {
+    const x = 222 + i * 62, lit = st.led === L;
+    g += `<rect x="${x - 14}" y="48" width="28" height="13" rx="3" fill="${lit ? (L === "BOOT" ? "#4fd08f" : "#ff8a3d") : "#2b323a"}" stroke="${lit ? "#ffd29e" : "#3d4650"}"/>`;
+    if (lit) g += `<rect x="${x - 18}" y="44" width="36" height="21" rx="6" fill="none" stroke="${L === "BOOT" ? "#4fd08f" : "#ff8a3d"}" stroke-opacity=".45" stroke-width="3"/>`;
+    g += `<text x="${x}" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="600" fill="${lit ? "#ffd29e" : "#b4bec9"}">${L}</text>`;
+  });
+   
+  g += `<rect x="198" y="100" width="336" height="128" rx="8" fill="#2b323a"/><rect x="208" y="108" width="316" height="106" rx="3" fill="${st.screenKind === "bios" ? "#0b2a6b" : st.screenKind === "windows" ? "#0a3a73" : "#000"}"/>`;
+  g += `<rect x="350" y="228" width="32" height="10" fill="#2b323a"/>`;
+  const txt = (t, y, sz, col) => `<text x="366" y="${y}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="${sz || 13}" fill="${col || "#dfe6ee"}">${t}</text>`;
+  if (st.screenKind === "nosignal") g += `<rect x="291" y="144" width="150" height="32" rx="4" fill="#1d2430" stroke="#4a5568"/>` + txt("No Signal", 167, 16);
+  else if (st.screenKind === "bios") g += txt("BIOS / UEFI SETUP", 134, 14) + txt(st.screen || "", 166, 13, "#ffe08a");
+  else if (st.screenKind === "msg") (st.screen || "").split("|").forEach((ln, k) => { g += txt(ln, 152 + k * 22, 13); });
+  else if (st.screenKind === "windows") g += txt("Starting Windows…", 166, 16);
+  if (st.loop) g += `<text x="198" y="254" font-family="IBM Plex Mono, monospace" font-size="13" fill="#ffb347">↻ restarts by itself, again and again</text>`;
+  return `<svg viewBox="0 0 560 260" class="status-svg" role="img" aria-label="PC status: power, fans, debug LEDs and monitor">${g}</svg>`;
+}
+
+ 
+const BOOT_STAGES = [
+  { t: "Power on", d: "You press the case button. A small wire from the button to the motherboard (the front panel wire) tells the board, which turns on the power supply (PSU). Fans spin and lights come on.", sym: "Stuck here: <b>no power</b> at all (nothing lights, nothing spins)." },
+  { t: "CPU starts", d: "The CPU wakes up and runs the motherboard's firmware: the <b>BIOS</b> (Basic Input/Output System), called <b>UEFI</b> on modern boards.", sym: "Stuck here: fans spin, <b>CPU</b> debug LED stays on, no display." },
+  { t: "POST: memory", d: "The firmware runs <b>POST</b> (Power-On Self-Test). First it finds and tests the RAM. On a brand-new DDR5 system (DDR5 is the current type of RAM), the very first start can take a few minutes while the board tests and tunes the RAM. This is called <b>memory training</b>.", sym: "Stuck here: <b>DRAM</b> LED stays on, no display." },
+  { t: "POST: graphics", d: "Next it finds the graphics: the graphics card, or the CPU's built-in graphics if there's no card. Now the screen can show a picture.", sym: "Stuck here: <b>VGA</b> LED stays on, no display." },
+  { t: "Find a boot drive", d: "POST is done. The firmware looks through the boot order for a drive with an operating system on it.", sym: "Stuck here: <b>BOOT</b> LED stays on, or the screen says <b>“No bootable device.”</b>" },
+  { t: "Operating system", d: "Windows (or Linux) loads from the drive. The debug LEDs turn off.", sym: "Problems here are software, like a crash or update loop, not “won't boot.”" },
+];
+function bootBox(s, i, x, y, w, h, stage, fs) {
+  const act = i === stage, done = i < stage;
+  let g = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${act ? "#f5c531" : done ? "#24443a" : "#232a32"}" stroke="${act ? "#ffe08a" : done ? "#4fd08f" : "#3d4650"}"/>`;
+  g += `<text x="${x + w / 2}" y="${y + fs + 6}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="${fs}" fill="${act ? "#1d1803" : "#cdd3dc"}">${i + 1}</text>`;
+  const words = s.t.split(" "), l1 = words.length > 2 ? words.slice(0, 2).join(" ") : words[0], l2 = words.length > 2 ? words.slice(2).join(" ") : words.slice(1).join(" ");
+  [l1, l2].forEach((ln, k) => { if (ln) g += `<text x="${x + w / 2}" y="${y + 2 * fs + 10 + k * (fs + 3)}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="${fs}" font-weight="600" fill="${act ? "#1d1803" : "#e8ecf1"}">${ln}</text>`; });
+  return g;
+}
+function bootSVG(stage) {
+  let n = `<rect width="330" height="178" rx="12" fill="#141a20"/>`;
+  BOOT_STAGES.forEach((s, i) => { const c = i % 3, r = Math.floor(i / 3); n += bootBox(s, i, 12 + c * 104, 12 + r * 80, 96, 72, stage, 13); if (c < 2) n += `<path d="M${12 + c * 104 + 97},${48 + r * 80} h6" stroke="#5b646e" stroke-width="2"/>`; });
+  const narrow = `<svg viewBox="0 0 330 178" class="boot-svg boot-narrow" role="img" aria-label="Boot stages">${n}</svg>`;
+  return bootSVGWide(stage) + narrow;
+}
+function bootSVGWide(stage) {
+  let g = `<rect width="600" height="90" rx="12" fill="#141a20"/>`;
+  BOOT_STAGES.forEach((s, i) => {
+    const x = 18 + i * 96, act = i === stage, done = i < stage;
+    g += `<rect x="${x}" y="18" width="84" height="54" rx="8" fill="${act ? "#f5c531" : done ? "#24443a" : "#232a32"}" stroke="${act ? "#ffe08a" : done ? "#4fd08f" : "#3d4650"}"/>`;
+    g += `<text x="${x + 42}" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="${act ? "#1d1803" : "#cdd3dc"}">${i + 1}</text>`;
+    const words = s.t.split(" "), l1 = words.length > 2 ? words.slice(0, 2).join(" ") : words[0], l2 = words.length > 2 ? words.slice(2).join(" ") : words.slice(1).join(" ");
+    g += `<text x="${x + 42}" y="56" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" fill="${act ? "#1d1803" : "#e8ecf1"}">${l1}</text>`;
+    if (l2) g += `<text x="${x + 42}" y="68" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" fill="${act ? "#1d1803" : "#e8ecf1"}">${l2}</text>`;
+    if (i < BOOT_STAGES.length - 1) g += `<path d="M${x + 86},45 h8" stroke="#5b646e" stroke-width="2"/>`;
+  });
+  return `<svg viewBox="0 0 600 90" class="boot-svg boot-wide" role="img" aria-label="Boot stages">${g}</svg>`;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+const TEACHER_PASS_HASH = "14tkggf1e4vgbd";
+
+ 
+ 
+ 
+ 
+const QUIZZES = {
+  post: [
+    { q: "What does POST stand for?", opts: ["Power-On Self-Test", "Primary OS Setup", "Processor Output Signal Test", "Power Supply Status Tool"], a: 0,
+      why: "POST is the Power-On Self-Test: the firmware checks the CPU, memory and graphics before loading the operating system.",
+      hint: "Look at the Key words box: it's the check the PC runs on itself right after you power it on." },
+    { q: "You press the power button and nothing happens: no lights, no fans. Which boot stage did it fail at?", opts: ["Finding a boot drive", "POST: the graphics check", "Power on, the first stage", "Loading the operating system"], a: 2,
+      why: "Nothing spinning means the PC never got power. Look at the power path first.",
+      hint: "If not even the fans spin, how far could it have gotten? Think about stage 1." },
+    { q: "Fans spin and lights come on, but the monitor stays black. What does that tell you?", opts: ["It has power but POST is stuck", "The power supply must be dead", "Windows on the drive is corrupted", "The wall outlet is switched off"], a: 0,
+      why: "Spinning fans prove power is getting in. The problem is later: CPU, memory, graphics, or the monitor connection.",
+      hint: "Spinning fans prove one thing for sure. Which answers are ruled out by that?" },
+    { q: "The screen says “No bootable device.” What does that mean?", opts: ["POST failed while testing the RAM", "POST passed; no OS drive found", "The graphics card isn't installed", "The CPU is overheating badly"], a: 1,
+      why: "If the screen can show a message, POST already passed CPU, memory and graphics. The problem is the drive or boot order.",
+      hint: "The screen is showing words. Which checks must already have passed for that to happen?" },
+    { q: "What is the BIOS (or UEFI)?", opts: ["A type of fast RAM chip", "Firmware on the motherboard", "A program that runs in Windows", "A setting on the power supply"], a: 1,
+      why: "BIOS = Basic Input/Output System. UEFI is its modern replacement. It runs POST and then hands off to the operating system.",
+      hint: "It has to run before Windows exists, so where does it have to live?" },
+  ],
+  clues: [
+    { q: "During a normal start, the debug LEDs…", opts: ["stay off the whole time", "all flash at once forever", "light in turn, then go out", "only light when something's broken"], a: 2,
+      why: "Each LED lights while that stage is being checked. When POST passes, they all go out. A light that stays on shows where it stopped.",
+      hint: "Reread the Debug LEDs paragraph: what happens to each light as its stage passes?" },
+    { q: "The VGA LED stays on. Which part do you check first?", opts: ["The RAM sticks", "The graphics card", "The boot drive", "The CPU cooler fan"], a: 1,
+      why: "VGA means graphics. Check that the card is seated and powered, and the monitor cable is plugged into it.",
+      hint: "Each LED is named after a part. VGA is an old name for the video connection." },
+    { q: "Do beep codes mean the same thing on every motherboard?", opts: ["Yes, they're a world standard", "Only on Intel-based boards", "Only on boards made after 2020", "No, they vary by BIOS maker"], a: 3,
+      why: "AMI, Phoenix and other BIOS makers use different patterns, and many boards don't even have a speaker. The manual has the list.",
+      hint: "The lesson said to check one thing every time you hear beeps. Why would you need to?" },
+    { q: "A two-digit code like “55” shows on the board's little display. What do you do?", opts: ["Look it up in the board manual", "Ignore it, it's only decoration", "Replace the CPU right away", "Assume it's the CPU temperature"], a: 0,
+      why: "POST code displays show where startup is. The manual lists what each code means for that board.",
+      hint: "Codes are different on every board. Where would you find the list for yours?" },
+  ],
+  tools: [
+    { q: "What is a minimal system test?", opts: ["Booting with only the parts it needs", "Running Windows in safe mode", "Testing the PC with the side panel off", "Plugging in a smaller, simpler monitor"], a: 0,
+      why: "Strip it down to the parts it needs to POST, then add parts back one at a time until the problem returns.",
+      hint: "“Minimal” means as little as possible. Look at the tools table." },
+    { q: "What does clearing CMOS do?", opts: ["Deletes all of your saved files", "Resets BIOS settings to defaults", "Installs the newest Windows update", "Formats and wipes the boot drive"], a: 1,
+      why: "CMOS holds the BIOS settings (like XMP and boot order). Clearing it puts them back to default. Your files are untouched.",
+      hint: "CMOS stores settings, not files. What would “clearing” settings do?" },
+    { q: "Before clearing CMOS or reseating parts, you should…", opts: ["leave it running so you can see changes", "turn it off and unplug the power cable", "take the CPU out of the socket first", "run a Windows update to be safe"], a: 1,
+      why: "Always power off and unplug first. A plugged-in power supply keeps a little standby power flowing to the board even when the PC is off.",
+      hint: "Check the Safety first box." },
+    { q: "Why start with the simplest checks, like the wall outlet and power switch?", opts: ["They're the most fun to check", "They're quick and often the cause", "The manual always lists them first", "Expensive parts never actually fail"], a: 1,
+      why: "Check what's quick and likely before taking anything apart. A switch or loose cable is the cause more often than you'd think.",
+      hint: "The checklist puts things in order of how fast and how likely they are." },
+    { q: "What's a “known-good” part?", opts: ["Any brand-new part from the store", "The most expensive part around", "A part proven to work elsewhere", "Any part that has a warranty"], a: 2,
+      why: "Swapping in a part you know works tells you whether the original part is the problem. Even brand-new parts can be faulty.",
+      hint: "“Known” is the key word. How would you know for sure a part works?" },
+  ],
+};
+
+ 
+const LED_ROUNDS = [
+  { led: "DRAM", screen: "nosignal", q: "Fans spin, the <b>DRAM</b> LED stays on and the screen says No Signal. What do you check first?",
+    opts: [{ t: "Reseat the RAM sticks firmly", ok: true, why: "POST stopped at the memory check. A stick that isn't fully seated is the most common cause, so press both ends of each stick down at the same time until the latches click." }, { t: "Check the boot order in the BIOS", why: "You can't reach the BIOS yet: POST stopped at memory. Boot order only matters after POST. Check the RAM." }, { t: "Reinstall Windows from USB", why: "Windows isn't involved. The PC hasn't finished checking its own memory. Check the RAM." }] },
+  { led: "CPU", screen: "nosignal", q: "The <b>CPU</b> LED stays on. What do you check first?",
+    opts: [{ t: "The 8-pin CPU power cable at the top", ok: true, why: "The CPU LED means it stopped at the CPU. A missing or loose 8-pin CPU power cable (EPS, at the top-left of the board) is the quickest thing to check, before CPU seating or BIOS support." }, { t: "The monitor cable on the graphics card", why: "The monitor comes much later (the VGA stage). POST stopped at the CPU, so check what the CPU needs: its 8-pin power cable first." }, { t: "The SATA cable on the boot drive", why: "Drives come in at the very end (BOOT). Start with what the CPU needs: its 8-pin power cable first." }] },
+  { led: "VGA", screen: "nosignal", q: "The <b>VGA</b> LED stays on. What do you check first?",
+    opts: [{ t: "The graphics card and its power", ok: true, why: "VGA means graphics. Make sure the card is fully seated with its slot latch clicked and its PCIe power cables plugged in." }, { t: "Reinstall the graphics drivers", why: "Drivers load in Windows, long after POST. The VGA LED means the firmware itself can't find working graphics: check the card and its power." }, { t: "Reseat both RAM sticks in their slots", why: "Memory already passed: the DRAM LED went out. Look at the graphics card and its power." }] },
+  { led: "BOOT", screen: "msg", text: "No bootable device found.|Insert boot disk and press any key.", q: "The <b>BOOT</b> LED stays on and the screen shows this message. What do you check?",
+    opts: [{ t: "The drive and the boot order", ok: true, why: "POST passed, since the screen shows a message. Check that the OS drive shows up in the BIOS and is first in the boot order." }, { t: "Reseat the CPU and its cooler", why: "The CPU passed long ago. BOOT means it can't find a drive to start from: check the drive and the boot order." }, { t: "Replace the graphics card", why: "The screen is showing a message, so graphics already work. Check the drive and the boot order." }] },
+  { led: null, screen: "windows", q: "All four LEDs lit one after another, then all went out. Windows is starting. What does that mean?",
+    opts: [{ t: "POST passed every check", ok: true, why: "Each LED lights while its stage is checked, and they all go out when POST passes. Windows starting confirms it." }, { t: "All four parts failed", why: "LEDs that light in turn and then go out mean each stage passed. A failure leaves one LED stuck on. POST passed." }, { t: "The debug LEDs are broken", why: "That's exactly how they're supposed to behave on a good start: POST passed." }] },
+  { led: "DRAM", screen: "black", q: "Brand-new DDR5 build, first time it's ever been switched on. The <b>DRAM</b> LED has been on for 40 seconds and the screen is black. What do you do?",
+    opts: [{ t: "Wait a few minutes for it to finish", ok: true, why: "This one is different from round 1: on the very first start, a DDR5 system runs memory training, which can take a few minutes with the DRAM LED on. Give it time before touching anything. If it's still stuck after about 5 minutes, then reseat the RAM." }, { t: "Hold the power button and pull the RAM", why: "Never pull parts with the power on. And cutting the power restarts memory training from scratch. On a first DDR5 start, wait a few minutes." }, { t: "Replace the motherboard right away", why: "A long first start is normal for DDR5 (memory training). Wait a few minutes before deciding anything is broken." }] },
+];
+
+ 
+const CHECKLIST = [
+  { t: "Wall outlet, power strip and the PSU switch (set to I)", why: "free and takes seconds" },
+  { t: "Front panel power-switch wire on the motherboard", why: "tells the board you pressed the button" },
+  { t: "24-pin and 8-pin CPU power cables fully seated", why: "the board and CPU need power before anything else" },
+  { t: "Monitor cable plugged into the graphics card", why: "a classic no-display cause" },
+  { t: "Read the debug LEDs or POST code", why: "they point to the stage that failed" },
+  { t: "Reseat the part the LED points to", why: "half-seated parts are common" },
+  { t: "Clear CMOS (back to default BIOS settings)", why: "undoes a bad setting like XMP" },
+  { t: "Minimal system test, then swap in known-good parts", why: "the slow, thorough last step" },
+];
+
+ 
+const CASES = [
+  { id: "nopower", title: "The Dead Desk", icon: "🔌",
+    brief: "Jordan's older brother opened Jordan's PC over the weekend to blow out the dust, then moved it to a new desk. Now pressing the power button does nothing.",
+    clues: ["No lights anywhere", "No fans spin", "The power cable is plugged into a power strip that's switched on"],
+    status: { power: false, fans: false, led: null, screenKind: "off" },
+    steps: [
+      { q: "What do you check first?",
+        opts: [{ t: "Power strip, cable and PSU switch", ok: true },
+          { t: "Reseat the RAM sticks in their slots", why: "With no lights and no fans, nothing has started at all. RAM problems still let the fans spin. Start with power getting into the PC." },
+          { t: "Clear CMOS to reset the BIOS", why: "BIOS settings can't stop the fans from spinning. Nothing is getting power yet: start with the power path." }],
+        reveal: "The PSU switch on the back is set to <b>O</b> (off). It got bumped during the move. You flip it to <b>I</b>.", status: { power: false, fans: false } },
+      { q: "You press the case button again. Still nothing. What next?",
+        opts: [{ t: "The front panel power-switch wire", ok: true },
+          { t: "Buy and fit a brand-new power supply", why: "Check the cheap, quick things first. The case was opened for cleaning, and the button only works if its little wire is on the right pins." },
+          { t: "Take out the graphics card first", why: "The graphics card can't stop the PC from powering on at all. The button's wire is the next link in the chain." }],
+        reveal: "The <b>PWR_SW</b> wire got knocked off the front panel header during the cleaning. You push it back onto the right pins and press the button: it starts.", status: { power: true, fans: true, screenKind: "windows" } },
+    ], fact: "No power at all? Follow the power path in order: wall, cable, PSU switch, front panel wire, then the 24-pin." },
+  { id: "nodisplay", title: "The Silent Screen", icon: "🖥️",
+    brief: "Sam just finished a new build with a graphics card. Fans spin and the case lights are on, but the monitor says No Signal.",
+    clues: ["Power light on, fans spinning", "No debug LED stays lit", "The monitor cable is in the HDMI port on the back panel, next to the USB ports"],
+    status: { power: true, fans: true, led: null, screenKind: "nosignal" },
+    steps: [
+      { q: "What do you check first?",
+        opts: [{ t: "Where the monitor cable is plugged", ok: true },
+          { t: "Update the BIOS to its latest version", why: "No debug LED is stuck, so POST got through. The clue to read is where the cable is: the back-panel HDMI belongs to the motherboard." },
+          { t: "Swap in a different power supply", why: "Everything has power: the fans and lights are on. The clue is the cable plugged in next to the USB ports." }],
+        reveal: "It's in the <b>motherboard's</b> HDMI port. With a graphics card installed, the picture comes out of the card's ports. (Many CPUs have no built-in graphics at all, and many boards switch off built-in graphics when a card is installed, so those motherboard ports show nothing.)", status: {} },
+      { q: "Where should the cable go?",
+        opts: [{ t: "A video port on the graphics card", ok: true },
+          { t: "A different port on the motherboard", why: "All the motherboard's video ports have the same problem. Use the graphics card's ports." },
+          { t: "Leave it and fix it in Windows", why: "You can't reach Windows without a picture. Move the cable to the graphics card." }],
+        reveal: "Cable moved to the graphics card. The screen comes to life.", status: { screenKind: "windows" } },
+    ], fact: "This is one of the most common “dead PC” calls, and the PC was never broken." },
+  { id: "dram", title: "The Stubborn Light", icon: "💡",
+    brief: "Ana's PC has worked for a year. She added two more RAM sticks. Now the fans spin, the screen stays black, and one debug LED never turns off, even after waiting five minutes.",
+    clues: ["Fans spinning", "<b>DRAM</b> LED stays on", "She put the new sticks in the empty slots, A1 and B1"],
+    status: { power: true, fans: true, led: "DRAM", screenKind: "nosignal" },
+    steps: [
+      { q: "What do you check first?",
+        opts: [{ t: "Reseat both of the new RAM sticks", ok: true },
+          { t: "Replace the CPU with a brand-new one", why: "The CPU passed: its LED went out. The DRAM LED is the one stuck. Start with the RAM she just installed." },
+          { t: "Check the boot order in the BIOS", why: "POST hasn't finished, so boot order doesn't matter yet. The stuck DRAM LED points at memory." }],
+        reveal: "The stick in <b>B1</b> was sitting high on one end with its latch open. You press both ends down at the same time until it clicks.", status: { led: null, screenKind: "bios", screen: "New memory installed: 32 GB" } },
+      { q: "Why did POST stop at the DRAM stage?",
+        opts: [{ t: "One stick wasn't making full contact", ok: true },
+          { t: "The PC was waiting for a Windows update", why: "Windows doesn't load until after POST. The memory check itself was failing." },
+          { t: "Two sticks are too many for this board", why: "Her board has four slots, made for up to four sticks. The problem was the half-seated stick." }],
+        reveal: "Exactly. Half-seated RAM is one of the most common reasons a PC won't POST after an upgrade.", status: { screenKind: "windows" } },
+    ], fact: "If reseating doesn't fix it, go back to the original two sticks in A2 and B2, then test the new sticks one at a time to find a bad stick or slot. (Four sticks can also need a slightly lower memory speed.)" },
+  { id: "xmp", title: "The Endless Loop", icon: "🔁",
+    brief: "Leo's PC worked fine yesterday. Last night he turned on XMP in the BIOS to get the RAM's full speed. Now it won't finish starting.",
+    clues: ["Restarts by itself over and over", "DRAM LED comes on during each restart", "Nothing else was changed"],
+    status: { power: true, fans: true, led: "DRAM", screenKind: "black", loop: true },
+    steps: [
+      { q: "What do you try first?",
+        opts: [{ t: "Clear CMOS to reset BIOS settings", ok: true },
+          { t: "Throw out the RAM and buy a new kit", why: "It worked yesterday. The only change was a setting (XMP), so undo the setting first." },
+          { t: "Reinstall Windows from scratch", why: "It never gets to Windows: the DRAM LED shows it's stuck in POST. Undo the XMP setting." }],
+        reveal: "With the power unplugged, you use the board's Clear CMOS jumper (some boards have a button instead). It starts normally at the standard memory speed. (Many boards also give up on a bad setting after a few failed starts and recover on their own.)", status: { led: null, loop: false, screenKind: "windows" } },
+      { q: "Leo still wants faster RAM. What's the sensible next step?",
+        opts: [{ t: "Update the BIOS, then try XMP again", ok: true },
+          { t: "Set the memory speed even higher", why: "It was already unstable at the XMP speed. Going higher makes it worse." },
+          { t: "Return the RAM to the store as broken", why: "The RAM works fine at standard speed. BIOS updates often improve memory compatibility." }],
+        reveal: "After a BIOS update, XMP is stable. If not, a slightly slower speed is the safe choice.", status: {} },
+    ], fact: "After any BIOS setting change, if it won't start, clearing CMOS is the quick undo button." },
+  { id: "noboot", title: "The Missing Drive", icon: "💾",
+    brief: "Mia added a second, empty SSD to store games. Now the PC shows a message instead of Windows.",
+    clues: ["Fans spin, picture works", "<b>BOOT</b> LED stays on", "The message is on the screen in the picture"],
+    status: { power: true, fans: true, led: "BOOT", screenKind: "msg", screen: "Reboot and select proper boot device|or insert boot media" },
+    steps: [
+      { q: "What does this message tell you?",
+        opts: [{ t: "POST passed but found no OS drive", ok: true },
+          { t: "The RAM failed the POST memory test", why: "The picture works and there's a message, so POST already passed memory and graphics." },
+          { t: "The graphics card quit working", why: "If graphics had failed, you couldn't read this message." }],
+        reveal: "Right. CPU, memory and graphics are fine. The firmware just can't find something to start from.", status: {} },
+      { q: "What do you check next?",
+        opts: [{ t: "The boot order in the BIOS setup", ok: true },
+          { t: "Reseat the CPU in its socket again", why: "The CPU passed long ago. This is about which drive it tries to start from." },
+          { t: "Replace the power supply unit", why: "Everything has power. The firmware is just looking at the wrong drive." }],
+        reveal: "The boot order now lists the <b>new empty SSD</b> first. You put the Windows drive (listed as <b>Windows Boot Manager</b>) first, save and exit: Windows loads.", status: { led: null, screenKind: "windows" } },
+    ], fact: "If the Windows drive doesn't show up in the BIOS at all, check its cable or M.2 seating. On some boards, using a second M.2 slot turns off a couple of SATA ports, so check the manual." },
+  { id: "gpu", title: "The Invisible Card", icon: "🎮",
+    brief: "Kai installed a new graphics card. The picture only works from the motherboard's port, and games run terribly. The card shows no sign of life.",
+    clues: ["Picture works from the motherboard port only", "Device Manager (Windows' list of hardware) doesn't show the new card", "The card's fans don't even twitch at power-on, and its logo light stays dark", "The card needs one 8-pin PCIe power cable"],
+    status: { power: true, fans: true, led: null, screenKind: "windows" },
+    steps: [
+      { q: "What do you check first?",
+        opts: [{ t: "The card's PCIe power connector", ok: true },
+          { t: "Install the newest graphics drivers", why: "Drivers can't help if Windows can't even see the card. And a card with no lights and no fan movement points to power." },
+          { t: "Reseat both of the RAM sticks", why: "The RAM is fine: the PC starts and runs Windows. The clue is the card showing no sign of life." }],
+        reveal: "The 8-pin PCIe connector is only halfway in: its clip never latched. You turn the PC off, unplug it, and push the connector in until it clicks.", status: {} },
+      { q: "Now the card's logo lights up and its fans spin for a moment at power-on. Anything else to change?",
+        opts: [{ t: "Move the monitor cable to the card", ok: true },
+          { t: "No, it's all set up and done now", why: "The monitor is still plugged into the motherboard, so you'd still be using the CPU's built-in graphics." },
+          { t: "Clear CMOS to reset the BIOS settings", why: "Nothing's wrong with the settings. The monitor is just plugged into the wrong place." }],
+        reveal: "Monitor moved to the card, drivers installed, games run smoothly.", status: {} },
+    ], fact: "Many cards stop their fans when idle, so still fans alone don't prove anything. No lights at all and not detected? Check the power cables and that the card is fully seated with its slot latch clicked." },
+  { id: "shutoff", title: "The Sudden Blackout", icon: "⚡",
+    brief: "Riley upgraded to a much bigger graphics card. Browsing works, but a few minutes into any game the PC switches off instantly, like the plug was pulled.",
+    clues: ["No error screen: it just goes dark", "CPU and graphics card temperatures look normal right up to the shutoff", "The power supply label says 450 W"],
+    status: { power: true, fans: true, led: null, screenKind: "windows" },
+    steps: [
+      { q: "What's the most likely cause?",
+        opts: [{ t: "The power supply is too small for it", ok: true },
+          { t: "There isn't enough RAM for games", why: "Running low on RAM makes games slow or stutter. It doesn't make the PC switch off instantly." },
+          { t: "The monitor cable is loose at the back", why: "A loose cable makes the screen go dark, but the PC keeps running. Here the whole PC turns off." }],
+        reveal: "Games make the graphics card draw a lot of power. A 450 W supply that's too small shuts itself off to protect itself.", status: {} },
+      { q: "How do you confirm it?",
+        opts: [{ t: "Compare PSU watts to the card's needs", ok: true },
+          { t: "Reinstall the game and try it again later", why: "The game isn't the problem: any heavy load shuts it off. Compare the card maker's recommended PSU wattage with the 450 W label." },
+          { t: "Check the RAM speed in the BIOS", why: "RAM speed doesn't make the whole PC switch off under load. Compare the card maker's recommended PSU wattage with the 450 W label." }],
+        reveal: "The card's maker recommends a 750 W supply. A properly sized PSU fixes it.", status: {} },
+    ], fact: "Instant shutoffs under load usually mean power or overheating. The normal temperatures here ruled out heat." },
+  { id: "bios", title: "The New Brain", icon: "🧠",
+    brief: "Priya put a newer-generation CPU into her two-year-old motherboard. Same socket, it dropped right in. Now it won't POST.",
+    clues: ["Fans spin, no picture", "<b>CPU</b> LED stays on", "She checked the 8-pin CPU power cable: it's plugged in"],
+    status: { power: true, fans: true, led: "CPU", screenKind: "nosignal" },
+    steps: [
+      { q: "What do you check first?",
+        opts: [{ t: "The board's CPU support list online", ok: true },
+          { t: "Add another stick of RAM to the system", why: "The DRAM stage hasn't even been reached. The CPU LED plus a new CPU on an older board points to BIOS support." },
+          { t: "Reinstall Windows from a USB stick", why: "POST stops at the CPU, long before Windows. Check whether the board's BIOS knows this CPU." }],
+        reveal: "The support list says this CPU needs a <b>newer BIOS</b> than the one on the board. The old firmware doesn't recognize it.", status: {} },
+      { q: "How can she update the BIOS when the PC can't start?",
+        opts: [{ t: "Use BIOS Flashback with a USB stick", ok: true },
+          { t: "Boot into Windows and run the updater", why: "It can't boot, so that's impossible. Boards with a Flashback-style button can update with no working CPU." },
+          { t: "Clear CMOS so it updates by itself", why: "Clearing CMOS only resets settings. It doesn't install new firmware." }],
+        reveal: "She copies the BIOS file to a USB stick, plugs it into the marked port, holds the Flashback button, and waits. The new CPU POSTs. (No Flashback button? Borrow an older supported CPU to update.)", status: { led: null, screenKind: "windows" } },
+    ], fact: "Button names vary: ASUS calls it BIOS FlashBack, MSI calls it Flash BIOS Button, Gigabyte calls it Q-Flash Plus." },
+];
+const CERT_COUNT = 5;
+
+const MYTHS = [
+  { s: "If the fans spin, the motherboard and CPU must be fine.", fact: false, why: "Fans only prove there's power. POST can still stop at the CPU, memory or graphics." },
+  { s: "Clearing CMOS deletes your files.", fact: false, why: "It only resets BIOS settings. Your drives aren't touched." },
+  { s: "Beep codes mean the same thing on every motherboard.", fact: false, why: "They depend on the BIOS maker. Check the manual." },
+  { s: "A stuck DRAM LED often just means a stick isn't fully seated.", fact: true, why: "Reseating fixes a surprising number of “dead” builds." },
+  { s: "You should unplug the PC before reseating parts or clearing CMOS.", fact: true, why: "A plugged-in power supply keeps standby power flowing to the board even when the PC is off." },
+  { s: "“No bootable device” means the RAM is bad.", fact: false, why: "That message means POST passed. It's about the drive or boot order." },
+  { s: "Some motherboards can update the BIOS with no CPU installed.", fact: true, why: "Boards with a BIOS Flashback-style button can, using a USB stick." },
+  { s: "A new build that won't start almost always has a dead part.", fact: false, why: "Most of the time it's a cable, a half-seated part, a switch or a setting." },
+];
+
+ 
+ 
+ 
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function seeded(key) { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h + 0x6d2b79f5) >>> 0; return (h % 100000) / 100000; }; }
+function seededOrder(n, key) { const r = seeded(key), a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const QSEED = "|dp24";
+const LSEED = "|l0";
+
+ 
+const LS_KEY = "deadpc.v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, leds: {}, order: false, cases: {}, myth: {}, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, led: 15, order: 50, myth: 10, perfect: 100, ok: 50, cert: 300 };
+const RANKS = [[0, "Intern"], [250, "Bench Tech"], [600, "Troubleshooter"], [1000, "Senior Tech"], [1400, "PC Detective"]];
+function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const n = RANKS[i + 1]; return { i, name: RANKS[i][1], floor: RANKS[i][0], next: n ? n[0] : null }; }
+const quizDone = (k) => QUIZZES[k].filter((q, i) => S.quiz[k + i]).length;
+const cnt = (o, n) => Array.from({ length: n }, (_, i) => i).filter((i) => o[i]).length;
+const MODULES = [
+  { id: "post", n: "1", title: "How a PC Starts", icon: "🚀", items: () => [quizDone("post"), QUIZZES.post.length] },
+  { id: "clues", n: "2", title: "Reading the Clues", icon: "💡", items: () => [quizDone("clues") + cnt(S.leds, LED_ROUNDS.length), QUIZZES.clues.length + LED_ROUNDS.length] },
+  { id: "tools", n: "3", title: "The Detective's Toolkit", icon: "🧰", items: () => [quizDone("tools") + (S.order ? 1 : 0), QUIZZES.tools.length + 1] },
+  { id: "cases", n: "4", title: "Case Files", icon: "🗂️", items: () => [cnt(S.cases, CASES.length), CASES.length] },
+  { id: "myths", n: "5", title: "Myth or Fact", icon: "🧐", items: () => [cnt(S.myth, MYTHS.length), MYTHS.length] },
+];
+const modDone = (m) => { const [a, b] = m.items(); return a === b; };
+const certReady = () => quizDone("post") === QUIZZES.post.length && cnt(S.leds, LED_ROUNDS.length) === LED_ROUNDS.length && cnt(S.cases, CASES.length) === CASES.length;
+const BADGES = [
+  { id: "post", icon: "🚀", name: "Boot Up", desc: "Learned how a PC starts", test: () => modDone(MODULES[0]) },
+  { id: "led", icon: "💡", name: "LED Reader", desc: "Read every debug LED", test: () => cnt(S.leds, LED_ROUNDS.length) === LED_ROUNDS.length },
+  { id: "order", icon: "📋", name: "By the Book", desc: "Put the checklist in order", test: () => S.order },
+  { id: "first", icon: "🔍", name: "First Case", desc: "Solved your first case", test: () => cnt(S.cases, CASES.length) >= 1 },
+  { id: "all", icon: "🗂️", name: "Case Closed", desc: "Solved every case file", test: () => cnt(S.cases, CASES.length) === CASES.length },
+  { id: "myth", icon: "🧐", name: "Myth Buster", desc: "Finished Myth or Fact", test: () => cnt(S.myth, MYTHS.length) === MYTHS.length },
+  { id: "cert", icon: "🏅", name: "Certified", desc: "Passed the detective certification", test: () => !!S.cert },
+];
+function checkBadges() { BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } }); save(); }
+function addXP(n, why) {
+  const before = rankOf(S.xp).i; S.xp += n; toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp); if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div"); el.className = "toast " + (kind || ""); el.innerHTML = html;
+  while (box.children.length >= 3) box.firstChild.remove();
+  box.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) { const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|dead-pc"; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6); }
+const today = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+ 
+function quizHTML(key) {
+  return QUIZZES[key].map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}"><div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${seededOrder(q.opts.length, id + QSEED).map((j) => `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(q.opts[j])}</button>`).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = QUIZZES[key][qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id]; S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done"); save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else { b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save(); why.innerHTML = `<b>Not that one.</b> ${q.hint || ""} Try again.`; why.className = "why wrong"; why.hidden = false; }
+}
+const pager = (prev, next) => `<div class="pager">${prev ? `<a class="btn ghost" href="${prev[0]}">← ${prev[1]}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="${next[0]}">${next[1]} →</a>` : ""}</div>`;
+const modHead = (n, title, intro) => `<section class="page-head"><div class="eyebrow">Module ${n}</div><h2>${title}</h2><p>${intro}</p></section>`;
+
+ 
+let STAGE = 0;
+function viewPost() {
+  return modHead(1, "How a PC Starts", "When a PC “won't boot,” the first question is always: <b>how far did it get?</b> A PC starts up in a set order of stages. Figure out which stage it stopped at, and you know which parts to look at.") + `
+  <div class="card"><h4>The startup stages</h4><p class="muted">Step through them.</p>
+    <div id="boot-stage">${bootStageHTML()}</div>
+    <div class="row-c"><button class="btn" data-act="stage" data-d="-1">← Back</button><button class="btn primary" data-act="stage" data-d="1">Next stage →</button></div></div>
+  <div class="callout tip"><div class="callout-label">Key words</div><ul class="gloss">
+    <li><b>BIOS</b> (Basic Input/Output System) or <b>UEFI</b> (Unified Extensible Firmware Interface): the firmware built into the motherboard that starts the PC. <b>Firmware</b> is software stored on a chip on the board itself.</li>
+    <li><b>POST</b> (Power-On Self-Test): the checks the firmware runs on the CPU, memory and graphics before it hands off to the operating system. <b>“It won't POST”</b> means it stops somewhere in those checks.</li>
+    <li><b>Boot order</b>: the list, set in the BIOS, of which drives to try starting from, in order.</li></ul></div>
+  <div class="callout tip"><div class="callout-label">Parts and cables you'll hear about</div><ul class="gloss">
+    <li><b>PSU</b> (power supply unit): turns wall power into power for the PC. Its switch on the back is marked <b>I</b> (on) and <b>O</b> (off).</li>
+    <li><b>Front panel header</b>: small pins on the motherboard where the case's wires plug in. The power button's wire is labeled <b>PWR_SW</b>.</li>
+    <li><b>24-pin</b>: the wide main power cable to the motherboard. <b>8-pin CPU power</b> (also called <b>EPS</b>): the cable at the top-left of the board that powers the CPU.</li>
+    <li><b>PCIe slot</b>: the long slot the graphics card goes in, with a small <b>latch</b> that clicks when the card is fully in. <b>PCIe power cable</b>: the 6- or 8-pin cable from the PSU that powers a graphics card.</li>
+    <li><b>RAM slots A1, A2, B1, B2</b>: the letter is the memory channel (A or B), the number is the slot in that channel. With two sticks, most manuals say to use <b>A2 and B2</b>.</li>
+    <li><b>DDR4 / DDR5</b>: generations of RAM. DDR5 is the current one in new PCs.</li>
+    <li><b>SATA</b>: a thin data cable for 2.5-inch SSDs and hard drives. <b>M.2</b>: a small slot on the motherboard where a stick-shaped SSD screws in flat, with no cables.</li>
+    <li><b>XMP</b> (called <b>EXPO</b> on AMD): a saved profile in the BIOS that runs RAM faster than the standard speed. If it isn't stable, the PC may not start.</li></ul></div>
+  <h3 class="sub">Common symptoms and where to look</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>What you see</th><th>Where it stopped</th><th>Look at</th></tr></thead><tbody>
+    <tr><td><b>No power</b>: no lights, no fans</td><td>Power on</td><td>Outlet, power cable, PSU switch, front panel wire, 24-pin cable</td></tr>
+    <tr><td><b>Power but no display</b>: fans spin, screen black</td><td>CPU, memory or graphics checks (POST)</td><td>Debug LEDs (Module 2), RAM, 8-pin CPU power, graphics card, monitor cable</td></tr>
+    <tr><td><b>Boot loop</b>: keeps restarting by itself</td><td>Usually memory (POST)</td><td>A BIOS setting like XMP, RAM seating</td></tr>
+    <tr><td><b>“No bootable device”</b> message</td><td>Finding a boot drive (POST passed!)</td><td>Boot order, drive cable or M.2 seating</td></tr>
+    <tr><td><b>Shuts off during games</b>: starts fine, dies under load</td><td>Not a startup problem, but a common call</td><td>Power supply too small for the graphics card, or overheating</td></tr>
+  </tbody></table></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("post")}` + pager(["#home", "Home"], ["#clues", "2. Reading the Clues"]);
+}
+function bootStageHTML() {
+  const s = BOOT_STAGES[STAGE];
+  return `${bootSVG(STAGE)}<div class="stage-text"><h4>${STAGE + 1}. ${s.t}</h4><p>${s.d}</p><p class="sym">${s.sym}</p></div>`;
+}
+
+ 
+let LEDI = 0, LED_MISS = false;
+function viewClues() {
+  if (LEDI >= LED_ROUNDS.length) LEDI = 0;
+  const f = LED_ROUNDS.findIndex((r, i) => !S.leds[i]); if (S.leds[LEDI] && f >= 0) LEDI = f;
+  return modHead(2, "Reading the Clues", "A PC that won't start still tells you things. Learn to read its lights, codes and beeps, and they point you straight at the problem.") + `
+  <h3 class="sub">Debug LEDs</h3>
+  <p>Many modern motherboards have four small lights labeled <b>CPU</b>, <b>DRAM</b> (the RAM), <b>VGA</b> (graphics) and <b>BOOT</b> (the boot drive). During startup they light up one at a time as each stage is checked, then all go out when POST passes. If one <b>stays on</b>, that's the stage where it stopped. ASUS calls them Q-LEDs, MSI calls them EZ Debug LEDs, and Gigabyte calls them status LEDs. Not every board has them, and colors vary by brand.</p>
+  <div class="status-wrap">${statusSVG({ power: true, fans: true, led: "DRAM", screenKind: "nosignal" })}</div>
+  <p class="muted" style="text-align:center">Example: the DRAM light is stuck on and the screen has no signal, so POST stopped at the memory check.</p>
+  <h3 class="sub">POST code displays and beep codes</h3>
+  <ul class="plain-list">
+    <li><b>POST code display</b>: some boards have a tiny two-digit screen showing a code (like <code>55</code>). Look the code up in the <b>motherboard manual</b>.</li>
+    <li><b>Beep codes</b>: boards with a small speaker beep a pattern when something fails. The patterns <b>depend on the BIOS maker</b> (AMI, Phoenix and others), so always check the manual. Many boards have no speaker at all.</li>
+  </ul>
+  <h2 class="sec-title">💡 Debug LED reader</h2>
+  <div class="dots">${LED_ROUNDS.map((r, i) => `<button class="dot${i === LEDI ? " cur" : ""}${S.leds[i] ? " done" : ""}" data-act="led-go" data-i="${i}">${S.leds[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card" id="led-stage">${ledRoundHTML()}</div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("clues")}` + pager(["#post", "1. How a PC Starts"], ["#tools", "3. The Toolkit"]);
+}
+function ledRoundHTML() {
+  const r = LED_ROUNDS[LEDI];
+  return `<div class="pg-q">Round ${LEDI + 1} of ${LED_ROUNDS.length}</div>
+    <div class="status-wrap">${statusSVG({ power: true, fans: true, led: r.led, screenKind: r.screen, screen: r.text })}</div>
+    <p class="case-q">${r.q}</p>
+    <div class="choices">${seededOrder(r.opts.length, "led" + LSEED + LEDI).map((k) => `<button class="btn big opt-btn" data-act="led-pick" data-k="${k}">${esc(r.opts[k].t)}</button>`).join("")}</div>
+    <div class="fb" id="led-fb" aria-live="polite"></div>`;
+}
+function ledPick(k) {
+  const r = LED_ROUNDS[LEDI], o = r.opts[k], fb = $("#led-fb");
+  if (o.ok) {
+    $$("#led-stage [data-act=led-pick]").forEach((x) => { x.disabled = true; });
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ <b>Right: ${esc(o.t.charAt(0).toLowerCase() + o.t.slice(1))}.</b> ${o.why || ""}</div>` + (LED_ROUNDS.every((x, i) => i === LEDI || S.leds[i]) ? "" : `<button class="btn primary sm" data-act="led-next">Next →</button>`);
+    if (!S.leds[LEDI]) { S.leds[LEDI] = true; save(); if (!LED_MISS) addXP(XP.led, "LED read"); else { checkBadges(); renderNav(); } }
+    LED_MISS = false;
+  } else { LED_MISS = true; fb.className = "fb wrong"; fb.innerHTML = `<div>✗ ${o.why}</div>`; }
+}
+
+ 
+let ORDER = null;
+function viewTools() {
+  return modHead(3, "The Detective's Toolkit", "Good troubleshooters don't guess. They check things in a smart order: the <b>quick, free and likely</b> things first, and the slow, take-it-apart things last.") + `
+  <h3 class="sub">The checklist</h3>
+  <ol class="rules">${CHECKLIST.map((c) => `<li><b>${c.t}</b><span>Why here: ${c.why}.</span></li>`).join("")}</ol>
+  <h3 class="sub">The tools, explained</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Tool</th><th>What it means</th></tr></thead><tbody>
+    <tr><td><b>Reseat</b></td><td>Take a part out and put it back in properly: RAM, graphics card, cables. Fixes half-seated parts and loose connectors.</td></tr>
+    <tr><td><b>Clear CMOS</b></td><td><b>CMOS</b> is the small memory, kept alive by a coin battery, that stores the BIOS settings. Clearing it resets settings like XMP and boot order to the defaults. Use the board's Clear CMOS button or jumper, or remove the coin battery for a few minutes, <b>with the power unplugged</b>. Your files are not touched.</td></tr>
+    <tr><td><b>Minimal system test</b></td><td>Run the PC with only what it needs to POST: motherboard, CPU, cooler, <b>one</b> RAM stick (in the slot the manual says, usually A2), the PSU, and graphics (the card, or the CPU's built-in graphics if it has them). Add the other parts back one at a time. The part that brings the problem back is your suspect.</td></tr>
+    <tr><td><b>Known-good swap</b></td><td>Swap in a part you've confirmed works in another PC. If the problem goes away, the original part was bad.</td></tr>
+    <tr><td><b>BIOS update</b></td><td>Newer CPUs often need a newer BIOS. The board's <b>CPU support list</b> on the maker's website says which BIOS version each CPU needs. Many boards have a <b>BIOS Flashback</b>-style button that updates from a USB stick, even with no working CPU. Names vary by brand: ASUS BIOS FlashBack, MSI Flash BIOS, Gigabyte Q-Flash Plus.</td></tr>
+  </tbody></table></div>
+  <p class="muted">Need a reminder of PSU, 24-pin, EPS, PCIe, A2/B2, SATA, M.2 or XMP? See “Parts and cables you'll hear about” in <a href="#post">Module 1</a>.</p>
+  <div class="callout warn"><div class="callout-label">Safety first</div>Turn the PC off and <b>unplug the power cable</b> before reseating anything or clearing CMOS. A plugged-in PSU keeps a little standby power flowing to the board even when the PC is off. Touch the metal case to discharge static before handling parts.</div>
+  <h2 class="sec-title">📋 Put the checklist in order</h2><p class="muted">Tap the steps from <b>first</b> to <b>last</b>.</p>
+  <div class="card" id="order-game"></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("tools")}` + pager(["#clues", "2. Reading the Clues"], ["#cases", "4. Case Files"]);
+}
+function renderOrder() {
+  const box = $("#order-game"); if (!box) return;
+  if (!ORDER) ORDER = { pool: seededOrder(CHECKLIST.length, "order" + Math.floor(Math.random() * 1000)), done: [] };
+  box.innerHTML = `<ol class="order-done">${ORDER.done.map((i) => `<li>${esc(CHECKLIST[i].t)}</li>`).join("") || `<span class="muted">Your checklist builds here.</span>`}</ol>
+    <div class="order-pool">${ORDER.pool.filter((i) => !ORDER.done.includes(i)).map((i) => `<button class="pool-item" data-act="order" data-i="${i}">${esc(CHECKLIST[i].t)}</button>`).join("")}</div>
+    <div class="fb" id="order-fb" aria-live="polite"></div>
+    ${ORDER.done.length === CHECKLIST.length ? `<button class="btn ghost sm" data-act="order-again">Shuffle and play again</button>` : ""}`;
+}
+function orderPick(i) {
+  const want = ORDER.done.length, fb = () => $("#order-fb");
+  if (i === want) {
+    ORDER.done.push(i); renderOrder();
+    if (ORDER.done.length === CHECKLIST.length) { fb().className = "fb right"; fb().innerHTML = "<div>✓ Perfect order: quick and likely first, slow and thorough last.</div>"; if (!S.order) { S.order = true; save(); addXP(XP.order, "checklist"); } }
+  } else {
+    fb().className = "fb wrong";
+    fb().innerHTML = `<div>✗ Not yet. “${esc(CHECKLIST[want].t)}” comes before that one: ${esc(CHECKLIST[want].why)}.</div>`;
+  }
+}
+
+ 
+let PLAY = null;
+function startCase(idx) { PLAY = { mode: "practice", idx, seed: "c" + idx }; resetCase(); renderPlay(); window.scrollTo(0, 0); }
+function startCert() { const order = shuffle(CASES.map((c, i) => i)).slice(0, CERT_COUNT); PLAY = { mode: "cert", order, pos: 0, idx: order[0], seed: String(Math.random()) }; resetCase(); renderPlay(); window.scrollTo(0, 0); }
+function resetCase() { const C = CASES[PLAY.idx]; Object.assign(PLAY, { si: 0, mistakes: 0, msg: "", log: [], done: false, status: Object.assign({}, C.status) }); }
+function viewCases() {
+  if (PLAY && PLAY.mode === "practice") return playHTML();
+  return modHead(4, "Case Files", "Eight real-world “dead PC” calls. Read the brief and the clues, look at the PC, and decide what to check. Each case is different. A perfect case is worth 100 XP.") + `
+  <div class="lvl-grid">${CASES.map((c, i) => `<button class="lvl${S.cases[i] ? " done" : ""}" data-act="case" data-i="${i}"><span class="lvl-num">Case ${i + 1}</span><b>${c.icon} ${esc(c.title)}</b><small>${esc(c.brief.split(".")[0])}.</small><span class="lvl-st">${S.cases[i] === "perfect" ? "★ Solved perfectly" : S.cases[i] ? "✓ Solved (retry for ★)" : "Open case →"}</span></button>`).join("")}</div>` +
+  pager(["#tools", "3. The Toolkit"], ["#myths", "5. Myth or Fact"]);
+}
+function playHTML() {
+  const P = PLAY, C = CASES[P.idx], cert = P.mode === "cert", st = C.steps[P.si];
+  const title = cert ? `Certification · case ${P.pos + 1} of ${P.order.length}` : `Case ${P.idx + 1} of ${CASES.length}`;
+  let q = "", actions = "";
+  if (P.done) {
+    const perfect = P.mistakes === 0;
+    q = `<div class="coach good"><b>${cert ? `Case closed. ${P.pos + 1} of ${P.order.length} done.` : perfect ? "★ Case solved perfectly." : "✓ Case solved."}</b> <span class="fact">${C.fact}</span></div>`;
+    actions = cert ? `<button class="btn primary big" data-act="cert-next">Next case →</button>` : (perfect ? "" : `<button class="btn big" data-act="case" data-i="${P.idx}">↺ Replay</button>`) + (P.idx + 1 < CASES.length ? `<button class="btn primary big" data-act="case" data-i="${P.idx + 1}">Next case →</button>` : `<a class="btn primary big" href="#myths" data-act="exit-play">Next module →</a>`);
+  } else {
+    q = `<div class="coach" id="coach"><b>Step ${P.si + 1} of ${C.steps.length}:</b> ${st.q}${P.msg ? `<div class="coach-msg">${P.msg}</div>` : ""}</div>`;
+    actions = seededOrder(st.opts.length, P.seed + "s" + P.si).map((k) => `<button class="btn big opt-btn" data-act="step" data-k="${k}">${esc(st.opts[k].t)}</button>`).join("");
+  }
+  return `<div class="play"><div class="play-head"><div><div class="eyebrow">${title}</div><h2>${C.icon} ${esc(C.title)}</h2></div><button class="btn ghost sm" data-act="exit-play">✕ ${cert ? "Quit run" : "All cases"}</button></div>
+    <div class="case-grid"><div class="case-brief"><p>${C.brief}</p><div class="clues"><b>Clues</b><ul>${C.clues.map((c) => `<li>${c}</li>`).join("")}</ul></div>
+      ${P.log.length ? `<div class="log"><b>What you found</b>${P.log.map((l) => `<p>✓ ${l}</p>`).join("")}</div>` : ""}</div>
+      <div class="status-wrap">${statusSVG(P.status)}</div></div>
+    ${q}<div class="choices">${actions}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = playHTML(); PLAY.msg = ""; }
+function playAct(act, b) {
+  if (!PLAY) return false;
+  const P = PLAY, C = CASES[P.idx];
+  if (act === "step" && !P.done) {
+    const st = C.steps[P.si], o = st.opts[+b.dataset.k];
+    if (o.ok) {
+      P.log.push(st.reveal); Object.assign(P.status, st.status || {});
+      P.si++;
+      if (P.si >= C.steps.length) finishCase(); else renderPlay();
+    } else {
+      P.mistakes++;
+      if (P.mode === "cert") {
+        S.certFails++; save();
+        $("#coach").innerHTML = `<b>This run is over.</b> ${o.why} Certification needs every case solved without a wrong step.`;
+        $("#coach").className = "coach danger";
+        $(".choices").innerHTML = `<button class="btn primary big" data-act="cert-start">Start certification over</button>`;
+      } else { S.mistakes++; save(); P.msg = `✗ ${o.why}`; renderPlay(); }
+    }
+  } else if (act === "cert-next" && P.mode === "cert" && P.done) { P.pos++; P.idx = P.order[P.pos]; resetCase(); renderPlay(); window.scrollTo(0, 0); }
+  else return false;
+  return true;
+}
+function finishCase() {
+  const P = PLAY; P.done = true;
+  if (P.mode === "practice") {
+    const perfect = P.mistakes === 0, prev = S.cases[P.idx];
+    if (!prev) { S.cases[P.idx] = perfect ? "perfect" : "ok"; save(); addXP(perfect ? XP.perfect : XP.ok, perfect ? "case solved perfectly" : "case solved"); }
+    else if (prev === "ok" && perfect) { S.cases[P.idx] = "perfect"; save(); addXP(XP.perfect - XP.ok, "upgraded to perfect"); }
+  } else if (P.pos + 1 >= P.order.length) { passCert(); return; }
+  renderPlay();
+}
+function passCert() {
+  const first = !S.cert, date = today();
+  S.cert = { name: S.name, date, code: certCode(S.name, date) }; save(); PLAY = null;
+  if (first) addXP(XP.cert, "certified"); else checkBadges();
+  route();
+}
+function viewCert() {
+  if (PLAY && PLAY.mode === "cert") return playHTML();
+  let body = "";
+  if (S.cert) body += `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">Certificate of completion</div><h3>${esc(S.cert.name)}</h3>
+    <p>is a certified <b>PC Detective</b>: ${CERT_COUNT} won't-boot cases in a row solved without a wrong step.</p>
+    <div class="cert-meta"><span>Date: <b>${S.cert.date}</b></span><span>Code: <b>${S.cert.code}</b></span></div></div>`;
+  if (!certReady()) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${quizDone("post") === QUIZZES.post.length ? "ok" : ""}">Module 1 quick check (${quizDone("post")}/${QUIZZES.post.length})</li>
+    <li class="${cnt(S.leds, LED_ROUNDS.length) === LED_ROUNDS.length ? "ok" : ""}">Debug LED reader (${cnt(S.leds, LED_ROUNDS.length)}/${LED_ROUNDS.length})</li>
+    <li class="${cnt(S.cases, CASES.length) === CASES.length ? "ok" : ""}">All case files (${cnt(S.cases, CASES.length)}/${CASES.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>The certification run</h3><ul class="need plain"><li>${CERT_COUNT} random cases, with the answer choices in a new order.</li><li>One wrong step ends the run.</li><li>Every case has one best next step. Read the clues carefully.</li></ul>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name (goes on the certificate)" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">${S.cert ? "Run it again" : "Begin certification"}</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">Final</div><h2>Certification</h2><p>Prove it: ${CERT_COUNT} cases in a row, every step right the first time.</p></section>${body}`;
+}
+
+ 
+let MYI = 0, MY_MISS = false;
+function viewMyths() {
+  if (MYI >= MYTHS.length) MYI = 0;
+  const f = MYTHS.findIndex((m, i) => !S.myth[i]); if (S.myth[MYI] && f >= 0) MYI = f;
+  return modHead(5, "Myth or Fact", "Things people say about dead PCs. Which are true?") + `
+  <div class="dots">${MYTHS.map((m, i) => `<button class="dot${i === MYI ? " cur" : ""}${S.myth[i] ? " done" : ""}" data-act="my-go" data-i="${i}">${S.myth[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card myth"><div class="myth-s">“${esc(MYTHS[MYI].s)}”</div>
+    <div class="row-c"><button class="btn big" data-act="myth" data-v="1">✅ Fact</button><button class="btn big" data-act="myth" data-v="0">❌ Myth</button></div>
+    <div class="fb" id="my-fb" aria-live="polite"></div></div>` + pager(["#cases", "4. Case Files"], ["#cert", "Certification"]);
+}
+function mythPick(v) {
+  const m = MYTHS[MYI], ok = (v === "1") === m.fact, fb = $("#my-fb");
+  if (ok) {
+    $$(".myth [data-act=myth]").forEach((x) => { x.disabled = true; });
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ <b>${m.fact ? "Fact" : "Myth"}.</b> ${m.why}</div>` + (MYTHS.every((x, i) => i === MYI || S.myth[i]) ? "" : `<button class="btn primary sm" data-act="my-next">Next →</button>`);
+    if (!S.myth[MYI]) { S.myth[MYI] = true; save(); if (!MY_MISS) addXP(XP.myth, "myth or fact"); else { checkBadges(); renderNav(); } }
+    MY_MISS = false;
+  } else {
+    $$(".myth [data-act=myth]").forEach((x) => { x.disabled = true; });
+    fb.className = "fb wrong"; fb.innerHTML = `<div>✗ <b>Not quite: it's a ${m.fact ? "fact" : "myth"}.</b> ${m.why} <span class="muted">(Counts as done, no XP.)</span></div>` + (MYTHS.every((x, i) => i === MYI || S.myth[i]) ? "" : `<button class="btn primary sm" data-act="my-next">Next →</button>`);
+    if (!S.myth[MYI]) { S.myth[MYI] = true; save(); checkBadges(); renderNav(); }
+    MY_MISS = false;
+  }
+}
+
+ 
+function viewHome() {
+  const next = MODULES.find((m) => !modDone(m));
+  return `<section class="hero"><div class="hero-text"><div class="eyebrow">Troubleshooting a PC that won't start</div><h1>Dead PC <span>Detective</span></h1>
+    <p>A PC that won't start is rarely dead. By the end of this training you'll be able to <b>tell how far a PC got</b> when it starts up, <b>read its debug lights and codes</b>, <b>check things in a smart order</b>, and <b>find the real cause</b>, whether it's a switch, a cable, a half-seated part or a BIOS setting.</p>
+    <div class="hero-cta"><a class="btn primary big" href="#${next ? next.id : "cert"}">${S.xp ? "Continue" : "Start"} →</a><a class="btn ghost big" href="#cheatsheet">📋 Quick reference</a></div></div>
+    <div class="hero-art">${statusSVG({ power: true, fans: true, led: "DRAM", screenKind: "nosignal" })}</div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${MODULES.map((m) => { const [a, b] = m.items(); return `<a class="step-card${a === b ? " complete" : ""}" href="#${m.id}"><span class="sc-num">${a === b ? "✓" : m.n}</span><div><h3>${m.icon} ${m.title}</h3><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * a / b)}%"></div></div><span>${a}/${b}</span></div></div></a>`; }).join("")}
+    <a class="step-card${S.cert ? " complete" : ""}" href="#cert"><span class="sc-num">${S.cert ? "✓" : "🏅"}</span><div><h3>Certification</h3><p class="muted">${CERT_COUNT} cases in a row, no wrong steps.</p></div></a></div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="11"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button><span id="reset-confirm" hidden>This erases everything in this browser. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewCheat() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 Quick reference</h2><p>Print it or keep it open at the bench.</p></section>
+  <div class="tbl-wrap"><table><thead><tr><th>Symptom</th><th>Check, in this order</th></tr></thead><tbody>
+    <tr><td><b>No power</b></td><td>Outlet / power strip → power cable → PSU switch (I) → front panel power wire → 24-pin cable</td></tr>
+    <tr><td><b>Fans spin, no display</b></td><td>Monitor cable in the graphics card → debug LED → RAM seated → 8-pin CPU power → graphics card seated and powered</td></tr>
+    <tr><td><b>CPU LED</b></td><td>8-pin CPU power → CPU seated → BIOS supports this CPU (update with Flashback)</td></tr>
+    <tr><td><b>DRAM LED</b></td><td>New DDR5? Wait a few minutes → reseat RAM → one stick in A2 → try each stick</td></tr>
+    <tr><td><b>VGA LED</b></td><td>Graphics card seated and latched → PCIe power cables → monitor cable</td></tr>
+    <tr><td><b>BOOT LED / “No bootable device”</b></td><td>Drive shows in the BIOS → boot order → drive cable or M.2 seating</td></tr>
+    <tr><td><b>Boot loop after a BIOS change</b></td><td>Clear CMOS → update BIOS → try the setting again</td></tr>
+    <tr><td><b>Shuts off under load</b></td><td>PSU wattage vs. recommendation → CPU/GPU temperatures</td></tr>
+  </tbody></table></div>
+  <div class="card checklist"><h3>Before you touch anything</h3><ul><li>Turn it off and unplug the power cable.</li><li>Touch the metal case to discharge static.</li><li>Write down what you change, one thing at a time.</li></ul>
+  <div class="stopbox">Change <b>one thing at a time</b>, then test. Otherwise you'll never know what fixed it.</div></div>`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "dp|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem("deadpc.teacher") === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>Dead PC Detective is a self-paced, case-based training on troubleshooting PCs that won't start. It works as a capstone after CPU, RAM, power and graphics card lessons.</p></section>
+  <div class="card prose">
+    <h3>The point of it</h3><p>Students finish able to: name the startup stages, map a symptom to a stage, read debug LEDs and look up POST and beep codes, follow a quick-to-slow checklist, and use reseating, Clear CMOS, minimal-system tests, known-good swaps and BIOS Flashback appropriately.</p>
+    <h3>Running it (about 45–60 minutes)</h3><ol>
+      <li>Modules 1–3 teach the stages, clues and tools (about 20 minutes).</li>
+      <li>Module 4 has eight case files. Each case is a different realistic fault. Certification requires all of them, plus Module 1 and the LED reader.</li>
+      <li>Certification: 5 random cases, one wrong step ends the run.</li>
+      <li>Follow-up idea: stage a real fault on a lab PC (PSU switch off, monitor in the motherboard port, half-seated RAM) and have students work through it with the checklist.</li></ol>
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>Not every board has debug LEDs, a POST code display or a speaker. Exact LED behavior, colors and codes vary by maker and model; the manual is the authority.</li>
+      <li>Beep code patterns differ between BIOS makers and board vendors, so the course teaches “look it up” rather than specific patterns.</li>
+      <li>Flashback-style buttons are on many, not all, boards. Without one, a BIOS update for a new CPU may require an older supported CPU.</li>
+      <li>Case files are simplified: each has one best next step so the game can grade it. In real life, a couple of orders can be reasonable. Discuss alternatives in class.</li>
+      <li>The PC and LED drawings are generic illustrations, not a specific motherboard. The debug LEDs are drawn beside the tower so students can see them; on a real PC they sit on the motherboard inside the case. The drawing uses orange for CPU/DRAM/VGA and green for BOOT; real colors vary by brand.</li>
+      <li>“CMOS” is the traditional name. On modern boards the BIOS settings are stored in flash memory and the coin battery mainly keeps the clock running, but the Clear CMOS jumper/button still resets the settings, so the course keeps the simple explanation.</li>
+      <li>DDR5 memory training on a first start (or after changing RAM or BIOS settings) can take from under a minute to several minutes, depending on the board, BIOS and amount of RAM.</li>
+      <li>Many modern graphics cards stop their fans at idle (“zero RPM” mode), so the GPU case uses “no lights and no fan movement at power-on” as the clue rather than “fans don't spin.”</li>
+      <li>Module 5 (Myth or Fact): a wrong pick shows the answer and explanation, marks the item done and gives no XP.</li></ul>
+    <h3>Hosting</h3><ul><li>One HTML file, no outside dependencies except optional Google Fonts (it falls back to system fonts offline). Upload it to any static web host, such as GitHub Pages, or open it straight from a USB stick or shared drive.</li><li>Progress is saved in each student's browser (localStorage). Clearing browser data or switching computers starts over, so have students use “Copy progress report” on the Home page.</li><li>If you change the passcode, edit the line near the top of the script and re-upload the file.</li></ul>
+    <h3>Change passcode</h3>
+    <p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  const lines = [`DEAD PC DETECTIVE progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
+  MODULES.forEach((m) => { const [a, b] = m.items(); lines.push(`${m.n}. ${m.title}: ${a}/${b}`); });
+  lines.push(`   Cases solved perfectly: ${CASES.filter((c, i) => S.cases[i] === "perfect").length}/${CASES.length}`, `   Wrong steps in practice: ${S.mistakes}`);
+  lines.push(`Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`);
+  return lines.join("\n");
+}
+
+ 
+function renderHeader() { const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100; $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`; $("#xpfill").style.width = pct + "%"; }
+function navItem(href, icon, label, extra) { const cur = (location.hash || "#home") === href; return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    MODULES.map((m) => { const [a, b] = m.items(); return navItem("#" + m.id, m.n, m.title, `<span class="ni-prog${a === b ? " done" : ""}">${a === b ? "✓" : a + "/" + b}</span>`); }).join("") +
+    navItem("#cert", "🏅", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#cheatsheet", "📋", "Quick Reference") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher Guide");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "answer") answerQuiz(b);
+  else if (act === "stage") { STAGE = Math.max(0, Math.min(BOOT_STAGES.length - 1, STAGE + +b.dataset.d)); $("#boot-stage").innerHTML = bootStageHTML(); }
+  else if (act === "led-pick") ledPick(+b.dataset.k);
+  else if (act === "led-go") { LEDI = +b.dataset.i; LED_MISS = false; rerender(); }
+  else if (act === "led-next") { const n = LED_ROUNDS.findIndex((r, i) => !S.leds[i]); LEDI = n >= 0 ? n : LEDI + 1; LED_MISS = false; rerender(); }
+  else if (act === "order") orderPick(+b.dataset.i);
+  else if (act === "order-again") { ORDER = null; renderOrder(); }
+  else if (act === "case") startCase(+b.dataset.i);
+  else if (act === "exit-play") { PLAY = null; if (b.tagName !== "A") route(); }
+  else if (act === "cert-start") {
+    const n = $("#cert-name"); if (n) { S.name = n.value.trim(); save(); }
+    if (!S.name) { const m = $("#cert-msg"); if (m) m.textContent = "Enter your name first."; else { PLAY = null; route(); } return; }
+    startCert();
+  }
+  else if (act === "myth") mythPick(b.dataset.v);
+  else if (act === "my-go") { MYI = +b.dataset.i; MY_MISS = false; rerender(); }
+  else if (act === "my-next") { const n = MYTHS.findIndex((m, i) => !S.myth[i]); MYI = n >= 0 ? n : MYI + 1; MY_MISS = false; rerender(); }
+  else if (act === "copy-report") { const t = reportText(), box = $("#report-box"); box.value = t; box.hidden = false; try { navigator.clipboard.writeText(t).then(() => toast("Report copied.", ""), () => { box.select(); }); } catch (err) { box.select(); } }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); try { localStorage.removeItem(LS_KEY); } catch (err) {} PLAY = null; ORDER = null; renderHeader(); route(); toast("Progress reset.", ""); }
+  else if (act === "verify") { const n = $("#v-name").value, d = $("#v-date").value.trim(), c = $("#v-code").value.trim().toUpperCase(), out = $("#v-out"); out.innerHTML = !n.trim() || !d || !c ? "Fill in all three boxes." : certCode(n, d) === c ? "✅ <b>Valid.</b>" : "❌ <b>No match.</b> Check spelling and date format."; }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>dead-pc.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code> near the top of the script, and replace it with:</p><pre class="passline">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line;
+  }
+  else if (act === "copy-pass") { const line = $("#pass-out").dataset.line; try { navigator.clipboard.writeText(line).then(() => toast("Copied.", "")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem("deadpc.teacher"); } catch (err) {} route(); }
+  else playAct(act, b);
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem("deadpc.teacher", TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+function rerender() { const y = window.scrollY; route(true); window.scrollTo(0, y); }
+function route(keep) {
+  const h = (location.hash || "#home").slice(1);
+  if (PLAY && !((PLAY.mode === "practice" && h === "cases") || (PLAY.mode === "cert" && h === "cert"))) PLAY = null;
+  const views = { post: viewPost, clues: viewClues, tools: viewTools, cases: viewCases, myths: viewMyths, cert: viewCert, cheatsheet: viewCheat, teacher: viewTeacher };
+  $("#main").innerHTML = (views[h] || viewHome)();
+  if (h === "tools") renderOrder();
+  renderNav(); document.body.classList.remove("nav-open");
+  if (keep !== true) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => route());
+renderHeader(); route(); checkBadges();
+})();
+
+</script>
+</body>
+</html>

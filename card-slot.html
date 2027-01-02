@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Slot: Graphics Card Installation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+
+.stick-svg, .slot-svg, .board-svg { display: block; width: 100%; height: auto; }
+.hero-art { display: grid; gap: 6px; max-width: 320px; }
+.anat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; max-width: 720px; }
+.anat-labels { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #cdd3dc; margin-top: 8px; }
+.figs2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.figs2 .fig { padding: 10px; } .figs2 .fig figcaption { padding: 8px 2px 0; }
+.sub { font-size: 21px; margin: 30px 0 8px; color: var(--gold2); }
+.timeline { display: grid; gap: 12px; }
+.gen { display: grid; grid-template-columns: 260px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; align-items: start; }
+.gen-year { font: 600 13px var(--mono); color: var(--gold); } .gen h4 { font-size: 20px; margin: 2px 0 6px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .gen-meta span { font: 12.5px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+.gen ul { margin: 0; padding-left: 18px; color: #d3d9e1; font-size: 15px; } .gen li { margin: 3px 0; }
+.order-done { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin-bottom: 12px; }
+.order-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pool-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; color: var(--text); cursor: pointer; font: 600 14px var(--sans); display: grid; gap: 4px; text-align: center; }
+.pool-card:hover { border-color: var(--gold); }
+.fb { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fb:empty { display: none; } .fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+.notch-chart h4 { margin-bottom: 6px; } .nc-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; } .nc-row:last-child { border-bottom: 0; }
+.id-art { max-width: 560px; margin: 6px auto 14px; }
+.opts.four { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.kits { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.kit { display: grid; gap: 2px; text-align: center; min-width: 170px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; font: 15px var(--sans); }
+.kit:hover:not(:disabled) { border-color: var(--gold); } .kit b { font: 700 22px var(--display); } .kit-gen { font: 12px var(--mono); color: var(--muted); }
+.vs { font: 700 18px var(--display); color: var(--muted); }
+.row-c { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.calc-row { display: flex; gap: 12px; flex-wrap: wrap; } .calc-row label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.calc-row input { width: 140px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: 18px var(--mono); }
+.calc-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.calc-res > div { display: grid; gap: 4px; font-size: 14px; color: #cdd3dc; } .calc-res .big { font: 700 28px var(--display); color: var(--gold2); }
+.bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--gold); } .bar.g i { background: var(--ok); }
+.lane-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } #lanes { display: block; width: 100%; border-radius: 10px; }
+.lane-cap { margin-top: 8px; font-size: 15px; }
+.board-wrap { max-width: 420px; margin: 0 auto 12px; } .bslot:hover rect + rect { filter: brightness(1.3); }
+.stage { display: grid; gap: 12px; } .stage-slot { max-width: 620px; margin: 0 auto; width: 100%; }
+.pile { display: grid; gap: 8px; max-width: 620px; margin: 0 auto; width: 100%; }
+.pile .pile-stick { padding: 6px 0; text-align: left; }
+.pile-stick > span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+.ps-art { padding: 0 4.35%; }
+.pile-stick { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; color: var(--text); font: 600 14px var(--sans); display: grid; gap: 4px; }
+.pile-stick:hover { border-color: var(--gold); }
+.find-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.find-slot { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; color: var(--text); font: 600 14px var(--mono); display: grid; gap: 4px; }
+.find-slot:hover { border-color: var(--gold); }
+.screen { max-width: 520px; margin: 0 auto; border-radius: 12px; border: 10px solid #2a2f36; background: #000; aspect-ratio: 16 / 7; display: grid; place-items: center; position: relative; }
+.scr-cap { position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.screen.bios { background: #0b2a6b; color: #e8eefc; font: 15px/1.7 var(--mono); place-items: start; padding: 14px 18px; display: block; }
+.opt-btn { text-align: left; }
+@media (max-width: 600px) { .find-grid { grid-template-columns: 1fr; } }
+.figs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; } .figs3 .fig { padding: 8px; }
+.none-card { place-items: center; } .none-txt { font: 600 17px var(--display); padding: 18px 0; color: var(--gold2); text-align: center; }
+.choice-pile { grid-template-columns: 1fr; } .cp { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; } .cp span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) { .figs3 { grid-template-columns: 1fr; } }
+.fb > div { flex: 1 1 260px; line-height: 1.5; }
+@media (max-width: 600px) { .kits { flex-direction: column; gap: 6px; } .kit { width: 100%; max-width: 340px; } .vs { padding: 2px 0; } }
+.lock { max-width: 460px; } .passline { background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); overflow-x: auto; }
+.coach-msg { margin-top: 6px; color: #ffd9a8; font-size: 15px; }
+.story { display: grid; gap: 10px; }
+.st { display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.st-n { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.st h4 { font-size: 18px; } .st p, .st ul { margin: 0 0 6px; color: #d3d9e1; font-size: 15.5px; } .st ul { padding-left: 18px; } .moral { padding: 8px 12px; border-radius: 10px; background: #f5c53114; border: 1px solid #f5c53155; }
+.myth-s { font: 600 21px var(--display); text-align: center; margin: 8px 0 14px; }
+@media (max-width: 700px) { .gen { grid-template-columns: 1fr; } .gen-art { max-width: 300px; } .nc-row { grid-template-columns: 140px 1fr; } }
+
+
+.dev-svg, .port-svg, .rear-svg, .conn-svg, .seat-svg, .case-svg { display: block; width: 100%; height: auto; }
+.port-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.port-grid .fig, .conn-grid .fig { padding: 10px; margin: 0; } .port-grid figcaption, .conn-grid figcaption { font-size: 13.5px; padding-top: 6px; }
+.port-big { max-width: 340px; margin: 6px auto 14px; }
+.conn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+.pile-conn .pile-stick { padding: 6px; } .pile-conn .pile-stick > span { padding-left: 4px; }
+.stage-wide { max-width: 560px; margin: 0 auto; width: 100%; }
+.stage-rear { max-width: 470px; margin: 0 auto; width: 100%; } .cport, .ccover { cursor: pointer; } .cport:hover rect, .ccover:hover rect { filter: brightness(1.25); }
+.fit-pile { max-width: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } .center { text-align: center; }
+.find-grid.three { grid-template-columns: repeat(3, 1fr); }
+.res { padding: 10px 12px; border-radius: 10px; margin-top: 10px; font-size: 15.5px; } .res.ok { background: #4fd08f1c; border: 1px solid #4fd08f66; } .res.bad { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+.rules-plain { padding-left: 20px; } .rules-plain li { margin: 6px 0; color: #d3d9e1; }
+.hero-art { max-width: 340px; }
+.stage button:disabled { opacity: .55; cursor: default; }
+.size-strip { padding: 12px; } .size-row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; background: #cfd5db; border-radius: 10px; padding: 12px; }
+.size-row > div { display: grid; justify-items: center; gap: 4px; } .size-row small { color: #1d232b; font-size: 12px; font-weight: 600; }
+.figs2 .fig .rear-svg { max-width: 300px; margin: 0 auto; }
+@media (max-width: 700px) { .find-grid.three { grid-template-columns: 1fr; } }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">Card <span>Slot</span></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+ 
+ 
+ 
+const F = "Arial, Helvetica, sans-serif";
+
+ 
+ 
+function drawCard(o) {
+  o = o || {};
+  const L = o.len || 285, H = o.h || 120, fans = o.fans || (L > 300 ? 3 : L > 200 ? 2 : 1);
+  let g = "";
+   
+  const fx = 42;
+  g += `<rect x="18" y="${H - 6}" width="${L - 18}" height="8" fill="#145236"/>`;
+  g += `<rect x="${fx}" y="${H + 2}" width="11.6" height="8" fill="#e2b33c"/><rect x="${fx + 13.5}" y="${H + 2}" width="${89 - 13.5}" height="8" fill="#e2b33c"/>`;
+  g += `<path d="M${fx + 89},${H + 2} h6 v5 h-3 v3 h-3 z" fill="#145236"/>`;
+   
+  g += `<rect x="20" y="6" width="${L - 22}" height="${H - 12}" rx="8" fill="#2a2f36" stroke="#4b525c" stroke-width="1.5"/>`;
+  g += `<rect x="20" y="6" width="${L - 22}" height="10" rx="4" fill="#353b44"/>`;
+  const usable = L - 40, step = usable / fans, r = Math.min(step, H - 24) / 2 - 4;
+  for (let i = 0; i < fans; i++) {
+    const cx = 30 + step * i + step / 2, cy = H / 2 + 4;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#16191d" stroke="#5a626d" stroke-width="1.5"/>`;
+    for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; g += `<path d="M${cx},${cy} Q${cx + Math.cos(a + 0.6) * r * 0.7},${cy + Math.sin(a + 0.6) * r * 0.7} ${cx + Math.cos(a) * r * 0.92},${cy + Math.sin(a) * r * 0.92}" stroke="#3a4049" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+    g += `<circle cx="${cx}" cy="${cy}" r="${r * 0.28}" fill="#2a2f36"/>`;
+  }
+   
+  const pw = o.power || [];
+  let px = L - 30 - pw.length * 30;
+  for (const p of pw) {
+    const w = p === "v12x6" ? 20 : p === "pcie6" ? 15 : 20;
+    g += `<rect x="${px}" y="-1" width="${w}" height="9" rx="1.5" fill="#111" stroke="#666"/>`;
+    px += 30;
+  }
+   
+  g += `<rect x="0" y="-8" width="16" height="${H + 6}" fill="#b9c0c8" stroke="#7d858f"/><rect x="4" y="-14" width="14" height="8" fill="#b9c0c8" stroke="#7d858f"/>`;
+  if (o.label) g += `<text x="${L / 2}" y="${H - 14}" text-anchor="middle" font-family="${F}" font-size="10" fill="#9aa3ad">${o.label}</text>`;
+  return g;
+}
+function cardSVG(o) {
+  o = o || {};
+  const L = o.len || 285, H = o.h || 120, pad = 20;
+  const vw = o.frame || L + pad * 2;
+  return `<svg viewBox="${-pad} ${-24} ${vw} ${H + 44}" class="dev-svg" role="img" aria-label="graphics card">${drawCard(o)}</svg>`;
+}
+
+ 
+ 
+const PSLOTS = [
+  { id: "PCIEX16_1", len: 89, y: 172, lanes: 16, from: "CPU", metal: true },
+  { id: "PCIEX1_1", len: 25, y: 206, lanes: 1, from: "chipset" },
+  { id: "PCIEX16_2", len: 89, y: 240, lanes: 4, from: "chipset" },
+  { id: "PCIEX1_2", len: 25, y: 274, lanes: 1, from: "chipset" },
+];
+function boardSVG(o) {
+  o = o || {};
+  let g = `<rect x="0" y="0" width="244" height="305" rx="6" fill="#173a2c"/>`;
+  g += `<rect x="-6" y="12" width="20" height="120" fill="#5d6670"/><text x="4" y="150" font-family="${F}" font-size="8" fill="#9fb3a8" transform="rotate(-90 4 150)">REAR I/O</text>`;
+  g += `<rect x="70" y="30" width="56" height="56" rx="3" fill="#2a2f36" stroke="#5f6873"/><text x="98" y="62" text-anchor="middle" font-family="${F}" font-size="10" fill="#c7cdd4">CPU</text>`;
+  for (let i = 0; i < 4; i++) g += `<rect x="${160 + i * 12}" y="20" width="6" height="133" rx="1" fill="${i % 2 ? "#7d858f" : "#25282c"}"/>`;
+  g += `<text x="182" y="166" text-anchor="middle" font-family="${F}" font-size="8" fill="#9fb3a8">RAM</text>`;
+  g += `<rect x="150" y="190" width="40" height="40" rx="3" fill="#20262c" stroke="#3d4650"/><text x="170" y="213" text-anchor="middle" font-family="${F}" font-size="7" fill="#8c98a3">chipset</text>`;
+  for (const s of PSLOTS) {
+    const sel = o.sel === s.id, hl = o.hl === s.id;
+    g += `<g data-slot="${s.id}" class="bslot" style="cursor:pointer"><rect x="20" y="${s.y - 12}" width="${Math.max(s.len, 40) + 30}" height="26" fill="transparent"/>`;
+    g += `<rect x="28" y="${s.y - 5}" width="${s.len}" height="10" rx="1.5" fill="${s.metal ? "#c3c9cf" : "#25282c"}" stroke="${sel ? "#ffd23f" : "#4d535b"}" stroke-width="${sel ? 2.5 : 1}"/>`;
+    if (s.metal) g += `<rect x="30" y="${s.y - 3}" width="${s.len - 4}" height="6" fill="#25282c"/>`;
+    g += `<rect x="${28 + 11.6}" y="${s.y - 5}" width="1.8" height="10" fill="#173a2c"/>`;
+    if (s.len > 30) g += `<rect x="${28 + s.len}" y="${s.y - 6}" width="6" height="12" rx="1" fill="#e8e8e2"/>`;
+    g += `<text x="${28 + Math.max(s.len, 25) + 10}" y="${s.y + 3}" font-family="IBM Plex Mono, monospace" font-size="8" fill="#d8dee5">${s.id}</text></g>`;
+    if (hl) g += `<rect class="pulse" x="24" y="${s.y - 9}" width="${s.len + 8}" height="18" rx="3" fill="none" stroke="#ffe36b" stroke-width="2" stroke-dasharray="4 3"/>`;
+    if (o.card && o.card === s.id) g += `<rect x="18" y="${s.y - 10}" width="${o.cardLen || 140}" height="${o.cardThick || 34}" rx="3" fill="#2a2f36" opacity="0.85" stroke="#6b737d" pointer-events="none"/>`;
+  }
+  return `<svg viewBox="-8 -2 260 310" class="board-svg" role="img" aria-label="motherboard with PCIe slots">${g}</svg>`;
+}
+
+ 
+function portShape(t, x, y, s) {
+  s = s || 1;
+  const T = (d) => `translate(${x},${y}) scale(${s})`;
+   
+  if (t === "hdmi") return `<g transform="${T()}"><path d="M0,0 H28 V5.5 L24.5,9 H3.5 L0,5.5 Z" fill="#111" stroke="#b9c0c8" stroke-width="1.6"/><rect x="5" y="2.6" width="18" height="2.4" fill="#e2b33c"/></g>`;
+  if (t === "dp") return `<g transform="${T()}"><path d="M0,0 H32 V9.6 H4.5 L0,5.1 Z" fill="#111" stroke="#b9c0c8" stroke-width="1.6"/><rect x="7" y="3.4" width="19" height="2.4" fill="#e2b33c"/></g>`;
+  if (t === "dvi") { let p = `<g transform="${T()}"><rect x="0" y="0" width="74" height="19" rx="2" fill="#f2f2ee" stroke="#9aa3ad" stroke-width="1.4"/>`; for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) p += `<rect x="${6 + c * 5.4}" y="${3.6 + r * 4.6}" width="2.4" height="2.4" fill="#333"/>`; p += `<rect x="54" y="8.6" width="12" height="2" fill="#333"/><rect x="54" y="4" width="2.2" height="2.2" fill="#333"/><rect x="63.8" y="4" width="2.2" height="2.2" fill="#333"/><rect x="54" y="13" width="2.2" height="2.2" fill="#333"/><rect x="63.8" y="13" width="2.2" height="2.2" fill="#333"/></g>`; return p; }
+  if (t === "vga") { let p = `<g transform="${T()}"><path d="M0,0 H32 L29,15 H3 Z" fill="#2a5db0" stroke="#173a75" stroke-width="1.4"/>`; const rows = [[6, 5], [7, 4.5], [8, 4]]; rows.forEach((rw, r) => { for (let c = 0; c < 5; c++) p += `<circle cx="${rw[0] + c * rw[1]}" cy="${3.5 + r * 4}" r="1.2" fill="#0f1a2e"/>`; }); p += `</g>`; return p; }
+  if (t === "usbc") return `<g transform="${T()}"><rect x="0" y="0" width="17" height="5.2" rx="2.6" fill="#111" stroke="#b9c0c8" stroke-width="1.4"/><rect x="3.5" y="1.8" width="10" height="1.6" rx=".8" fill="#e2b33c"/></g>`;
+  if (t === "usba") return `<g transform="${T()}"><rect x="0" y="0" width="15" height="7" fill="#111" stroke="#b9c0c8" stroke-width="1.2"/><rect x="2" y="1.5" width="11" height="2.2" fill="#2f6fd6"/></g>`;
+  if (t === "rj45") return `<g transform="${T()}"><path d="M0,0 H16 V11 H11 V14 H5 V11 H0 Z" fill="#111" stroke="#b9c0c8" stroke-width="1.2"/></g>`;
+  return "";
+}
+const PORT_SIZE = { hdmi: [28, 9], dp: [32, 9.6], dvi: [74, 19], vga: [32, 15], usbc: [17, 5.2] };
+function portShapeSVG(t) {  
+  const [w, h] = PORT_SIZE[t];
+  return `<svg viewBox="0 0 ${w + 6} ${h + 6}" style="width:${(w + 6) * 2.2}px;max-width:100%" class="port-svg" role="img" aria-label="${t} port">${portShape(t, 3, 3, 1)}</svg>`;
+}
+function portSVG(t, same) {
+  const [w, h] = PORT_SIZE[t];
+  if (same) {  
+    const W = 74 + 12, H = 19 + 12;
+    return `<svg viewBox="0 0 ${W} ${H}" class="port-svg" role="img" aria-label="video port"><rect width="${W}" height="${H}" rx="4" fill="#cfd5db"/>${portShape(t, (W - w) / 2, (H - h) / 2, 1)}</svg>`;
+  }
+  const s = 4.2;
+  return `<svg viewBox="-16 -14 ${w * s + 32} ${h * s + 28}" class="port-svg" role="img" aria-label="video port"><rect x="-16" y="-14" width="${w * s + 32}" height="${h * s + 28}" rx="10" fill="#cfd5db"/>${portShape(t, 0, 0, s)}</svg>`;
+}
+
+ 
+ 
+ 
+function rearSVG(o) {
+  o = o || {};
+  let g = `<rect width="260" height="330" rx="8" fill="#20252b"/>`;
+   
+  g += `<rect x="40" y="20" width="60" height="160" rx="3" fill="#8b939c"/>`;
+  const mb = [["usba", 48, 30], ["usba", 70, 30], ["usba", 48, 46], ["usba", 70, 46], ["rj45", 54, 64], ["hdmi", 49, 88], ["dp", 52, 106], ["usbc", 54, 124], ["usba", 48, 138], ["usba", 70, 138]];
+  for (const [t, x, y] of mb) {
+    const id = t === "hdmi" ? "mb-hdmi" : t === "dp" ? "mb-dp" : "mb-other";
+    g += `<g ${o.clickPorts ? `data-port="${id}" class="cport"` : ""}>${o.clickPorts ? `<rect x="${x - 3}" y="${y - 3}" width="34" height="18" fill="transparent"/>` : ""}${portShape(t, x, y, ["hdmi", "dp", "usbc"].includes(t) ? 0.85 : 1)}</g>`;
+  }
+  g += `<text x="70" y="194" text-anchor="middle" font-family="${F}" font-size="8" fill="#9aa3ad">motherboard ports</text>`;
+   
+  const top = 214, pitch = 15;
+  for (let i = 1; i <= 7; i++) {
+    const y = top + (i - 1) * pitch, removed = o.removed && o.removed.has(i);
+    const used = o.gpuAt && i >= o.gpuAt && i < o.gpuAt + (o.thick || 2);
+    g += `<text x="34" y="${y + 9}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8" fill="#7d858f">${i}</text>`;
+    if (used) continue;
+    g += `<g ${o.clickCovers ? `data-cover="${i}" class="ccover" style="cursor:pointer"` : ""}><rect x="38" y="${y}" width="150" height="12" rx="1" fill="${removed ? "#0b0d10" : "#a9b1ba"}" stroke="${removed ? "#2a2f36" : "#7d858f"}"/>`;
+    if (!removed) for (let k = 0; k < 5; k++) g += `<rect x="${60 + k * 22}" y="${y + 4}" width="14" height="4" rx="2" fill="#8b939c"/>`;
+    g += `</g>`;
+  }
+  if (o.gpuAt) {
+    const y = top + (o.gpuAt - 1) * pitch, hgt = (o.thick || 2) * pitch - 3;
+    g += `<rect x="38" y="${y}" width="150" height="${hgt}" rx="2" fill="#b9c0c8" stroke="#7d858f"/>`;
+    const ports = o.gpuPorts || ["dp", "dp", "hdmi", "dp"];
+    ports.forEach((t, i) => {
+      const x = 48 + i * 34, py = y + hgt / 2 - 5;
+      g += `<g ${o.clickPorts ? `data-port="gpu-${t}" class="cport"` : ""}>${o.clickPorts ? `<rect x="${x - 3}" y="${py - 3}" width="34" height="16" fill="transparent"/>` : ""}${portShape(t, x, py + 1, 0.85)}</g>`;
+    });
+    g += `<text x="200" y="${y + hgt / 2 + 3}" font-family="${F}" font-size="8" fill="#ffd23f">graphics card</text>`;
+  }
+   
+  if (o.plug) {
+    let x, y;
+    if (o.plug === "mb-hdmi") { x = 63; y = 93; }
+    else { const i = (o.gpuPorts || ["dp", "dp", "hdmi", "dp"]).indexOf(o.plug.slice(4)); const yy = top + (o.gpuAt - 1) * pitch + ((o.thick || 2) * pitch - 3) / 2; x = 48 + i * 34 + 12; y = yy; }
+     
+    g += `<path d="M${x},${y + 6} C${x},${y + 50} ${x + 24},${y + 70} ${x + 30},330" stroke="#0b0b0b" stroke-width="6" fill="none"/>`;
+    g += `<rect x="${x - 16}" y="${y - 8}" width="32" height="16" rx="3" fill="#111" stroke="#ffd23f" stroke-width="2.5"/>`;
+  }
+  return `<svg viewBox="0 0 260 330" class="rear-svg" role="img" aria-label="back of the computer case">${g}</svg>`;
+}
+
+ 
+const CONN = {
+  pcie6: { name: "PCIe 6-pin", cols: 3, label: "PCIe" },
+  pcie8: { name: "PCIe 8-pin (6+2)", cols: 4, split: 3, label: "PCIe" },
+  eps8: { name: "CPU 8-pin (EPS)", cols: 4, split: 2, label: "CPU" },
+  v12x6: { name: "12V-2x6 (16-pin)", cols: 6, small: true, sense: true, label: "12V-2x6" },
+  sata: { name: "SATA power", sata: true, label: "SATA" },
+};
+function connSVG(t) {
+  const c = CONN[t];
+  let g = "";
+  if (c.sata) {
+    g = `<path d="M10,30 H130 V52 H22 L10,42 Z" fill="#141414" stroke="#555"/>`;
+    for (let i = 0; i < 15; i++) g += `<rect x="${26 + i * 6.6}" y="40" width="3" height="8" fill="#c9a54a"/>`;
+    return `<svg viewBox="0 0 140 80" class="conn-svg" role="img" aria-label="${c.name}">${g}<text x="70" y="72" text-anchor="middle" font-family="${F}" font-size="10" fill="#cfd5db">${c.label}</text></svg>`;
+  }
+  const pin = c.small ? 9 : 13, gap = c.small ? 2.5 : 3, w = c.cols * (pin + gap) + gap, ox = (140 - w - (c.split ? 6 : 0)) / 2, oy = c.sense ? 22 : 16;
+  g += `<rect x="${ox - 4}" y="${oy - 4}" width="${w + 8 + (c.split ? 6 : 0)}" height="${2 * (pin + gap) + gap + 8}" rx="3" fill="#141414" stroke="#555"/>`;
+  for (let r = 0; r < 2; r++) for (let k = 0; k < c.cols; k++) {
+    const x = ox + gap + k * (pin + gap) + (c.split && k >= c.split ? 6 : 0), y = oy + gap + r * (pin + gap);
+    const rounded = (t === "eps8") ? (r === 0 ? (k % 2 ? 0 : 4) : (k % 2 ? 4 : 0)) : (r === 0 ? (k % 2 ? 4 : 0) : (k % 2 ? 0 : 4));
+    g += `<rect x="${x}" y="${y}" width="${pin}" height="${pin}" rx="${rounded}" fill="#2d2d2d" stroke="#777" stroke-width=".8"/>`;
+  }
+  if (c.split) g += `<rect x="${ox + gap + c.split * (pin + gap) + 1}" y="${oy - 4}" width="3" height="${2 * (pin + gap) + gap + 8}" fill="#1f2328"/>`;
+  if (c.sense) for (let k = 0; k < 4; k++) g += `<rect x="${ox + 10 + k * 9}" y="${oy - 12}" width="5" height="5" fill="#2d2d2d" stroke="#777" stroke-width=".6"/>`;
+  g += `<rect x="${ox + w / 2 - 8}" y="${oy + 2 * (pin + gap) + gap + 4}" width="16" height="5" fill="#141414" stroke="#555"/>`;
+  return `<svg viewBox="0 0 140 80" class="conn-svg" role="img" aria-label="${c.name}">${g}<text x="70" y="76" text-anchor="middle" font-family="${F}" font-size="10" fill="#cfd5db">${c.label}</text></svg>`;
+}
+ 
+function seatSVG(gap) {
+  const gx = gap ? 6 : 0;
+  let g = `<rect width="300" height="120" fill="#1b1f24"/>`;
+  g += `<rect x="20" y="70" width="260" height="10" fill="#145236"/>`;
+  g += `<rect x="120" y="44" width="46" height="26" fill="#111" stroke="#666"/><text x="143" y="98" text-anchor="middle" font-family="${F}" font-size="10" fill="#9aa3ad">socket on the card</text>`;
+  g += `<g transform="translate(0,${-gx})"><rect x="122" y="14" width="42" height="30" fill="#2a2a2a" stroke="#777"/><path d="M128,14 v-6 h30 v6" fill="none" stroke="#777" stroke-width="2"/>`;
+  for (let i = 0; i < 6; i++) g += `<rect x="${126 + i * 6.4}" y="0" width="3" height="10" fill="#e8b33c"/>`;
+  g += `<path d="M143,0 V-40" stroke="#e8b33c" stroke-width="10" opacity=".5"/></g>`;
+  if (gap) g += `<rect x="118" y="${44 - gx}" width="50" height="${gx}" fill="#ff5a4d" opacity=".9"/><text x="200" y="40" font-family="${F}" font-size="11" fill="#ff8a7d">gap!</text>`;
+  else g += `<text x="200" y="40" font-family="${F}" font-size="11" fill="#7fe0b0">flush, clip clicked</text>`;
+  return `<svg viewBox="0 -44 300 164" class="seat-svg" role="img" aria-label="power plug seating">${g}</svg>`;
+}
+
+ 
+ 
+function caseSVG(o) {
+  o = o || {};
+  const L = o.len || 300, sc = 0.9, T = (o.thick || 2) * 20;
+  let g = `<rect width="420" height="250" rx="8" fill="#1b1f24"/><rect x="24" y="20" width="250" height="200" rx="4" fill="#173a2c"/>`;
+  g += `<rect x="12" y="14" width="12" height="226" fill="#5d6670"/><text x="18" y="246" text-anchor="middle" font-family="${F}" font-size="8" fill="#9aa3ad">back</text>`;
+  g += `<rect x="40" y="60" width="44" height="44" rx="3" fill="#2a2f36" stroke="#5f6873"/><text x="62" y="86" text-anchor="middle" font-family="${F}" font-size="9" fill="#c7cdd4">CPU</text>`;
+  const y0 = 128, ang = o.sag ? 3.2 : 0;
+  g += `<rect x="40" y="${y0 + T}" width="${89 * sc}" height="7" fill="#c3c9cf"/>`;
+  if (!o.noCard) {
+  g += `<g transform="rotate(${ang} 24 ${y0 + T})">`;
+  g += `<rect x="24" y="${y0}" width="${L * sc}" height="${T}" rx="5" fill="#2a2f36" stroke="#5a626d" stroke-width="1.5"/>`;
+  g += `<rect x="30" y="${y0 + 6}" width="${L * sc - 12}" height="5" rx="2" fill="#3a414a"/>`;
+  g += `<rect x="${24 + L * sc - 60}" y="${y0 - 6}" width="22" height="6" fill="#111" stroke="#666"/>`;
+  g += `<text x="${24 + L * sc / 2}" y="${y0 + T / 2 + 5}" text-anchor="middle" font-family="${F}" font-size="11" fill="#8f99a4">graphics card</text>`;
+  g += `<rect x="18" y="${y0 - 4}" width="8" height="${T + 8}" fill="#b9c0c8"/></g>`;
+  }
+  if (o.sag) g += `<path d="M${24 + L * sc},${y0 + T} v${L * sc * 0.056}" stroke="#ff9f43" stroke-width="2" stroke-dasharray="3 3"/><text x="${24 + L * sc + 6}" y="${y0 + T + 14}" font-family="${F}" font-size="10" fill="#ffb86b">sags</text>`;
+  if (o.support) g += `<rect x="${24 + L * sc - 40}" y="${y0 + T}" width="7" height="${220 - y0 - T}" fill="#c3c9cf" stroke="#7d858f"/><text x="${24 + L * sc - 30}" y="212" font-family="${F}" font-size="10" fill="#9aa3ad">support</text>`;
+  if (o.limit) g += `<rect x="${24 + o.limit * sc}" y="22" width="5" height="206" fill="#ff9f43"/><text x="${24 + o.limit * sc - 4}" y="34" text-anchor="end" font-family="${F}" font-size="10" fill="#ffb86b">room: ${o.limit} mm</text>`;
+  return `<svg viewBox="0 0 420 250" class="case-svg" role="img" aria-label="graphics card inside the case">${g}</svg>`;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+const TEACHER_PASS_HASH = "0m9gl3t06s6yar";
+
+ 
+ 
+ 
+const QUIZZES = {
+  basics: [
+    { q: "What does a graphics card (GPU) mainly do?", opts: ["Stores your files, games and photos", "Draws the picture on the monitor", "Supplies power to the whole motherboard", "Connects the computer to Wi-Fi"], a: 1,
+      hint: "Think about what the letter G in GPU stands for.",
+      why: "The GPU builds every frame of the picture and sends it out to the monitor. It's also used for games, video editing and AI work." },
+    { q: "What are “integrated graphics”?", opts: ["A second graphics card in the same PC", "Graphics built into the CPU", "A special kind of monitor cable", "Pictures saved on the SSD"], a: 1,
+      hint: "Look at the “Two kinds of graphics” table: one kind isn't a separate card at all.",
+      why: "Many CPUs have a small GPU built in. It's fine for everyday work. A dedicated graphics card is much more powerful." },
+    { q: "Which part of the card plugs into the motherboard?", opts: ["The metal bracket at the end", "The fans on the cooler", "The gold contacts on the edge", "The power socket on the top edge"], a: 2,
+      hint: "Check the labels under the card drawing: which part goes into the slot?",
+      why: "The gold contacts (the edge connector) go into the PCIe slot. The bracket screws to the back of the case." },
+    { q: "What is the metal bracket at the end of the card for?", opts: ["Holds the ports, screws to the case", "It cools the GPU chip underneath it", "It's where the power cable plugs in", "It only protects the card in its box"], a: 0,
+      hint: "The bracket is the part you see from the back of the PC.",
+      why: "The bracket holds the HDMI and DisplayPort outputs and is screwed to the case so the card can't wiggle." },
+  ],
+  slots: [
+    { q: "What does the “x16” in a PCIe x16 slot tell you?", opts: ["It's PCIe version 16", "It has 16 lanes for data", "It holds 16 GB of video memory", "It's the 16th slot on the board"], a: 1,
+      hint: "Re-read “Lanes and slot sizes”: slots are named by a count of something.",
+      why: "PCIe slots come in x1, x4, x8 and x16. The number is how many lanes (data paths) it has. Graphics cards use x16." },
+    { q: "Which slot is usually best for the graphics card?", opts: ["The bottom x16 slot", "The x1 slot nearest the CPU", "The top x16 slot", "Any slot the card fits in"], a: 2,
+      hint: "Only one x16-sized slot has all 16 lanes wired. Which one?",
+      why: "The top x16 slot is normally connected straight to the CPU with all 16 lanes. Lower x16-sized slots are often only x4 underneath." },
+    { q: "Will a PCIe 4.0 graphics card work in a PCIe 3.0 slot?", opts: ["No, the versions never mix", "Yes, at PCIe 3.0 speed", "Only with an adapter card", "Only on AMD motherboards"], a: 1,
+      hint: "Look up “backward compatible” in the PCIe generations section.",
+      why: "PCIe is backward compatible. It runs at the older, slower speed, which usually costs very little performance." },
+    { q: "Before pulling a graphics card out, what do you do with the slot?", opts: ["Release the slot's latch", "Unscrew the slot from the board", "Spray it with contact cleaner", "Nothing, just pull straight up"], a: 0,
+      hint: "Something at the end of the slot hooks onto the card.",
+      why: "The latch hooks the end of the card. Press it (or slide it, on some boards) first, or you can damage the slot." },
+  ],
+  ports: [
+    { q: "The monitor stays black on a new PC with a graphics card. What's the classic cause?", opts: ["Cable in the motherboard port", "Monitor set to the wrong input", "Cable plugged into a USB port", "Monitor brightness set to zero"], a: 0,
+      hint: "Re-read “The classic mistake” in this module.",
+      why: "With a graphics card installed, the picture comes out of the card's ports, lower on the back of the case, not the motherboard's ports up top. (A wrong monitor input is worth checking too, but it isn't the classic new-build mistake.)" },
+    { q: "Which port has one corner cut off?", opts: ["HDMI", "VGA", "DisplayPort", "DVI"], a: 2,
+      hint: "Compare the shapes in the port pictures at the top of this module.",
+      why: "DisplayPort is a rectangle with one corner clipped. HDMI has both bottom corners angled." },
+    { q: "Which two ports are on almost every modern graphics card?", opts: ["VGA and DVI", "HDMI and DisplayPort", "USB-A and Ethernet", "PS/2 and serial"], a: 1,
+      hint: "Two of these are old ports, two aren't video ports at all.",
+      why: "Modern cards use HDMI and DisplayPort. VGA and DVI are older and rarely found on new cards." },
+    { q: "Where are the graphics card's ports on the back of a tower case?", opts: ["Mixed in with the USB ports", "Below the motherboard ports", "On the front panel of the case", "Next to the power supply's fan"], a: 1,
+      hint: "Look at the “Right” drawing: where is the card's bracket?",
+      why: "The card's bracket sits in the expansion slot openings, below the motherboard's own port panel." },
+  ],
+  power: [
+    { q: "A card has a 12V-2x6 power plug. How do you know it's fully in?", opts: ["It's mostly in and feels tight", "Clip clicked, no gap at all", "The PC boots with a picture", "Only a few pins still show"], a: 1,
+      hint: "Compare the two plug drawings under “Seat it all the way”.",
+      why: "A partly inserted 12V-2x6 (or older 12VHPWR) plug can overheat and melt, even if the PC works at first. Push it in straight until the clip clicks and there's no gap." },
+    { q: "Can a CPU 8-pin (EPS) cable power a graphics card?", opts: ["Yes, 8 pins is always 8 pins", "Only if games run on low", "No, it's wired differently", "Only when the RGB is off"], a: 2,
+      hint: "Check the EPS row in the plug table.",
+      why: "CPU (EPS) and PCIe 8-pin plugs look alike but are wired differently. Use cables labeled PCIe (or VGA)." },
+    { q: "How do you know how big a power supply the card needs?", opts: ["The card's recommended wattage", "Count the fans on the card", "Measure how long the card is", "Every card needs exactly 300 W"], a: 0,
+      hint: "Card makers print one number for exactly this in the specs.",
+      why: "Every card's specs list a recommended power supply wattage. The helper in this module compares it for you." },
+    { q: "How should a 12V-2x6 cable leave the plug?", opts: ["Bent sharply against the panel", "Straight out, then a gentle bend", "Pulled tight so it looks tidy", "Looped around the card twice"], a: 1,
+      hint: "Re-read the rule list just above the power supply helper.",
+      why: "Sharp bends right at the plug can pull it partly out or stress the pins. Power supply makers recommend a straight run before bending." },
+  ],
+};
+
+ 
+const PORTS = { hdmi: "HDMI", dp: "DisplayPort", dvi: "DVI", vga: "VGA", usbc: "USB-C" };
+const PORT_TIPS = {
+  hdmi: "Both bottom corners angled, like a flat trapezoid: HDMI. Found on TVs, monitors and graphics cards.",
+  dp: "One corner cut off: DisplayPort. The most common port on graphics cards for PC monitors.",
+  dvi: "Big white block with rows of pin holes and a flat blade: DVI. An older digital port.",
+  vga: "Blue, D-shaped, 15 round holes in three rows: VGA. Very old analog port, gone from new cards.",
+  usbc: "Small rounded oval: USB-C. Some cards and many laptops send video through it.",
+};
+const PORT_ROUNDS = ["dp", "hdmi", "vga", "dp", "dvi", "usbc", "hdmi", "dp"];
+
+ 
+const SLOT_ROUNDS = [
+  { q: "Tap the slot where the graphics card should go.", a: "PCIEX16_1", why: "The top x16 slot, with the metal reinforcement, wired straight to the CPU." },
+  { q: "Tap an x1 slot (the shortest kind).", a: ["PCIEX1_1", "PCIEX1_2"], why: "x1 slots are short. They're for small cards like Wi-Fi or sound cards." },
+  { q: "The manual says PCIEX16_2 runs at x4. Tap that slot.", a: "PCIEX16_2", why: "It's full length, so x16 cards fit, but only 4 lanes are wired underneath, from the chipset." },
+  { q: "Tap any slot that's wired through the chipset, not the CPU.", a: ["PCIEX1_1", "PCIEX16_2", "PCIEX1_2"], why: "On this board only the top x16 slot comes from the CPU. Every other slot goes through the chipset." },
+];
+
+ 
+const PSU_PRESETS = [
+  { name: "Entry-level card", rec: 450 }, { name: "Mid-range card", rec: 650 }, { name: "High-end card", rec: 750 }, { name: "Flagship card", rec: 1000 },
+];
+
+const MYTHS = [
+  { s: "A PCIe 4.0 graphics card works in a PCIe 3.0 slot.", fact: true, why: "PCIe is backward compatible. It runs at PCIe 3.0 speed." },
+  { s: "Once a graphics card is installed, the motherboard's video port is the best place for the monitor.", fact: false, why: "The motherboard's ports belong to the CPU's integrated graphics. With a card installed they usually show nothing, and the CPU may not have graphics at all. Plug into the card." },
+  { s: "A CPU 8-pin (EPS) cable can power a graphics card.", fact: false, why: "They look similar but are wired differently. Use PCIe-labeled cables." },
+  { s: "Heavy graphics cards can sag over time without support.", fact: true, why: "Long, heavy cards bend down at the far end. A support bracket or stand fixes it." },
+  { s: "Every graphics card needs a power cable from the power supply.", fact: false, why: "Small cards can run on the 75 W the slot provides. Most gaming cards need extra cables." },
+  { s: "A 12V-2x6 plug that's “mostly in” is good enough.", fact: false, why: "A partly seated plug can overheat. It must be fully in: clip clicked, no gap." },
+  { s: "Many CPUs have graphics built in.", fact: true, why: "Integrated graphics are common. They're why a PC can still show a picture without a graphics card." },
+  { s: "The graphics card's ports are lower on the back of the case than the motherboard's ports.", fact: true, why: "The card's bracket sits in the expansion slot openings, below the motherboard's port panel." },
+];
+
+ 
+const LEVELS = [
+  { name: "New gaming build", hl: true, fact: "On most boards the top x16 slot lines up with expansion opening 1 or 2. A 2-slot card needs two openings cleared.",
+    card: { len: 285, thick: 2, power: ["pcie8"], ports: ["dp", "dp", "hdmi", "dp"] },
+    steps: [{ t: "slot" }, { t: "covers", start: 1, n: 2 }, { t: "seat" }, { t: "screw" }, { t: "power", need: ["pcie8"] }, { t: "monitor" }] },
+  { name: "Upgrade: swap the old card", fact: "Unplug power, unscrew the bracket, press the latch, then lift. In that order.",
+    card: { len: 320, thick: 3, power: ["v12x6"], ports: ["dp", "dp", "hdmi", "dp"] },
+    steps: [{ t: "remove" }, { t: "covers", start: 1, n: 3, pre: [1, 2] }, { t: "seat" }, { t: "screw" }, { t: "power", need: ["v12x6"] }, { t: "seatcheck" }] },
+  { name: "Will it fit?", fact: "Case specs list the maximum graphics card length. Check it before you buy.",
+    steps: [{ t: "fit", limit: 320, cards: [336, 340, 352], none: true },
+      { t: "choice", art: "case:320", ifNone: true, q: "None of those cards fit this case. What's the right move?",
+        opts: [{ text: "Pick a card 320 mm or shorter", ok: true },
+          { text: "Leave the side panel off the case", why: "The card still hits the front of the case or the drive cage. It has to physically fit." },
+          { text: "Angle the card so it squeezes in", why: "The card must sit straight in the slot. Angling it won't seat it." }] }] },
+  { name: "Two plugs, one cable", fact: "High-power cards should get one separate PCIe cable per plug. Adapters and splitters are a common cause of problems.",
+    card: { len: 300, thick: 2, power: ["pcie8", "pcie8"], ports: ["dp", "dp", "hdmi", "dp"] },
+    steps: [{ t: "power", need: ["pcie8", "pcie8"], pile: ["pcie8", "eps8", "sata"] },
+      { t: "choice", art: "conn", q: "The card needs two PCIe 8-pin plugs, but this power supply only has one PCIe cable. What do you do?",
+        opts: [{ text: "Get a PSU with enough PCIe cables", ok: true },
+          { text: "Use the CPU 8-pin cable for the second socket", why: "CPU (EPS) cables are wired differently. Never use them for the graphics card." },
+          { text: "Run the card with just one plug connected", why: "The card won't start properly, or the PC may not show a picture. Every power socket on the card must be connected." }] }] },
+  { name: "No picture!", fact: "This is one of the most common mistakes on a brand-new build.",
+    card: { len: 285, thick: 2, power: ["pcie8"], ports: ["dp", "dp", "hdmi", "dp"] },
+    steps: [{ t: "inspect", what: "monitor" }, { t: "monitor" }] },
+  { name: "Heavy card", fact: "Many big cards come with a support bracket or stand in the box. Use it.",
+    card: { len: 336, thick: 3, power: ["v12x6"], ports: ["dp", "dp", "hdmi", "dp"] },
+    steps: [{ t: "slot" }, { t: "covers", start: 1, n: 3 }, { t: "seat" }, { t: "screw" },
+      { t: "choice", art: "sag", q: "The card is in, but the far end droops. What do you do?",
+        opts: [{ text: "Fit a support bracket under the far end", ok: true },
+          { text: "Leave it, the slot will hold it up fine", why: "Over time the weight can strain the slot and the card. Support it." },
+          { text: "Remove the bracket screws so it can level", why: "The screws hold the back end. Removing them makes it worse." }] }] },
+  { name: "Melted-plug check", fact: "Check the power plug again any time the card has been moved or the PC was transported.",
+    card: { len: 320, thick: 3, power: ["v12x6"], ports: ["dp", "dp", "hdmi", "dp"] },
+    steps: [{ t: "inspect", what: "plug" }, { t: "seatcheck" },
+      { t: "choice", art: "conn12", q: "How should the cable leave the plug?",
+        opts: [{ text: "Straight out, then a gentle bend", ok: true },
+          { text: "Bent tightly right where it leaves the plug", why: "A sharp bend right at the plug can pull it partly out. Keep it straight first." },
+          { text: "Pulled tight so the cables look tidy", why: "Tension can tilt the plug and loosen it. Leave some slack." }] }] },
+  { name: "Right power supply", fact: "The recommended wattage already includes the rest of a typical PC, so you just compare.",
+    steps: [{ t: "psu", rec: 750, options: [550, 650, 850] }] },
+];
+const CERT_COUNT = 6;
+
+ 
+ 
+ 
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function seeded(key) { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h + 0x6d2b79f5) >>> 0; return (h % 100000) / 100000; }; }
+function seededOrder(n, key) { const r = seeded(key), a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const QUIZ_SEED = "|cs55";
+
+ 
+const LS_KEY = "cardslot.v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, ports: {}, slots: {}, myth: {}, levels: {}, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, port: 10, slot: 15, myth: 10, perfect: 100, ok: 50, cert: 300 };
+const RANKS = [[0, "Rookie"], [250, "Builder"], [600, "PC Tech"], [1000, "Senior Tech"], [1500, "GPU Master"]];
+function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const n = RANKS[i + 1]; return { i, name: RANKS[i][1], floor: RANKS[i][0], next: n ? n[0] : null }; }
+const quizDone = (k) => QUIZZES[k].filter((q, i) => S.quiz[k + i]).length;
+const cnt = (o, n) => Array.from({ length: n }, (_, i) => i).filter((i) => o[i]).length;
+const MODULES = [
+  { id: "basics", n: "1", title: "Meet the Graphics Card", items: () => [quizDone("basics"), QUIZZES.basics.length] },
+  { id: "slots", n: "2", title: "PCIe Slots", items: () => [quizDone("slots") + cnt(S.slots, SLOT_ROUNDS.length), QUIZZES.slots.length + SLOT_ROUNDS.length] },
+  { id: "ports", n: "3", title: "Display Ports", items: () => [quizDone("ports") + cnt(S.ports, PORT_ROUNDS.length), QUIZZES.ports.length + PORT_ROUNDS.length] },
+  { id: "power", n: "4", title: "Power & Fit", items: () => [quizDone("power"), QUIZZES.power.length] },
+  { id: "install", n: "5", title: "Install Simulator", items: () => [cnt(S.levels, LEVELS.length), LEVELS.length] },
+  { id: "facts", n: "6", title: "Myth or Fact", items: () => [cnt(S.myth, MYTHS.length), MYTHS.length] },
+];
+const modDone = (m) => { const [a, b] = m.items(); return a === b; };
+const certReady = () => quizDone("basics") === QUIZZES.basics.length && cnt(S.ports, PORT_ROUNDS.length) === PORT_ROUNDS.length && cnt(S.levels, LEVELS.length) === LEVELS.length;
+const BADGES = [
+  { id: "slot", icon: "🎯", name: "Top Slot", desc: "Found every PCIe slot", test: () => cnt(S.slots, SLOT_ROUNDS.length) === SLOT_ROUNDS.length },
+  { id: "port", icon: "🔌", name: "Port Spotter", desc: "Named every display port", test: () => cnt(S.ports, PORT_ROUNDS.length) === PORT_ROUNDS.length },
+  { id: "power", icon: "⚡", name: "Fully Seated", desc: "Finished Power & Fit", test: () => modDone(MODULES[3]) },
+  { id: "jobs", icon: "🛠️", name: "Card Installer", desc: "Completed every simulator job", test: () => cnt(S.levels, LEVELS.length) === LEVELS.length },
+  { id: "myth", icon: "🧐", name: "Myth Buster", desc: "Finished Myth or Fact", test: () => cnt(S.myth, MYTHS.length) === MYTHS.length },
+  { id: "cert", icon: "🏅", name: "Certified", desc: "Passed the certification run", test: () => !!S.cert },
+];
+function checkBadges() { BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } }); save(); }
+function addXP(n, why) {
+  const before = rankOf(S.xp).i;
+  S.xp += n; toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp); if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div");
+  el.className = "toast " + (kind || ""); el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|card-slot";
+  let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6);
+}
+const today = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+ 
+function quizHTML(key) {
+  return QUIZZES[key].map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}"><div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${seededOrder(q.opts.length, id + QUIZ_SEED).map((j) => `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(q.opts[j])}</button>`).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi;
+  if (S.quiz[id]) return;
+  const q = QUIZZES[key][qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id]; S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done"); save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else {
+    b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save();
+    why.innerHTML = `<b>Not that one.</b> ${q.hint || ""} Try again.`; why.className = "why wrong"; why.hidden = false;
+  }
+}
+const pager = (prev, next) => `<div class="pager">${prev ? `<a class="btn ghost" href="${prev[0]}">← ${prev[1]}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="${next[0]}">${next[1]} →</a>` : ""}</div>`;
+const modHead = (n, title, intro) => `<section class="page-head"><div class="eyebrow">Module ${n}</div><h2>${title}</h2><p>${intro}</p></section>`;
+const tbl = (head, rows) => `<div class="tbl-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+ 
+function viewBasics() {
+  return modHead(1, "Meet the Graphics Card", "The <b>GPU</b> (Graphics Processing Unit) is the chip that draws everything you see: the desktop, videos, games. It builds each picture (a <b>frame</b>) and sends it to the monitor many times a second.") + `
+  <h3 class="sub">Two kinds of graphics</h3>
+  ${tbl(["", "What it is", "Good for"], [
+    ["<b>Integrated graphics</b>", "A small GPU built into many CPUs. Uses the motherboard's video ports.", "Office work, web, video"],
+    ["<b>Dedicated graphics card</b>", "A separate card with its own GPU chip, its own memory (<b>VRAM</b>, video RAM) and cooling. Plugs into a long <b>PCIe</b> slot on the motherboard (Module 2).", "Games, 3D, video editing, AI"]])}
+  <h3 class="sub">Parts of a graphics card</h3>
+  <figure class="fig anat">${cardSVG({ len: 285, power: ["pcie8", "pcie8"] })}
+    <div class="anat-labels"><span><b>Bracket</b> (left): holds the video ports, screws to the case</span><span><b>Edge connector</b>: the gold contacts that go into the slot</span><span><b>Cooler and fans</b>: keep the GPU chip cool</span><span><b>Power sockets</b> on top: extra power from the power supply</span></div></figure>
+  <div class="callout tip"><div class="callout-label">Size matters</div>Cards come in different <b>lengths</b> (about 17 cm to over 35 cm) and <b>thicknesses</b>. Thickness is counted in <b>slots</b>: a “2-slot” card covers two of the expansion openings on the back of the case. You'll need both numbers when you install one.</div>
+  <div class="figs3">
+    <figure class="fig">${cardSVG({ len: 170, fans: 1, power: [], frame: 380 })}<figcaption>Small card, 1 fan. No power cable: it runs on what the slot gives it.</figcaption></figure>
+    <figure class="fig">${cardSVG({ len: 285, power: ["pcie8"], frame: 380 })}<figcaption>Mid-size, 2 fans, one 8-pin power plug.</figcaption></figure>
+    <figure class="fig">${cardSVG({ len: 336, power: ["v12x6"], frame: 380 })}<figcaption>Big card, 3 fans, one 16-pin power plug (called 12V-2x6, see Module 4).</figcaption></figure></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("basics")}` + pager(["#home", "Home"], ["#slots", "2. PCIe Slots"]);
+}
+
+ 
+let SLI = 0, SL_MISS = false;
+function viewSlots() {
+  if (SLI >= SLOT_ROUNDS.length) SLI = 0;
+  const f = SLOT_ROUNDS.findIndex((r, i) => !S.slots[i]); if (S.slots[SLI] && f >= 0) SLI = f;
+  return modHead(2, "PCIe Slots", "Graphics cards plug into a <b>PCIe</b> slot. PCIe stands for <b>Peripheral Component Interconnect Express</b>: the standard way cards connect to the motherboard.") + `
+  <h3 class="sub">Lanes and slot sizes</h3>
+  <p>A PCIe connection is made of <b>lanes</b>: separate paths for data. More lanes means more data at once. Slots are named by their lane count: <b>x1</b> (say “by one”), x4, x8 and <b>x16</b>. Longer slots have more contacts.</p>
+  ${tbl(["Slot", "Length", "Typical use"], [["x16", "about 89 mm (longest)", "Graphics cards"], ["x4", "about 39 mm", "Some storage cards, capture cards"], ["x1", "about 25 mm (shortest)", "Wi-Fi, sound, network cards"]])}
+  <div class="callout warn"><div class="callout-label">Full size isn't always full speed</div>Many boards have more than one x16-sized slot, but only the <b>top one</b> has all 16 lanes wired, straight to the <b>CPU</b>. Lower ones are often only x4 underneath, wired through the <b>chipset</b> (the motherboard's helper chip). The manual lists this, and the board often prints it next to the slot. <b>The graphics card goes in the top x16 slot.</b></div>
+  <div class="board-wrap">${boardSVG({})}</div>
+  <p>Each slot has a <b>label</b> printed next to it (like <code>PCIEX16_1</code>). The top x16 slot often has a <b>metal reinforcement</b> to hold heavy cards. The small white tab at the end is the <b>latch</b>: it clicks over the card to hold it in.</p>
+  <h3 class="sub">PCIe generations</h3>
+  <p>PCIe has had several versions: 3.0, 4.0, 5.0 and so on. Each one roughly doubles the speed per lane. They're <b>backward compatible</b>: a PCIe 4.0 card works in a PCIe 3.0 slot and the other way around, at the speed of whichever is older.</p>
+  <h3 class="sub">Installing a card, step by step</h3>
+  <p>The back of the case has a row of <b>expansion openings</b>, each closed by a thin metal <b>slot cover</b>. The card's bracket takes the place of these covers, one cover per “slot” of thickness.</p>
+  <div class="figs2"><figure class="fig">${rearSVG({ removed: new Set([1, 2]) })}<figcaption>Covers 1 and 2 removed for a <b>2-slot</b> card in the top x16 slot. Leave the other covers on to keep dust out.</figcaption></figure>
+  <figure class="fig">${rearSVG({ gpuAt: 1, thick: 2 })}<figcaption>The card installed: its bracket fills openings 1 and 2 and is screwed to the case.</figcaption></figure></div>
+  <ol class="rules">
+    <li><b>Power off and unplug</b><span>Switch off and unplug the PC, then touch the bare metal of the case to get rid of static.</span></li>
+    <li><b>Remove the right covers</b><span>Find the opening next to the top x16 slot (often opening 1 or 2). Remove that cover plus one more for each extra slot of thickness: 2 covers for a 2-slot card, 3 for a 3-slot card.</span></li>
+    <li><b>Open the latch</b><span>Push the slot's latch open so it's ready to click over the card.</span></li>
+    <li><b>Press straight down</b><span>Line the bracket up with the openings and the gold contacts with the slot, then press down evenly with both hands until the latch clicks.</span></li>
+    <li><b>Screw the bracket</b><span>Screw the bracket to the case (not the motherboard) so the card can't wiggle loose.</span></li>
+    <li><b>Power and monitor</b><span>Connect the power cables (Module 4) and plug the monitor into the card (Module 3).</span></li></ol>
+  <div class="callout tip"><div class="callout-label">Taking a card out</div>Do it in this order: <b>unplug its power cables</b>, <b>unscrew the bracket</b>, <b>press the slot latch</b>, then <b>lift the card straight up</b>. Pulling while the latch is still hooked can damage the slot.</div>
+  <h2 class="sec-title">🎯 Slot finder</h2>
+  <div class="dots">${SLOT_ROUNDS.map((r, i) => `<button class="dot${i === SLI ? " cur" : ""}${S.slots[i] ? " done" : ""}" data-act="sl-go" data-i="${i}">${S.slots[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card"><div class="pg-q">${SLOT_ROUNDS[SLI].q}</div><div class="board-wrap" id="sl-board">${boardSVG({})}</div><div class="fb" id="sl-fb" aria-live="polite"></div></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("slots")}` + pager(["#basics", "1. Meet the Card"], ["#ports", "3. Display Ports"]);
+}
+function slotClick(id) {
+  const r = SLOT_ROUNDS[SLI], ok = Array.isArray(r.a) ? r.a.includes(id) : r.a === id, fb = $("#sl-fb");
+  $("#sl-board").innerHTML = boardSVG({ sel: id });
+  if (ok) {
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ ${id}. ${r.why}</div>` + (SLOT_ROUNDS.every((x, i) => i === SLI || S.slots[i]) ? "" : `<button class="btn primary sm" data-act="sl-next">Next →</button>`);
+    if (!S.slots[SLI]) { S.slots[SLI] = true; save(); if (!SL_MISS) addXP(XP.slot, "slot finder"); else { checkBadges(); renderNav(); } }
+    SL_MISS = false;
+  } else {
+    SL_MISS = true; fb.className = "fb wrong";
+    const s = PSLOTS.find((x) => x.id === id);
+    fb.innerHTML = `<div>✗ That's ${id}: ${s.len > 30 ? "x16 size" : "an x1 slot"}${s.lanes !== 16 && s.len > 30 ? " but only x4 wired" : ""}, from the ${s.from}. Try again.</div>`;
+  }
+}
+
+ 
+let POI = 0, PO_MISS = false;
+function viewPorts() {
+  if (POI >= PORT_ROUNDS.length) POI = 0;
+  const f = PORT_ROUNDS.findIndex((r, i) => !S.ports[i]); if (S.ports[POI] && f >= 0) POI = f;
+  const t = PORT_ROUNDS[POI];
+  return modHead(3, "Display Ports", "The monitor cable plugs into a <b>display port</b> (a video output). Knowing them on sight, and knowing <i>which</i> ones to use, prevents the most common new-build mistake.") + `
+  <div class="port-grid">${Object.keys(PORTS).map((k) => `<figure class="fig">${portSVG(k)}<figcaption><b>${PORTS[k]}</b><br>${PORT_TIPS[k].split(":")[0]}.</figcaption></figure>`).join("")}</div>
+  <figure class="fig size-strip"><div class="size-row">${Object.keys(PORTS).map((k) => `<div>${portShapeSVG(k)}<small>${PORTS[k]}</small></div>`).join("")}</div><figcaption>The same five ports drawn to the same scale. DisplayPort is a little wider than HDMI; USB-C is much smaller; DVI is the biggest.</figcaption></figure>
+  <p><b>HDMI</b> and <b>DisplayPort</b> are on almost every modern graphics card. <b>DVI</b> and <b>VGA</b> are older ports you'll still meet on old monitors and PCs.</p>
+  <h3 class="sub">The classic mistake</h3>
+  <div class="figs2"><figure class="fig">${rearSVG({ gpuAt: 1, thick: 2, plug: "mb-hdmi" })}<figcaption><b>Wrong:</b> cable in the motherboard's HDMI port. With a graphics card installed, this usually shows <b>nothing</b>.</figcaption></figure>
+  <figure class="fig">${rearSVG({ gpuAt: 1, thick: 2, plug: "gpu-dp" })}<figcaption><b>Right:</b> cable in one of the graphics card's ports, lower down in the expansion slot area.</figcaption></figure></div>
+  <div class="callout tip"><div class="callout-label">Why?</div>The motherboard's video ports are wired to the CPU's <b>integrated graphics</b>. When a graphics card is installed, the PC normally sends the picture out of the card instead, so the motherboard ports go dark. (Many CPUs also have no integrated graphics at all.)</div>
+  <h2 class="sec-title">🔌 Name that port</h2>
+  <div class="dots">${PORT_ROUNDS.map((r, i) => `<button class="dot${i === POI ? " cur" : ""}${S.ports[i] ? " done" : ""}" data-act="po-go" data-i="${i}">${S.ports[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card id-stage"><div class="pg-q">Round ${POI + 1} of ${PORT_ROUNDS.length}: what port is this?</div><div class="port-big">${portSVG(t)}</div>
+    <div class="opts four">${seededOrder(5, "po" + POI).map((k) => Object.keys(PORTS)[k]).map((k) => `<button class="opt" data-act="po-pick" data-t="${k}">${PORTS[k]}</button>`).join("")}</div>
+    <div class="fb" id="po-fb" aria-live="polite"></div></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("ports")}` + pager(["#slots", "2. PCIe Slots"], ["#power", "4. Power & Fit"]);
+}
+function portPick(b) {
+  const t = PORT_ROUNDS[POI], k = b.dataset.t, fb = $("#po-fb");
+  if (k === t) {
+    $$(".id-stage .opt").forEach((o) => { o.disabled = true; }); b.classList.add("right");
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ ${PORT_TIPS[t]}</div>` + (PORT_ROUNDS.every((x, i) => i === POI || S.ports[i]) ? "" : `<button class="btn primary sm" data-act="po-next">Next →</button>`);
+    if (!S.ports[POI]) { S.ports[POI] = true; save(); if (!PO_MISS) addXP(XP.port, "port"); else { checkBadges(); renderNav(); } }
+    PO_MISS = false;
+  } else { PO_MISS = true; b.classList.add("wrong"); b.disabled = true; fb.className = "fb wrong"; fb.innerHTML = `<div>✗ Not ${PORTS[k]}. ${PORT_TIPS[k].split(":")[0]}. Look at the shape again.</div>`; }
+}
+
+ 
+function viewPower() {
+  return modHead(4, "Power & Fit", "Most gaming cards need more power than the slot can give (the slot supplies up to 75 watts). The extra comes through cables from the <b>PSU</b> (Power Supply Unit).") + `
+  <div class="conn-grid">${["pcie6", "pcie8", "v12x6", "eps8"].map((k) => `<figure class="fig">${connSVG(k)}<figcaption><b>${CONN[k].name}</b></figcaption></figure>`).join("")}</div>
+  ${tbl(["Plug", "Where you'll see it"], [
+    ["<b>PCIe 6-pin</b> and <b>8-pin</b>", "Most graphics cards. The 8-pin is often a “6+2”: a 6-pin with a 2-pin piece that clips on, so one cable fits both kinds of socket."],
+    ["<b>12V-2x6</b> (16-pin)", "Many newer high-power cards. A small 12-pin plug with 4 tiny signal pins on top. It replaced the similar <b>12VHPWR</b> plug."],
+    ["<b>CPU 8-pin (EPS)</b>", "<b>Not for graphics cards.</b> It powers the CPU from the top-left of the motherboard. It looks like a PCIe 8-pin but is wired differently. Power supplies label the cables: use the ones marked <b>PCIe</b> or <b>VGA</b>."]])}
+  <h3 class="sub">Seat it all the way</h3>
+  <div class="figs2"><figure class="fig">${seatSVG(true)}<figcaption><b>Not seated:</b> a visible gap. A 12V-2x6 plug that isn't fully in can overheat and melt.</figcaption></figure><figure class="fig">${seatSVG(false)}<figcaption><b>Seated:</b> pushed straight in until the clip clicks, no gap.</figcaption></figure></div>
+  <ul class="rules-plain">
+    <li><b>Every power socket on the card must be connected.</b> If the card has two plugs, use both.</li>
+    <li><b>Use separate cables</b> for each plug on high-power cards, as power supply makers recommend, instead of one cable with a second plug hanging off it.</li>
+    <li><b>Keep the cable straight</b> for a short way out of the plug before bending it, and don't pull it tight.</li>
+    <li><b>Re-check the plug</b> whenever the card or PC has been moved.</li></ul>
+  <h3 class="sub">🧮 Is my power supply big enough?</h3>
+  <p>Every card lists a <b>recommended power supply wattage</b> in its specs. It already allows for a typical CPU and the rest of the PC, so you just compare.</p>
+  <div class="card calc"><div class="calc-row"><label>Card's recommended PSU (W)<input id="p-rec" type="number" min="100" max="2000" step="50" value="650"></label><label>Your PSU (W)<input id="p-have" type="number" min="100" max="2000" step="50" value="550"></label></div><div id="p-out"></div></div>
+  <h3 class="sub">📏 Will it fit in the case?</h3>
+  <p>The case's specs list the <b>maximum graphics card length</b>. Compare it with the card's length.</p>
+  <div class="card calc"><div class="calc-row"><label>Card length (mm)<input id="f-len" type="number" min="100" max="450" value="336"></label><label>Case maximum (mm)<input id="f-max" type="number" min="100" max="500" value="320"></label></div><div id="f-out"></div></div>
+  <h3 class="sub">Heavy cards sag</h3>
+  <div class="figs2"><figure class="fig">${caseSVG({ len: 336, thick: 3, sag: true })}<figcaption><b>Card sag:</b> a long, heavy card is held only at the bracket and the slot, so the far end droops over time and strains the slot.</figcaption></figure>
+  <figure class="fig">${caseSVG({ len: 336, thick: 3, support: true })}<figcaption><b>Supported:</b> a <b>support bracket</b> (or stand) under the far end holds it level. Many big cards include one in the box.</figcaption></figure></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("power")}` + pager(["#ports", "3. Display Ports"], ["#install", "5. Install Simulator"]);
+}
+function renderHelpers() {
+  const r = +($("#p-rec") || {}).value, h = +($("#p-have") || {}).value, po = $("#p-out");
+  if (po) po.innerHTML = !(r > 0 && h > 0) ? `<span class="muted">Enter both numbers.</span>` : h >= r ? `<div class="res ok">✓ ${h} W meets the card's ${r} W recommendation.</div>` : `<div class="res bad">✗ ${h} W is ${r - h} W short of the ${r} W recommendation. Get a bigger power supply.</div>`;
+  const L = +($("#f-len") || {}).value, M = +($("#f-max") || {}).value, fo = $("#f-out");
+  if (fo) fo.innerHTML = !(L > 0 && M > 0) ? `<span class="muted">Enter both numbers.</span>` : L <= M ? `<div class="res ok">✓ Fits, with ${M - L} mm to spare.</div>` : `<div class="res bad">✗ Too long by ${L - M} mm. Pick a shorter card or a bigger case.</div>`;
+}
+
+ 
+let PLAY = null;
+const STEP_NAMES = { slot: "Slot", covers: "Covers", seat: "Seat", screw: "Screw", power: "Power", monitor: "Monitor", remove: "Remove", seatcheck: "Check plug", fit: "Fit", choice: "Decide", inspect: "Inspect", psu: "Power supply" };
+function makeLevel(idx, cert) {
+  const src = LEVELS[idx];
+  const L = JSON.parse(JSON.stringify(src));
+  L.idx = idx; L.hl = cert ? false : !!src.hl; L.seed = cert ? String(Math.random()) : "p" + idx;
+  if (cert) {
+    for (const st of L.steps) {
+      if (st.t === "fit" && Math.random() < 0.5) { st.cards = shuffle([336, 305, 352]); st.none = false; }
+      if (st.t === "psu") { const recs = [450, 650, 750, 1000]; st.rec = recs[Math.floor(Math.random() * recs.length)]; const opts = [550, 650, 750, 850, 1000, 1200]; st.options = shuffle(opts).slice(0, 3).sort((a, b) => a - b); }
+    }
+  }
+  return L;
+}
+function startLevel(idx) { PLAY = { mode: "practice", L: makeLevel(idx, false) }; resetPlay(); renderPlay(); }
+function startCert() { const order = shuffle(LEVELS.map((l, i) => i)).slice(0, CERT_COUNT); PLAY = { mode: "cert", order, pos: 0, L: makeLevel(order[0], true) }; resetPlay(); renderPlay(); }
+function resetPlay() { Object.assign(PLAY, { si: 0, mistakes: 0, msg: "", done: false, over: false, fitOk: null }); enterStep(); }
+function step() { return PLAY.L.steps[PLAY.si]; }
+function enterStep() {
+  const st = step(); if (!st) return;
+  PLAY.sel = new Set(); PLAY.filled = [];
+  if (st.t === "power") PLAY.pile = st.pile ? seededOrder(st.pile.length, PLAY.L.seed + "fixedpile" + PLAY.si).map((k) => st.pile[k]) : seededOrder(st.need.length + 2, PLAY.L.seed + "pile" + PLAY.si).map((k) => st.need.concat(["eps8", "sata"])[k]);
+}
+function nextStep() {
+  PLAY.si++;
+  while (PLAY.si < PLAY.L.steps.length && step().ifNone && PLAY.fitOk) PLAY.si++;
+  if (PLAY.si >= PLAY.L.steps.length) { finishLevel(); return; }
+  enterStep(); renderPlay();
+}
+function finishLevel() {
+  const P = PLAY, L = P.L; P.done = true;
+  if (P.mode === "practice") {
+    const perfect = P.mistakes === 0, prev = S.levels[L.idx];
+    if (!prev) { S.levels[L.idx] = perfect ? "perfect" : "ok"; save(); addXP(perfect ? XP.perfect : XP.ok, perfect ? "perfect job" : "job complete"); }
+    else if (prev === "ok" && perfect) { S.levels[L.idx] = "perfect"; save(); addXP(XP.perfect - XP.ok, "upgraded to perfect"); }
+  } else if (P.pos + 1 >= P.order.length) { passCert(); return; }
+  renderPlay();
+}
+const optBtns = (key, items) => seededOrder(items.length, PLAY.L.seed + key + PLAY.si).map((k) => items[k]).join("");
+function choiceArt(art) {
+  const c = PLAY.L.card || { len: 300, thick: 2 };
+  if (!art) return "";
+  if (art.startsWith("case:")) return `<div class="stage-wide">${caseSVG({ len: 336, limit: +art.slice(5) })}</div><p class="muted center">The shortest card was 336 mm. The case has room for 320 mm.</p>`;
+  if (art === "sag") return `<div class="stage-wide">${caseSVG({ len: c.len, thick: c.thick, sag: true })}</div>`;
+  if (art === "conn") return `<div class="conn-grid">${["pcie8", "eps8"].map((k) => `<figure class="fig">${connSVG(k)}<figcaption>${CONN[k].name}</figcaption></figure>`).join("")}</div>`;
+  if (art === "conn12") return `<div class="stage-wide">${seatSVG(false)}</div>`;
+  return "";
+}
+function inspectTiles(what) {
+  const c = PLAY.L.card;
+  const tiles = what === "monitor"
+    ? [{ id: "bad", label: "Back of the PC", svg: rearSVG({ gpuAt: 1, thick: c.thick, gpuPorts: c.ports, plug: "mb-hdmi" }) }, { id: "ok1", label: "Power plug", svg: seatSVG(false) }, { id: "ok2", label: "Card in the case", svg: caseSVG({ len: c.len, thick: c.thick, support: c.len > 300 }) }]
+    : [{ id: "ok1", label: "Back of the PC", svg: rearSVG({ gpuAt: 1, thick: c.thick, gpuPorts: c.ports, plug: "gpu-dp" }) }, { id: "bad", label: "Power plug", svg: seatSVG(true) }, { id: "ok2", label: "Card in the case", svg: caseSVG({ len: c.len, thick: c.thick, support: true }) }];
+  return seededOrder(3, PLAY.L.seed + "tiles").map((k) => tiles[k]);
+}
+function playHTML() {
+  const P = PLAY, L = P.L, cert = P.mode === "cert", st = step(), c = L.card || {};
+  const chips = L.steps.map((s, i) => `<span class="chip${P.done || i < P.si ? " done" : i === P.si ? " cur" : ""}">${i + 1}. ${STEP_NAMES[s.t]}</span>`).join("");
+  let stage = "", coach = "", actions = "", cls = "";
+  const hl = L.hl && !cert;
+  if (P.done) {
+    cls = "good";
+    const perfect = P.mistakes === 0;
+    coach = cert ? `<b>Done. ${P.pos + 1} of ${P.order.length} jobs complete.</b>` : `<b>${perfect ? "★ Perfect job." : "✓ Job complete."}</b> <span class="fact">${L.fact}</span>`;
+    stage = c.len ? `<div class="stage-wide">${caseSVG({ len: c.len, thick: c.thick, support: c.len > 320 })}</div>` : "";
+    actions = cert ? `<button class="btn primary big" data-act="cert-next">Next job →</button>` : (perfect ? "" : `<button class="btn big" data-act="level" data-i="${L.idx}">↺ Replay</button>`) + (L.idx + 1 < LEVELS.length ? `<button class="btn primary big" data-act="level" data-i="${L.idx + 1}">Next level →</button>` : `<a class="btn primary big" href="#cert" data-act="exit-play">Go to certification →</a>`);
+  } else if (st.t === "slot") {
+    coach = `<b>Which slot does the graphics card go in?</b> Tap it on the motherboard.${hl ? " (The best one is highlighted.)" : ""}`;
+    stage = `<div class="board-wrap" id="pl-board">${boardSVG({ hl: hl ? "PCIEX16_1" : null })}</div>`;
+  } else if (st.t === "covers") {
+    const need = Array.from({ length: st.n }, (_, i) => st.start + i);
+    coach = `<b>Remove the expansion slot covers.</b> The top x16 slot lines up with opening ${st.start}. This card is <b>${st.n} slots thick</b>. Tap each cover to remove, then confirm.${st.pre ? ` (Openings ${st.pre.join(" and ")} are already empty from the old card.)` : ""}`;
+    const removed = new Set([...(st.pre || []), ...P.sel]);
+    stage = `<div class="stage-rear" id="pl-rear">${rearSVG({ removed, clickCovers: true })}</div>`;
+    actions = `<button class="btn primary big" data-act="covers-ok">Confirm</button>`;
+    P.needCovers = need;
+  } else if (st.t === "seat") {
+    coach = "<b>Install the card.</b> The latch is open and the covers are off. How do you put it in?";
+    stage = `<div class="stage-wide">${caseSVG({ len: c.len, thick: c.thick })}</div>`;
+    actions = optBtns("seat", [
+      `<button class="btn big opt-btn" data-act="opt" data-ok="1">Line it up, then press straight down until the latch clicks</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="Forcing one end in and then the other can leave the card half in or strain the slot. Line it up, then press straight down evenly with both hands until the latch clicks.">Push the far end in fully, then force the bracket end down</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="If the latch didn't click, the card may not be all the way in. That causes no picture or crashes.">Press until it feels snug, even if the latch didn't click</button>`]);
+  } else if (st.t === "screw") {
+    coach = "<b>The card is seated.</b> What's next?";
+    stage = `<div class="board-wrap">${rearSVG({ gpuAt: 1, thick: c.thick, gpuPorts: c.ports })}</div>`;
+    actions = optBtns("screw", [
+      `<button class="btn big opt-btn" data-act="opt" data-ok="1">Screw the bracket to the case</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="Without the screws, the card can wiggle loose when you plug in the monitor or move the PC.">Skip the screws, the slot holds it in place</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="The bracket screws go into the case at the back, not into the motherboard.">Screw the card into the motherboard</button>`]);
+  } else if (st.t === "power") {
+    const next = st.need[P.filled.length];
+    coach = `<b>Connect power.</b> This card has <b>${st.need.length} power socket${st.need.length > 1 ? "s" : ""}</b>: ${st.need.map((k) => CONN[k].name).join(" + ")}. ${P.filled.length ? `${P.filled.length} connected. ` : ""}Tap the right cable for the next socket. If none of the cables left will work, say so.`;
+    stage = `<div class="stage-wide">${cardSVG({ len: c.len || 300, power: st.need, frame: 400 })}</div><div class="conn-grid pile-conn">${P.pile.map((k, i) => `<button class="pile-stick" data-act="cable" data-i="${i}" data-t="${k}"><span>Cable ${String.fromCharCode(65 + i)}</span>${connSVG(k)}</button>`).join("")}<button class="pile-stick none-card" data-act="cable" data-t="none"><span>Option ${String.fromCharCode(65 + P.pile.length)}</span><div class="none-txt">None of these cables will work</div></button></div>`;
+    P.nextNeed = next;
+  } else if (st.t === "seatcheck") {
+    coach = "<b>Check the power plug.</b> Here's how it looks. What do you do?";
+    stage = `<div class="stage-wide">${seatSVG(true)}</div>`;
+    actions = optBtns("sc", [
+      `<button class="btn big opt-btn" data-act="opt" data-ok="1">Push it straight in until it clicks</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="That gap means it isn't fully seated. Under load it can overheat and melt.">It's close enough, so power the PC on</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="Wiggling can bend the small pins. Push it straight in until it clicks.">Wiggle it side to side until it won't go any further</button>`]);
+  } else if (st.t === "monitor") {
+    coach = "<b>Plug in the monitor.</b> Tap the port the monitor cable should go into.";
+    stage = `<div class="stage-rear" id="pl-rear">${rearSVG({ gpuAt: 1, thick: c.thick, gpuPorts: c.ports, clickPorts: true })}</div>`;
+  } else if (st.t === "remove") {
+    coach = "<b>Take the old card out.</b> What's the right order?";
+    stage = `<div class="stage-wide">${caseSVG({ len: 270, thick: 2 })}</div>`;
+    actions = optBtns("rm", [
+      `<button class="btn big opt-btn" data-act="opt" data-ok="1">Unplug power, unscrew, press latch, lift</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="With the power cable still attached you'd be pulling against it. Unplug first.">Press the latch, lift it out, then unplug its power cable</button>`,
+      `<button class="btn big opt-btn" data-act="opt" data-ok="0" data-why="The latch still hooks the card. Pulling without releasing it can damage the slot.">Unscrew the bracket, then pull firmly until it comes free</button>`]);
+  } else if (st.t === "fit") {
+    coach = `<b>Pick a card that fits.</b> This case has room for cards up to <b>${st.limit} mm</b> long. Tap a card that fits, or say none do.`;
+    stage = `<div class="stage-wide">${caseSVG({ len: 300, limit: st.limit, noCard: true })}</div><div class="pile fit-pile">${st.cards.map((len, i) => `<button class="pile-stick" data-act="fitpick" data-len="${len}"><span>Card ${String.fromCharCode(65 + i)} · ${len} mm long</span>${cardSVG({ len, power: ["v12x6"], frame: 400 })}</button>`).join("")}<button class="pile-stick none-card" data-act="fitpick" data-len="none"><span>Option ${String.fromCharCode(65 + st.cards.length)}</span><div class="none-txt">None of these fit</div></button></div>`;
+  } else if (st.t === "psu") {
+    coach = `<b>Pick a power supply.</b> The card's box says <b>Recommended PSU: ${st.rec} W</b>. Which one do you use?`;
+    stage = `<div class="pile">${st.options.map((w, i) => `<button class="pile-stick" data-act="psupick" data-w="${w}"><span>Power supply ${String.fromCharCode(65 + i)}</span><div class="none-txt">${w} W</div></button>`).join("")}<button class="pile-stick none-card" data-act="psupick" data-w="none"><span>Option ${String.fromCharCode(65 + st.options.length)}</span><div class="none-txt">None of these is enough</div></button></div>`;
+  } else if (st.t === "inspect") {
+    coach = `<b>${st.what === "monitor" ? "The fans spin, but the monitor shows nothing." : "This PC smells like hot plastic under load."}</b> Look at all three. Tap the one with the problem.`;
+    stage = `<div class="find-grid three">${inspectTiles(st.what).map((t) => `<button class="find-slot" data-act="tile" data-id="${t.id}"><span>${t.label}</span>${t.svg}</button>`).join("")}</div>`;
+    actions = `<button class="btn big" data-act="tile" data-id="none">They all look fine</button>`;
+  } else if (st.t === "choice") {
+    coach = `<b>${st.q}</b>`;
+    stage = choiceArt(st.art);
+    actions = seededOrder(st.opts.length, L.seed + "c" + P.si).map((k) => `<button class="btn big opt-btn" data-act="choice" data-k="${k}">${esc(st.opts[k].text)}</button>`).join("");
+  }
+  const title = cert ? `Certification · job ${P.pos + 1} of ${P.order.length}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
+  return `<div class="play"><div class="play-head"><div><div class="eyebrow">${title}</div><h2>${esc(L.name)}</h2></div><button class="btn ghost sm" data-act="exit-play">✕ ${cert ? "Quit run" : "All levels"}</button></div>
+    <div class="chips">${chips}</div><div class="coach ${cls}" id="coach" aria-live="polite">${coach}${P.msg ? `<div class="coach-msg">${P.msg}</div>` : ""}</div>
+    <div class="stage">${stage}</div><div class="actions">${actions}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = playHTML(); PLAY.msg = ""; }
+function mistake(text) {
+  PLAY.mistakes++; if (PLAY.mode === "practice") S.mistakes++; save();
+  if (PLAY.mode === "cert") {
+    PLAY.over = true; S.certFails++; save();
+    $("#coach").innerHTML = `<b>This run is over.</b> ${text} Certification needs every job right the first time.`;
+    $("#coach").className = "coach danger";
+    $(".actions").innerHTML = `<button class="btn primary big" data-act="cert-start">Start certification over</button>`;
+    $$(".stage button").forEach((x) => { x.disabled = true; });
+    return true;
+  }
+  PLAY.msg = `✗ ${text}`; renderPlay(); return false;
+}
+function playAct(act, b) {
+  if (!PLAY || (PLAY.done && act !== "cert-next")) return false;
+  if (PLAY.over) return true;  
+  const P = PLAY, st = step();
+  if (act === "bslot" && st.t === "slot") {
+    if (b.dataset.slot === "PCIEX16_1") { P.msg = "✓ The top x16 slot, wired to the CPU."; nextStep(); }
+    else { const s = PSLOTS.find((x) => x.id === b.dataset.slot); mistake(`${s.id} is ${s.len > 30 ? "full size but only x4 wired, from the chipset" : "an x1 slot"}. The graphics card goes in the top x16 slot.`); }
+  } else if (act === "cover" && st.t === "covers") {
+    const n = +b.dataset.cover; if (st.pre && st.pre.includes(n)) return true;
+    if (P.sel.has(n)) P.sel.delete(n); else P.sel.add(n);
+    $("#pl-rear").innerHTML = rearSVG({ removed: new Set([...(st.pre || []), ...P.sel]), clickCovers: true });
+  } else if (act === "covers-ok" && st.t === "covers") {
+    const removed = new Set([...(st.pre || []), ...P.sel]), need = P.needCovers;
+    const ok = removed.size === need.length && need.every((n) => removed.has(n));
+    if (ok) nextStep();
+    else { P.sel = new Set(); mistake(`A ${st.n}-slot card in the top slot uses openings ${need.join(" and ")}. ${removed.size > need.length ? "You removed extra covers, which leaves holes for dust." : "Remove exactly those."}`); }
+  } else if (act === "opt") { if (b.dataset.ok === "1") nextStep(); else mistake(b.dataset.why); }
+  else if (act === "cable" && st.t === "power") {
+    const t = b.dataset.t, need = P.nextNeed, avail = P.pile.includes(need);
+    if (t === "none") { if (!avail) nextStep(); else mistake(`One of these cables does fit the next socket (${CONN[need].name}). Look again.`); return true; }
+    if (t === need) { P.pile.splice(+b.dataset.i, 1); P.filled.push(t); if (P.filled.length === st.need.length) { P.msg = "✓ All power sockets connected."; nextStep(); } else { P.msg = `✓ ${CONN[t].name} connected.`; renderPlay(); } }
+    else if (t === "eps8") mistake("That's the CPU 8-pin (EPS) cable. It looks similar but is wired differently. Never use it on a graphics card.");
+    else mistake(`That's a ${CONN[t].name} cable. The next socket needs ${CONN[need].name}.`);
+  } else if (act === "port" && st.t === "monitor") {
+    if (b.dataset.port.startsWith("gpu-")) nextStep();
+    else mistake(b.dataset.port === "mb-other" ? "That's one of the motherboard's USB or network ports, not where the monitor goes. Use one of the graphics card's ports, lower down." : "That's the motherboard's video port. With a graphics card installed, it usually shows nothing. Use one of the card's ports, lower down.");
+  } else if (act === "fitpick" && st.t === "fit") {
+    const v = b.dataset.len, fitting = st.cards.filter((x) => x <= st.limit);
+    if (v === "none") { if (!fitting.length) { P.fitOk = false; nextStep(); } else mistake(`One card does fit: ${fitting[0]} mm is within the case's ${st.limit} mm.`); }
+    else if (+v <= st.limit) { P.fitOk = true; P.msg = `✓ ${v} mm fits, with ${st.limit - +v} mm to spare.`; nextStep(); }
+    else mistake(`${v} mm is longer than the ${st.limit} mm the case allows.`);
+  } else if (act === "psupick" && st.t === "psu") {
+    const v = b.dataset.w, ok = st.options.filter((w) => w >= st.rec);
+    if (v === "none") { if (!ok.length) nextStep(); else mistake(`One of them is enough: ${ok[0]} W meets the ${st.rec} W recommendation.`); }
+    else if (+v >= st.rec) { P.msg = `✓ ${v} W meets the ${st.rec} W recommendation.`; nextStep(); }
+    else mistake(`${v} W is below the card's ${st.rec} W recommendation. The PC could shut off under load.`);
+  } else if (act === "tile" && st.t === "inspect") {
+    if (b.dataset.id === "bad") { P.msg = st.what === "monitor" ? "✓ Found it: the monitor cable is in the motherboard's port." : "✓ Found it: the power plug has a gap."; nextStep(); }
+    else mistake(b.dataset.id === "none" ? "One of them has a problem. Look closely at each picture." : "That one looks right. Check the others.");
+  } else if (act === "choice" && st.t === "choice") { const o = st.opts[+b.dataset.k]; if (o.ok) nextStep(); else mistake(o.why); }
+  else if (act === "cert-next" && P.mode === "cert" && P.done) { P.pos++; P.L = makeLevel(P.order[P.pos], true); resetPlay(); renderPlay(); }
+  else return false;
+  return true;
+}
+function viewInstall() {
+  if (PLAY && PLAY.mode === "practice") return playHTML();
+  return modHead(5, "Install Simulator", "Eight different jobs: new builds, an upgrade, a card that might not fit, a power puzzle, a PC with no picture, and more. A perfect job is worth 100 XP.") + `
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="level" data-i="${i}"><span class="lvl-num">Level ${i + 1}</span><b>${esc(l.name)}</b><small>${l.steps.map((s) => STEP_NAMES[s.t]).filter((v, k, a) => a.indexOf(v) === k).join(" · ")}</small><span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done (retry for ★)" : "Start →"}</span></button>`).join("")}</div>` +
+  pager(["#power", "4. Power & Fit"], ["#facts", "6. Myth or Fact"]);
+}
+function passCert() {
+  const first = !S.cert, date = today();
+  S.cert = { name: S.name, date, code: certCode(S.name, date) }; save(); PLAY = null;
+  if (first) addXP(XP.cert, "certified"); else checkBadges();
+  route();
+}
+function viewCert() {
+  if (PLAY && PLAY.mode === "cert") return playHTML();
+  let body = "";
+  if (S.cert) body += `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">Certificate of completion</div><h3>${esc(S.cert.name)}</h3>
+    <p>is <b>Card Slot certified</b>: ${CERT_COUNT} graphics card jobs in a row done right the first time.</p>
+    <div class="cert-meta"><span>Date: <b>${S.cert.date}</b></span><span>Code: <b>${S.cert.code}</b></span></div></div>`;
+  if (!certReady()) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">
+    <li class="${quizDone("basics") === QUIZZES.basics.length ? "ok" : ""}">Module 1 quick check (${quizDone("basics")}/${QUIZZES.basics.length})</li>
+    <li class="${cnt(S.ports, PORT_ROUNDS.length) === PORT_ROUNDS.length ? "ok" : ""}">Name that port (${cnt(S.ports, PORT_ROUNDS.length)}/${PORT_ROUNDS.length})</li>
+    <li class="${cnt(S.levels, LEVELS.length) === LEVELS.length ? "ok" : ""}">All simulator jobs (${cnt(S.levels, LEVELS.length)}/${LEVELS.length})</li></ul></div>`;
+  else body += `<div class="card"><h3>The certification run</h3><ul class="need plain"><li>${CERT_COUNT} random jobs from the simulator. Numbers and cables are shuffled.</li><li>No highlights.</li><li>Just like in practice, some jobs might have nothing that works. “None of these” is always an option.</li><li>One mistake ends the run.</li></ul>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name (goes on the certificate)" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">${S.cert ? "Run it again" : "Begin certification"}</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">Final</div><h2>Certification</h2><p>Prove it: ${CERT_COUNT} graphics card jobs in a row, each one right the first time.</p></section>${body}`;
+}
+
+ 
+let MYI = 0, MY_MISS = false;
+function viewFacts() {
+  if (MYI >= MYTHS.length) MYI = 0;
+  const f = MYTHS.findIndex((m, i) => !S.myth[i]); if (S.myth[MYI] && f >= 0) MYI = f;
+  return modHead(6, "Myth or Fact", "Eight things people say about graphics cards. Which are true?") + `
+  <div class="dots">${MYTHS.map((m, i) => `<button class="dot${i === MYI ? " cur" : ""}${S.myth[i] ? " done" : ""}" data-act="my-go" data-i="${i}">${S.myth[i] ? "✓" : i + 1}</button>`).join("")}</div>
+  <div class="card myth"><div class="myth-s">“${esc(MYTHS[MYI].s)}”</div>
+    <div class="row-c">${seededOrder(2, "my" + MYI).map((k) => [`<button class="btn big" data-act="myth" data-v="1">✅ Fact</button>`, `<button class="btn big" data-act="myth" data-v="0">❌ Myth</button>`][k]).join("")}</div>
+    <div class="fb" id="my-fb" aria-live="polite"></div></div>
+  <h3 class="sub">Fun facts</h3>
+  <ul class="rules-plain">
+    <li>NVIDIA marketed its <b>GeForce 256</b> (1999) as the world's first “GPU,” which is where the name caught on.</li>
+    <li>Graphics cards have their own memory, called <b>VRAM</b>. Modern cards use <b>GDDR</b> chips soldered right onto the card, a cousin of the DDR memory in RAM sticks.</li>
+    <li>The same chips that draw games are also used to train AI, because both jobs need thousands of small math problems done at once.</li></ul>` + pager(["#install", "5. Install Simulator"], ["#cert", "Certification"]);
+}
+function mythPick(v) {
+  const m = MYTHS[MYI], ok = (v === "1") === m.fact, fb = $("#my-fb");
+  if (ok) {
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ <b>${m.fact ? "Fact" : "Myth"}.</b> ${m.why}</div>` + (MYTHS.every((x, i) => i === MYI || S.myth[i]) ? "" : `<button class="btn primary sm" data-act="my-next">Next →</button>`);
+    if (!S.myth[MYI]) { S.myth[MYI] = true; save(); if (!MY_MISS) addXP(XP.myth, "myth or fact"); else { checkBadges(); renderNav(); } }
+    MY_MISS = false;
+  } else { MY_MISS = true; fb.className = "fb wrong"; fb.innerHTML = `<div>✗ Not quite. It's a <b>${m.fact ? "fact" : "myth"}</b>. ${m.why} Tap the right button to continue.</div>`; }
+}
+
+ 
+function viewHome() {
+  const next = MODULES.find((m) => !modDone(m));
+  return `<section class="hero"><div class="hero-text"><div class="eyebrow">PC hardware training · graphics cards</div><h1>Card <span>Slot</span></h1>
+    <p>By the end of this training you'll be able to <b>pick the right slot</b> for a graphics card, <b>install it fully seated and secured</b>, <b>connect its power correctly</b>, <b>check that it fits</b> the case and power supply, and <b>plug the monitor into the right place</b> so you actually get a picture.</p>
+    <div class="hero-cta"><a class="btn primary big" href="#${next ? next.id : "cert"}">${S.xp ? "Continue" : "Start"} →</a><a class="btn ghost big" href="#reference">📋 Quick reference</a></div></div>
+    <div class="hero-art">${cardSVG({ len: 285, power: ["pcie8"] })}</div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${MODULES.map((m) => { const [a, b] = m.items(); return `<a class="step-card${a === b ? " complete" : ""}" href="#${m.id}"><span class="sc-num">${a === b ? "✓" : m.n}</span><div><h3>${m.title}</h3><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * a / b)}%"></div></div><span>${a}/${b}</span></div></div></a>`; }).join("")}
+    <a class="step-card${S.cert ? " complete" : ""}" href="#cert"><span class="sc-num">${S.cert ? "✓" : "🏅"}</span><div><h3>Certification</h3><p class="muted">${CERT_COUNT} perfect jobs in a row.</p></div></a></div>
+  <h2 class="sec-title">Badges</h2>
+  <div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="11"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button><span id="reset-confirm" hidden>This erases everything in this browser. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewReference() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 Quick reference</h2></section>
+  <div class="card checklist"><h3>Install checklist</h3><ul>
+    <li>Power off, unplugged, touched the metal case.</li><li>Card fits: length under the case maximum, power supply meets the recommended wattage.</li>
+    <li>Top x16 slot (wired to the CPU). Slot latch open.</li><li>Removed the right expansion covers for the card's thickness.</li>
+    <li>Pressed the card straight down until the latch clicked. Screwed the bracket to the case.</li>
+    <li>Every power socket connected with PCIe cables (never the CPU cable). 12V-2x6: clip clicked, no gap, straight before bending.</li>
+    <li>Heavy card supported. Monitor plugged into the <b>card</b>, not the motherboard.</li>
+    <li>Install the graphics driver from the card maker (NVIDIA, AMD or Intel).</li></ul>
+    <div class="stopbox">No picture? Check the monitor cable is in the <b>card</b>, the card is fully seated, and every power plug is in.</div></div>
+  ${tbl(["Term", "Meaning"], [["GPU", "Graphics Processing Unit: the chip that draws the picture"], ["VRAM", "The graphics card's own memory"], ["PCIe", "Peripheral Component Interconnect Express: the slot standard"], ["x16, x4, x1", "Number of lanes (data paths) in a slot"], ["PSU", "Power Supply Unit"], ["EPS", "The CPU's 8-pin power cable. Not for graphics cards"], ["12V-2x6", "16-pin power plug on many newer high-power cards (replaced 12VHPWR)"]])}`;
+}
+function passHash(p) {
+  const run = (seed) => { let h = seed >>> 0; const t = "cs|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); };
+  return run(2166136261) + run(3735928559);
+}
+const T_KEY = "cardslot.teacher";
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(T_KEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+  <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>Card Slot is a self-paced, game-based training on graphics card installation.</p></section>
+  <div class="card prose">
+    <h3>The point of it</h3><p>Students finish able to choose the right PCIe slot, clear the right expansion covers, seat and secure the card, connect power correctly (PCIe not EPS, 12V-2x6 fully seated), check case length and power supply wattage, support heavy cards, and plug the monitor into the card. Those cover most real “no picture” and “melted plug” problems.</p>
+    <h3>Running it (about 45 minutes)</h3><ol>
+      <li>Modules 1–4 teach; Module 5 (simulator) and certification test. Certification requires Module 1's quick check, the port game and all 8 simulator jobs.</li>
+      <li>Myth or Fact (Module 6) works as a warm-up or exit ticket.</li>
+      <li>Sign-off: certificate screen or the progress report from the Home page (it includes practice mistakes and failed certification runs).</li></ol>
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>Drawings are simplified. Slot layouts, labels and which expansion opening lines up with the top slot vary by motherboard and case: the manual wins.</li>
+      <li>The board shown has one CPU-wired x16 slot and a full-length x4 slot, a common layout. Some boards split lanes (x8/x8) when two cards are installed.</li>
+      <li>Some newer boards release cards with a button or a slide instead of a tab latch. The idea is the same: release before pulling.</li>
+      <li>Power guidance (separate PCIe cables for high-power cards, fully seating 12V-2x6, a straight run before bending) follows common power supply maker recommendations. Always follow the card and power supply manuals.</li>
+      <li>Motherboard video ports belong to the CPU's integrated graphics. With a graphics card installed, most boards default to the card and the motherboard ports show nothing (and CPUs without integrated graphics, such as Intel “F” models, never use them). Some BIOSes can enable both at once. The course teaches the safe default: plug into the card.</li>
+      <li>12V-2x6 is the updated version of 12VHPWR: the socket on the card has shorter sense pins and longer power pins, so a plug that isn't fully in is less likely to deliver power. The cable plug itself is the same shape, so 12VHPWR cables fit 12V-2x6 cards. Full seating and a straight run before bending still matter.</li>
+      <li>Port drawings use real width-to-height proportions (DisplayPort is slightly wider than HDMI). In the “Name that port” game each port is enlarged to fill the frame.</li>
+      <li>The power supply helper compares against the card maker's recommended wattage, which already includes a typical PC. Very power-hungry CPUs may need more.</li></ul>
+    <h3>Hosting</h3><ul><li>One HTML file, no outside dependencies except optional web fonts. Works offline.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3>
+    <p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div>
+    <div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  const lines = [`CARD SLOT progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
+  MODULES.forEach((m) => { const [a, b] = m.items(); lines.push(`${m.n}. ${m.title}: ${a}/${b}`); });
+  lines.push(`   Simulator jobs perfect: ${LEVELS.filter((l, i) => S.levels[i] === "perfect").length}/${LEVELS.length}`, `   Mistakes in practice: ${S.mistakes}`);
+  lines.push(`Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`);
+  return lines.join("\n");
+}
+
+ 
+function renderHeader() {
+  const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100;
+  $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`; $("#xpfill").style.width = pct + "%";
+}
+function navItem(href, icon, label, extra) { const cur = (location.hash || "#home") === href; return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    MODULES.map((m) => { const [a, b] = m.items(); return navItem("#" + m.id, m.n, m.title, `<span class="ni-prog${a === b ? " done" : ""}">${a === b ? "✓" : a + "/" + b}</span>`); }).join("") +
+    navItem("#cert", "🏅", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#reference", "📋", "Quick Reference") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher Guide");
+}
+document.addEventListener("click", (e) => {
+  const slotEl = e.target.closest("[data-slot]");
+  if (slotEl) { if (PLAY && !PLAY.done && step() && step().t === "slot") playAct("bslot", slotEl); else if ($("#sl-board")) slotClick(slotEl.dataset.slot); return; }
+  const cov = e.target.closest("[data-cover]"); if (cov && PLAY) { playAct("cover", cov); return; }
+  const prt = e.target.closest("[data-port]"); if (prt && PLAY) { playAct("port", prt); return; }
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "answer") answerQuiz(b);
+  else if (act === "sl-go") { SLI = +b.dataset.i; SL_MISS = false; rerender(); }
+  else if (act === "sl-next") { const n = SLOT_ROUNDS.findIndex((r, i) => !S.slots[i]); SLI = n >= 0 ? n : SLI + 1; SL_MISS = false; rerender(); }
+  else if (act === "po-pick") portPick(b);
+  else if (act === "po-go") { POI = +b.dataset.i; PO_MISS = false; rerender(); }
+  else if (act === "po-next") { const n = PORT_ROUNDS.findIndex((r, i) => !S.ports[i]); POI = n >= 0 ? n : POI + 1; PO_MISS = false; rerender(); }
+  else if (act === "myth") mythPick(b.dataset.v);
+  else if (act === "my-go") { MYI = +b.dataset.i; MY_MISS = false; rerender(); }
+  else if (act === "my-next") { const n = MYTHS.findIndex((m, i) => !S.myth[i]); MYI = n >= 0 ? n : MYI + 1; MY_MISS = false; rerender(); }
+  else if (act === "level") startLevel(+b.dataset.i);
+  else if (act === "exit-play") { PLAY = null; if (b.tagName !== "A") route(); }
+  else if (act === "cert-start") {
+    const n = $("#cert-name"); if (n) { S.name = n.value.trim(); save(); }
+    if (!S.name) { const m = $("#cert-msg"); if (m) m.textContent = "Enter your name first."; else { PLAY = null; location.hash = "#cert"; route(); } return; }
+    startCert();
+  }
+  else if (act === "copy-report") { const t = reportText(), box = $("#report-box"); box.value = t; box.hidden = false; try { navigator.clipboard.writeText(t).then(() => toast("Report copied.", ""), () => { box.select(); }); } catch (err) { box.select(); } }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); try { localStorage.removeItem(LS_KEY); } catch (err) {} PLAY = null; renderHeader(); route(); toast("Progress reset.", ""); }
+  else if (act === "verify") { const n = $("#v-name").value, d = $("#v-date").value.trim(), c = $("#v-code").value.trim().toUpperCase(), out = $("#v-out"); out.innerHTML = !n.trim() || !d || !c ? "Fill in all three boxes." : certCode(n, d) === c ? "✅ <b>Valid.</b>" : "❌ <b>No match.</b> Check spelling and date format."; }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>card-slot.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code> near the top of the script, and replace it with:</p><pre class="passline">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line;
+  }
+  else if (act === "copy-pass") { const line = $("#pass-out").dataset.line; try { navigator.clipboard.writeText(line).then(() => toast("Copied.", "")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(T_KEY); } catch (err) {} route(); }
+  else playAct(act, b);
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return;
+  e.preventDefault();
+  const p = $("#lock-pass").value;
+  if (passHash(p) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(T_KEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+document.addEventListener("input", (e) => { if (["p-rec", "p-have", "f-len", "f-max"].includes(e.target.id)) renderHelpers(); });
+function rerender() { const y = window.scrollY; route(true); window.scrollTo(0, y); }
+function route(keep) {
+  const h = (location.hash || "#home").slice(1);
+  if (PLAY && !((PLAY.mode === "practice" && h === "install") || (PLAY.mode === "cert" && h === "cert"))) PLAY = null;
+  const views = { basics: viewBasics, slots: viewSlots, ports: viewPorts, power: viewPower, install: viewInstall, facts: viewFacts, cert: viewCert, reference: viewReference, teacher: viewTeacher };
+  $("#main").innerHTML = (views[h] || viewHome)();
+  if (h === "power") renderHelpers();
+  renderNav(); document.body.classList.remove("nav-open");
+  if (keep !== true) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => route());
+renderHeader(); route(); checkBadges();
+})();
+
+</script>
+</body>
+</html>

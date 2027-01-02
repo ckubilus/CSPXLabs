@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP X Labs — Cyber Range</title>
+<style>
+:root{--bg:#0a0e17;--bg2:#0d1420;--panel:#121a27;--panel2:#18212f;--line:#263141;--text:#e6ecf5;--muted:#8a97ab;--dim:#5e6b80;--green:#35d07f;--green2:#7ef0b0;--amber:#f5b944;--red:#ff6b5e;--blue:#4ea1ff;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans);background-image:radial-gradient(ellipse at 50% -10%,#1a2740 0%,transparent 60%)}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 20px 80px}
+header{text-align:center;margin-bottom:8px}
+.kicker{font:600 12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--green)}
+h1{font-size:clamp(30px,5vw,46px);margin:8px 0 6px}.h1 .x{color:var(--green)}
+h1 .x{color:var(--green)}
+.sub{color:var(--muted);max-width:64ch;margin:0 auto 10px}
+.bar-top{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 26px}
+.btnlink{font:600 13px var(--sans);text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 15px}
+.btnlink:hover{border-color:var(--green)}
+.overall{max-width:520px;margin:0 auto 30px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.overall .bar{flex:1;height:9px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.overall .bar>div{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));width:0}
+.overall b{font:600 13px var(--mono);color:var(--muted);white-space:nowrap}
+.phase-label{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:26px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--edge,var(--green))}
+.card.red{--edge:var(--red)}.card.blue{--edge:var(--green)}.card.core{--edge:var(--blue)}
+.card.soon{opacity:.6}
+.c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h3{margin:0;font-size:18px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.b{font:600 10.5px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid}
+.b.red{color:var(--red);border-color:#ff6b5e55;background:#ff6b5e12}
+.b.blue{color:var(--green);border-color:#35d07f55;background:#35d07f12}
+.b.core{color:var(--blue);border-color:#4ea1ff55;background:#4ea1ff12}
+.b.diff{color:var(--muted);border-color:var(--line)}
+.card p{margin:0 0 14px;color:var(--muted);font-size:13.5px;flex:1}
+.c-prog{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.c-prog .bar{flex:1;height:7px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.c-prog .bar>div{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));width:0}
+.c-prog span{font:600 11.5px var(--mono);color:var(--muted);white-space:nowrap}
+.enter{text-decoration:none;text-align:center;background:var(--green);color:#07120b;border-radius:10px;padding:10px;font:600 14.5px var(--sans)}
+.enter.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.enter.done{background:#35d07f22;color:var(--green2);border:1px solid #35d07f55}
+.soonlabel{text-align:center;color:var(--dim);font:600 13px var(--mono);padding:10px}
+footer{text-align:center;color:var(--dim);font-size:12.5px;margin-top:40px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:14px 18px;margin:30px 0 0;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">CSP X Labs</div>
+  <h1>Cyber <span class="x">Range</span></h1>
+  <p class="sub">Simulated attack-and-defend rooms. Everything runs in your browser — scan, break in, escalate, and investigate, with no real machines and nothing to install.</p>
+</header>
+<div class="bar-top">
+  <a class="btnlink" href="roadmap.html">🗺 Full roadmap</a>
+  <a class="btnlink" href="index.html">← Back to CSP X Labs</a>
+</div>
+<div class="overall"><span>🛡️</span><div class="bar"><div id="ov-fill"></div></div><b id="ov-text">0 / 0 rooms</b></div>
+
+<div id="rooms"></div>
+
+<div class="note">New rooms are added over time, following the <a href="roadmap.html" style="color:var(--green2)">roadmap</a>. Each room has a built-in teacher answer guide (🔒 Teacher tab). Student progress is saved in the browser it's used on.</div>
+<footer>CSP X Labs · Cyber Range</footer>
+</div>
+
+<script>
+const ROOMS = [
+  { group: "Phase 0 — Foundations", items: [
+    { id: "linux", name: "Linux Landing", file: "cyber-range-linux.html", track: "core", diff: "intro", tasks: 6,
+      desc: "Get fluent on the command line: ls, cd, cat, find, grep and hidden files. The on-ramp for every room after it." },
+  ]},
+  { group: "Phases 1–4 — The attack chain", items: [
+    { id: "dispatch", name: "Dispatch", file: "cyber-range-dispatch.html", track: "red", diff: "core", tasks: 6,
+      desc: "A small-business server, soup to nuts: scan it, find a leaked credential, SSH in, and abuse a sudo rule to become root." },
+    { id: "beacon", name: "Beacon", file: "cyber-range-beacon.html", track: "red", diff: "challenge", tasks: 6,
+      desc: "A monitoring server with a backup left online and a strange SUID binary. A second full box with a different way in and a different way up." },
+  ]},
+  { group: "Phase 5 — Blue team", items: [
+    { id: "nightshift", name: "Nightshift", file: "cyber-range-nightshift.html", track: "blue", diff: "core", tasks: 6,
+      desc: "Flip the chair around. A server was breached overnight — reconstruct the whole intrusion from its log files. The defensive twin of Beacon." },
+  ]},
+  { group: "Coming soon", items: [
+    { id: "sqli", name: "The Injected Login", track: "red", diff: "challenge", soon: true, desc: "A real in-browser database behind a weak login — SQL injection, using the SQL students already know." },
+    { id: "soc", name: "SOC Shift", track: "blue", diff: "challenge", soon: true, desc: "A queue of alerts to triage: separate the noise from the real incident and write it up." },
+    { id: "crypto", name: "Hidden Messages", track: "core", diff: "intro", soon: true, desc: "Encoding vs. encryption, Base64, hashes and classic ciphers." },
+  ]},
+];
+const DIFFLBL = { intro: "intro", core: "core", challenge: "challenge" };
+function prog(id, tasks) {
+  try { const r = JSON.parse(localStorage.getItem("cspx.cyber." + id) || "{}");
+    const flags = Object.keys(r.flags || {}).length; const ts = Object.keys(r.tasks || {}).filter(k => r.tasks[k] === 1 || r.tasks[k] === true).length;
+    return Math.min(tasks, flags + ts);
+  } catch (e) { return 0; }
+}
+let totDone = 0, totN = 0;
+document.getElementById("rooms").innerHTML = ROOMS.map(g => {
+  return `<div class="phase-label">${g.group}</div><div class="grid">` + g.items.map(r => {
+    const trackLbl = r.track === "red" ? "attack" : r.track === "blue" ? "defend" : "basics";
+    if (r.soon) return `<div class="card ${r.track} soon">
+      <div class="c-top"><h3>${r.name}</h3></div>
+      <div class="badges"><span class="b ${r.track}">${trackLbl}</span><span class="b diff">${DIFFLBL[r.diff]}</span></div>
+      <p>${r.desc}</p><div class="soonlabel">Coming soon</div></div>`;
+    const d = prog(r.id, r.tasks); const pct = Math.round(100 * d / r.tasks); const done = d >= r.tasks;
+    totDone += done ? 1 : 0; totN += 1;
+    return `<div class="card ${r.track}">
+      <div class="c-top"><h3>${r.name}</h3></div>
+      <div class="badges"><span class="b ${r.track}">${trackLbl}</span><span class="b diff">${DIFFLBL[r.diff]}</span></div>
+      <p>${r.desc}</p>
+      <div class="c-prog"><div class="bar"><div style="width:${pct}%"></div></div><span>${d} / ${r.tasks}</span></div>
+      <a class="enter ${done ? "done" : d > 0 ? "ghost" : ""}" href="${r.file}">${done ? "✓ Completed — revisit" : d > 0 ? "Continue →" : "Enter room →"}</a>
+    </div>`;
+  }).join("") + `</div>`;
+}).join("");
+document.getElementById("ov-fill").style.width = (totN ? Math.round(100 * totDone / totN) : 0) + "%";
+document.getElementById("ov-text").textContent = totDone + " / " + totN + " rooms complete";
+</script>
+</body>
+</html>

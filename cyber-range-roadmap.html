@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP X Labs — Cyber Range Roadmap</title>
+<style>
+:root {
+  --bg: #0a0e17; --bg2: #10151f; --panel: #141b28; --panel2: #1b2432; --line: #263141;
+  --text: #e6ecf5; --muted: #8a97ab; --dim: #5e6b80;
+  --green: #35d07f; --green2: #7ef0b0; --amber: #f5b944; --red: #ff6b5e; --blue: #4ea1ff; --purple: #b98cff;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans);
+  background-image: radial-gradient(ellipse at 50% -10%, #1a2740 0%, transparent 60%); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+header { text-align: center; margin-bottom: 10px; }
+.kicker { font: 600 12px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--green); }
+h1 { font-size: clamp(30px, 5vw, 46px); margin: 8px 0 6px; letter-spacing: -.01em; }
+h1 .x { color: var(--green); }
+.sub { color: var(--muted); max-width: 70ch; margin: 0 auto 22px; }
+.prompt { font: 13px var(--mono); color: var(--dim); }
+.prompt .g { color: var(--green); } .prompt .c { color: var(--text); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; align-items: center; margin: 18px auto 34px; padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; max-width: 920px; font-size: 13px; }
+.legend b { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.t-sec { color: var(--blue); border-color: #4ea1ff55; background: #4ea1ff12; }
+.t-cysa { color: var(--purple); border-color: #b98cff55; background: #b98cff12; }
+.t-red { color: var(--red); border-color: #ff6b5e55; background: #ff6b5e12; }
+.t-blue { color: var(--green); border-color: #35d07f55; background: #35d07f12; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.d1 { background: var(--green); } .d2 { background: var(--amber); } .d3 { background: var(--red); }
+
+.phase { position: relative; margin: 0 0 14px; }
+.phase-head { display: flex; align-items: center; gap: 14px; margin: 30px 0 16px; }
+.phase-num { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font: 700 20px var(--mono); background: var(--panel2); border: 1px solid var(--line); color: var(--green); }
+.phase-head h2 { font-size: 21px; margin: 0; }
+.phase-head .ph-sub { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.phase-head .spacer { flex: 1; }
+.phase-head .weeks { font: 600 12px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.room { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; position: relative; overflow: hidden; }
+.room::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--edge, var(--green)); }
+.room.red { --edge: var(--red); } .room.blue { --edge: var(--green); } .room.core { --edge: var(--blue); } .room.cap { --edge: var(--amber); }
+.room-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.room h3 { font-size: 15.5px; margin: 0; line-height: 1.25; }
+.room .rid { font: 600 10.5px var(--mono); color: var(--dim); letter-spacing: .05em; }
+.room p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.room .skills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.skill { font: 500 11px var(--mono); color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
+.room .foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 9px; }
+.room .foot .diff { display: inline-flex; align-items: center; gap: 5px; font: 600 11px var(--mono); color: var(--muted); }
+
+.flag { font: 600 11px var(--mono); color: var(--green2); background: #35d07f10; border: 1px dashed #35d07f44; border-radius: 6px; padding: 2px 7px; }
+.capstone { background: linear-gradient(135deg, #1e2436, #141b28); border: 1px solid #f5b94455; }
+.capstone h3 { color: var(--amber); }
+
+.note { margin-top: 40px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: 12px; padding: 16px 18px; }
+.note h4 { margin: 0 0 8px; font-size: 15px; color: var(--blue); }
+.note p { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+.note p:last-child { margin: 0; }
+.conn { text-align: center; color: var(--dim); font: 16px var(--mono); margin: 2px 0; }
+footer { text-align: center; color: var(--dim); font-size: 12.5px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">CSP X Labs · Cyber Range</div>
+  <h1>Attack &amp; Defend <span class="x">Roadmap</span></h1>
+  <p class="sub">A simulated cyber range: students learn the full methodology in a safe, scripted sandbox — no real machines, nothing leaves the browser. Each room builds on the last. Phases map to CompTIA Security+ and CySA+.</p>
+  <div class="prompt"><span class="g">student@cspxlabs</span>:<span class="c">~$</span> ./start --phase 0</div>
+</header>
+
+<div class="legend">
+  <b>Maps to:</b>
+  <span class="tag t-sec">Security+</span>
+  <span class="tag t-cysa">CySA+</span>
+  <b style="margin-left:10px">Track:</b>
+  <span class="tag t-red">Red / offense</span>
+  <span class="tag t-blue">Blue / defense</span>
+  <b style="margin-left:10px">Difficulty:</b>
+  <span class="diff"><span class="dot d1"></span> intro</span>
+  <span class="diff"><span class="dot d2"></span> core</span>
+  <span class="diff"><span class="dot d3"></span> challenge</span>
+</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num">0</div>
+    <div><h2>Foundations</h2><div class="ph-sub">The ground everything else stands on. No hacking yet — just fluency.</div></div>
+    <div class="spacer"></div><div class="weeks">~2 weeks</div>
+  </div>
+  <div class="rooms">
+    <div class="room core">
+      <div class="room-top"><h3>Linux Landing</h3><span class="rid">RM-01</span></div>
+      <p>Move around a simulated shell: files, folders, reading, searching, permissions.</p>
+      <div class="skills"><span class="skill">ls</span><span class="skill">cd</span><span class="skill">cat</span><span class="skill">grep</span><span class="skill">find</span><span class="skill">chmod</span></div>
+      <div class="foot"><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d1"></span> intro</span></div>
+    </div>
+    <div class="room core">
+      <div class="room-top"><h3>How Networks Talk</h3><span class="rid">RM-02</span></div>
+      <p>IP addresses, ports, protocols and the client–server model — the map of a network.</p>
+      <div class="skills"><span class="skill">ports</span><span class="skill">TCP/UDP</span><span class="skill">DNS</span><span class="skill">HTTP</span></div>
+      <div class="foot"><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d1"></span> intro</span></div>
+    </div>
+    <div class="room core">
+      <div class="room-top"><h3>Think Like a Defender</h3><span class="rid">RM-03</span></div>
+      <p>The CIA triad, threats vs. vulnerabilities vs. risk, and why any of this matters.</p>
+      <div class="skills"><span class="skill">CIA triad</span><span class="skill">threat model</span><span class="skill">risk</span></div>
+      <div class="foot"><span class="tag t-sec">Sec+</span><span class="tag t-cysa">CySA+</span><span class="diff"><span class="dot d1"></span> intro</span></div>
+    </div>
+  </div>
+</div>
+<div class="conn">↓</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num">1</div>
+    <div><h2>Recon &amp; Enumeration</h2><div class="ph-sub">Before you touch anything, you look. The step beginners skip and pros never do.</div></div>
+    <div class="spacer"></div><div class="weeks">~2 weeks</div>
+  </div>
+  <div class="rooms">
+    <div class="room red">
+      <div class="room-top"><h3>First Contact</h3><span class="rid">RM-04</span></div>
+      <p>Scan a simulated host, read the results, and build a picture of what's running.</p>
+      <div class="skills"><span class="skill">port scan</span><span class="skill">service ID</span><span class="skill">banner</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room red">
+      <div class="room-top"><h3>Open Doors</h3><span class="rid">RM-05</span></div>
+      <p>Enumerate the services you found — what each one reveals and where to look next.</p>
+      <div class="skills"><span class="skill">enumerate</span><span class="skill">versions</span><span class="skill">shares</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room red">
+      <div class="room-top"><h3>Hidden in Plain Sight</h3><span class="rid">RM-06</span></div>
+      <p>Find the pages a website didn't link to: directory discovery and what gets left exposed.</p>
+      <div class="skills"><span class="skill">dir brute</span><span class="skill">robots.txt</span><span class="skill">source</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+  </div>
+</div>
+<div class="conn">↓</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num">2</div>
+    <div><h2>Web Weaknesses</h2><div class="ph-sub">Where their SQL and Python pay off. Real vulnerable apps, running in the browser.</div></div>
+    <div class="spacer"></div><div class="weeks">~3 weeks</div>
+  </div>
+  <div class="rooms">
+    <div class="room red">
+      <div class="room-top"><h3>How the Web Works</h3><span class="rid">RM-07</span></div>
+      <p>Requests, responses, status codes and headers — reading the conversation a browser has.</p>
+      <div class="skills"><span class="skill">HTTP</span><span class="skill">headers</span><span class="skill">cookies</span><span class="skill">params</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room red">
+      <div class="room-top"><h3>The Injected Login</h3><span class="rid">RM-08</span></div>
+      <p>A real in-browser database behind a weak login. Students see exactly why input must be trusted carefully — using the SQL they already know.</p>
+      <div class="skills"><span class="skill">SQL injection</span><span class="skill">auth bypass</span><span class="skill">SQLite</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d3"></span> challenge</span></div>
+    </div>
+    <div class="room red">
+      <div class="room-top"><h3>Trust Nothing</h3><span class="rid">RM-09</span></div>
+      <p>Weak logins, exposed config files and guessable defaults — the low bar attackers count on.</p>
+      <div class="skills"><span class="skill">default creds</span><span class="skill">exposed files</span><span class="skill">IDOR</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+  </div>
+</div>
+<div class="conn">↓</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num">3</div>
+    <div><h2>Credentials &amp; Access</h2><div class="ph-sub">How identity works, how it fails, and how a foothold becomes a login.</div></div>
+    <div class="spacer"></div><div class="weeks">~2 weeks</div>
+  </div>
+  <div class="rooms">
+    <div class="room red">
+      <div class="room-top"><h3>Secrets &amp; Hashes</h3><span class="rid">RM-10</span></div>
+      <p>How passwords are stored, why hashing matters, and what a weak one really costs.</p>
+      <div class="skills"><span class="skill">hashing</span><span class="skill">salt</span><span class="skill">wordlist</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room red">
+      <div class="room-top"><h3>The Front Door</h3><span class="rid">RM-11</span></div>
+      <p>Use found credentials to log into a simulated host over SSH and land your first shell.</p>
+      <div class="skills"><span class="skill">ssh</span><span class="skill">remote login</span><span class="skill">foothold</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room blue">
+      <div class="room-top"><h3>Lock It Down</h3><span class="rid">RM-12</span></div>
+      <p>The defender's flip side: MFA, password policy, key-based auth and what actually stops RM-10&nbsp;&amp;&nbsp;11.</p>
+      <div class="skills"><span class="skill">MFA</span><span class="skill">policy</span><span class="skill">hardening</span></div>
+      <div class="foot"><span class="tag t-blue">Blue</span><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+  </div>
+</div>
+<div class="conn">↓</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num">4</div>
+    <div><h2>Privilege Escalation</h2><div class="ph-sub">A normal user becomes an administrator — by spotting what was configured wrong.</div></div>
+    <div class="spacer"></div><div class="weeks">~2 weeks</div>
+  </div>
+  <div class="rooms">
+    <div class="room red">
+      <div class="room-top"><h3>Know Your Ground</h3><span class="rid">RM-13</span></div>
+      <p>Once you're in, what do you check? A methodical look at users, permissions and running tasks.</p>
+      <div class="skills"><span class="skill">enum</span><span class="skill">whoami</span><span class="skill">sudo -l</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room red">
+      <div class="room-top"><h3>One Step Up</h3><span class="rid">RM-14</span></div>
+      <p>Spot a misconfiguration that hands over admin — and understand why it was dangerous.</p>
+      <div class="skills"><span class="skill">misconfig</span><span class="skill">SUID</span><span class="skill">root</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="tag t-cysa">CySA+</span><span class="diff"><span class="dot d3"></span> challenge</span></div>
+    </div>
+    <div class="room blue">
+      <div class="room-top"><h3>Least Privilege</h3><span class="rid">RM-15</span></div>
+      <p>The fix: why accounts should hold only what they need, and how to audit for the gaps.</p>
+      <div class="skills"><span class="skill">least priv</span><span class="skill">audit</span><span class="skill">config</span></div>
+      <div class="foot"><span class="tag t-blue">Blue</span><span class="tag t-cysa">CySA+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+  </div>
+</div>
+<div class="conn">↓</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num">5</div>
+    <div><h2>Blue Team Ops</h2><div class="ph-sub">Flip the chair around. Now a break-in has happened — can students see it in the evidence? This is the heart of CySA+.</div></div>
+    <div class="spacer"></div><div class="weeks">~3 weeks</div>
+  </div>
+  <div class="rooms">
+    <div class="room blue">
+      <div class="room-top"><h3>Read the Logs</h3><span class="rid">RM-16</span></div>
+      <p>Investigate a host that's already been hit. The whole story is in the log files — find it.</p>
+      <div class="skills"><span class="skill">log analysis</span><span class="skill">timeline</span><span class="skill">grep</span></div>
+      <div class="foot"><span class="tag t-blue">Blue</span><span class="tag t-cysa">CySA+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room blue">
+      <div class="room-top"><h3>Something's Phishy</h3><span class="rid">RM-17</span></div>
+      <p>Pull apart a suspicious email: headers, links and attachments. What's real, what's bait.</p>
+      <div class="skills"><span class="skill">phishing</span><span class="skill">headers</span><span class="skill">IOCs</span></div>
+      <div class="foot"><span class="tag t-blue">Blue</span><span class="tag t-cysa">CySA+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+    <div class="room blue">
+      <div class="room-top"><h3>SOC Shift</h3><span class="rid">RM-18</span></div>
+      <p>A queue of alerts: triage them, separate noise from the real incident, and write it up.</p>
+      <div class="skills"><span class="skill">triage</span><span class="skill">alerts</span><span class="skill">report</span></div>
+      <div class="foot"><span class="tag t-blue">Blue</span><span class="tag t-cysa">CySA+</span><span class="diff"><span class="dot d3"></span> challenge</span></div>
+    </div>
+  </div>
+</div>
+<div class="conn">↓</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num">6</div>
+    <div><h2>Crypto &amp; Encoding</h2><div class="ph-sub">A lighter, puzzle-flavored unit that fits anywhere — great for a change of pace.</div></div>
+    <div class="spacer"></div><div class="weeks">~1 week</div>
+  </div>
+  <div class="rooms">
+    <div class="room core">
+      <div class="room-top"><h3>Hidden Messages</h3><span class="rid">RM-19</span></div>
+      <p>Encoding vs. encryption, Base64, classic ciphers, and spotting what you're looking at.</p>
+      <div class="skills"><span class="skill">Base64</span><span class="skill">hex</span><span class="skill">ciphers</span></div>
+      <div class="foot"><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d1"></span> intro</span></div>
+    </div>
+    <div class="room core">
+      <div class="room-top"><h3>Keys &amp; Trust</h3><span class="rid">RM-20</span></div>
+      <p>Symmetric vs. public-key, what HTTPS actually proves, and why certificates exist.</p>
+      <div class="skills"><span class="skill">PKI</span><span class="skill">TLS</span><span class="skill">certs</span></div>
+      <div class="foot"><span class="tag t-sec">Sec+</span><span class="diff"><span class="dot d2"></span> core</span></div>
+    </div>
+  </div>
+</div>
+<div class="conn">↓</div>
+
+
+<div class="phase">
+  <div class="phase-head">
+    <div class="phase-num" style="color:var(--amber);border-color:#f5b94455">★</div>
+    <div><h2>Capstone</h2><div class="ph-sub">Everything, start to finish, with no walkthrough. This is the graduation box.</div></div>
+    <div class="spacer"></div><div class="weeks">~1 week</div>
+  </div>
+  <div class="rooms">
+    <div class="room cap capstone" style="grid-column: 1 / -1;">
+      <div class="room-top"><h3>★ Full Chain — "Switchboard"</h3><span class="rid">RM-21</span></div>
+      <p>One simulated company network. Students recon it, break into a web app, find credentials, log in, escalate to admin, then switch to the blue side and explain how the whole intrusion would show up in the logs. Every phase, one room, graded at <b>70% to pass</b>.</p>
+      <div class="skills"><span class="skill">recon</span><span class="skill">web</span><span class="skill">creds</span><span class="skill">ssh</span><span class="skill">privesc</span><span class="skill">log analysis</span></div>
+      <div class="foot"><span class="tag t-red">Red</span><span class="tag t-blue">Blue</span><span class="tag t-sec">Sec+</span><span class="tag t-cysa">CySA+</span><span class="diff"><span class="dot d3"></span> challenge</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <h4>How to read this map</h4>
+  <p><b>Left-to-right within a phase, top-to-bottom through phases.</b> The order is the teaching order — each room assumes the ones above it. A student should be able to walk into the Capstone and recognize every step.</p>
+  <p><b>Red rooms attack, blue rooms defend.</b> They're deliberately paired: students break something in a red room, then learn to stop it in the matching blue room. That pairing is what keeps this a <i>security</i> course and not just a <i>hacking</i> course.</p>
+  <p><b>Pacing is a suggestion.</b> The whole path is roughly a semester at ~18 weeks, but every room is self-contained, so you can skip, reorder, or assign just the blue track for a defense-only unit.</p>
+</div>
+
+<footer>CSP X Labs · Cyber Range · high-level curriculum map · draft v1</footer>
+</div>
+</body>
+</html>

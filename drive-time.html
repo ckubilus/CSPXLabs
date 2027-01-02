@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive Time: PC Storage Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14171c; --bg2: #1a1e25; --panel: #1f242c; --panel2: #272d37; --line: #353d49;
+  --text: #eceff3; --muted: #a2abb8; --gold: #f5c531; --gold2: #ffe08a; --pcb: #2f9e6b;
+  --ok: #4fd08f; --bad: #ff6a5c; --r: 14px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Chakra Petch", var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 28px 28px; }
+a { color: var(--gold2); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 8px; }
+code { font-family: var(--mono); background: #ffffff12; padding: .1em .35em; border-radius: 5px; font-size: .9em; }
+svg { display: block; width: 100%; height: auto; }
+
+header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: #14171cf2; border-bottom: 1px solid var(--line); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+  background: repeating-linear-gradient(135deg, var(--gold) 0 12px, #14171c 12px 24px); opacity: .85; }
+.logo { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--gold); }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 18px; cursor: pointer; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#hdr-rank { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+#hdr-rank b { font-size: 14px; } #hdr-rank small { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.xpbar { width: 130px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xpfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+#nav { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 18px 10px 40px; border-right: 1px solid var(--line); }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14.5px; }
+.nav-item:hover { background: var(--panel); }
+.nav-item.cur { background: var(--panel2); box-shadow: inset 3px 0 0 var(--gold); }
+.ni-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); font: 600 13px var(--display); flex: none; }
+.ni-label { flex: 1; min-width: 0; }
+.ni-prog { font: 11px var(--mono); color: var(--muted); } .ni-prog.done { color: var(--ok); }
+#main { padding: 30px clamp(14px, 4vw, 44px) 80px; min-width: 0; }
+
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; color: var(--gold); font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 40px); background: linear-gradient(135deg, #1e2a25, var(--bg2) 60%); }
+.hero h1 { font-size: clamp(44px, 8vw, 76px); margin: 6px 0 10px; letter-spacing: -.01em; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #d3d9e1; max-width: 60ch; margin: 0 0 10px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-art { max-width: 300px; justify-self: center; width: 100%; }
+.sec-title { font-size: 24px; margin: 38px 0 12px; }
+.page-head h2 { font-size: clamp(30px, 5vw, 42px); margin: 4px 0 8px; }
+.page-head p { color: #d3d9e1; max-width: 72ch; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.path { display: grid; gap: 10px; }
+.step-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.step-card:hover { border-color: var(--gold); }
+.step-card.complete { border-color: #4fd08f66; }
+.step-card > div { flex: 1; min-width: 0; }
+.sc-num { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font: 700 20px var(--display); color: var(--gold); }
+.step-card.complete .sc-num { background: #4fd08f22; color: var(--ok); }
+.step-card h3 { font-size: 18px; margin: 0; } .step-card p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.prog { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.prog-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.prog-bar div { height: 100%; background: linear-gradient(90deg, var(--pcb), var(--ok)); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { text-align: center; padding: 14px 8px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line); opacity: .45; filter: grayscale(1); }
+.badge.earned { opacity: 1; filter: none; border: 1px solid #f5c53177; }
+.b-icon { font-size: 28px; } .badge b { display: block; font-size: 14px; } .badge small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px clamp(14px, 3vw, 24px); margin: 14px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.row input { flex: 1; min-width: 150px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font: 16px var(--sans); }
+#report-box { width: 100%; margin-top: 8px; background: #0f1215; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 var(--mono); }
+.danger-zone { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.danger-zone span { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .danger-zone span[hidden] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 10px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.15); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gold); color: #1d1803; border-color: var(--gold); }
+.btn.ghost { background: transparent; } .btn.danger { background: #7a2a22; border-color: #b54236; }
+.btn.sm { padding: 5px 10px; font-size: 13px; } .btn.big { padding: 13px 18px; font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.fig figcaption { padding: 10px 12px; font-size: 14px; color: #d3d9e1; }
+.svgbox { border-radius: 12px; overflow: hidden; }
+.fig .svgbox { border-radius: 0; }
+.rules { list-style: none; counter-reset: r; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.rules li::before { content: counter(r); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.rules li b { font-family: var(--display); font-size: 17px; } .rules li span { color: #cdd3dc; font-size: 15px; grid-column: 2; }
+.callout { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; max-width: 80ch; }
+.callout.tip { background: #2f9e6b18; border-color: #2f9e6b77; } .callout.warn { background: #ff6a5c14; border-color: #ff6a5c77; }
+.callout-label { font: 600 16px var(--display); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font-family: var(--display); } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.gal h4 { font-size: 18px; color: var(--gold2); } .gal p { margin: 8px 0 0; font-size: 14px; color: #cdd3dc; }
+.gal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.quiz.done { border-color: #4fd08f55; }
+.q-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-weight: 500; }
+.q-num { flex: none; font: 700 15px var(--display); color: var(--gold); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: 15px/1.4 var(--sans); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--gold); }
+.opt.right { border-color: var(--ok); background: #4fd08f22; } .opt.wrong { border-color: var(--bad); background: #ff6a5c18; opacity: .75; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+.why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.why.right { background: #4fd08f14; border: 1px solid #4fd08f44; } .why.wrong { background: #ff6a5c12; border: 1px solid #ff6a5c44; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+
+.dots { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.dot { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--display); cursor: pointer; }
+.dot.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #f5c53155; } .dot.done { color: var(--ok); border-color: #4fd08f66; }
+.spot-q { font-size: 17px; margin-bottom: 12px; }
+.spot-stage { max-width: 460px; margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+.spot-fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spot-fb[hidden] { display: none; }
+.spot-fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .spot-fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lvl { text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; font: inherit; }
+.lvl:hover { border-color: var(--gold); } .lvl.done { border-color: #4fd08f66; }
+.lvl-num { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.lvl b { font: 700 20px var(--display); } .lvl small { color: var(--muted); }
+.lvl-st { margin-top: 8px; font: 13px var(--mono); color: var(--gold2); } .lvl.done .lvl-st { color: var(--ok); }
+
+.play-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.play-head h2 { font-size: clamp(24px, 4vw, 34px); margin: 2px 0 8px; } .play-head h2 small { font: 500 15px var(--sans); color: var(--muted); margin-left: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font: 13px var(--mono); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.cur { border-color: var(--gold); color: var(--gold2); } .chip.done { border-color: #4fd08f66; color: var(--ok); }
+.coach { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; min-height: 52px; }
+.coach.good { border-left-color: var(--ok); } .coach.danger { border-left-color: var(--bad); background: #ff6a5c12; }
+.coach .fact { display: block; margin-top: 6px; color: #cdd3dc; font-size: 14.5px; }
+.bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+.panel figcaption { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.tappable { cursor: pointer; }
+.empty-hand { aspect-ratio: 1; display: grid; place-items: center; text-align: center; color: var(--muted); background: #1c2129; border-radius: 12px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1 1 auto; }
+.rot { transition: transform .28s ease; transform-origin: 0 0; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.certificate { text-align: center; padding: 26px 18px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2a1c, var(--panel)); margin: 14px 0; }
+.cert-seal { font-size: 52px; } .certificate h3 { font-size: clamp(26px, 5vw, 38px); margin: 6px 0; color: var(--gold2); }
+.certificate p { max-width: 52ch; margin: 0 auto 12px; }
+.cert-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-family: var(--mono); font-size: 14px; }
+.need { padding-left: 0; list-style: none; } .need li { padding: 4px 0 4px 28px; position: relative; }
+.need li::before { content: "○"; position: absolute; left: 6px; color: var(--muted); } .need li.ok::before { content: "✓"; color: var(--ok); }
+.need.plain li::before { content: "•"; color: var(--gold); }
+.checklist h3 { color: var(--gold2); margin-top: 18px; font-size: 18px; letter-spacing: .04em; } .checklist h3:first-child { margin-top: 0; }
+.checklist ul { list-style: none; padding: 0; margin: 0; } .checklist li { padding: 6px 0 6px 32px; position: relative; border-bottom: 1px dashed var(--line); }
+.checklist li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.stopbox { margin-top: 18px; padding: 14px; border-radius: 12px; text-align: center; background: #ff6a5c1c; border: 2px solid var(--bad); font-size: 17px; }
+.prose h3 { color: var(--gold2); margin-top: 24px; } .prose h3:first-child { margin-top: 0; } .prose li { margin: 6px 0; }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.toast { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px #0009; font-size: 14.5px; transform: translateY(20px); opacity: 0; transition: all .3s; max-width: 300px; }
+.toast.show { transform: none; opacity: 1; } .toast.xp { border-color: #f5c53199; } .toast.badge { border-color: var(--ok); }
+
+
+.stick-svg, .slot-svg, .board-svg { display: block; width: 100%; height: auto; }
+.hero-art { display: grid; gap: 6px; max-width: 320px; }
+.anat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; max-width: 720px; }
+.anat-labels { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #cdd3dc; margin-top: 8px; }
+.figs2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.figs2 .fig { padding: 10px; } .figs2 .fig figcaption { padding: 8px 2px 0; }
+.sub { font-size: 21px; margin: 30px 0 8px; color: var(--gold2); }
+.timeline { display: grid; gap: 12px; }
+.gen { display: grid; grid-template-columns: 260px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; align-items: start; }
+.gen-year { font: 600 13px var(--mono); color: var(--gold); } .gen h4 { font-size: 20px; margin: 2px 0 6px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .gen-meta span { font: 12.5px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+.gen ul { margin: 0; padding-left: 18px; color: #d3d9e1; font-size: 15px; } .gen li { margin: 3px 0; }
+.order-done { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin-bottom: 12px; }
+.order-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pool-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; color: var(--text); cursor: pointer; font: 600 14px var(--sans); display: grid; gap: 4px; text-align: center; }
+.pool-card:hover { border-color: var(--gold); }
+.fb { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fb:empty { display: none; } .fb.right { background: #4fd08f1c; border: 1px solid #4fd08f66; } .fb.wrong { background: #ff6a5c14; border: 1px solid #ff6a5c66; }
+.notch-chart h4 { margin-bottom: 6px; } .nc-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; } .nc-row:last-child { border-bottom: 0; }
+.id-art { max-width: 560px; margin: 6px auto 14px; }
+.opts.four { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.kits { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.kit { display: grid; gap: 2px; text-align: center; min-width: 170px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; font: 15px var(--sans); }
+.kit:hover:not(:disabled) { border-color: var(--gold); } .kit b { font: 700 22px var(--display); } .kit-gen { font: 12px var(--mono); color: var(--muted); }
+.vs { font: 700 18px var(--display); color: var(--muted); }
+.row-c { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.calc-row { display: flex; gap: 12px; flex-wrap: wrap; } .calc-row label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.calc-row input { width: 140px; background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: 18px var(--mono); }
+.calc-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.calc-res > div { display: grid; gap: 4px; font-size: 14px; color: #cdd3dc; } .calc-res .big { font: 700 28px var(--display); color: var(--gold2); }
+.bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--gold); } .bar.g i { background: var(--ok); }
+.lane-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } #lanes { display: block; width: 100%; border-radius: 10px; }
+.lane-cap { margin-top: 8px; font-size: 15px; }
+.board-wrap { max-width: 420px; margin: 0 auto 12px; } .bslot:hover rect + rect { filter: brightness(1.3); }
+.stage { display: grid; gap: 12px; } .stage-slot { max-width: 620px; margin: 0 auto; width: 100%; }
+.pile { display: grid; gap: 8px; max-width: 620px; margin: 0 auto; width: 100%; }
+.pile .pile-stick { padding: 6px 0; text-align: left; }
+.pile-stick > span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+.ps-art { padding: 0 4.35%; }
+.pile-stick { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; color: var(--text); font: 600 14px var(--sans); display: grid; gap: 4px; }
+.pile-stick:hover { border-color: var(--gold); }
+.find-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.find-slot { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; color: var(--text); font: 600 14px var(--mono); display: grid; gap: 4px; }
+.find-slot:hover { border-color: var(--gold); }
+.screen { max-width: 520px; margin: 0 auto; border-radius: 12px; border: 10px solid #2a2f36; background: #000; aspect-ratio: 16 / 7; display: grid; place-items: center; position: relative; }
+.scr-cap { position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.screen.bios { background: #0b2a6b; color: #e8eefc; font: 15px/1.7 var(--mono); place-items: start; padding: 14px 18px; display: block; }
+.opt-btn { text-align: left; }
+@media (max-width: 600px) { .find-grid { grid-template-columns: 1fr; } }
+.figs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; } .figs3 .fig { padding: 8px; }
+.none-card { place-items: center; } .none-txt { font: 600 17px var(--display); padding: 18px 0; color: var(--gold2); text-align: center; }
+.choice-pile { grid-template-columns: 1fr; } .cp { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; } .cp span { padding-left: 12px; font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) { .figs3 { grid-template-columns: 1fr; } }
+.fb > div { flex: 1 1 260px; line-height: 1.5; }
+@media (max-width: 600px) { .kits { flex-direction: column; gap: 6px; } .kit { width: 100%; max-width: 340px; } .vs { padding: 2px 0; } }
+.lock { max-width: 460px; } .passline { background: #0f1215; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--mono); overflow-x: auto; }
+.coach-msg { margin-top: 6px; color: #ffd9a8; font-size: 15px; }
+.story { display: grid; gap: 10px; }
+.st { display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.st-n { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: #1d1803; font: 700 20px var(--display); }
+.st h4 { font-size: 18px; } .st p, .st ul { margin: 0 0 6px; color: #d3d9e1; font-size: 15.5px; } .st ul { padding-left: 18px; } .moral { padding: 8px 12px; border-radius: 10px; background: #f5c53114; border: 1px solid #f5c53155; }
+.myth-s { font: 600 21px var(--display); text-align: center; margin: 8px 0 14px; }
+@media (max-width: 700px) { .gen { grid-template-columns: 1fr; } .gen-art { max-width: 300px; } .nc-row { grid-template-columns: 140px 1fr; } }
+
+
+.part-svg { display: block; width: 100%; height: auto; }
+.narrow-fig { max-width: 520px; } .part-svg.narrow { max-width: 360px; margin: 0 auto; }
+.m2stack { display: grid; gap: 6px; max-width: 720px; } .m2row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 8px; font-family: var(--mono); }
+.slot-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; max-width: 640px; margin: 0 auto 12px; width: 100%; }
+.slot-spec { font: 600 14.5px var(--mono); color: var(--gold2); margin-bottom: 6px; }
+.stage-art { max-width: 640px; margin: 0 auto; width: 100%; }
+.why-list { margin: 6px 0 0; padding-left: 18px; } .why-list li { margin: 2px 0; }
+.calc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; } .calc-two > div { display: grid; gap: 6px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.calc-two label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+.calc-two select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px; font: 14px var(--sans); }
+.manual { max-width: 560px; margin: 0 auto; background: #f4f1e8; color: #222; border-radius: 6px; padding: 14px 18px; font: 14.5px/1.5 Georgia, serif; } .man-h { font: 700 12px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: #666; margin-bottom: 6px; } .manual p { margin: 6px 0; }
+.order-list { max-width: 560px; margin: 0 auto; padding-left: 22px; } .order-list li { padding: 6px 0; color: var(--ok); }
+.order-list:empty { display: none; }
+.stage-art.narrow-fig { max-width: 440px; } .m2stack { max-width: 560px; }
+.actions .btn { white-space: normal; line-height: 1.35; } .opt-btn { text-align: left; }
+.hole:hover circle + circle { stroke: #ffd23f; }
+@media (max-width: 600px) { .calc-two { grid-template-columns: 1fr; } }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: block; }
+  #nav { position: fixed; top: 60px; left: 0; bottom: 0; width: 270px; z-index: 40; background: var(--bg2); transform: translateX(-105%); transition: transform .25s; height: auto; box-shadow: 10px 0 30px #0008; }
+  body.nav-open #nav { transform: none; }
+  .xpbar { display: none; }
+  .hero { grid-template-columns: 1fr; } .hero-art { max-width: 200px; order: -1; }
+}
+@media (max-width: 420px) { .bench { gap: 8px; } .panel { padding: 6px; } .panel figcaption { font-size: 11px; } }
+@media print { header, #nav, .pager, #toasts { display: none !important; } body { background: #fff; color: #000; } .layout { display: block; } .card { border-color: #999; background: #fff; } .checklist h3 { color: #000; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">Drive <span>Time</span></a>
+  <div class="hdr-right"><div id="hdr-rank"></div><div class="xpbar" aria-hidden="true"><div id="xpfill"></div></div></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Training navigation"></nav>
+  <main id="main"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+const M2KEY = { b: 1.75 + 14.5 * 0.25, m: 1.75 + 61.5 * 0.25, w: 1.3 };
+const SPEC = {
+  hdd35: { w: 146, h: 101.6 },
+  ssd25: { w: 100, h: 69.85 },
+};
+
+ 
+function drawM2(len, key, kind, o) {
+  o = o || {};
+  const W = 22, fing = 3.8, nw = M2KEY.w, nd = 4.2;
+  const mY = M2KEY.m, bY = M2KEY.b;             
+  const cut = (yc) => `L0,${yc - nw / 2} L${nd},${yc - nw / 2} L${nd},${yc + nw / 2} L0,${yc + nw / 2}`;
+  let d = `M0,0 L${len},0 L${len},${W / 2 - 1.75} A1.75,1.75 0 0 0 ${len},${W / 2 + 1.75} L${len},${W} L0,${W}`;
+   
+  if (key === "M" || key === "BM") d += ` L0,${mY + nw / 2}` + ` L${nd},${mY + nw / 2} L${nd},${mY - nw / 2} L0,${mY - nw / 2}`;
+  if (key === "B" || key === "BM") d += ` L0,${bY + nw / 2}` + ` L${nd},${bY + nw / 2} L${nd},${bY - nw / 2} L0,${bY - nw / 2}`;
+  d += " Z";
+  void cut;
+  const id = "m" + Math.random().toString(36).slice(2, 8);
+  const pcb = kind === "nvme" ? "#1d2024" : "#1f5c3e";
+  let g = `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`;
+  g += `<path d="${d}" fill="${pcb}" stroke="#0b0d0f" stroke-width="0.25"/>`;
+  g += `<g clip-path="url(#${id})">`;
+  const gaps = [(key === "M" || key === "BM") && mY, (key === "B" || key === "BM") && bY].filter(Boolean);
+  for (let y = 1.6; y < W - 1.6; y += 0.5) if (!gaps.some((c) => Math.abs(y + 0.15 - c) < 1.05)) g += `<rect x="0" y="${y}" width="${fing}" height="0.3" fill="#e2b33c"/>`;
+  g += `</g>`;
+   
+  const ctrl = kind === "nvme" ? 8.5 : 7;
+  g += `<rect x="${fing + 3}" y="${(W - ctrl) / 2}" width="${ctrl}" height="${ctrl}" rx="0.6" fill="#2c3036" stroke="#4a4f57" stroke-width="0.2"/>`;
+  let nandW = 12; const nandH = 15;
+  const start = fing + 3 + ctrl + 2, room = len - start - 4.5;    
+  if (room < nandW) nandW = Math.max(6, room);                    
+  const n = Math.max(1, Math.min(kind === "nvme" ? 3 : 2, Math.floor((room + 2) / (nandW + 2))));
+  for (let i = 0; i < n; i++) {
+    const x = start + i * (nandW + 2);
+    g += `<rect x="${x}" y="${(W - nandH) / 2}" width="${nandW}" height="${nandH}" rx="0.6" fill="#101214" stroke="#3a3f46" stroke-width="0.2"/>`;
+  }
+  if (o.label) g += `<text x="${len - 4}" y="${W - 2.2}" text-anchor="end" font-family="Arial" font-size="2.6" fill="#cfd5dc">${o.label}</text>`;
+  if (o.hlKey) {
+    if (key === "M" || key === "BM") g += `<circle class="pulse" cx="1.6" cy="${mY}" r="2.6" fill="none" stroke="#ffe36b" stroke-width="0.45" stroke-dasharray="1 0.7"/>`;
+    if (key === "B" || key === "BM") g += `<circle class="pulse" cx="1.6" cy="${bY}" r="2.6" fill="none" stroke="#ffe36b" stroke-width="0.45" stroke-dasharray="1 0.7"/>`;
+  }
+  return g;
+}
+function ruler(len, y) {
+  let g = `<line x1="0" y1="${y}" x2="${len}" y2="${y}" stroke="#9aa5b2" stroke-width="0.3"/>`;
+  for (let x = 0; x <= len + 0.01; x += 5) {
+    const big = x % 10 === 0;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + (big ? 2.4 : 1.3)}" stroke="#9aa5b2" stroke-width="0.25"/>`;
+    if (big) g += `<text x="${x}" y="${y + 5.2}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="2.6" fill="#c9d1da">${x}</text>`;
+  }
+  g += `<text x="${len + 1.5}" y="${y + 5.2}" font-family="IBM Plex Mono, monospace" font-size="2.6" fill="#c9d1da">mm</text>`;
+  return g;
+}
+ 
+function m2SVG(len, key, kind, o) {
+  o = o || {};
+  const frame = o.frame || len + 6, h = o.ruler ? 32 : 26;
+  return `<svg viewBox="-3 -3 ${frame} ${h}" class="part-svg" role="img" aria-label="M.2 drive">${drawM2(len, key, kind, o)}${o.ruler ? ruler(Math.ceil(len / 10) * 10, 24) : ""}</svg>`;
+}
+
+ 
+function drawHDD(o) {
+  const { w, h } = SPEC.hdd35;
+  let g = `<rect x="0" y="0" width="${w}" height="${h}" rx="3" fill="#b9c0c8" stroke="#7d858f" stroke-width="0.6"/>`;
+  g += `<path d="M10,8 H${w - 30} Q${w - 10},8 ${w - 10},28 V${h - 10} H10 Z" fill="#c9cfd6" stroke="#9aa2ac" stroke-width="0.5"/>`;
+  g += `<circle cx="58" cy="50" r="40" fill="none" stroke="#a9b1ba" stroke-width="0.6"/>`;
+  [[5, 5], [w - 5, 5], [5, h - 5], [w - 5, h - 5], [58, 50], [118, 24]].forEach(([x, y]) => { g += `<circle cx="${x}" cy="${y}" r="2.2" fill="#8d959f" stroke="#6c737c" stroke-width="0.4"/>`; });
+  g += `<rect x="72" y="58" width="60" height="32" rx="1.5" fill="#f2f2ee"/><rect x="76" y="62" width="30" height="3" fill="#bfc4c9"/><rect x="76" y="68" width="48" height="2" fill="#d4d8dc"/><rect x="76" y="72" width="40" height="2" fill="#d4d8dc"/>`;
+  if (o && o.label) g += `<text x="102" y="85" text-anchor="middle" font-family="Arial" font-size="5" font-weight="700" fill="#333">${o.label}</text>`;
+  return g;
+}
+function drawSSD25(o) {
+  const { w, h } = SPEC.ssd25;
+  let g = `<rect x="0" y="0" width="${w}" height="${h}" rx="2.5" fill="#2b3036" stroke="#151719" stroke-width="0.6"/>`;
+  g += `<rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="2" fill="#343a41"/>`;
+  g += `<rect x="18" y="20" width="64" height="28" rx="1.5" fill="#e8e9e4"/><rect x="22" y="25" width="30" height="3" fill="#9ba1a7"/><rect x="22" y="31" width="50" height="2" fill="#c3c7cb"/>`;
+  if (o && o.label) g += `<text x="50" y="43" text-anchor="middle" font-family="Arial" font-size="4.5" font-weight="700" fill="#333">${o.label}</text>`;
+  return g;
+}
+function hddSVG(o) { o = o || {}; const f = o.frame || 152; return `<svg viewBox="-3 -3 ${f} 108" class="part-svg" role="img" aria-label="3.5 inch hard drive">${drawHDD(o)}</svg>`; }
+function ssd25SVG(o) { o = o || {}; const f = o.frame || 106; return `<svg viewBox="-3 -3 ${f} ${o.frame ? 108 : 76}" class="part-svg" role="img" aria-label="2.5 inch SSD">${drawSSD25(o)}</svg>`; }
+
+ 
+function driveSVG(dv, o) {
+  o = o || {};
+  if (dv.t === "hdd35") return hddSVG(o);
+  if (dv.t === "ssd25") return ssd25SVG(o);
+  return m2SVG(dv.len, dv.key, dv.kind, o);
+}
+
+ 
+function sataEdgeSVG() {
+  let g = `<rect width="200" height="70" fill="#1c2128"/><rect x="10" y="20" width="180" height="34" rx="3" fill="#2b3036"/>`;
+   
+  g += `<g transform="translate(26,28)"><path d="M0,0 H40 V18 H0 Z" fill="#111" stroke="#555" stroke-width="0.8"/><path d="M4,5 H36 V10 H8 V14 H4 Z" fill="#e2b33c" opacity=".85"/></g>`;
+   
+  g += `<g transform="translate(84,28)"><path d="M0,0 H92 V18 H0 Z" fill="#111" stroke="#555" stroke-width="0.8"/><path d="M4,5 H88 V10 H8 V14 H4 Z" fill="#e2b33c" opacity=".85"/></g>`;
+  g += `<text x="46" y="16" text-anchor="middle" font-family="Arial" font-size="8" fill="#c9d1da">data · 7-pin</text><text x="130" y="16" text-anchor="middle" font-family="Arial" font-size="8" fill="#c9d1da">power · 15-pin</text>`;
+  return `<svg viewBox="0 0 200 70" class="part-svg" role="img" aria-label="SATA data and power connectors">${g}</svg>`;
+}
+function cablesSVG(order) {
+   
+  const data = (x, lab) => `<g transform="translate(${x},0)"><text x="45" y="14" text-anchor="middle" font-family="Arial" font-size="9" fill="#c9d1da">${lab}</text><path d="M45,110 C45,80 45,60 45,40" stroke="#c0392b" stroke-width="6" fill="none"/><rect x="28" y="26" width="34" height="16" rx="2" fill="#c0392b"/><rect x="31" y="30" width="28" height="6" fill="#7a1f16"/></g>`;
+  const power = (x, lab) => `<g transform="translate(${x},0)"><text x="45" y="14" text-anchor="middle" font-family="Arial" font-size="9" fill="#c9d1da">${lab}</text>${["#f1c40f", "#6b6b6b", "#6b6b6b", "#c0392b", "#6b6b6b"].map((c, i) => `<path d="M${33 + i * 6},110 C${33 + i * 6},80 ${33 + i * 6},60 ${33 + i * 6},40" stroke="${c}" stroke-width="3.4" fill="none"/>`).join("")}<rect x="14" y="26" width="62" height="16" rx="2" fill="#151515" stroke="#666"/><rect x="18" y="30" width="54" height="6" fill="#333"/></g>`;
+  const a = order === "data" ? data(10, "Cable A") : power(10, "Cable A");
+  const b = order === "data" ? power(110, "Cable B") : data(110, "Cable B");
+  return `<svg viewBox="0 0 210 115" class="part-svg narrow" role="img" aria-label="two cables">${a}${b}</svg>`;
+}
+
+ 
+ 
+function slotM2SVG(o) {
+  o = o || {};
+  const pos = o.positions || [42, 80];
+  let g = `<rect x="-6" y="-12" width="128" height="50" rx="2" fill="#163a2c"/>`;
+  g += `<rect x="-4" y="-2" width="5" height="26" rx="0.8" fill="#24272b" stroke="#55606b" stroke-width="0.3"/>`;
+  const keyY = o.key === "B" ? M2KEY.b : M2KEY.m;
+  g += `<rect x="-3.4" y="${keyY - 0.5}" width="3.8" height="1" fill="#8f99a3"/>`;
+  [30, 42, 60, 80, 110].forEach((p) => {
+    const has = pos.includes(p), sel = o.sel === p;
+    if (!has) return;
+    g += `<g data-hole="${p}" class="hole" style="cursor:pointer"><rect x="${p - 6}" y="-9" width="12" height="26" rx="2" fill="#ffffff" fill-opacity="0.04"/><circle cx="${p}" cy="11" r="1.9" fill="${sel ? "#e2b33c" : "#0d1712"}" stroke="#b9c0c8" stroke-width="0.55"/>`;
+    g += `<text x="${p}" y="-4.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="2.6" fill="#cfe0d6">22${p}</text></g>`;
+  });
+  if (o.drive) g += `<g transform="translate(1,0)" opacity="0.96">${drawM2(o.drive.len, o.drive.key, o.drive.kind, {})}</g>`;
+  g += `<text x="2" y="33" font-family="Arial" font-size="2.8" fill="#9fb3a8">← M.2 connector${o.key ? ` (${o.key} key)` : ""}</text>`;
+  return `<svg viewBox="-8 -14 132 54" class="part-svg slot" role="img" aria-label="M.2 slot on a motherboard">${g}</svg>`;
+}
+
+ 
+function sideM2SVG(mode) {
+  let g = `<rect width="220" height="90" fill="#1c2128"/><rect x="0" y="70" width="220" height="8" fill="#1f5c3e"/>`;
+  g += `<rect x="16" y="56" width="14" height="14" rx="1.5" fill="#24272b" stroke="#55606b"/>`;
+  g += `<rect x="176" y="62" width="6" height="8" fill="#b9c0c8"/>`;
+  const stick = mode === "angle" ? `<g transform="rotate(-30 24 62)"><rect x="24" y="59" width="150" height="5" fill="#56616e" stroke="#9aa5b2" stroke-width="0.8"/><rect x="24" y="59" width="9" height="5" fill="#e2b33c"/></g>`
+    : `<g><rect x="24" y="56" width="156" height="5" fill="#56616e" stroke="#9aa5b2" stroke-width="0.8"/><rect x="24" y="56" width="9" height="5" fill="#e2b33c"/></g>`;
+  g += stick;
+  if (mode === "flat") g += `<rect x="174" y="52" width="10" height="4" fill="#9aa2ac"/>`;
+  return `<svg viewBox="0 0 220 90" class="part-svg" role="img" aria-label="side view of an M.2 drive">${g}</svg>`;
+}
+
+ 
+function padSVG() {
+  let g = `<rect width="220" height="80" fill="#1c2128"/>`;
+  g += `<rect x="20" y="16" width="180" height="20" rx="2" fill="#5b636d"/>`;
+  for (let x = 26; x < 196; x += 8) g += `<rect x="${x}" y="8" width="4" height="10" fill="#6b747e"/>`;
+  g += `<rect x="24" y="36" width="172" height="8" fill="#c7cdd3"/>`;
+  g += `<rect x="24" y="44" width="172" height="4" fill="#5fa8e8" opacity=".85"/><path d="M196,44 l12,10 l-6,2 z" fill="#5fa8e8"/>`;
+  g += `<text x="110" y="70" text-anchor="middle" font-family="Arial" font-size="9" fill="#c9d1da">heatsink · grey thermal pad · thin blue plastic film</text>`;
+  return `<svg viewBox="0 0 220 80" class="part-svg" role="img" aria-label="M.2 heatsink with thermal pad">${g}</svg>`;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+const TEACHER_PASS_HASH = "1l6ux8z0vcwael";
+
+ 
+const SPEEDS = { hdd: 200, sata: 550, gen3: 3500, gen4: 7000, gen5: 14000 };
+const SPEED_NAMES = { hdd: "Hard drive (HDD)", sata: "SATA SSD", gen3: "PCIe 3.0 NVMe", gen4: "PCIe 4.0 NVMe", gen5: "PCIe 5.0 NVMe" };
+
+ 
+const D = {
+  hdd: { t: "hdd35", name: '3.5" hard drive' },
+  ssd25: { t: "ssd25", name: '2.5" SATA SSD' },
+  n2280: { t: "m2", len: 80, key: "M", kind: "nvme", name: "M.2 NVMe · M key · 2280" },
+  n2242: { t: "m2", len: 42, key: "M", kind: "nvme", name: "M.2 NVMe · M key · 2242" },
+  n2230: { t: "m2", len: 30, key: "M", kind: "nvme", name: "M.2 NVMe · M key · 2230" },
+  n22110: { t: "m2", len: 110, key: "M", kind: "nvme", name: "M.2 NVMe · M key · 22110" },
+  n2260: { t: "m2", len: 60, key: "M", kind: "nvme", name: "M.2 NVMe · M key · 2260" },
+  s2280: { t: "m2", len: 80, key: "BM", kind: "sata", name: "M.2 SATA · B+M key · 2280" },
+  s2242: { t: "m2", len: 42, key: "BM", kind: "sata", name: "M.2 SATA · B+M key · 2242" },
+  s2230: { t: "m2", len: 30, key: "BM", kind: "sata", name: "M.2 SATA · B+M key · 2230" },
+  s2260: { t: "m2", len: 60, key: "BM", kind: "sata", name: "M.2 SATA · B+M key · 2260" },
+  s22110: { t: "m2", len: 110, key: "BM", kind: "sata", name: "M.2 SATA · B+M key · 22110" },
+};
+ 
+function slotText(s) { return `M.2 slot · ${s.key} key · ${s.pcie && s.sata ? "PCIe (NVMe) and SATA" : s.pcie ? "PCIe (NVMe) only" : "SATA only"} · screw positions: ${s.positions.map((p) => "22" + p).join(", ")}`; }
+ 
+function fitReason(dv, s) {
+  if (dv.t !== "m2") return `${dv.name} isn't an M.2 drive at all. It needs a SATA cable and a drive bay.`;
+  const keyOk = s.key === "M" ? (dv.key === "M" || dv.key === "BM") : (dv.key === "B" || dv.key === "BM");
+  if (!keyOk) return `Its ${dv.key === "BM" ? "B+M" : dv.key} key doesn't match this ${s.key}-key slot, so it won't go in.`;
+  if (dv.kind === "nvme" && !s.pcie) return "It's NVMe, but this slot only supports SATA. It fits, but the PC won't see it.";
+  if (dv.kind === "sata" && !s.sata) return "It's an M.2 SATA drive, but this slot only supports PCIe (NVMe). It fits, but the PC won't see it.";
+  if (!s.positions.includes(dv.len)) return `It's 22${dv.len}, and this slot has no screw position for that length.`;
+  return "";
+}
+
+const QUIZZES = {
+  basics: [
+    { q: "What's the big difference between a hard drive (HDD) and an SSD?", opts: ["An HDD spins; an SSD has no moving parts", "An HDD is the newer and the faster type", "An SSD loses all its files at power-off", "An SSD needs a small fan to spin it up"], a: 0,
+      why: "Hard drives read spinning metal platters with a moving arm. SSDs store data in flash memory chips, so nothing moves." },
+    { q: "Unlike RAM, what happens to files on a drive when the PC is turned off?", opts: ["They're erased", "They stay saved", "They move to RAM", "They get compressed"], a: 1,
+      why: "Drives are storage: they keep data without power. RAM is the temporary workspace that empties." },
+    { q: 'A 2.5" SATA SSD needs which two cables?', opts: ["Two SATA data cables", "SATA data and SATA power", "Only a SATA power cable", "A PCIe cable and a USB cable"], a: 1,
+      why: "The thin 7-pin data cable goes to the motherboard. The wider 15-pin power cable comes from the power supply." },
+    { q: "Which connector is the wider one on a SATA drive?", opts: ["The 7-pin data connector", "The 15-pin power one", "Both are exactly the same width", "The small USB-C connector"], a: 1,
+      why: "Power is the wide one (15 pins). Data is the narrow one (7 pins). Both have an L-shaped key so they only go in one way." },
+    { q: 'Where do 3.5" drives usually go?', opts: ["Thin laptops", "Desktop bays", "M.2 slots", "Phones and tablets"], a: 1,
+      why: '3.5" hard drives are desktop-sized. 2.5" drives fit laptops and small cases.' },
+  ],
+  m2: [
+    { q: "What does “M.2” tell you about a drive?", opts: ["How fast it is", "Its shape and connector", "How many GB it holds", "That it's always an NVMe drive"], a: 1,
+      why: "M.2 is a form factor: the card shape and slot. An M.2 drive can be SATA or NVMe, which are very different speeds." },
+    { q: "An M.2 drive is labeled 2242. What does that mean?", opts: ["22 mm wide, 42 mm long", "It holds 2,242 GB of files", "It was made in the year 2042", "It has 22 chips and 42 pins"], a: 0,
+      why: "The first two digits are the width in mm (always 22), the rest is the length in mm." },
+    { q: "Most M.2 NVMe drives have which key?", opts: ["B key", "B+M key", "M key", "No key"], a: 2,
+      why: "NVMe drives are almost always M key: one notch near one edge. M.2 SATA drives are usually B+M: two notches." },
+    { q: "Which drive works in an M-key slot that supports PCIe only?", opts: ["An M.2 SATA drive", "An M.2 NVMe drive", "A 2.5\" SATA SSD", "Any M.2 drive"], a: 1,
+      why: "An M.2 SATA drive may physically fit, but a PCIe-only slot can't talk to it. Check the manual for what each slot supports." },
+    { q: "Why might a SATA port stop working after you install an M.2 drive?", opts: ["The new M.2 drive is faulty", "That M.2 slot shares bandwidth with it", "SATA and M.2 can't work in one PC", "Windows turns off any older drives"], a: 1,
+      why: "Many boards share bandwidth between some M.2 slots and some SATA ports. The manual lists which ones." },
+  ],
+  speed: [
+    { q: "What is PCIe?", opts: ["A kind of spinning hard drive", "The PC's fast internal connection", "A water cooling system for drives", "A Windows power-saving setting"], a: 1,
+      why: "PCIe (PCI Express) is the main high-speed connection inside a PC. NVMe drives use 4 lanes of it (x4)." },
+    { q: "A PCIe 4.0 drive goes in a PCIe 3.0 slot. What happens?", opts: ["It doesn't fit", "It works, at PCIe 3.0 speed", "It runs at 4.0 speed anyway", "It damages the slot"], a: 1,
+      why: "PCIe works backward and forward, but the drive can only go as fast as the slot." },
+    { q: "Which is usually faster: an M.2 SATA SSD or a 2.5\" SATA SSD?", opts: ["The M.2 one, every time", "The 2.5\" one, every time", "About the same speed", "Neither works in a desktop"], a: 2,
+      why: "Both use SATA, which tops out around 550 MB/s. The shape doesn't make it faster." },
+    { q: "Roughly how fast is a good SATA SSD?", opts: ["About 55 MB/s", "About 550 MB/s", "About 5,500 MB/s", "About 55,000 MB/s"], a: 1,
+      why: "SATA maxes out around 550 MB/s. NVMe drives go many times faster." },
+  ],
+  after: [
+    { q: "You installed a brand-new drive, but it doesn't show up in File Explorer. Why?", opts: ["It's broken and must go back", "It hasn't been set up yet", "It's in the wrong M.2 slot", "Windows can't use SSDs"], a: 1,
+      why: "A new, empty drive must be initialized and given a volume in Disk Management before Windows shows it." },
+    { q: "When Disk Management asks MBR or GPT, which should you pick on a modern PC?", opts: ["MBR", "GPT", "Either, it doesn't matter", "Neither"], a: 1,
+      why: "GPT is the modern partition style: it works with UEFI and drives bigger than 2 TB." },
+    { q: "You cloned Windows to a new NVMe drive, but the PC still starts from the old drive. What do you change?", opts: ["The boot order in the BIOS/UEFI", "The SATA cable color", "The drive letter in File Explorer", "Nothing, wait a day"], a: 0,
+      why: "The BIOS/UEFI decides which drive to start from. Put the new drive first." },
+    { q: "What does formatting a drive do?", opts: ["Makes it faster for good", "Sets up a fresh file system", "Changes how big the drive is", "Updates the drive's firmware"], a: 1,
+      why: "Formatting creates a fresh file system. Anything already on the drive is erased, so be sure you pick the right one." },
+  ],
+  history: [
+    { q: "What did hard drives use before SATA?", opts: ["USB cables", "IDE ribbon cables", "M.2 cards", "Thunderbolt cables"], a: 1,
+      why: "IDE, also called PATA (Parallel ATA), used wide flat ribbon cables and master/slave jumpers." },
+    { q: "Roughly when did SATA start showing up in PCs?", opts: ["Around 1985", "Around 2003", "Around 2015", "Around 2022"], a: 1,
+      why: "SATA drives and motherboards became common in the early-to-mid 2000s." },
+    { q: "What does NVMe stand for?", opts: ["New Video Memory Engine", "Non-Volatile Memory Express", "Next Version M.2 Extended", "Network Volume Management Express"], a: 1,
+      why: "Non-Volatile Memory Express: a way of talking to flash storage directly over PCIe, designed for SSDs instead of spinning disks." },
+    { q: "Why was NVMe created when SATA already existed?", opts: ["SATA cables were too short", "SSDs had outgrown SATA's limits", "To make drives cheaper to build", "So laptops could use SSDs at all"], a: 1,
+      why: "SSDs became fast enough to hit SATA's ceiling. NVMe over PCIe removed that limit." },
+  ],
+};
+
+ 
+const TYPE_OPTS = ['3.5" hard drive (HDD)', '2.5" SATA SSD', "M.2 NVMe SSD (M key)", "M.2 SATA SSD (B+M key)"];
+const KEY_OPTS = ["M key", "B key", "B+M key"];
+const LEN_OPTS = ["2230", "2242", "2260", "2280"];
+const ID_ROUNDS = [
+  { d: "hdd", q: "What kind of drive is this?", opts: TYPE_OPTS, a: 0, tip: 'Big (about 146 × 102 mm), metal, with a round platter area under the lid: a 3.5" hard drive.' },
+  { d: "n2280", q: "What kind of drive is this?", opts: TYPE_OPTS, a: 2, tip: "A small card with one notch near one edge of the gold contacts: M key, which almost always means NVMe." },
+  { d: "s2280", q: "Which key does this M.2 drive have?", opts: KEY_OPTS, a: 2, tip: "Two notches, one near each edge of the contacts: B+M key." },
+  { d: "ssd25", q: "What kind of drive is this?", opts: TYPE_OPTS, a: 1, tip: 'Smaller (about 100 × 70 mm), flat and light: a 2.5" SATA SSD.' },
+  { d: "s2242", q: "What size is this M.2 drive? Use the ruler.", opts: LEN_OPTS, a: 1, ruler: true, tip: "It ends at 42 mm on the ruler: 2242." },
+  { d: "n2230", q: "Which key does this M.2 drive have?", opts: KEY_OPTS, a: 0, tip: "Only one notch, near the edge that leaves a small group of 5 contacts: M key." },
+  { d: "s2280", q: "What kind of drive is this?", opts: TYPE_OPTS, a: 3, tip: "Two notches (B+M key) is the usual sign of an M.2 SATA drive." },
+  { d: "n2280", q: "What size is this M.2 drive? Use the ruler.", opts: LEN_OPTS, a: 3, ruler: true, tip: "It reaches 80 mm: 2280, the most common desktop size." },
+  { d: "n2230", q: "What size is this M.2 drive? Use the ruler.", opts: LEN_OPTS, a: 0, ruler: true, tip: "Only 30 mm long: 2230, used in handhelds and small laptops." },
+  { d: "n2260", q: "What size is this M.2 drive? Use the ruler.", opts: LEN_OPTS, a: 2, ruler: true, tip: "It ends at 60 mm: 2260." },
+];
+
+ 
+const FIT_ROUNDS = [
+  { slot: { key: "M", pcie: true, sata: true, positions: [42, 80] }, drives: ["n2280", "ssd25", "n22110"] },
+  { slot: { key: "M", pcie: true, sata: false, positions: [42, 80] }, drives: ["s2280", "n2242", "hdd"] },
+  { slot: { key: "B", pcie: false, sata: true, positions: [42] }, drives: ["n2242", "s2280", "s2242"] },
+  { slot: { key: "M", pcie: true, sata: false, positions: [30] }, drives: ["n2280", "s2230", "n2242"] },
+  { slot: { key: "M", pcie: true, sata: true, positions: [42, 60, 80] }, drives: ["s2260", "n22110", "ssd25"] },
+  { slot: { key: "B", pcie: false, sata: true, positions: [42, 80] }, drives: ["n2280", "n2230", "ssd25"] },
+  { slot: { key: "M", pcie: true, sata: false, positions: [30, 42, 80] }, drives: ["n2260", "s2280", "n2230"] },
+  { slot: { key: "M", pcie: true, sata: true, positions: [60, 80] }, drives: ["s22110", "n2260", "hdd"] },
+];
+
+ 
+const SPEED_ROUNDS = [
+  { a: { d: "hdd", s: "sata", label: "Hard drive" }, b: { d: "sata", s: "sata", label: '2.5" SATA SSD' } },
+  { a: { d: "sata", s: "sata", label: "M.2 SATA SSD" }, b: { d: "sata", s: "sata", label: '2.5" SATA SSD' } },
+  { a: { d: "gen4", s: "gen3", label: "PCIe 4.0 NVMe in a PCIe 3.0 slot" }, b: { d: "gen3", s: "gen3", label: "PCIe 3.0 NVMe in a PCIe 3.0 slot" } },
+  { a: { d: "gen3", s: "gen3", label: "PCIe 3.0 NVMe" }, b: { d: "sata", s: "sata", label: "M.2 SATA SSD" } },
+  { a: { d: "gen5", s: "gen4", label: "PCIe 5.0 NVMe in a PCIe 4.0 slot" }, b: { d: "gen4", s: "gen5", label: "PCIe 4.0 NVMe in a PCIe 5.0 slot" } },
+];
+
+ 
+const LEVELS = [
+  { name: "Gaming PC · first NVMe", hl: true, fact: "Most desktop NVMe drives are 2280, and the top M.2 slot is often wired straight to the CPU for full speed.",
+    steps: [
+      { t: "pick", slot: { key: "M", pcie: true, sata: true, positions: [42, 80] }, pile: ["n2280", "ssd25", "n22110"] },
+      { t: "hole", positions: [42, 80], want: 80 },
+      { t: "choice", art: "slot", q: "How does the drive go into the slot?",
+        opts: [{ text: "Slide it in at about 30°, then press it down flat", ok: true },
+          { text: "Push it straight down onto the slot from above", why: "M.2 contacts slide in from the side. It goes in at an angle, then folds down." },
+          { text: "Lay it flat and slide it sideways into place", why: "It has to go in at an angle so the contacts seat in the connector, then fold down." }] },
+      { t: "choice", art: "side-flat", q: "Holding the end down, how do you secure it?",
+        opts: [{ text: "Turn the small screw (or latch) until it's just snug", ok: true },
+          { text: "Tighten the screw as hard as it will go", why: "That tiny screw only holds the card flat. Overtightening can strip it or bend the drive." },
+          { text: "Leave it unscrewed; the slot's grip holds it", why: "Without the screw or latch, the drive springs back up and loses contact." }] },
+    ] },
+  { name: "Under the heatsink", hl: true, fact: "Leaving the plastic film on a thermal pad is one of the most common build mistakes. The drive gets hot and slows itself down.",
+    steps: [
+      { t: "choice", art: "pad", q: "This slot has a metal heatsink on top. What do you do first?",
+        opts: [{ text: "Unscrew the heatsink and set it aside", ok: true },
+          { text: "Slide the drive in underneath it", why: "The drive can't go in with the heatsink in place. Take the heatsink off first." },
+          { text: "Pry the heatsink up with a flat screwdriver", why: "It's held by small screws. Unscrew it instead of prying." }] },
+      { t: "hole", positions: [42, 60, 80], want: 80 },
+      { t: "choice", art: "pad", q: "Before putting the heatsink back, look at the thermal pad underneath it. What do you do?",
+        opts: [{ text: "Peel off the thin plastic film", ok: true },
+          { text: "Leave the film on to keep the pad clean", why: "The film blocks heat. It's there only for shipping and must come off." },
+          { text: "Add thermal paste on top of the film", why: "Paste doesn't belong here, and the film still blocks heat. Just peel the film off." }] },
+      { t: "choice", art: "pad", q: "Now screw the heatsink back on. How?",
+        opts: [{ text: "Snug each screw evenly so it sits flat", ok: true },
+          { text: "Tighten one side fully, then the other", why: "That can tilt it so the pad only touches part of the drive. Tighten evenly." },
+          { text: "Leave the screws loose so heat can escape", why: "Heat escapes through the pad into the metal. It has to press firmly on the drive." }] },
+    ] },
+  { name: '2.5" SSD in a desktop', fact: "One SATA power cable from the power supply usually has several plugs, so it can feed more than one drive.",
+    steps: [
+      { t: "choice", art: "bay", q: "Where does the 2.5\" SSD go in the case?",
+        opts: [{ text: "Screwed into a 2.5\" drive bracket or sled", ok: true },
+          { text: "Hanging loose, held up by its two cables", why: "Loose drives rattle and pull on their connectors. Use the bracket." },
+          { text: "Plugged into the M.2 slot on the board", why: "A 2.5\" drive isn't M.2. It needs a bay and two SATA cables." }] },
+      { t: "cable", ask: "data" },
+      { t: "cable", ask: "power" },
+    ] },
+  { name: "Handheld upgrade · 2230", fact: "Handheld PCs and small laptops often only have room for the short 2230 size.",
+    steps: [
+      { t: "pick", slot: { key: "M", pcie: true, sata: false, positions: [30] }, pile: ["n2280", "s2230", "n2230"] },
+      { t: "choice", art: "slot30", q: "How does it go in?",
+        opts: [{ text: "Angle it in, press it flat, then screw it down", ok: true },
+          { text: "Push it straight down until it clicks in", why: "M.2 doesn't click down from above. Angle it in first." },
+          { text: "Lay it flat, then slide it sideways into the slot", why: "Its contacts have to go in at an angle, then it folds down flat and gets screwed down." }] },
+    ] },
+  { name: "New drive is missing", fact: "Initializing and formatting erase whatever is on the selected disk, so always double-check you picked the new, empty one.",
+    steps: [
+      { t: "order", q: "Your new drive is installed, but it's not in File Explorer. Tap the steps in order. (One of these steps doesn't belong.)",
+        items: ["Right-click the Start button and open Disk Management", "When asked, initialize the new disk and choose GPT", "Right-click the Unallocated space and pick New Simple Volume", "Give it a drive letter and format it as NTFS"],
+        decoy: "Unplug the drive and reinstall Windows",
+        decoyWhy: "Reinstalling Windows isn't needed, and would wipe your main drive. The new drive just needs to be set up in Disk Management." },
+    ] },
+  { name: "SATA drive vanished", fact: "Lane sharing is normal. The board manual has a table showing which slots and ports share.",
+    steps: [
+      { t: "choice", art: "manual", q: "You added an NVMe drive in M2_2. Now the hard drive on SATA port 6 is gone. The manual says the line shown. What's the fix?",
+        opts: [{ text: "Move the hard drive's cable to SATA port 1", ok: true },
+          { text: "Replace the hard drive, because it has died", why: "It's fine. Port 6 turns off when M2_2 is used. Move it to a port that stays on." },
+          { text: "Format the new NVMe drive to free up port 6", why: "Formatting won't turn the SATA port back on. Move the hard drive to another port." }] },
+    ] },
+  { name: "New boot drive", fact: "Keep the old drive untouched until you've confirmed the new one boots and your files are there.",
+    steps: [
+      { t: "choice", art: "bios", q: "You cloned Windows onto a new NVMe drive. The PC still starts from the old SATA drive. What do you do?",
+        opts: [{ text: "Put the NVMe drive first in the UEFI boot order", ok: true },
+          { text: "Erase the old drive right away so it can't boot", why: "If the clone didn't work, you'd lose everything. Fix the boot order first and test." },
+          { text: "Swap the old drive's SATA cable for a new one", why: "The cable is fine. The PC is just set to start from the old drive." }] },
+      { t: "choice", art: "bios", q: "It now boots from the NVMe. Before wiping the old drive, what should you check?",
+        opts: [{ text: "That Windows runs and your files are all there", ok: true },
+          { text: "Nothing; it booted, so wipe the old one now", why: "Always confirm the new drive works before erasing the backup you still have." },
+          { text: "That the old drive still shows in File Explorer", why: "Seeing the old drive tells you nothing about the new one. Check that Windows runs and your files are there." }] },
+    ] },
+  { name: "Old laptop · parts bin", fact: "Older laptops sometimes have SATA-only M.2 slots. An NVMe drive won't work there even if you find one that fits.",
+    steps: [
+      { t: "pick", slot: { key: "B", pcie: false, sata: true, positions: [42, 80] }, pile: ["n2280", "n2242", "ssd25"] },
+      { t: "choice", art: "slot", q: "Nothing in the bin works in this SATA-only B-key slot. What do you order?",
+        opts: [{ text: "An M.2 SATA drive (B+M key), 2242 or 2280", ok: true },
+          { text: "An M.2 NVMe drive (M key), 2242 or 2280", why: "NVMe drives are M key and need PCIe. This slot is B key and SATA only." },
+          { text: "A 3.5\" hard drive with a SATA cable", why: "It's far too big for a laptop and doesn't plug into M.2." }] },
+    ] },
+];
+const CERT_COUNT = 6;
+
+ 
+ 
+ 
+(function () {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function seeded(key) { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h + 0x6d2b79f5) >>> 0; return (h % 100000) / 100000; }; }
+function seededOrder(n, key) { const r = seeded(key), a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const QSEED = "|dt20";    
+
+ 
+const LS_KEY = "drivetime.v1";
+function defaultState() { return { xp: 0, quiz: {}, quizMiss: {}, ids: {}, fits: {}, spd: {}, myth: {}, levels: {}, mistakes: 0, cert: null, certFails: 0, badges: {}, name: "" }; }
+let S = defaultState();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const XP = { quiz: 10, id: 10, fit: 15, spd: 10, myth: 10, perfect: 100, ok: 50, cert: 300 };
+const RANKS = [[0, "Rookie"], [250, "Builder"], [600, "PC Tech"], [1000, "Senior Tech"], [1500, "Storage Master"]];
+function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const n = RANKS[i + 1]; return { i, name: RANKS[i][1], floor: RANKS[i][0], next: n ? n[0] : null }; }
+const MYTHS = [
+  { s: "An M.2 drive is always faster than a 2.5\" SSD.", fact: false, why: "An M.2 SATA drive runs at the same SATA speed as a 2.5\" SSD. Only M.2 NVMe drives are faster." },
+  { s: "SSDs have no moving parts.", fact: true, why: "They store data in flash memory chips. Hard drives are the ones with spinning platters and a moving arm." },
+  { s: "A new drive shows up in File Explorer as soon as it's plugged in.", fact: false, why: "A brand-new drive must be initialized and formatted in Disk Management first." },
+  { s: "A PCIe 5.0 drive works in a PCIe 4.0 slot.", fact: true, why: "It works, just at PCIe 4.0 speed. PCIe is backward and forward compatible." },
+  { s: "Any M.2 drive fits and works in any M.2 slot.", fact: false, why: "Keys, lengths, and SATA vs NVMe support all have to match." },
+  { s: "Hard drives are still used today.", fact: true, why: "They're much cheaper per terabyte, so they're used for big storage: backups, media servers, data centers." },
+  { s: "The plastic film on a thermal pad should stay on to protect the drive.", fact: false, why: "The film blocks heat. Peel it off before installing the heatsink." },
+  { s: "Formatting the wrong drive can wipe your files.", fact: true, why: "Formatting sets up a fresh file system and erases what was there. Always double-check which disk you picked." },
+];
+const quizDone = (k) => QUIZZES[k].filter((q, i) => S.quiz[k + i]).length;
+const cnt = (o, n) => Array.from({ length: n }, (_, i) => i).filter((i) => o[i]).length;
+const MODULES = [
+  { id: "basics", n: "1", title: "Drive Basics", icon: "💽", items: () => [quizDone("basics"), QUIZZES.basics.length] },
+  { id: "m2", n: "2", title: "M.2 & NVMe", icon: "🔌", items: () => [quizDone("m2"), QUIZZES.m2.length] },
+  { id: "identify", n: "3", title: "Spot the Drive", icon: "🎯", items: () => [cnt(S.ids, ID_ROUNDS.length), ID_ROUNDS.length] },
+  { id: "fit", n: "4", title: "Will It Fit?", icon: "🧩", items: () => [cnt(S.fits, FIT_ROUNDS.length), FIT_ROUNDS.length] },
+  { id: "speed", n: "5", title: "Speed & PCIe", icon: "⚡", items: () => [quizDone("speed") + cnt(S.spd, SPEED_ROUNDS.length), QUIZZES.speed.length + SPEED_ROUNDS.length] },
+  { id: "after", n: "6", title: "After the Install", icon: "🪟", items: () => [quizDone("after"), QUIZZES.after.length] },
+  { id: "install", n: "7", title: "Install Simulator", icon: "🛠️", items: () => [cnt(S.levels, LEVELS.length), LEVELS.length] },
+  { id: "history", n: "8", title: "History & Myths", icon: "📜", items: () => [quizDone("history") + cnt(S.myth, MYTHS.length), QUIZZES.history.length + MYTHS.length] },
+];
+const modDone = (m) => { const [a, b] = m.items(); return a === b; };
+const CERT_NEEDS = [["basics"], ["m2"], ["identify"], ["fit"], ["after"], ["install"]];
+const certReady = () => CERT_NEEDS.every(([id]) => modDone(MODULES.find((m) => m.id === id)));
+
+const BADGES = [
+  { id: "eye", icon: "🔎", name: "Sharp Eye", desc: "Identified every drive", test: () => modDone(MODULES[2]) },
+  { id: "fit", icon: "🧩", name: "Perfect Fit", desc: "Solved every Will It Fit? round", test: () => modDone(MODULES[3]) },
+  { id: "speed", icon: "⚡", name: "Speed Reader", desc: "Won every speed matchup", test: () => cnt(S.spd, SPEED_ROUNDS.length) === SPEED_ROUNDS.length },
+  { id: "win", icon: "🪟", name: "Disk Manager", desc: "Finished After the Install", test: () => modDone(MODULES[5]) },
+  { id: "jobs", icon: "🛠️", name: "Installer", desc: "Completed every simulator job", test: () => modDone(MODULES[6]) },
+  { id: "hist", icon: "📜", name: "Historian", desc: "Finished History & Myths", test: () => modDone(MODULES[7]) },
+  { id: "cert", icon: "🏅", name: "Certified", desc: "Passed the storage certification", test: () => !!S.cert },
+];
+function checkBadges() { BADGES.forEach((b) => { if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); toast(`${b.icon} Badge: <b>${esc(b.name)}</b>`, "badge"); } }); save(); }
+function addXP(n, why) {
+  const before = rankOf(S.xp).i; S.xp += n; toast(`+${n} XP · ${esc(why)}`, "xp");
+  const after = rankOf(S.xp); if (after.i > before) toast(`⬆️ Promoted to <b>${after.name}</b>`, "badge");
+  checkBadges(); renderHeader(); renderNav();
+}
+function toast(html, kind) {
+  const box = $("#toasts"), el = document.createElement("div"); el.className = "toast " + (kind || ""); el.innerHTML = html;
+  while (box.children.length >= 4) box.firstChild.remove();
+  box.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+function certCode(name, date) { const s = name.trim().toLowerCase().replace(/\s+/g, " ") + "|" + date + "|drive-time"; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ("000000" + (h >>> 0).toString(36).toUpperCase()).slice(-6); }
+const today = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+ 
+function quizHTML(key) {
+  return QUIZZES[key].map((q, i) => {
+    const id = key + i, done = S.quiz[id];
+    return `<div class="quiz${done ? " done" : ""}"><div class="q-head"><span class="q-num">${i + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${seededOrder(q.opts.length, id + QSEED).map((j) => `<button class="opt${done && j === q.a ? " right" : ""}" data-act="answer" data-quiz="${key}" data-q="${i}" data-i="${j}" ${done ? "disabled" : ""}>${esc(q.opts[j])}</button>`).join("")}</div>
+      <div class="why${done ? " right" : ""}" ${done ? "" : "hidden"}>${done ? `<b>Correct.</b> ${q.why}` : ""}</div></div>`;
+  }).join("");
+}
+function answerQuiz(b) {
+  const key = b.dataset.quiz, qi = +b.dataset.q, i = +b.dataset.i, id = key + qi; if (S.quiz[id]) return;
+  const q = QUIZZES[key][qi], box = b.closest(".quiz"), why = $(".why", box);
+  if (i === q.a) {
+    b.classList.add("right"); $$(".opt", box).forEach((o) => { o.disabled = true; });
+    const first = !S.quizMiss[id]; S.quiz[id] = first ? "first" : "later";
+    why.innerHTML = `<b>Correct.</b> ${q.why}`; why.className = "why right"; why.hidden = false; box.classList.add("done"); save();
+    if (first) addXP(XP.quiz, "quiz"); else { checkBadges(); renderNav(); }
+  } else { b.classList.add("wrong"); b.disabled = true; S.quizMiss[id] = true; save(); why.innerHTML = "<b>Not that one.</b> Look back at the section above and try again."; why.className = "why wrong"; why.hidden = false; }
+}
+const pager = (prev, next) => `<div class="pager">${prev ? `<a class="btn ghost" href="${prev[0]}">← ${prev[1]}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="${next[0]}">${next[1]} →</a>` : ""}</div>`;
+const modHead = (n, title, intro) => `<section class="page-head"><div class="eyebrow">Module ${n}</div><h2>${title}</h2><p>${intro}</p></section>`;
+const nameD = (k) => D[k].name;
+const dots = (rounds, cur, done, act) => `<div class="dots">${rounds.map((r, i) => `<button class="dot${i === cur ? " cur" : ""}${done[i] ? " done" : ""}" data-act="${act}" data-i="${i}">${done[i] ? "✓" : i + 1}</button>`).join("")}</div>`;
+function firstOpen(rounds, done, cur) { if (cur >= rounds.length) cur = 0; const f = rounds.findIndex((r, i) => !done[i]); return done[cur] && f >= 0 ? f : cur; }
+
+ 
+function viewBasics() {
+  return modHead(1, "Drive Basics", "A <b>drive</b> is where a computer keeps files, apps and the operating system (like Windows) for good. Unlike <b>RAM</b> (the temporary workspace), a drive keeps everything even when the power is off.") + `
+  <h3 class="sub">Two ways to store data</h3>
+  <div class="figs2">
+    <figure class="fig">${hddSVG({ frame: 152 })}<figcaption><b>HDD</b> = <b>H</b>ard <b>D</b>isk <b>D</b>rive. Inside are shiny metal <b>platters</b> spinning thousands of times a minute (often 5,400 or 7,200 <b>RPM</b>, revolutions per minute), and an arm that moves a tiny head across them to read and write. Cheap per terabyte (<b>TB</b>, about 1,000 gigabytes), but slow and fragile if dropped.</figcaption></figure>
+    <figure class="fig">${ssd25SVG({ frame: 152 })}<figcaption><b>SSD</b> = <b>S</b>olid <b>S</b>tate <b>D</b>rive. Data lives in <b>flash memory</b> chips (called <b>NAND</b>), with no moving parts. Much faster, silent, and tough. Shown here at the same scale as the hard drive.</figcaption></figure>
+  </div>
+  <h3 class="sub">Sizes: 3.5" and 2.5"</h3>
+  <p>Drive sizes are named in inches. The names are old labels, not exact measurements. A <b>3.5"</b> drive (about 146 × 102 mm) is the big desktop hard drive. A <b>2.5"</b> drive (about 100 × 70 mm) is laptop-sized; most SATA SSDs use it. Desktop cases have bays or brackets for both.</p>
+  <h3 class="sub">SATA: the cables</h3>
+  <p><b>SATA</b> = <b>S</b>erial <b>ATA</b> (ATA stands for AT Attachment, a name from the 1980s IBM PC/AT). It's the standard connection for hard drives and 2.5" SSDs. Every SATA drive needs <b>two</b> cables:</p>
+  <figure class="fig narrow-fig">${sataEdgeSVG()}<figcaption>The back edge of a SATA drive. Both connectors have an <b>L-shaped key</b> so each cable only goes in one way.</figcaption></figure>
+  <div class="tbl-wrap"><table><thead><tr><th>Cable</th><th>Looks like</th><th>Goes from → to</th></tr></thead><tbody>
+    <tr><td><b>SATA data</b></td><td>Thin, flat, 7 pins, often red or black</td><td>Motherboard SATA port → drive</td></tr>
+    <tr><td><b>SATA power</b></td><td>Wider, 15 pins, several wires</td><td>Power supply → drive</td></tr></tbody></table></div>
+  <p class="muted"><b>AHCI</b> (Advanced Host Controller Interface) is the standard “language” the PC uses to talk to SATA drives. It was designed back when every drive spun, which is why SSDs later got a faster language of their own (Module 2).</p>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("basics")}` + pager(["#home", "Home"], ["#m2", "2. M.2 & NVMe"]);
+}
+
+ 
+function viewM2() {
+  return modHead(2, "M.2 & NVMe", "<b>M.2</b> (say “M dot two”) is a small card-shaped drive that plugs straight into the motherboard, no cables. But M.2 is a <b>form factor</b>: a shape and a connector. It doesn't tell you the speed.") + `
+  <h3 class="sub">Two kinds of M.2 drive</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Talks over</th><th>Usual key</th><th>Speed</th></tr></thead><tbody>
+    <tr><td><b>M.2 SATA</b></td><td>SATA (same as a 2.5" SSD)</td><td>B+M</td><td>About the same as a 2.5" SATA SSD</td></tr>
+    <tr><td><b>M.2 NVMe</b></td><td><b>PCIe</b> (PCI Express, the PC's fast internal connection)</td><td>M</td><td>Many times faster</td></tr></tbody></table></div>
+  <p><b>NVMe</b> = <b>N</b>on-<b>V</b>olatile <b>M</b>emory <b>Express</b>: a newer “language” built for SSDs, used over PCIe instead of the older AHCI from Module 1. Non-volatile just means it keeps data without power.</p>
+  <h3 class="sub">Keys: the notches</h3>
+  <p>The gold edge of an M.2 drive has one or two notches, called <b>keys</b>, that line up with a bump in the slot.</p>
+  <div class="figs2">
+    <figure class="fig">${m2SVG(80, "M", "nvme", { hlKey: true })}<figcaption><b>M key</b>: one notch, leaving a small group of 5 contacts on one side. Used by NVMe drives. Fits <b>M-key slots</b>.</figcaption></figure>
+    <figure class="fig">${m2SVG(80, "BM", "sata", { hlKey: true })}<figcaption><b>B+M key</b>: two notches. Usually M.2 SATA. Fits <b>M-key</b> or <b>B-key</b> slots, but it only works if that slot supports SATA.</figcaption></figure>
+  </div>
+  <p class="muted">Seen with the gold contacts on the left: the M notch sits about 5 mm from one edge, the B notch about 5 mm from the other.</p><p>A <b>B key</b> alone (one notch on the other side, leaving 6 contacts) is rare on drives. <b>B-key slots</b> show up on some older laptops and are usually SATA only.</p>
+  <h3 class="sub">Sizes: 2230, 2242, 2260, 2280</h3>
+  <p>The size number is <b>width + length in millimetres</b>. Every M.2 drive is 22 mm wide, so <b>2280</b> means 22 mm × 80 mm. Here they are to scale:</p>
+  <div class="m2stack">${[30, 42, 60, 80].map((l) => `<div class="m2row"><b>22${l}</b>${m2SVG(l, "M", "nvme", { frame: 116 })}</div>`).join("")}</div>
+  <p>The motherboard has screw holes (or tool-less latches) at the lengths it supports, marked like <b>2242</b> or <b>2280</b>. The drive's far end needs a matching one. <b>2280</b> is the usual desktop size; <b>2230</b> fits handheld PCs and small laptops.</p>
+  <h3 class="sub">Installing an M.2 drive</h3>
+  <ol class="rules">
+    <li><b>Find the right slot.</b><span>The manual shows which slots support NVMe, SATA, or both, and which is fastest.</span></li>
+    <li><b>Move the standoff or latch to the drive's length.</b><span>The standoff is the small raised post the screw goes into.</span></li>
+    <li><b>Slide it in at about 30°.</b><span>Line up the notch with the slot's bump. The contacts slide into the connector from the side.</span></li>
+    <li><b>Press it flat and secure it.</b><span>Turn the tiny screw just until snug, or close the latch.</span></li>
+    <li><b>Heatsink? Peel the film.</b><span>Many boards have a metal M.2 heatsink with a thermal pad. Remove its thin plastic film before putting it back on.</span></li>
+  </ol>
+  <figure class="fig narrow-fig">${sideM2SVG("angle")}<figcaption>Side view: in at an angle first, then folded down flat onto the standoff.</figcaption></figure>
+  <div class="callout warn"><div class="callout-label">Shared lanes</div>Many motherboards share connections between some M.2 slots and some SATA ports. Put a drive in one of those M.2 slots, and certain SATA ports turn off. The manual has a table, often worded like “M2_2 shares bandwidth with SATA5/6.”</div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("m2")}` + pager(["#basics", "1. Drive Basics"], ["#identify", "3. Spot the Drive"]);
+}
+
+ 
+let IDI = 0, ID_MISS = false;
+function viewIdentify() {
+  IDI = firstOpen(ID_ROUNDS, S.ids, IDI);
+  const r = ID_ROUNDS[IDI], dv = D[r.d];
+  const art = dv.t === "m2" ? m2SVG(dv.len, dv.key, dv.kind, { frame: 116, ruler: !!r.ruler }) : dv.t === "hdd35" ? hddSVG({ frame: 152 }) : ssd25SVG({ frame: 152 });
+  return modHead(3, "Spot the Drive", "No labels this time. Use the size, the shape, the number of notches and the ruler.") + dots(ID_ROUNDS, IDI, S.ids, "id-go") + `
+  <div class="card id-stage"><div class="pg-q">Round ${IDI + 1} of ${ID_ROUNDS.length}: ${r.q}</div>
+    <div class="id-art">${art}</div>
+    <div class="opts four">${seededOrder(r.opts.length, "id" + IDI + "|i4").map((k) => `<button class="opt" data-act="id-pick" data-k="${k}">${esc(r.opts[k])}</button>`).join("")}</div>
+    <div class="fb" id="id-fb" aria-live="polite"></div></div>` + pager(["#m2", "2. M.2 & NVMe"], ["#fit", "4. Will It Fit?"]);
+}
+function idPick(b) {
+  const r = ID_ROUNDS[IDI], k = +b.dataset.k, fb = $("#id-fb");
+  if (k === r.a) {
+    $$(".id-stage .opt").forEach((o) => { o.disabled = true; }); b.classList.add("right");
+    const last = ID_ROUNDS.every((x, i) => i === IDI || S.ids[i]);
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ ${r.tip}</div>` + (last ? `<a class="btn primary sm" href="#fit">Next module →</a>` : `<button class="btn primary sm" data-act="id-next">Next →</button>`);
+    if (!S.ids[IDI]) { S.ids[IDI] = true; save(); if (!ID_MISS) addXP(XP.id, "identified"); else { checkBadges(); renderNav(); } }
+    ID_MISS = false;
+  } else { ID_MISS = true; b.classList.add("wrong"); b.disabled = true; fb.className = "fb wrong"; fb.innerHTML = `<div>✗ Not ${esc(r.opts[k])}. ${r.ruler ? "Read where the drive ends on the ruler." : "Look at the size and count the notches."}</div>`; }
+}
+
+ 
+let FI = 0, FIT_MISS = false;
+function fitAnswer(r) { const ok = r.drives.map((k) => fitReason(D[k], r.slot) === ""); const i = ok.indexOf(true); return i < 0 ? "none" : String(i); }
+function slotArt(slot) { return slotM2SVG({ positions: slot.positions, key: slot.key }); }
+function viewFit() {
+  FI = firstOpen(FIT_ROUNDS, S.fits, FI);
+  const r = FIT_ROUNDS[FI];
+  return modHead(4, "Will It Fit?", "Read the slot like you'd read a motherboard manual, then pick the drive that will <b>fit and work</b>. To work, three things must match: the <b>key</b>, the <b>length</b> (a screw position), and <b>SATA vs NVMe</b> support. Sometimes none of them do.") + dots(FIT_ROUNDS, FI, S.fits, "fit-go") + `
+  <div class="card fit-stage"><div class="pg-q">Round ${FI + 1} of ${FIT_ROUNDS.length}</div>
+    <div class="slot-card"><div class="slot-spec">${esc(slotText(r.slot))}</div>${slotArt(r.slot)}</div>
+    <div class="pile">${r.drives.map((k, i) => `<button class="pile-stick" data-act="fit-pick" data-v="${i}"><span>Drive ${String.fromCharCode(65 + i)}: <b>${esc(nameD(k))}</b></span><div class="ps-art">${driveSVG(D[k], { frame: 152 })}</div></button>`).join("")}
+      <button class="pile-stick none-card" data-act="fit-pick" data-v="none"><span>Option D</span><div class="none-txt">None of these will fit and work</div></button></div>
+    <div class="fb" id="fit-fb" aria-live="polite"></div></div>` + pager(["#identify", "3. Spot the Drive"], ["#speed", "5. Speed & PCIe"]);
+}
+function fitPick(b) {
+  const r = FIT_ROUNDS[FI], v = b.dataset.v, ans = fitAnswer(r), fb = $("#fit-fb");
+  const why = r.drives.map((k, i) => { const w = fitReason(D[k], r.slot); return `<li><b>Drive ${String.fromCharCode(65 + i)}</b>: ${w ? esc(w) : "fits and works ✓"}</li>`; }).join("");
+  if (v === ans) {
+    $$(".fit-stage [data-act=fit-pick]").forEach((o) => { o.disabled = true; }); b.classList.add("right");
+    const last = FIT_ROUNDS.every((x, i) => i === FI || S.fits[i]);
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ ${ans === "none" ? "Right: none of them work here." : "Right."}<ul class="why-list">${why}</ul></div>` + (last ? `<a class="btn primary sm" href="#speed">Next module →</a>` : `<button class="btn primary sm" data-act="fit-next">Next →</button>`);
+    if (!S.fits[FI]) { S.fits[FI] = true; save(); if (!FIT_MISS) addXP(XP.fit, "will it fit"); else { checkBadges(); renderNav(); } }
+    FIT_MISS = false;
+  } else {
+    FIT_MISS = true; b.disabled = true;
+    const msg = v === "none" ? "One of these drives does fit and work. Check each one: key, length, and SATA vs NVMe." : (fitReason(D[r.drives[+v]], r.slot) + " Check the others.");
+    fb.className = "fb wrong"; fb.innerHTML = `<div>✗ ${esc(msg)}</div>`;
+  }
+}
+
+ 
+let SPI = 0, SP_MISS = false;
+const eff = (side) => Math.min(SPEEDS[side.d], SPEEDS[side.s]);
+const secs = (gb, mbs) => gb * 1000 / mbs;
+const fmtT = (s) => s >= 90 ? `${(s / 60).toFixed(1)} min` : `${s.toFixed(s < 10 ? 1 : 0)} s`;
+function viewSpeed() {
+  SPI = firstOpen(SPEED_ROUNDS, S.spd, SPI);
+  const opt = (sel) => Object.keys(SPEEDS).map((k) => `<option value="${k}" ${k === sel ? "selected" : ""}>${SPEED_NAMES[k]}</option>`).join("");
+  const slotOpt = (sel) => [["sata", "SATA port"], ["gen3", "PCIe 3.0 M.2 slot"], ["gen4", "PCIe 4.0 M.2 slot"], ["gen5", "PCIe 5.0 M.2 slot"]].map(([k, n]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${n}</option>`).join("");
+  return modHead(5, "Speed & PCIe", "Speed is measured in <b>MB/s</b>: megabytes per second, how much data the drive can move each second. Higher is faster. The calculator does all the math.") + `
+  <h3 class="sub">How fast is each kind?</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Drive</th><th>Connection</th><th>Best-case speed</th></tr></thead><tbody>
+    <tr><td>Hard drive</td><td>SATA</td><td>about 200 MB/s</td></tr>
+    <tr><td>SATA SSD (2.5" or M.2)</td><td>SATA</td><td>about 550 MB/s (SATA's limit)</td></tr>
+    <tr><td>NVMe, PCIe 3.0</td><td>4 lanes of PCIe 3.0</td><td>about 3,500 MB/s</td></tr>
+    <tr><td>NVMe, PCIe 4.0</td><td>4 lanes of PCIe 4.0</td><td>about 7,000 MB/s</td></tr>
+    <tr><td>NVMe, PCIe 5.0</td><td>4 lanes of PCIe 5.0</td><td>about 14,000+ MB/s</td></tr></tbody></table></div>
+  <p><b>PCIe</b> comes in generations (3.0, 4.0, 5.0); each one roughly doubles the speed. NVMe drives use 4 <b>lanes</b> (written <b>x4</b>), like a 4-lane highway. Any generation works in any other, but you get the <b>slower</b> of the two: a 5.0 drive in a 4.0 slot runs at 4.0 speed.</p>
+  <p class="muted">Real copies are usually slower than these best-case numbers, especially with lots of small files.</p>
+  <div class="card calc"><h4>🧮 Copy-time calculator</h4><p class="muted">How long to copy a big game? Pick two setups.</p>
+    <div class="calc-row"><label>File size (GB)<input id="c-gb" type="number" min="1" max="2000" value="50"></label></div>
+    <div class="calc-two">
+      <div><b>Setup A</b><label>Drive<select id="c-da">${opt("sata")}</select></label><label>Plugged into<select id="c-sa">${slotOpt("sata")}</select></label></div>
+      <div><b>Setup B</b><label>Drive<select id="c-db">${opt("gen4")}</select></label><label>Plugged into<select id="c-sb">${slotOpt("gen4")}</select></label></div>
+    </div><div id="c-out"></div></div>
+  <h2 class="sec-title">⚡ Which copies faster?</h2><p class="muted">Pick the setup that would copy a 50 GB game faster, or say they tie.</p>
+  ${dots(SPEED_ROUNDS, SPI, S.spd, "sp-go")}<div class="card" id="sp-stage">${spRoundHTML()}</div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("speed")}` + pager(["#fit", "4. Will It Fit?"], ["#after", "6. After the Install"]);
+}
+function spRoundHTML() {
+  const r = SPEED_ROUNDS[SPI];
+  const kit = (k, side) => `<button class="kit" data-act="sp-pick" data-side="${side}"><span class="kit-gen">Setup ${side.toUpperCase()}</span><b>${esc(k.label)}</b></button>`;
+  return `<div class="pg-q">Matchup ${SPI + 1} of ${SPEED_ROUNDS.length}</div><div class="kits">${kit(r.a, "a")}<span class="vs">vs</span>${kit(r.b, "b")}</div>
+    <div class="row-c"><button class="btn ghost" data-act="sp-pick" data-side="same">They tie</button><button class="btn ghost sm" data-act="sp-fill">Load both into the calculator</button></div><div class="fb" id="sp-fb" aria-live="polite"></div>`;
+}
+function renderCalc() {
+  const out = $("#c-out"); if (!out) return;
+  const gb = +$("#c-gb").value;
+  if (!(gb > 0)) { out.innerHTML = `<span class="muted">Enter a file size.</span>`; return; }
+  const A = Math.min(SPEEDS[$("#c-da").value], SPEEDS[$("#c-sa").value]), B = Math.min(SPEEDS[$("#c-db").value], SPEEDS[$("#c-sb").value]);
+  const mk = (n, v) => { const s = secs(gb, v); return `<div><span class="big">${fmtT(s)}</span><span>Setup ${n}: runs at about ${v.toLocaleString()} MB/s</span><div class="bar"><i style="width:${Math.max(3, Math.min(100, v / 140))}%"></i></div></div>`; };
+  const note = ($("#c-da").value !== "hdd" && $("#c-da").value !== "sata" && $("#c-sa").value === "sata") || ($("#c-db").value !== "hdd" && $("#c-db").value !== "sata" && $("#c-sb").value === "sata") ? `<p class="muted">Note: an NVMe drive can't plug into a SATA port. Pick an M.2 slot for it.</p>` : "";
+  const hddM2 = ["a", "b"].some((x) => $("#c-d" + x).value === "hdd" && $("#c-s" + x).value !== "sata") ? `<p class="muted">Note: a hard drive can't plug into an M.2 slot. It uses a SATA port.</p>` : "";
+  out.innerHTML = `<div class="calc-res">${mk("A", A)}${mk("B", B)}</div>${note}${hddM2}`;
+}
+function spPick(side) {
+  const r = SPEED_ROUNDS[SPI], A = eff(r.a), B = eff(r.b), ans = A === B ? "same" : A > B ? "a" : "b", fb = $("#sp-fb");
+  const line = `Setup A runs at about ${A.toLocaleString()} MB/s (${fmtT(secs(50, A))}); Setup B at about ${B.toLocaleString()} MB/s (${fmtT(secs(50, B))}).`;
+  if (side === ans) {
+    let extra = "";
+    if (ans === "same" && SPI === 1) extra = " The shape doesn't matter: both talk over SATA, so both stop at SATA's limit.";
+    else if (ans === "same" && SPI === 4) extra = " Both end up at PCIe 4.0 speed: one drive is held back by its slot, the other by its own speed.";
+    else if (ans === "same") extra = " The faster drive is held back by the slower slot, so they end up equal.";
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ ${line}${extra}</div>` + (SPEED_ROUNDS.every((x, i) => i === SPI || S.spd[i]) ? "" : `<button class="btn primary sm" data-act="sp-next">Next →</button>`);
+    $$("#sp-stage [data-act=sp-pick]").forEach((x) => { x.disabled = true; });
+    if (!S.spd[SPI]) { S.spd[SPI] = true; save(); if (!SP_MISS) addXP(XP.spd, "speed"); else { checkBadges(); renderNav(); } }
+    SP_MISS = false;
+  } else { SP_MISS = true; fb.className = "fb wrong"; fb.innerHTML = "<div>✗ Not quite. Remember: a drive runs at the slower of its own speed and the slot's speed. Try the calculator.</div>"; }
+}
+
+ 
+function viewAfter() {
+  return modHead(6, "After the Install", "The hardware's in. A few things happen in software before you can use the drive.") + `
+  <h3 class="sub">Why a new drive is “missing”</h3>
+  <p>A brand-new drive is completely blank, so Windows doesn't list it in File Explorer yet. You set it up in <b>Disk Management</b>, a built-in Windows tool:</p>
+  <ol class="rules">
+    <li><b>Open Disk Management.</b><span>Right-click the Start button and choose Disk Management.</span></li>
+    <li><b>Initialize the disk.</b><span>Windows usually pops up an “Initialize Disk” box for the new disk. (If it doesn't, right-click the disk marked “Not Initialized” and choose Initialize Disk.) Choose <b>GPT</b> (GUID Partition Table), the modern style that works with UEFI and drives over 2 TB. The older <b>MBR</b> (Master Boot Record) is for old systems.</span></li>
+    <li><b>Create a volume.</b><span>The disk shows as black “Unallocated” space. Right-click it and choose <b>New Simple Volume</b>.</span></li>
+    <li><b>Pick a letter and format.</b><span>Choose a drive letter (like D:) and format it as <b>NTFS</b>, the normal Windows file system. Formatting sets up a fresh file system and erases anything on that disk, so double-check you picked the new one.</span></li>
+  </ol>
+  <h3 class="sub">Choosing the boot drive</h3>
+  <p>The <b>BIOS</b> or <b>UEFI</b> is the setup program built into the motherboard (usually opened by pressing Delete or F2 at startup). It has a <b>boot order</b>: the list of drives it tries to start Windows from. If you move Windows to a new drive, put that drive first.</p>
+  <h3 class="sub">Cloning</h3>
+  <p><b>Cloning</b> copies an entire drive, including Windows and all your files, onto another drive, using a cloning program. It's how people upgrade to a faster drive without reinstalling. Keep the old drive untouched until the new one boots and your files check out.</p>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("after")}` + pager(["#speed", "5. Speed & PCIe"], ["#install", "7. Install Simulator"]);
+}
+
+ 
+let PLAY = null;
+function makeLevel(idx, cert) {
+  const src = LEVELS[idx];
+  const steps = src.steps.map((st) => Object.assign({}, st, st.pile ? { pile: cert ? shuffle(st.pile) : st.pile.slice() } : {}));
+  return { idx, name: src.name, fact: src.fact, hl: cert ? false : !!src.hl, steps, seed: cert ? String(Math.random()) : "p" + idx + "|s4" };    
+}
+function startLevel(idx) { PLAY = { mode: "practice", L: makeLevel(idx, false) }; resetPlay(); renderPlay(); }
+function startCert() { const order = shuffle(LEVELS.map((l, i) => i)).slice(0, CERT_COUNT); PLAY = { mode: "cert", order, pos: 0, L: makeLevel(order[0], true) }; resetPlay(); renderPlay(); }
+function resetPlay() { Object.assign(PLAY, { si: 0, mistakes: 0, msg: "", done: false }); enterStep(); }
+function step() { return PLAY.L.steps[PLAY.si]; }
+function enterStep() { const st = step(); if (!st) return; PLAY.sel = null; PLAY.orderDone = []; if (st.t === "cable") PLAY.cableA = seeded(PLAY.L.seed + "c" + PLAY.si)() < 0.5 ? "data" : "power"; }
+function nextStep() { PLAY.si++; if (PLAY.si >= PLAY.L.steps.length) { finishLevel(); return; } enterStep(); renderPlay(); }
+function finishLevel() {
+  const P = PLAY, L = P.L; P.done = true;
+  if (P.mode === "practice") {
+    const perfect = P.mistakes === 0, prev = S.levels[L.idx];
+    if (!prev) { S.levels[L.idx] = perfect ? "perfect" : "ok"; save(); addXP(perfect ? XP.perfect : XP.ok, perfect ? "perfect job" : "job complete"); }
+    else if (prev === "ok" && perfect) { S.levels[L.idx] = "perfect"; save(); addXP(XP.perfect - XP.ok, "upgraded to perfect"); }
+  } else if (P.pos + 1 >= P.order.length) { passCert(); return; }
+  renderPlay();
+}
+const STEP_NAMES = { pick: "Pick", hole: "Standoff", choice: "Decide", cable: "Cable", order: "Steps" };
+function choiceArt(art) {
+  if (art === "slot") return `<div class="stage-art">${slotM2SVG({ positions: [42, 80], key: "M", drive: D.n2280 })}</div>`;
+  if (art === "slot30") return `<div class="stage-art">${slotM2SVG({ positions: [30], key: "M", drive: D.n2230 })}</div>`;
+  if (art === "side-flat") return `<div class="stage-art narrow-fig">${sideM2SVG("flat")}</div>`;
+  if (art === "pad") return `<div class="stage-art narrow-fig">${padSVG()}</div>`;
+  if (art === "bay") return `<div class="stage-art narrow-fig">${ssd25SVG({})}</div>`;
+  if (art === "manual") return `<div class="manual"><div class="man-h">Motherboard manual · Storage</div><p>M2_1 supports PCIe 4.0 x4 devices.</p><p><b>M2_2 shares bandwidth with SATA5 and SATA6. When a device is installed in M2_2, SATA5 and SATA6 are disabled.</b></p></div>`;
+  if (art === "bios") return `<div class="screen bios"><div>UEFI SETUP · BOOT</div><div>Boot Option #1: <b>Windows Boot Manager (SATA SSD)</b></div><div>Boot Option #2: Windows Boot Manager (NVMe SSD)</div><div>Boot Option #3: USB</div></div>`;
+  return "";
+}
+function playHTML() {
+  const P = PLAY, L = P.L, cert = P.mode === "cert", st = step();
+  const chips = L.steps.map((s, i) => `<span class="chip${P.done || i < P.si ? " done" : i === P.si ? " cur" : ""}">${i + 1}. ${STEP_NAMES[s.t]}</span>`).join("");
+  let stage = "", coach = "", actions = "", cls = "";
+  const hl = L.hl && !cert;
+  if (P.done) {
+    cls = "good";
+    const perfect = P.mistakes === 0;
+    coach = cert ? `<b>Done. ${P.pos + 1} of ${P.order.length} jobs complete.</b>` : `<b>${perfect ? "★ Perfect job." : "✓ Job complete."}</b> <span class="fact">${L.fact}</span>`;
+    actions = cert ? `<button class="btn primary big" data-act="cert-next">Next job →</button>` : (perfect ? "" : `<button class="btn big" data-act="level" data-i="${L.idx}">↺ Replay</button>`) + (L.idx + 1 < LEVELS.length ? `<button class="btn primary big" data-act="level" data-i="${L.idx + 1}">Next level →</button>` : `<a class="btn primary big" href="#cert" data-act="exit-play">Go to certification →</a>`);
+  } else if (st.t === "pick") {
+    coach = `<b>Pick the drive that will fit and work in this slot.</b> If none of them will, say so.${hl ? " (Check the key, the length and SATA vs NVMe.)" : ""}`;
+    stage = `<div class="slot-card"><div class="slot-spec">${esc(slotText(st.slot))}</div>${slotArt(st.slot)}</div><div class="pile">${st.pile.map((k, i) => `<button class="pile-stick" data-act="pick" data-k="${k}"><span>Drive ${String.fromCharCode(65 + i)}: <b>${esc(nameD(k))}</b></span><div class="ps-art">${driveSVG(D[k], { frame: 152 })}</div></button>`).join("")}<button class="pile-stick none-card" data-act="pick" data-k="none"><span>Option ${String.fromCharCode(65 + st.pile.length)}</span><div class="none-txt">None of these will fit and work</div></button></div>`;
+  } else if (st.t === "hole") {
+    coach = `<b>Set the standoff.</b> Your drive is a <b>22${st.want}</b>. Tap the screw position where the standoff goes.`;
+    stage = `<div class="stage-art" id="hole-art">${slotM2SVG({ positions: st.positions, key: "M" })}</div>`;
+  } else if (st.t === "choice") {
+    coach = `<b>${st.q}</b>`; stage = choiceArt(st.art);
+    actions = seededOrder(st.opts.length, L.seed + "c" + P.si).map((k) => `<button class="btn big opt-btn" data-act="choice" data-k="${k}">${esc(st.opts[k].text)}</button>`).join("");
+  } else if (st.t === "cable") {
+    coach = st.ask === "data" ? "<b>Which cable goes from the motherboard's SATA port to the drive?</b>" : "<b>Which cable comes from the power supply to the drive?</b>";
+    stage = `<div class="stage-art narrow-fig">${sataEdgeSVG()}</div><div class="stage-art narrow-fig">${cablesSVG(P.cableA)}</div>`;
+    actions = seededOrder(3, L.seed + "k" + P.si).map((k) => [`<button class="btn big" data-act="cable" data-c="A">Cable A</button>`, `<button class="btn big" data-act="cable" data-c="B">Cable B</button>`, `<button class="btn big" data-act="cable" data-c="either">Either one works</button>`][k]).join("");
+  } else if (st.t === "order") {
+    const all = st.items.concat([st.decoy]), done = P.orderDone;
+    coach = `<b>${st.q}</b>`;
+    stage = `<ol class="order-list">${done.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`;
+    actions = seededOrder(all.length, L.seed + "o").map((k) => all[k]).filter((t) => !done.includes(t)).map((t) => `<button class="btn big opt-btn" data-act="order" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  }
+  const title = cert ? `Certification · job ${P.pos + 1} of ${P.order.length}` : `Level ${L.idx + 1} of ${LEVELS.length}`;
+  return `<div class="play"><div class="play-head"><div><div class="eyebrow">${title}</div><h2>${esc(L.name)}</h2></div><button class="btn ghost sm" data-act="exit-play">✕ ${cert ? "Quit run" : "All levels"}</button></div>
+    <div class="chips">${chips}</div><div class="coach ${cls}" id="coach" aria-live="polite">${coach}${P.msg ? `<div class="coach-msg">${P.msg}</div>` : ""}</div>
+    <div class="stage">${stage}</div><div class="actions">${actions}</div></div>`;
+}
+function renderPlay() { $("#main").innerHTML = playHTML(); PLAY.msg = ""; }
+function mistake(text) {
+  PLAY.mistakes++; if (PLAY.mode === "practice") S.mistakes++; save();
+  if (PLAY.mode === "cert") {
+    S.certFails++; save();
+    $("#coach").innerHTML = `<b>This run is over.</b> ${esc(text)} Certification needs every job right the first time.`; $("#coach").className = "coach danger";
+    $(".actions").innerHTML = `<button class="btn primary big" data-act="cert-start">Start certification over</button>`;
+    return;
+  }
+  PLAY.msg = `✗ ${esc(text)}`; renderPlay();
+}
+function playAct(act, b) {
+  if (!PLAY || (PLAY.done && act !== "cert-next")) return false;
+  const P = PLAY, st = step();
+  if (act === "pick" && st.t === "pick") {
+    const k = b.dataset.k, works = st.pile.filter((x) => fitReason(D[x], st.slot) === "");
+    if (k === "none") { if (works.length === 0) nextStep(); else mistake("Look again: one of these drives does fit and work in this slot."); }
+    else { const w = fitReason(D[k], st.slot); if (!w) nextStep(); else mistake(w); }
+  } else if (act === "hole" && st.t === "hole") {
+    const p = +b.dataset.hole;
+    if (p === st.want) { P.msg = `✓ Standoff set at 22${p}.`; nextStep(); }
+    else mistake(`That's the 22${p} position. The drive is 22${st.want}, so its screw end needs the 22${st.want} position.`);
+  } else if (act === "choice" && st.t === "choice") { const o = st.opts[+b.dataset.k]; if (o.ok) nextStep(); else mistake(o.why); }
+  else if (act === "cable" && st.t === "cable") {
+    const c = b.dataset.c, right = (P.cableA === st.ask) ? "A" : "B";
+    if (c === right) nextStep();
+    else mistake(c === "either" ? "They're different cables: the thin 7-pin one carries data from the motherboard, the wide 15-pin one carries power from the power supply." : (st.ask === "data" ? "That's the wide power cable from the power supply. The data cable is the thin, flat 7-pin one." : "That's the thin data cable from the motherboard. Power is the wide 15-pin cable with several wires."));
+  } else if (act === "order" && st.t === "order") {
+    const t = b.dataset.t;
+    if (t === st.decoy) mistake(st.decoyWhy);
+    else if (t === st.items[P.orderDone.length]) { P.orderDone.push(t); if (P.orderDone.length === st.items.length) nextStep(); else renderPlay(); }
+    else mistake(`Not yet. First: “${st.items[P.orderDone.length]}”.`);
+  } else if (act === "cert-next" && P.mode === "cert" && P.done) { P.pos++; P.L = makeLevel(P.order[P.pos], true); resetPlay(); renderPlay(); }
+  else return false;
+  return true;
+}
+function viewInstall() {
+  if (PLAY && PLAY.mode === "practice") return playHTML();
+  return modHead(7, "Install Simulator", "Eight different jobs: desktops, a handheld, a heatsink, SATA cables, Windows setup, a boot drive, a disappearing drive and a parts-bin repair. A perfect job is worth 100 XP.") + `
+  <div class="lvl-grid">${LEVELS.map((l, i) => `<button class="lvl${S.levels[i] ? " done" : ""}" data-act="level" data-i="${i}"><span class="lvl-num">Level ${i + 1}</span><b>${esc(l.name)}</b><small>${l.steps.map((s) => STEP_NAMES[s.t]).filter((v, k, a) => a.indexOf(v) === k).join(" · ")}</small><span class="lvl-st">${S.levels[i] === "perfect" ? "★ Perfect" : S.levels[i] ? "✓ Done (retry for ★)" : "Start →"}</span></button>`).join("")}</div>` +
+  pager(["#after", "6. After the Install"], ["#history", "8. History & Myths"]);
+}
+function passCert() { const first = !S.cert, date = today(); S.cert = { name: S.name, date, code: certCode(S.name, date) }; save(); PLAY = null; if (first) addXP(XP.cert, "certified"); else checkBadges(); route(); }
+function viewCert() {
+  if (PLAY && PLAY.mode === "cert") return playHTML();
+  let body = "";
+  if (S.cert) body += `<div class="certificate"><div class="cert-seal">🏅</div><div class="eyebrow">Certificate of completion</div><h3>${esc(S.cert.name)}</h3><p>is <b>Drive Time certified</b>: ${CERT_COUNT} storage jobs in a row done right the first time.</p><div class="cert-meta"><span>Date: <b>${S.cert.date}</b></span><span>Code: <b>${S.cert.code}</b></span></div></div>`;
+  if (!certReady()) body += `<div class="card"><h3>🔒 Not unlocked yet</h3><ul class="need">${CERT_NEEDS.map(([id]) => { const m = MODULES.find((x) => x.id === id), [a, b] = m.items(); return `<li class="${a === b ? "ok" : ""}">${m.n}. ${m.title} (${a}/${b})</li>`; }).join("")}</ul></div>`;
+  else body += `<div class="card"><h3>The certification run</h3><ul class="need plain"><li>${CERT_COUNT} random jobs from the simulator, drives shuffled.</li><li>No hints.</li><li>Just like in practice, some jobs might have no drive that works. “None of these will fit and work” is always an option.</li><li>One mistake ends the run.</li></ul>
+    <div class="row"><input id="cert-name" type="text" placeholder="Your full name (goes on the certificate)" value="${esc(S.name)}"><button class="btn primary" data-act="cert-start">${S.cert ? "Run it again" : "Begin certification"}</button></div><div class="muted" id="cert-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">Final</div><h2>Certification</h2><p>Prove it: ${CERT_COUNT} storage jobs in a row, each one right the first time.</p></section>${body}`;
+}
+
+ 
+let MYI = 0, MY_MISS = false;
+function viewHistory() {
+  MYI = firstOpen(MYTHS, S.myth, MYI);
+  return modHead(8, "History & Myths", "How we got from ribbon cables to drives the size of a stick of gum.") + `
+  <div class="story">
+    <div class="st"><span class="st-n">1</span><div><h4>IDE / PATA (late 1980s – mid 2000s)</h4><p>Drives connected with <b>IDE</b>, later called <b>PATA</b> (Parallel ATA): wide, flat grey ribbon cables with 40 pins. Two drives could share one cable, and you set a tiny <b>jumper</b> on each to make one the “master” and the other the “slave.” Get it wrong and the PC might not see either drive.</p></div></div>
+    <div class="st"><span class="st-n">2</span><div><h4>SATA (from about 2003)</h4><p><b>Serial ATA</b> replaced the ribbon with a thin cable, one drive per cable, no jumpers. It's still the standard for hard drives today.</p></div></div>
+    <div class="st"><span class="st-n">3</span><div><h4>SSDs go mainstream (late 2000s – 2010s)</h4><p>Flash-based SSDs became affordable and made old PCs feel new. They were so fast they soon hit SATA's ceiling of about 550 MB/s.</p></div></div>
+    <div class="st"><span class="st-n">4</span><div><h4>M.2 and NVMe (2010s – today)</h4><p>The <b>NVMe</b> standard was first published in 2011, designed for flash instead of spinning disks. The small <b>M.2</b> card shape showed up in laptops and desktops in the mid-2010s. Each PCIe generation since has roughly doubled top speeds: the fastest PCIe 5.0 drives now read at close to 15,000 MB/s.</p></div></div>
+  </div>
+  <h2 class="sec-title">🧐 Myth or fact?</h2>${dots(MYTHS, MYI, S.myth, "my-go")}
+  <div class="card myth"><div class="myth-s">“${esc(MYTHS[MYI].s)}”</div><div class="row-c"><button class="btn big" data-act="myth" data-v="1">✅ Fact</button><button class="btn big" data-act="myth" data-v="0">❌ Myth</button></div><div class="fb" id="my-fb" aria-live="polite"></div></div>
+  <h2 class="sec-title">Quick check</h2>${quizHTML("history")}` + pager(["#install", "7. Install Simulator"], ["#cert", "Certification"]);
+}
+function mythPick(v) {
+  const m = MYTHS[MYI], ok = (v === "1") === m.fact, fb = $("#my-fb");
+  if (ok) {
+    fb.className = "fb right"; fb.innerHTML = `<div>✓ <b>${m.fact ? "Fact" : "Myth"}.</b> ${m.why}</div>` + (MYTHS.every((x, i) => i === MYI || S.myth[i]) ? "" : `<button class="btn primary sm" data-act="my-next">Next →</button>`);
+    if (!S.myth[MYI]) { S.myth[MYI] = true; save(); if (!MY_MISS) addXP(XP.myth, "myth or fact"); else { checkBadges(); renderNav(); } }
+    MY_MISS = false;
+  } else {
+    MY_MISS = true; $$(".myth [data-act=myth]").forEach((x) => { x.disabled = true; });
+    fb.className = "fb wrong"; fb.innerHTML = `<div>✗ It's actually a <b>${m.fact ? "fact" : "myth"}</b>. ${m.why}</div>` + (MYTHS.every((x, i) => i === MYI || S.myth[i]) ? "" : `<button class="btn primary sm" data-act="my-next">Next →</button>`);
+    if (!S.myth[MYI]) { S.myth[MYI] = true; save(); checkBadges(); renderNav(); }
+  }
+}
+
+ 
+function viewHome() {
+  const next = MODULES.find((m) => !modDone(m));
+  return `<section class="hero"><div class="hero-text"><div class="eyebrow">PC storage training · HDD, SATA SSD, M.2 & NVMe</div><h1>Drive <span>Time</span></h1>
+    <p>By the end of this training you'll be able to <b>tell any drive apart</b>, <b>read a motherboard's M.2 slots</b> and pick a drive that will actually fit and work, <b>install</b> SATA and M.2 drives the right way, and <b>get a new drive working in Windows</b>. Along the way: what the speed numbers mean and why M.2 doesn't automatically mean fast.</p><p class="muted">New to terms like SATA, M.2 or NVMe? That's fine: each one is explained the first time it comes up.</p>
+    <div class="hero-cta"><a class="btn primary big" href="#${next ? next.id : "cert"}">${S.xp ? "Continue" : "Start"} →</a><a class="btn ghost big" href="#reference">📋 Quick reference</a></div></div>
+    <div class="hero-art">${m2SVG(80, "M", "nvme", {})}${m2SVG(42, "BM", "sata", { frame: 86 })}</div></section>
+  <h2 class="sec-title">Your path</h2>
+  <div class="path">${MODULES.map((m) => { const [a, b] = m.items(); return `<a class="step-card${a === b ? " complete" : ""}" href="#${m.id}"><span class="sc-num">${a === b ? "✓" : m.n}</span><div><h3>${m.icon} ${m.title}</h3><div class="prog"><div class="prog-bar"><div style="width:${Math.round(100 * a / b)}%"></div></div><span>${a}/${b}</span></div></div></a>`; }).join("")}
+    <a class="step-card${S.cert ? " complete" : ""}" href="#cert"><span class="sc-num">${S.cert ? "✓" : "🏅"}</span><div><h3>Certification</h3><p class="muted">${CERT_COUNT} perfect jobs in a row.</p></div></a></div>
+  <h2 class="sec-title">Badges</h2><div class="badges">${BADGES.map((b) => `<div class="badge${S.badges[b.id] ? " earned" : ""}"><div class="b-icon">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+  <h2 class="sec-title">Turn in your progress</h2>
+  <div class="card"><p>Progress is saved in this browser only. Enter your name and copy your report for your teacher.</p>
+    <div class="row"><input id="student-name" type="text" placeholder="Your full name" value="${esc(S.name)}"><button class="btn primary" data-act="copy-report">Copy progress report</button></div>
+    <textarea id="report-box" readonly hidden rows="13"></textarea>
+    <div class="danger-zone"><button class="btn ghost sm" data-act="reset-all">Reset all progress…</button><span id="reset-confirm" hidden>This erases everything in this browser. <button class="btn danger sm" data-act="reset-yes">Yes, reset</button><button class="btn ghost sm" data-act="reset-no">Cancel</button></span></div></div>`;
+}
+function viewReference() {
+  return `<section class="page-head"><div class="eyebrow">Reference</div><h2>📋 Quick reference</h2><p>Keep this open at the bench.</p></section>
+  <div class="tbl-wrap"><table><thead><tr><th>Drive</th><th>Plugs into</th><th>Cables</th><th>Speed (best case)</th></tr></thead><tbody>
+    <tr><td><b>3.5" HDD</b></td><td>Desktop drive bay</td><td>SATA data + SATA power</td><td>~200 MB/s</td></tr>
+    <tr><td><b>2.5" SATA SSD</b></td><td>2.5" bay or bracket</td><td>SATA data + SATA power</td><td>~550 MB/s</td></tr>
+    <tr><td><b>M.2 SATA</b> (B+M key)</td><td>M.2 slot that supports SATA</td><td>None</td><td>~550 MB/s</td></tr>
+    <tr><td><b>M.2 NVMe</b> (M key)</td><td>M.2 slot that supports PCIe</td><td>None</td><td>~3,500 / 7,000 / 14,000+ MB/s (PCIe 3.0 / 4.0 / 5.0)</td></tr></tbody></table></div>
+  <div class="card checklist"><h3>M.2 install checklist</h3><ul>
+    <li>Power off, unplugged, touched the metal case.</li><li>Checked the manual: this slot supports my drive (NVMe or SATA), and what it shares.</li><li>Standoff or latch moved to my drive's length (2242, 2280…).</li>
+    <li>In at about 30°, notch lined up, pressed flat, screw just snug.</li><li>Heatsink: plastic film peeled off the pad.</li><li>New drive? Disk Management → initialize (GPT) → New Simple Volume → NTFS.</li></ul>
+    <div class="stopbox">Drive not showing up? Check the BIOS sees it first. If it does, it's a Windows setup step, not a broken drive.</div></div>`;
+}
+function passHash(p) { const run = (seed) => { let h = seed >>> 0; const t = "dt|" + p.trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(36)).slice(-7); }; return run(2166136261) + run(3735928559); }
+const TKEY = "dt.teacher";
+let TEACHER_OK = false;
+try { TEACHER_OK = sessionStorage.getItem(TKEY) === TEACHER_PASS_HASH; } catch (e) {}
+function viewTeacher() {
+  if (!TEACHER_OK) return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🔒 Teacher guide</h2><p>This section is for teachers. Enter the passcode to continue.</p></section>
+    <div class="card lock"><form id="lock-form" class="row"><input id="lock-pass" type="password" autocomplete="off" placeholder="Passcode"><button class="btn primary" type="submit">Unlock</button></form><div class="muted" id="lock-msg"></div></div>`;
+  return `<section class="page-head"><div class="eyebrow">For teachers</div><h2>🍎 Teacher guide</h2><p>Drive Time is a self-paced, game-based training on PC storage: identifying drives, matching M.2 drives to slots, installing SATA and M.2 drives, and setting up a new drive in Windows.</p></section>
+  <div class="card prose">
+    <h3>The point of it</h3><p>Students finish able to: tell HDDs, SATA SSDs, M.2 SATA and M.2 NVMe drives apart; read M.2 keys and sizes; decide whether a drive will fit and work in a given slot (key, length, SATA vs NVMe); install an M.2 drive (standoff, angle, screw, heatsink film); connect SATA data and power; initialize and format a new drive; set the boot order; and understand lane sharing and PCIe speed limits.</p>
+    <h3>Running it (about 60 minutes)</h3><ol>
+      <li>Modules 1–4, 6 and 7 are the core; certification requires them (the simulator includes Disk Management and boot-order jobs taught in Module 6).</li>
+      <li>Modules 5 and 8 (speed, history) suit a second session or homework. Nothing in certification depends on them.</li>
+      <li>Sign-off: certificate screen, or the progress report from the Home page (it includes how many simulator mistakes they made in practice).</li>
+      <li>Follow up at the bench: have students show you the key, length and slot support before installing a real M.2 drive.</li></ol>
+    <h3>Checking a certificate</h3>
+    <div class="row"><input id="v-name" type="text" placeholder="Name on certificate"><input id="v-date" type="text" placeholder="Date (YYYY-MM-DD)"><input id="v-code" type="text" placeholder="Code"><button class="btn primary" data-act="verify">Check</button></div>
+    <div id="v-out" class="muted"></div><p class="muted">A light check, not real security.</p>
+    <h3>Accuracy notes</h3><ul>
+      <li>Drives are drawn to true relative size. M.2 key notches are placed from the M.2 pin map (M key = contact positions 59–66, notch about 4.9 mm from one edge; B key = positions 12–19, about 5.4 mm from the other), so they leave 5 and 6 top-side contacts as described. Notch width/depth and chip layouts are simplified. The board colour (black NVMe, green SATA) only helps tell the drawings apart; real colours vary.</li>
+      <li>Speeds are rounded best-case sequential numbers (HDD ~200, SATA ~550, PCIe 3.0/4.0/5.0 NVMe ~3,500/7,000/14,000+ MB/s). The fastest PCIe 5.0 drives in 2025–2026 list up to about 14,900 MB/s. Real transfers are often slower.</li>
+      <li>Some boards use tool-less M.2 latches instead of screws, and slot support/lane sharing varies by board. The board manual always wins.</li>
+      <li>Disk Management steps are for Windows 10/11 and match Microsoft's “Initialize new disks” page (GPT is the default; initializing erases the disk). The Initialize Disk box usually appears on its own; the module also explains the manual route.</li>
+      <li>History dates are approximate (IDE drives from the late 1980s; SATA 1.0 in 2003; NVMe 1.0 specification in 2011; M.2 in laptops from about 2013–2014 and desktops from about 2014–2015).</li></ul>
+    <h3>Hosting</h3><ul><li>One HTML file with no outside dependencies except optional Google Fonts. Upload it to any static host (for example GitHub Pages) or open it straight from a USB stick; it works offline with fallback fonts.</li><li>Progress is saved in each student's browser.</li></ul>
+    <h3>Change passcode</h3><p>This lock keeps students out casually. It isn't real security: someone who digs through the page's code could get around it.</p>
+    <div class="row"><input id="new-pass" type="text" autocomplete="off" placeholder="New passcode"><button class="btn primary" data-act="make-pass">Make line</button></div><div id="pass-out"></div>
+    <p><button class="btn ghost sm" data-act="lock-again">Lock the guide again</button></p></div>`;
+}
+function reportText() {
+  const el = $("#student-name"); if (el) { S.name = el.value.trim(); save(); }
+  const lines = [`DRIVE TIME progress report: ${S.name || "(no name)"}`, `Date: ${today()}`, `Rank: ${rankOf(S.xp).name} (${S.xp} XP)`, ""];
+  MODULES.forEach((m) => { const [a, b] = m.items(); lines.push(`${m.n}. ${m.title}: ${a}/${b}`); });
+  lines.push(`   Simulator jobs perfect: ${LEVELS.filter((l, i) => S.levels[i] === "perfect").length}/${LEVELS.length}`, `   Simulator mistakes in practice: ${S.mistakes}`);
+  lines.push(`Certification: ${S.cert ? `PASSED ${S.cert.date} as "${S.cert.name}", code ${S.cert.code}` : "not yet"} (failed runs: ${S.certFails})`);
+  return lines.join("\n");
+}
+
+ 
+function renderHeader() { const r = rankOf(S.xp), pct = r.next ? Math.round(100 * (S.xp - r.floor) / (r.next - r.floor)) : 100; $("#hdr-rank").innerHTML = `<b>${S.cert ? "🏅 " : ""}${r.name}</b><small>${S.xp} XP</small>`; $("#xpfill").style.width = pct + "%"; }
+function navItem(href, icon, label, extra) { const cur = (location.hash || "#home") === href; return `<a href="${href}" class="nav-item${cur ? " cur" : ""}"><span class="ni-icon">${icon}</span><span class="ni-label">${label}</span>${extra || ""}</a>`; }
+function renderNav() {
+  $("#nav").innerHTML = navItem("#home", "🏠", "Home") + `<div class="nav-sec">Training</div>` +
+    MODULES.map((m) => { const [a, b] = m.items(); return navItem("#" + m.id, m.n, m.title, `<span class="ni-prog${a === b ? " done" : ""}">${a === b ? "✓" : a + "/" + b}</span>`); }).join("") +
+    navItem("#cert", "🏅", "Certification", S.cert ? `<span class="ni-prog done">✓</span>` : "") +
+    `<div class="nav-sec">Reference</div>` + navItem("#reference", "📋", "Quick Reference") + navItem("#teacher", TEACHER_OK ? "🍎" : "🔒", "Teacher Guide");
+}
+function rerender() { const y = window.scrollY; route(true); window.scrollTo(0, y); }
+function nextOpen(rounds, done, cur) { const n = rounds.findIndex((r, i) => !done[i]); return n >= 0 ? n : cur + 1; }
+document.addEventListener("click", (e) => {
+  const hole = e.target.closest("[data-hole]");
+  if (hole && PLAY && !PLAY.done && step() && step().t === "hole") { playAct("hole", hole); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "menu") document.body.classList.toggle("nav-open");
+  else if (act === "answer") answerQuiz(b);
+  else if (act === "id-pick") idPick(b);
+  else if (act === "id-go") { IDI = +b.dataset.i; ID_MISS = false; rerender(); }
+  else if (act === "id-next") { IDI = nextOpen(ID_ROUNDS, S.ids, IDI); ID_MISS = false; rerender(); }
+  else if (act === "fit-pick") fitPick(b);
+  else if (act === "fit-go") { FI = +b.dataset.i; FIT_MISS = false; rerender(); }
+  else if (act === "fit-next") { FI = nextOpen(FIT_ROUNDS, S.fits, FI); FIT_MISS = false; rerender(); }
+  else if (act === "sp-pick") spPick(b.dataset.side);
+  else if (act === "sp-go") { SPI = +b.dataset.i; SP_MISS = false; rerender(); }
+  else if (act === "sp-next") { SPI = nextOpen(SPEED_ROUNDS, S.spd, SPI); SP_MISS = false; rerender(); }
+  else if (act === "sp-fill") { const r = SPEED_ROUNDS[SPI]; $("#c-gb").value = 50; $("#c-da").value = r.a.d; $("#c-sa").value = r.a.s; $("#c-db").value = r.b.d; $("#c-sb").value = r.b.s; renderCalc(); $(".calc").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  else if (act === "myth") mythPick(b.dataset.v);
+  else if (act === "my-go") { MYI = +b.dataset.i; MY_MISS = false; rerender(); }
+  else if (act === "my-next") { MYI = nextOpen(MYTHS, S.myth, MYI); MY_MISS = false; rerender(); }
+  else if (act === "level") startLevel(+b.dataset.i);
+  else if (act === "exit-play") { PLAY = null; if (b.tagName !== "A") route(); }
+  else if (act === "cert-start") {
+    const n = $("#cert-name"); if (n) { S.name = n.value.trim(); save(); }
+    if (!S.name) { const m = $("#cert-msg"); if (m) m.textContent = "Enter your name first."; else { PLAY = null; route(); } return; }
+    startCert();
+  }
+  else if (act === "copy-report") { const t = reportText(), box = $("#report-box"); box.value = t; box.hidden = false; try { navigator.clipboard.writeText(t).then(() => toast("Report copied.", ""), () => { box.select(); }); } catch (err) { box.select(); } }
+  else if (act === "reset-all") $("#reset-confirm").hidden = false;
+  else if (act === "reset-no") $("#reset-confirm").hidden = true;
+  else if (act === "reset-yes") { S = defaultState(); try { localStorage.removeItem(LS_KEY); } catch (err) {} PLAY = null; renderHeader(); route(); toast("Progress reset.", ""); }
+  else if (act === "verify") { const n = $("#v-name").value, d = $("#v-date").value.trim(), c = $("#v-code").value.trim().toUpperCase(), out = $("#v-out"); out.innerHTML = !n.trim() || !d || !c ? "Fill in all three boxes." : certCode(n, d) === c ? "✅ <b>Valid.</b>" : "❌ <b>No match.</b> Check spelling and date format."; }
+  else if (act === "make-pass") {
+    const p = $("#new-pass").value.trim(), out = $("#pass-out");
+    if (p.length < 4) { out.innerHTML = `<p class="muted">Use at least 4 characters.</p>`; return; }
+    const line = `const TEACHER_PASS_HASH = "${passHash(p)}";`;
+    out.innerHTML = `<p>Open <code>drive-time.html</code> in a text editor, find the line that starts with <code>const TEACHER_PASS_HASH</code> near the top of the script, and replace it with:</p><pre class="passline">${esc(line)}</pre><button class="btn ghost sm" data-act="copy-pass">Copy line</button><p class="muted">Save, then re-upload the file to your site.</p>`;
+    out.dataset.line = line;
+  }
+  else if (act === "copy-pass") { try { navigator.clipboard.writeText($("#pass-out").dataset.line).then(() => toast("Copied.", "")); } catch (err) {} }
+  else if (act === "lock-again") { TEACHER_OK = false; try { sessionStorage.removeItem(TKEY); } catch (err) {} route(); }
+  else playAct(act, b);
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lock-form") return; e.preventDefault();
+  if (passHash($("#lock-pass").value) === TEACHER_PASS_HASH) { TEACHER_OK = true; try { sessionStorage.setItem(TKEY, TEACHER_PASS_HASH); } catch (err) {} route(); }
+  else { $("#lock-msg").textContent = "That's not it."; $("#lock-pass").value = ""; $("#lock-pass").focus(); }
+});
+document.addEventListener("input", (e) => { if (["c-gb", "c-da", "c-sa", "c-db", "c-sb"].includes(e.target.id)) renderCalc(); });
+document.addEventListener("change", (e) => { if (["c-da", "c-sa", "c-db", "c-sb"].includes(e.target.id)) renderCalc(); });
+function route(keep) {
+  const h = (location.hash || "#home").slice(1);
+  if (PLAY && !((PLAY.mode === "practice" && h === "install") || (PLAY.mode === "cert" && h === "cert"))) PLAY = null;
+  const views = { basics: viewBasics, m2: viewM2, identify: viewIdentify, fit: viewFit, speed: viewSpeed, after: viewAfter, install: viewInstall, history: viewHistory, cert: viewCert, reference: viewReference, teacher: viewTeacher };
+  $("#main").innerHTML = (views[h] || viewHome)();
+  if (h === "speed") renderCalc();
+  renderNav(); document.body.classList.remove("nav-open");
+  if (keep !== true) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => route());
+renderHeader(); route(); checkBadges();
+})();
+
+</script>
+</body>
+</html>
