@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Room for phones | CSP X Labs</title>
+<style>
+:root { --bg: #0f1216; --panel: #171c22; --panel2: #1e252d; --line: #2a333d; --text: #e9eef3; --muted: #9aa7b4; --accent: #3fb6ff; --green: #4fd18b; --amber: #f5b942; --red: #ff7a7a; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 var(--sans); }
+a { color: var(--accent); }
+header { border-bottom: 1px solid var(--line); background: var(--panel); }
+.top { max-width: 1040px; margin: 0 auto; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
+.top a { text-decoration: none; }
+.brand { font-weight: 800; font-size: 18px; color: var(--text); margin-right: auto; }
+.brand span { color: var(--accent); }
+main { max-width: 1040px; margin: 0 auto; padding: 26px 18px 70px; }
+main.full { max-width: none; padding: 0; }
+h1 { font-size: clamp(28px, 4.4vw, 42px); line-height: 1.12; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 22px; margin: 32px 0 8px; }
+h3 { font-size: 18px; margin: 0 0 6px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.soft { color: var(--muted); }
+.btn { background: var(--accent); color: #04121c; border: 1px solid var(--accent); border-radius: 10px; padding: 11px 18px; font: 700 16px var(--sans); cursor: pointer; text-decoration: none; display: inline-block; }
+.btn.ghost { background: var(--panel2); color: var(--text); border-color: var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 12px 0; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.job { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; color: var(--text); font: 15px/1.4 var(--sans); cursor: pointer; }
+.job b { display: block; font-size: 19px; }
+.job span { color: var(--muted); }
+.job:hover { border-color: var(--muted); }
+.job[aria-pressed=true] { border-color: var(--accent); background: var(--panel2); box-shadow: inset 0 0 0 1px var(--accent); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px 20px; margin-top: 20px; }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+input, select, textarea { width: 100%; background: var(--panel); color: var(--text); border: 1px solid #52606d; border-radius: 10px; padding: 10px 12px; font: 17px/1.4 var(--sans); }
+textarea { min-height: 110px; resize: vertical; }
+.step { border-top: 1px solid var(--line); padding: 16px 0 6px; }
+.lv { width: 190px; height: 12px; background: var(--line); border-radius: 9px; overflow: hidden; }
+.lv i { display: block; height: 100%; width: 0; background: var(--green); }
+.stage { min-height: calc(100vh - 58px); display: flex; flex-direction: column; background: linear-gradient(#33475a, #40576b 70%); }
+.bench { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 2vw, 30px); width: min(100%, 1180px); margin: auto auto 0; padding: 14px 12px 0; }
+.seat { text-align: center; opacity: .6; transition: opacity .25s; display: flex; flex-direction: column; }
+.seat.on { opacity: 1; }
+.seat svg { margin-top: auto !important; }
+.seat b { display: block; font-size: clamp(15px, 1.8vw, 21px); }
+.seat span { font-size: clamp(13px, 1.4vw, 16px); line-height: 1.3; }
+.seat svg { display: block; width: 100%; max-height: 40vh; margin-top: 6px; }
+.desk { background: #191410; border-top: 12px solid #6b4a31; padding: 20px 18px 26px; }
+.desk > div { max-width: 1000px; margin: 0 auto; }
+#say { font-size: clamp(23px, 2.9vw, 38px); line-height: 1.28; font-weight: 600; min-height: 2.56em; max-width: none; margin-bottom: 14px; }
+.mic { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 19px; font-weight: 600; }
+.mic > i { width: 20px; height: 20px; border-radius: 50%; background: #6d6259; }
+.mic.hot > i { background: #ff5a3c; }
+#left { margin-left: auto; font-variant-numeric: tabular-nums; }
+.score { font-size: clamp(64px, 12vw, 112px); font-weight: 800; line-height: 1; margin: 8px 0; }
+.qa { border-top: 1px solid var(--line); padding: 16px 0 8px; }
+.qa ul { list-style: none; padding: 0; margin: 0 0 12px; }
+.got { color: var(--green); } .miss { color: var(--amber); }
+.model { border-left: 3px solid var(--green); padding-left: 14px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+.top { padding: 10px 16px; gap: 4px 18px; }
+main { padding: 18px 16px 60px; }
+.job { padding: 11px 14px; }
+.stage { min-height: calc(100dvh - 48px); }
+.bench { grid-template-columns: 1fr; padding-top: 10px; }
+.seat:not(.on) { display: none; }
+.seat b { font-size: 20px; } .seat span { font-size: 15px; }
+.seat svg { max-height: 32dvh; }
+.desk { padding: 16px 16px 22px; border-top-width: 8px; }
+#say { font-size: 22px; min-height: 3.8em; }
+.desk .btn { min-height: 48px; }
+@media print { header, .np { display: none !important; } :root { --bg: #fff; --text: #000; --muted: #444; --green: #145c33; --amber: #8a3b00; --line: #bbb; } body { font-size: 11pt; } }
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="index.html">CSP X <span>Labs</span></a><a href="#home">Interview</a><a href="#setup">Microphone</a><a href="#past">Transcripts</a></div></header>
+<main id="app"></main>
+<script>
+const q = (q, k, f, m) => ({ q, k, f, m });
+const START = [
+  q("Thanks for coming in. Tell me about yourself.", [["Says what they're doing now", "student|school|class|program|i'm in|senior|work at|studying|i am a"], ["Names a skill, cert or project", "cert|security\\+|tech\\+|network\\+|built|project|python|java|sql|linux|computer|program"], ["Ties it to this job", "this job|this role|position|here|your|why i|want to|looking for|interested"]], "What's one thing you've done that you're proud of?", "I'm in a computer program at the career center, where I've built PCs, set up networks and written code. I've earned my Security+. I like figuring out why something broke, and that's why I want this job."),
+  q("Why do you want this job?", [["Names something about the work itself", "work|job|role|solv|fix|build|help|protect|lead|learn"], ["Gives a personal reason", "i like|i love|i enjoy|i've always|i want|interest|because"], ["Says what they bring", "i can|i bring|my |experience|skill|i've|good at"]], "What do you think a normal day here looks like?", "I like work where every day is a different problem. I read that your team supports the whole company, and I want to learn from people who do that well. I already have my Security+ and hands-on time with real equipment, so I can help early.")
+];
+const PEOPLE = [
+  q("Tell me about a time you made a mistake. What did you do?", [["Names a real mistake", "mistake|wrong|forgot|broke|messed|failed|deleted|missed|didn't"], ["Says what they did to fix it", "fixed|told|so i|then i|redid|went back|apolog|started over"], ["Says what they learned", "learn|now i|next time|since then|always|from then"]], "Who did you tell, and how soon?", "I was building a PC and forgot the standoffs, so it wouldn't turn on. I told my teacher, took the board back out and checked it for damage. It was fine. Now I use a checklist on every build."),
+  q("Tell me about a time you disagreed with somebody on your team.", [["Sets up what happened", "one time|once|when|we were|project|partner|team|group"], ["Listened or talked it out", "listen|talk|asked|explain|understand|heard|discuss"], ["Says how it ended", "ended|decided|worked|agreed|result|finally|turned out|went with|we used|we finished"]], "What would that person say about you?", "My partner and I disagreed about how to split up a project. I asked him to walk me through his way, and then I showed him mine. We used his plan and my code, and we finished a day early."),
+  q("You have three things due today, and you can only finish two. What do you do?", [["Decides what matters most", "priorit|important|urgent|first|impact|biggest|matters|who gets hurt|right order|worst"], ["Tells somebody early", "tell|talk|ask|let them know|boss|manager|communicat|email"], ["Has a plan for the third one", "tomorrow|extension|help|later|next|plan|reschedul|hand|third one|real time"]], "What if your boss says all three are the most important?", "I'd look at who gets hurt if each one is late. Then I'd tell my boss right away which two I can finish, and ask if that's the right order. I'd give a real time for the third one."),
+  q("Tell me about something you taught yourself.", [["Names something specific", "learn|taught|figured|python|linux|code|build|how to|language"], ["Says how they learned it", "video|read|practic|document|tried|youtube|book|course|watch|every day"], ["Shows what they can do with it now", "now i|made|built|can |used it|finished|ended up"]], "What did you do when you got stuck?", "I taught myself Linux. I put it on an old laptop and used it every day, and I looked things up when I got stuck. Now I can set up a web server from the command line."),
+  q("What's your biggest weakness?", [["Names a real one", "i tend|i struggle|i'm not|hard for me|weak|sometimes i|i get|i don't|trouble"], ["Says what they're doing about it", "working on|so i|now i|practic|started|trying|i've been|improv"], ["Shows it's getting better", "better|helped|improv|less|now|progress"]], "Give me an example of that showing up.", "I used to wait too long to ask for help, because I wanted to figure it out alone. Now I give myself 20 minutes, and then I ask. I get things done faster that way.")
+];
+const LAST = q("That's all from me. What questions do you have for me?", [["Asks a real question", "what|how|when|who|do you|does|is there|are there|can i|would"], ["Asks about the work, the team or growing", "day|team|train|learn|success|first|project|grow|cert|like|challenge|next step|work|company|culture"]], "", "What does a really good first 90 days look like for this job? And what does the team wish they'd known when they started?");
+const JOBS = {
+help: { n: "Help desk technician", d: "Fixing problems and calming people down", who: "Ms. Ramirez", r: "Help desk manager", sk: "#c98d68", hr: "#2b1a14", top: "#7a2e3a", st: 0, qs: [
+  q("Somebody calls and says the internet is down. What do you ask first?", [["Finds out how many people it hits", "anyone else|everyone|only|just you|just them|other|whole"], ["Asks what they see", "see|error|message|what happen|screen|exactly"], ["Asks when it started or what changed", "when|start|change|today|last"]], "It's only her computer. What's next?", "I'd ask if anybody else near her is having trouble. Then I'd ask what she sees on the screen, and when it started. If it's only her, I check the cable or the Wi-Fi and then her IP address."),
+  q("Walk me through how you fix a problem you've never seen before.", [["Finds out what's wrong", "ask|identify|gather|question|find out|error"], ["Makes a guess and tests it", "theory|guess|test|try|likely|simple"], ["Checks that it's fixed", "verify|make sure|confirm|check|works"], ["Writes it down", "document|write|note|ticket|record"]], "When do you stop and get help?", "I ask what happened and what changed. I start with the simple causes and test one at a time. When it works, I have the user try it too. Then I write it up in the ticket."),
+  q("A caller is yelling at you. What do you say?", [["Stays calm and lets them talk", "calm|listen|let them|patient|don't take"], ["Shows they understand", "sorry|understand|frustrat|i get|hear you"], ["Gives a next step", "going to|i'll|first|let's|update|call back|minutes"]], "They ask for your boss. What now?", "I'd stay calm and let him finish. I'd say, I'm sorry, I can hear this is holding you up, and here's what I'm going to do first. Then I'd give him a time when he'll hear from me again."),
+  q("Somebody calls and says he's the CEO, and he needs his password reset right now. What do you do?", [["Doesn't just reset it", "wouldn't|not|can't|before|no |don't|first|have to verify"], ["Proves who he is another way", "verify|call back|call him back|confirm|identity|number on file|id |manager"], ["Knows it could be a trick", "social engineering|scam|trick|fake|pretend|phish|attacker|anyone"]], "He says he'll have you fired. Does that change anything?", "I'd tell him I'm happy to help, and that I have to verify him first. I'd call him back at the number on file. A rushed call from somebody important is a common trick."),
+  q("A computer is really slow. How do you find out why?", [["Asks when it started", "when|start|change|new|ask"], ["Looks at what's using it up", "task manager|cpu|memory|ram|disk|startup|process|program"], ["Checks for malware or updates", "malware|virus|scan|update|defender|restart|reboot"]], "Memory is at 95 percent. What do you tell the user?", "I'd ask when it got slow, and if anything new was installed. Then I'd open Task Manager and see what's using the CPU, memory and disk. I'd check the startup programs, and I'd run a scan."),
+  q("You've got five tickets. How do you pick which one goes first?", [["Looks at how many people it hurts", "how many|people|everyone|department|impact|affect"], ["Looks at how urgent it is", "urgen|can't|money|down|deadline|critical|priorit"], ["Keeps the others posted", "tell|let them|update|communicat|know"]], "The boss's mouse is one of them. Where does it go?", "I go by impact and urgency. A register that can't take cards comes before one slow laptop. Then I let everybody else know when I'll get to them."),
+  q("Explain what the cloud is to somebody who doesn't like computers.", [["Uses plain words or a comparison", "like|think of|imagine|somebody else|someone else|storage"], ["Says it's other computers over the internet", "computer|server|internet|online|somewhere"], ["Says why it's useful to them", "anywhere|phone|backup|lose|safe|share|break"]], "They ask if it's safe. What do you say?", "It's like a storage unit for your files. They're kept on somebody else's computers, and you get to them over the internet. If your laptop breaks, your pictures are still there."),
+  q("Why does it matter what you write in a ticket?", [["Helps the next person", "next|someone else|team|other tech|coworker|anybody"], ["Shows what was already tried", "tried|did|steps|history|already|record"], ["Helps when it comes back", "again|pattern|repeat|future|same problem|later"]], "Give me an example of a good note.", "If I'm out sick, the next tech can see what I tried and not start over. And if it happens again, we can look up the fix.")
+] },
+net: { n: "Network technician", d: "Switches, cabling and Wi-Fi", who: "Mr. Dawson", r: "Network supervisor", sk: "#e3b08f", hr: "#8c8780", top: "#2f4a63", st: 1, qs: [
+  q("What's the difference between a switch and a router?", [["A switch connects devices on one network", "same network|local|lan|inside|devices"], ["A router connects different networks", "different network|between|internet|other network|outside"], ["MAC addresses against IP addresses", "mac|ip address|layer 2|layer two|layer 3|layer three"]], "What happens when a switch doesn't know where a device is?", "A switch connects devices on the same network, and it uses MAC addresses. A router connects different networks, and it uses IP addresses. At home, one box does both."),
+  q("A laptop has an address that starts with 169.254. What does that tell you?", [["It didn't get an address from DHCP", "dhcp|didn't get|automatic|apipa|no address"], ["Checks the cable, Wi-Fi or switch", "cable|wi-?fi|wireless|switch|connect|port"], ["Tries to renew it", "renew|release|restart|ipconfig|reboot|reconnect"]], "Ten more people have the same thing. Where do you look?", "It never got an address from the DHCP server, so Windows gave it one of its own. I'd check the connection, and then I'd release and renew. If a lot of people have it, I'd check the DHCP server."),
+  q("Why would you put guests and the office on different VLANs?", [["Keeps them apart", "separat|apart|isolat|segment|split|can't see|own vlan|on their own"], ["Limits the damage", "hack|virus|malware|attack|spread|infect|secur|protect"], ["Needs rules to control it", "rule|acl|firewall|access|block|allow|can get to|not to our"]], "How does the office still get to the printer?", "I don't know what's on a guest's phone. On their own VLAN, they can get to the internet and a firewall rule keeps them out of our files. If one gets infected, it can't spread to the office."),
+  q("You ran a new cable, and there's no link light. What do you check?", [["Both ends and the ports", "both ends|plug|port|seat|connected"], ["Tests the cable", "tester|test|swap|known good|another cable"], ["Wire order or the end", "order|pin|568|crimp|terminat|end"], ["Is the switch port on?", "shut|disabled|enabled|switch port|turned on|config"]], "The tester says pair 3 is open. What do you do?", "I'd make sure both ends are in all the way. Then I'd put it on a tester, or swap in a cable I know is good. If the cable passes, I'd check that the switch port is turned on."),
+  q("What does DNS do, and how do you know when it's broken?", [["Turns names into addresses", "name|address|phone ?book|translat|ip"], ["You can reach an address and not a name", "ping|8\\.8|by ip|number|but not"], ["Uses a tool to check it", "nslookup|dig|command|flush|ping|change the dns"]], "How would you get them working while you fix it?", "DNS turns a name into an IP address. If I can ping 8.8.8.8 but I can't open a website by name, I'd look at DNS. I'd run nslookup to check it."),
+  q("The Wi-Fi is slow in one room only. What do you do?", [["Checks the signal there", "signal|strength|weak|measure|analyzer|walk|survey|bars"], ["Thinks about what's in the way", "wall|metal|microwave|interfer|distance|far|block"], ["Gives a fix", "access point|move|add|channel|5 ?ghz|another|closer"]], "When would you pick 2.4 gigahertz over 5?", "I'd stand in that room and measure the signal. If it's weak, I'd look for walls, metal or distance. If it's strong, I'd check for a crowded channel. I might need to move or add an access point."),
+  q("How do you lock down a new switch before it goes in?", [["Changes the passwords", "password|default|login|secret|credential"], ["Uses SSH and not Telnet", "ssh|telnet|encrypt"], ["Shuts off ports that aren't used", "unused|shut|disable|port security|ports"], ["Updates it or backs up the config", "update|firmware|patch|backup|save"]], "Why does an empty port matter?", "I'd change the default password, update it, and turn on SSH. Then I'd shut down every port we don't use and save a copy of the config."),
+  q("You have to restart the main switch. How do you plan that?", [["Picks a good time", "after hours|night|weekend|window|time|lunch|early"], ["Tells people first", "tell|email|notice|let people|warn|announce|approv"], ["Has a way back", "backup|back up|roll|plan b|undo|spare|config"], ["Checks it after", "check|test|make sure|verify|after"]], "It doesn't come back up. What now?", "I'd get approval, pick a time when nobody's working, and tell everybody ahead of time. I'd back up the config first. When it comes back, I'd test the phones, the Wi-Fi and the internet.")
+] },
+soc: { n: "SOC analyst", d: "Alerts, logs and what to do next", who: "Ms. Bennett", r: "Security operations lead", sk: "#6f4630", hr: "#15100e", top: "#3d4f72", st: 0, qs: [
+  q("An alert says one user had 40 failed logins and then a good one. What do you do?", [["Looks at the details first", "ip|where|location|time|log|source|look"], ["Checks with the user another way", "user|call|ask|contact|them"], ["Contains it", "disable|lock|reset|password|session|block|isolate"], ["Writes it up or passes it on", "escalat|ticket|document|report|tell"]], "The user says it wasn't him. What's your next step?", "I'd look at where the logins came from and what time. Then I'd call the user. If it wasn't him, I'd lock the account, end the sessions, and see what it touched. Then I'd escalate it with my notes."),
+  q("How do you tell a false positive from a real attack?", [["Gets more evidence", "log|evidence|context|look|check|investigat|more"], ["Compares it to what's normal", "normal|baseline|usual|expected|typical|before"], ["Asks or confirms", "ask|confirm|owner|user|admin|schedul|maintenance"]], "You closed one, and it was real. What do you do?", "I don't trust one alert alone. I check other logs, and I compare it to what's normal for that user or computer. Sometimes it's just an admin doing planned work, so I ask."),
+  q("A user says she clicked a link in a strange email and typed her password. Go.", [["Resets the password and ends the sessions", "reset|change|password|session|sign|revoke"], ["Checks for MFA or strange logins", "mfa|multi|two.factor|login|log in|sign.?in|rule|forward"], ["Finds who else got it", "who else|others|everyone|other people|search|same email"], ["Is kind about it", "thank|calm|not in trouble|glad|blame|okay"]], "Why does it matter how you talk to her?", "I'd thank her for telling us fast. I'd reset her password, sign her out everywhere and check her login history. Then I'd find out who else got that email, and pull it from their inboxes."),
+  q("Walk me through the steps of incident response.", [["Get ready, and spot it", "prepar|ready|detect|identif|analy"], ["Contain it", "contain|isolat|stop|spread"], ["Get rid of it and recover", "eradicat|remove|recover|restore|clean"], ["Learn from it", "lesson|learn|after|review|report"]], "Why do you contain it before you clean it?", "You prepare ahead of time. Then you detect it and figure out what it is. You contain it so it can't spread, remove it, and recover. At the end, you go over what you learned."),
+  q("What's a SIEM, and how would you use one?", [["Collects logs in one place", "log|collect|gather|central|one place|all"], ["Finds patterns or sends alerts", "alert|pattern|correlat|detect|rule|connect"], ["Says how they'd search it", "search|query|filter|look up|dashboard|timeline|splunk|sentinel"]], "You have 500 alerts this morning. Where do you start?", "A SIEM pulls logs from everything into one place and sends an alert when it sees a pattern. I'd use it to search one user or one address and build a timeline of what happened."),
+  q("You see ransomware on one computer. What's your first move?", [["Takes it off the network", "network|unplug|disconnect|isolat|quarantine|wi-?fi"], ["Doesn't wipe it or shut it down right away", "not turn|don't|leave|evidence|memory|preserve|power"], ["Tells the right people", "escalat|tell|call|report|team|lead|manager"], ["Looks for others", "other|spread|else|share|backup|check"]], "Your boss wants to just pay. What do you say?", "I'd get it off the network right now, and I'd leave it turned on to save the evidence. I'd call my lead. Then I'd look for other computers with the same signs, and make sure our backups are safe."),
+  q("How do you explain a security problem to somebody who isn't technical?", [["Uses plain words", "plain|simple|jargon|normal|like|compar|everyday"], ["Says what it means for them", "means|impact|money|risk|business|could|affect|customer"], ["Says what they need to do", "need to|do|next|step|action|should|change"]], "Try it. Explain phishing to me like I've never heard of it.", "I skip the jargon. I'd say, somebody has the password to our payroll, and here's what they could do with it. Then I'd tell them the one thing I need from them."),
+  q("It's 3 a.m., and you're alone. An alert looks bad, but you're not sure. What do you do?", [["Checks it against the playbook or the logs", "playbook|runbook|log|check|look|investigat|procedure"], ["Isn't afraid to wake somebody up", "call|wake|escalat|on.?call|lead|phone"], ["Takes notes as they go", "document|note|write|ticket|timeline|record"]], "You wake up your boss, and it's nothing. How do you feel about that?", "I'd follow the playbook, get the facts for a few minutes, and take notes. If I still can't rule it out, I call the person on call. I'd sooner wake somebody up for nothing than miss a real one.")
+] },
+dev: { n: "Software developer", d: "Code, bugs and working on a team", who: "Mr. Okafor", r: "Development team lead", sk: "#6f4630", hr: "#15100e", top: "#3d5a45", st: 2, qs: [
+  q("Tell me about something you built. What was the hardest part?", [["Says what it does", "app|program|game|website|site|tool|it does|lets|built|made"], ["Names the hard part", "hard|problem|stuck|difficult|tricky|couldn't|bug"], ["Says how they got through it", "figured|fixed|so i|ended up|solved|tried|broke it|learned"]], "What would you do differently now?", "I built a game in Python. The hardest part was collisions, because the player got stuck in walls. I drew the boxes on the screen so I could see them, and I found out I was checking in the wrong order."),
+  q("Your code works on your computer and breaks on mine. How do you find out why?", [["Gets the exact error", "error|message|log|stack|what happens|see"], ["Compares the two setups", "version|environment|install|differen|setup|depend|path|config"], ["Makes it happen again", "reproduce|recreate|same|try|run it|test"]], "How would you keep that from happening again?", "I'd get the exact error from you first. Then I'd compare versions, settings and file paths. I'd try to make it break on mine the same way, and then I'd write down the setup steps."),
+  q("Explain what a function is, and why we use them.", [["A named piece of code that does one job", "block|piece|code|one job|one thing|task|name"], ["You can use it again", "reus|again|over and over|call|repeat|once"], ["Inputs and outputs, or easier to fix", "input|output|return|parameter|argument|easier|organi|read|test"]], "When is a function too long?", "A function is a piece of code with a name that does one job. You give it inputs, and it gives back an answer. You write it once and use it everywhere, so there's one place to fix."),
+  q("How do you check that your code really works?", [["Tests the normal case", "test|run|try|expected|works"], ["Tests strange input", "edge|empty|wrong|negative|zero|weird|invalid|break|bad"], ["Has somebody else look, or automates it", "review|someone|somebody|unit|automat|friend|partner|team"]], "What would you test on a box that asks for your age?", "I run it the normal way first. Then I try to break it with empty boxes, negative numbers and letters. I like having somebody else try it too, because they'll do things I'd never think of."),
+  q("What's SQL injection, and how do you stop it?", [["Somebody types code into a box", "input|type|box|form|code|query|command|field"], ["It can read or wreck the database", "database|data|steal|delete|read|drop|access|table"], ["Uses parameters or prepared statements", "parameter|prepared|placeholder|bind|sanitiz|validat"]], "Why isn't checking for quote marks enough?", "It's when somebody types SQL into a form, and your program runs it. They could read or delete your data. You stop it with parameterized queries, so the input is never run as code."),
+  q("How do two people work on the same code without wrecking it?", [["Uses Git or version control", "git|version|github|commit|repo"], ["Uses branches or splits the work", "branch|split|own|separate|part|different"], ["Reviews and merges", "merge|pull request|review|conflict|together|talk"]], "You both changed the same line. Now what?", "We'd use Git. Each of us works on our own branch, and we make small commits. Then we open a pull request, and the other person reads it before it's merged."),
+  q("Your teammate reviews your code and leaves 20 comments. How do you take that?", [["Doesn't take it personally", "person|okay|fine|good|help|learn|better|appreciat|about the code|not about me"], ["Works through them", "fix|go through|change|each|one at a time|read|address"], ["Asks or pushes back politely", "ask|explain|discuss|talk|disagree|why|question"]], "One of them is wrong. What do you do?", "It's about the code and not about me. I'd fix the ones that are right, and I'd ask about the ones I don't get. If I disagree, I'd explain why and listen to the answer."),
+  q("You're asked to use a language you've never seen. What do you do in the first week?", [["Uses what they already know", "already|similar|same|python|java|like|concept|compare"], ["Builds something small", "small|build|project|practice|simple|write|try"], ["Uses docs or people", "doc|read|tutorial|ask|team|course|example|existing code"]], "How do you know when you're ready to touch the real code?", "Loops and functions work about the same in most languages, so I'd start by learning what's different. I'd build something small, read the team's code, and ask questions early.")
+] },
+sys: { n: "Systems administrator", d: "Servers, accounts and backups", who: "Ms. Larkin", r: "IT operations manager", sk: "#f0c5a5", hr: "#8a4b25", top: "#4b3f63", st: 0, qs: [
+  q("A new employee starts Monday. What do you set up?", [["An account and email", "account|email|user|active directory|entra"], ["Only the access they need", "least|only|need|group|permission|access|role"], ["A computer that's ready", "computer|laptop|install|software|equipment|image"], ["MFA or a temporary password", "mfa|multi|two.factor|temporary|password|first login"]], "They say, just give me admin. What do you tell them?", "I'd make the account and put it in the right groups, so they only get what the job needs. I'd set up MFA and a temporary password. And I'd have the laptop ready before they walk in."),
+  q("Somebody just got fired. What do you do with their account?", [["Turns it off right away", "disable|right away|immediately|lock|turn off|block"], ["Doesn't delete it yet", "delete|keep|save|files|data|archive|not "], ["Gets the equipment and shared passwords", "laptop|phone|badge|key|equipment|shared|change|return"], ["Handles the mail or files", "email|mail|forward|manager|files|transfer"]], "Why not just delete it?", "I'd disable it at the time HR gives me, and end every session. I wouldn't delete it, because we may need the files. I'd get the laptop back and change any shared passwords they knew."),
+  q("Tell me about backups. What makes a good one?", [["More than one copy", "three|3|copies|more than one|two|multiple"], ["One is somewhere else", "off.?site|somewhere else|cloud|another|different|offline|away"], ["Tests that it can be restored", "test|restore|check|practice|make sure|verify"]], "When did you last test one?", "I go by 3-2-1. That's three copies, on two kinds of storage, with one off site. And I test a restore, because a backup nobody's tested is only a hope."),
+  q("The file server is down, and everybody's calling. What do you do?", [["Checks the basics", "power|ping|network|check|log|disk|plug|service"], ["Keeps people updated", "tell|update|message|email|communicat|let them|announce"], ["Asks what changed", "change|update|last|recent|new|when"], ["Writes up why it happened", "document|cause|after|report|prevent|again"]], "You've been at it for an hour. What do you tell your boss?", "I'd send one message so people stop calling. Then I'd check power, the network, disk space and the logs, and I'd ask what changed. When it's back, I'd write up the cause."),
+  q("How do you install updates on 50 servers without breaking things?", [["Tests on a few first", "test|few|pilot|first|one|lab|small group"], ["Picks a time and tells people", "window|night|weekend|schedul|tell|time|after hours"], ["Can undo it", "backup|snapshot|roll|undo|restore|back out"]], "One's an emergency security patch. Does your plan change?", "I'd try them on a few test servers first. Then I'd take snapshots, and do the rest in groups during a maintenance window. If something breaks, I can roll it back."),
+  q("What's the difference between authentication and authorization?", [["Authentication proves who you are", "who you are|who|identity|prove|log ?in|password"], ["Authorization is what you can do", "what you can|allowed|permission|access|can do|rights"], ["Gives an example", "example|like|badge|door|if |folder|hotel|id "]], "Which one failed if I can log in but can't open a folder?", "Authentication proves who you are, like showing your ID at the front desk. Authorization is what you're allowed to do, like which rooms your key opens."),
+  q("You do the same 20 clicks every morning. What do you do about that?", [["Automates it with a script", "script|automat|powershell|python|bash|program"], ["Tests it safely", "test|check|small|one|careful|dry|make sure"], ["Writes it down for others", "document|write down|note|team|share|comment|explain|others"]], "What could go wrong with a script like that?", "I'd write a script for it, probably in PowerShell. I'd test it on one account first. Then I'd schedule it, have it log what it did, and write down how it works."),
+  q("You deleted something important by accident. What happens next?", [["Says so right away", "tell|admit|right away|honest|boss|report|own"], ["Stops and gets it back", "restore|backup|stop|recover|recycle|undo"], ["Keeps it from happening again", "again|prevent|next time|change|check|learn|permission"]], "Nobody noticed. Do you still say something?", "I'd stop, and tell my boss right away. I'd restore it from backup and check that it's all there. Then I'd fix whatever made that mistake so easy.")
+] },
+cio: { n: "Chief information officer", d: "Budget, risk and leading people", who: "Mr. Whitfield", r: "Chief executive officer", sk: "#e6b48f", hr: "#5a4a3f", top: "#22304a", st: 2, qs: [
+  q("You have to cut 10 percent of the IT budget. Where do you start?", [["Finds out what we're spending now", "look|review|spend|audit|list|contract|inventory|see"], ["Cuts waste first", "unused|waste|license|duplicate|don't use|renegotiat|vendor|overlap"], ["Protects security and what keeps us running", "security|protect|critical|core|backup|risk|keep"], ["Brings in other leaders", "talk|department|leader|team|ask|explain|ceo"]], "What's the one thing you won't cut?", "I'd list everything we pay for and find what nobody uses. Old licenses and two tools that do the same job go first. I'd protect security and backups. I'd talk to each department before I cut anything, and I'd show you the risk that comes with every cut."),
+  q("We got hacked, and it's on the news. What do you do in the first day?", [["Contains it with the team", "contain|stop|team|response|isolat|plan"], ["Brings in legal and outside help", "legal|lawyer|insur|law enforcement|fbi|expert|outside|police"], ["Tells people the truth", "honest|tell|communicat|customer|truth|employee|public|notify"], ["Doesn't guess", "facts|know|confirm|guess|don't know|investigat"]], "A reporter calls you. What do you say?", "I'd start our response plan and let the team contain it. I'd call legal, our insurance and outside experts. I'd tell people what we know and what we don't, and I wouldn't guess."),
+  q("The sales team wants a new system. Your own team says no. How do you decide?", [["Listens to both sides", "both|listen|ask|understand|why|meet|hear"], ["Ties it to the business", "business|goal|money|cost|value|revenue|customer|return"], ["Looks at risk and security", "risk|secur|support|integrat|data|maintain"], ["Tries it small, or makes a clear call", "pilot|trial|test|small|decide|decision|explain"]], "You say no, and they buy it anyway. Now what?", "I'd find out what problem sales is trying to fix, and why my team's worried. Then I'd compare the cost, the risk and what we'd gain. If it's close, I'd run a small trial and let the results decide."),
+  q("How should this company use AI?", [["Starts with a real problem", "problem|task|need|goal|where|help|time|save|specific"], ["Protects our data", "data|private|privacy|secur|confidential|leak|customer"], ["Keeps people in charge of it", "people|human|check|review|train|policy|rule|employee"], ["Measures if it worked", "measure|pilot|test|result|track|small|worth"]], "An employee pasted customer data into a chatbot. What do you do?", "I'd start with one slow, boring task, and try AI on it with a small group. I'd set rules on what data can go in. A person checks the work, and we measure the time it saves before we spend more."),
+  q("Your best engineer wants to quit. What do you do?", [["Talks and listens first", "talk|ask|listen|meet|why|sit down"], ["Tries to fix the real reason", "pay|raise|growth|project|workload|burn|reason|promot|offer"], ["Plans for it anyway", "document|backup|train|knowledge|replace|cross|plan|transition"]], "How do you keep from needing any one person that much?", "I'd sit down and ask why, and then listen. It could be pay, or boredom, or too many late nights. I'd fix what I honestly can. I'd also have them train a backup, and get what they know written down."),
+  q("How do you explain a big tech project to a board that doesn't know tech?", [["Skips the jargon", "plain|simple|jargon|technical|language|story|analogy"], ["Talks money, risk and time", "money|cost|risk|time|return|save|dollar|budget"], ["Tells them what you need from them", "need|ask|decision|approve|vote|want from|recommend"]], "You have 60 seconds. Sell me on replacing our old servers.", "I leave out the jargon. I tell them what it costs, what it saves, and what could happen if we don't do it. Then I tell them the one decision I need that day."),
+  q("A project is six months late and over budget. You just took over. What do you do?", [["Finds out the truth", "find out|finding out|review|look|honest|ask|status|understand|why|really stands"], ["Is willing to cut or stop it", "cut|stop|cancel|scope|smaller|kill|priorit|phase"], ["Makes a new plan with dates", "plan|date|milestone|schedule|deadline|weekly|track"], ["Tells everybody where it stands", "tell|communicat|update|board|ceo|transparen|report"]], "When do you just kill it?", "I'd spend a week finding out where it really stands. I'd cut it down to the parts people need most. Then I'd give you a new date I can keep, and a short update every week."),
+  q("What would you do in your first 90 days here?", [["Listens and learns first", "listen|learn|meet|talk|understand|people|ask"], ["Checks security and the big risks", "secur|risk|backup|audit|assess|weak"], ["Gets an early win", "win|quick|fix|early|small|improve"], ["Makes a longer plan", "plan|strategy|roadmap|goal|year|long"]], "What if you find out the IT team doesn't trust the last boss?", "I'd spend the first month meeting people and asking what gets in their way. I'd check our backups and our biggest risks. I'd fix one thing that bothers everybody, and by day 90 I'd bring you a plan.")
+] },
+other: { n: "Another job", d: "Type in any job you want", who: "Ms. Ellis", r: "Hiring manager", sk: "#dba37e", hr: "#3a2a22", top: "#35606a", st: 0, qs: [
+  q("What do you already know about this kind of work?", [["Names a real part of the job", "work|job|use|make|help|fix|customer|tool|build"], ["Says where they learned it", "class|school|read|watch|family|worked|learn|friend|video"], ["Admits what they don't know yet", "don't know|learn|still|new|not yet|want to"]], "What part do you think would be hardest for you?", "I've learned the basics in class, and I talked to somebody who does this work every day. I know there's a lot I haven't done yet, and I'm ready to learn it."),
+  q("What does being on time mean to you?", [["Early, and ready to work", "early|ready|before|minutes|prepared|start"], ["Why it matters to other people", "team|others|wait|respect|depend|count|rely|customer"], ["Has a plan for when something goes wrong", "call|text|let|know|backup|ride|alarm|plan"]], "Your car won't start tomorrow. Walk me through it.", "It means I'm there early and ready to start, because other people are counting on me. If something goes wrong, I call before my shift and not after."),
+  q("You see a coworker doing something unsafe. What do you do?", [["Says something right away", "say|tell|stop|speak|right away|talk"], ["Is respectful about it", "nice|respect|calm|private|polite|aside|hey"], ["Tells a boss if it keeps going", "supervisor|boss|manager|report|lead|foreman"]], "He says everybody does it that way. Now what?", "I'd stop him right then, and say it in a respectful way. If he kept doing it, I'd go to our supervisor. I'd sooner have him mad at me than hurt."),
+  q("A customer isn't happy with your work. What do you do?", [["Listens first", "listen|ask|hear|understand|what"], ["Owns it", "sorry|apolog|my fault|own|responsib|make it right"], ["Fixes it or gets help", "fix|redo|solution|offer|manager|make it|again"]], "What if they're wrong?", "I'd let them tell me what's wrong, and I wouldn't argue. I'd say I'm sorry, and tell them how I'm going to make it right."),
+  q("Tell me about a time you finished something hard.", [["Sets up what it was", "project|when|once|class|had to|job|team|last year|test"], ["Says what they did", "i worked|i stayed|i did|i kept|i practiced|i made|so i|i asked"], ["Says how it ended", "finished|passed|won|done|worked|result|end|finally"]], "What kept you from quitting?", "Last year, I failed my first practice test for a certification. I studied an hour every night for a month and asked for help on the parts I kept missing. I passed it on my first real try."),
+  q("Where do you want to be in five years?", [["Has a real goal", "want|goal|be a|hope|plan|see myself|become"], ["Has steps to get there", "first|cert|school|learn|experience|training|then|start"], ["Ties it to this job", "here|this job|this company|you|grow|stay|position"]], "What are you doing about that this year?", "I want to be the person new people come to for help. I'd start by learning this job well, and then I'd earn the next certification. I'd like to do that here."),
+  q("Why should I hire you over somebody with more experience?", [["Gives one real strength", "i'm|i am|i can|strong|good at|hard|quick|learn"], ["Backs it up", "example|when i|for example|last|once|proof|i've|finished"], ["Ties it to what they need", "you|your|team|company|customer|here"]], "What will you need the most help with?", "I learn fast, and I show up. Last year I went from never opening a computer to building them on my own. You'd get somebody you can train your way.")
+] }
+};
+
+const HRM = { who: "Mr. Grant", r: "Human resources", sk: "#8d5a3c", hr: "#1b1411", top: "#5b4630", st: 2 }, HRF = { who: "Ms. Nguyen", r: "Human resources", sk: "#ecc19c", hr: "#1d1715", top: "#6a3350", st: 0 };
+const MATEF = { who: "Ms. Coleman", r: "Works on the team", sk: "#7c4f35", hr: "#241812", top: "#2f6152", st: 0 }, MATEM = { who: "Mr. Reyes", r: "Works on the team", sk: "#cf9a73", hr: "#2a1e18", top: "#70402c", st: 1 };
+const panel = (k) => { const j = JOBS[k], w = j.st === 0, t = w ? MATEF : MATEM; return [j, w ? HRM : HRF, k === "cio" ? { ...t, r: "Chief financial officer" } : t]; };
+
+const KEY = "cspx.interviewroom.mobile.v1", HASH = "4ed18a9c7c4760e514786868ee49e11cd87294ea4d0aa70af0d0eca0a6521f1f";
+const TF = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+const RUDE = new RegExp("\\b(" + atob("ZnVja1x3KnxzaGl0XHcqfGJ1bGxzaGl0fGJpdGNoXHcqfGFzc2hvbGVcdyp8ZHVtYmFzc3xqYWNrYXNzfGJhc3RhcmRcdyp8ZGlja2hlYWR8cGlzcyBvZmZ8c2NyZXcgeW91fHNodXQgdXA=") + ")\\b", "i");
+const app = document.getElementById("app"), $ = (i) => document.getElementById(i), now = () => performance.now(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const words = (t) => (t.match(/[a-z0-9'’]+/gi) || []).length;
+const hit = (t, r) => new RegExp("(^|[^a-z0-9])(" + r + ")", "i").test(t.replace(/[’‘]/g, "'"));
+const mmss = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let D = { mins: 15, past: [], mic: null, on: {}, pick: {}, trying: false }, teacher = false, run = null, gen = 0;
+try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { return false; } };
+
+const EAR = { st: "off", msg: "" }, MIC = { st: "off", msg: "", lv: 0, floor: .01, talk: .05, rec: null };
+if (D.mic) Object.assign(MIC, D.mic);
+async function wakeEar() {
+  if (EAR.st === "load" || EAR.st === "ready") return;
+  EAR.st = "load"; EAR.msg = "Starting"; D.trying = true; save(); paint();
+  try {
+    const t = await import(TF), pc = (p) => { if (p.status === "progress" && p.total) { EAR.msg = Math.round(p.progress) + "% of " + String(p.file).split("/").pop(); if (p.progress >= 100) EAR.msg = "Almost there. Keep this page open"; paint(); } };
+    EAR.pipe = await t.pipeline("automatic-speech-recognition", "onnx-community/whisper-tiny.en", { progress_callback: pc, device: "wasm", dtype: "q8" });
+    await EAR.pipe(new Float32Array(16000));
+    D.trying = false;
+    EAR.st = "ready"; EAR.msg = ""; D.on.ear = true; save();
+  } catch (e) { D.trying = false; EAR.st = "fail"; EAR.msg = (e.message || "It didn't start") + ". A network filter may be blocking huggingface.co."; }
+  paint();
+}
+async function openMic() {
+  if (MIC.st === "ready" || MIC.st === "load") return;
+  MIC.st = "load"; MIC.msg = "Press Allow if the browser asks"; paint();
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
+    const c = new AudioContext({ sampleRate: 16000 }); await c.resume();
+    const src = c.createMediaStreamSource(s), p = c.createScriptProcessor(2048, 1, 1), z = c.createGain();
+    z.gain.value = 0; src.connect(p); p.connect(z); z.connect(c.destination);
+    p.onaudioprocess = (e) => {
+      const d = e.inputBuffer.getChannelData(0); let n = 0;
+      for (let i = 0; i < d.length; i++) n += d[i] * d[i];
+      MIC.lv = Math.sqrt(n / d.length);
+      if (MIC.rec) MIC.rec.push(new Float32Array(d));
+      const m = $("lvl"); if (m) m.style.width = Math.min(100, MIC.lv * 420) + "%";
+    };
+    s.getAudioTracks()[0].onended = () => { MIC.st = "fail"; MIC.msg = "The microphone got unplugged. Plug it in and press Try again."; paint(); };
+    MIC.ctx = c; MIC.node = p; MIC.stream = s; MIC.st = "ready"; MIC.msg = s.getAudioTracks()[0].label; keep("mic");
+  } catch (e) { MIC.st = "fail"; MIC.msg = "There's no microphone, or the browser wasn't allowed to use it."; }
+  paint();
+}
+async function hear(a) {
+  if (!a.length || EAR.st !== "ready") return "";
+  const o = new Float32Array(a.reduce((x, y) => x + y.length, 0)); let i = 0;
+  a.forEach((x) => { o.set(x, i); i += x.length; });
+  try { const r = await EAR.pipe(o, { chunk_length_s: 30, stride_length_s: 5 }); return String(r.text || "").replace(/\[[^\]]*\]|\([^)]*\)/g, "").trim(); } catch (e) { return ""; }
+}
+const keep = (k) => { if (!D.on[k]) { D.on[k] = true; save(); } };
+const talkOn = () => { openMic(); wakeEar(); };
+function boot() {
+  if (D.trying) { D.trying = false; save(); EAR.st = "fail"; EAR.msg = "Your phone ran out of memory and the page restarted. Close your other apps and tabs first"; paint(); }
+}
+let awake = null;
+const stayOn = async () => { try { awake = await navigator.wakeLock.request("screen"); } catch (e) {} };
+const live = () => MIC.st === "ready" && EAR.st === "ready";
+
+let VF = [], VM = [], VA = [];
+function voices() {
+  const f = /aria|jenny|zira|michelle|ana\b|emma|ava\b|samantha|female|susan|hazel|google us/i, m = /guy|david|mark|christopher|eric|roger|brian|andrew|daniel|male|george|alex/i;
+  VA = speechSynthesis.getVoices().filter((x) => /^en[-_](US|GB|CA)/i.test(x.lang)).sort((a, b) => /US/i.test(b.lang) - /US/i.test(a.lang));
+  VF = VA.filter((x) => f.test(x.name)); VM = VA.filter((x) => m.test(x.name) && !f.test(x.name));
+}
+const voiceFor = (i) => {
+  const g = (x) => x.st > 0, man = g(run.who[i]), nth = run.who.slice(0, i).filter((x) => g(x) === man).length, l = man ? VM : VF;
+  return { v: l[nth] || l[0] || VA[0], pitch: (man ? .9 : 1.1) + (nth && !l[nth] ? (man ? -.2 : .25) : 0) };
+};
+if ("speechSynthesis" in window) { voices(); speechSynthesis.onvoiceschanged = voices; }
+const hush = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+const MO = ['<path d="M130 184q20 7 40 0" fill="none" stroke="#5b2320" stroke-width="4" stroke-linecap="round"/>', '<path d="M131 181q19-3 38 0q-5 12-19 12t-19-12Z" fill="#4a1513"/><path d="M137 182h26v3h-26Z" fill="#f4eee6"/>', '<path d="M130 178q20-5 40 0q-3 24-20 24t-20-24Z" fill="#4a1513"/><path d="M136 179h28v5h-28Z" fill="#f4eee6"/>', '<ellipse cx="150" cy="187" rx="10" ry="12" fill="#4a1513"/>'];
+const mouth = (w, i) => { const e = document.querySelector(`#p${w} .mo`); if (e) e.innerHTML = MO[i]; };
+function face(j) {
+  const f = j.sk, man = j.st > 0, gl = j.st === 1;
+  return `<svg viewBox="0 40 300 260" role="img" aria-label="${j.who}"><path d="M20 300Q24 226 96 212L204 212Q276 226 280 300Z" fill="${j.top}"/><path d="M118 196h64v34q-32 26-64 0Z" fill="${f}"/><path d="M118 205q32 22 64 0v10q-32 22-64 0Z" fill="#00000022"/>${man ? `<path d="M104 214l46 52 46-52 12 6-58 80-58-80Z" fill="#eef1f2"/><path d="M143 250h14l7 50h-28Z" fill="#8f2f2a"/>` : `<path d="M108 214l42 40 42-40 10 5-52 66-52-66Z" fill="#f3e9e4"/><path d="M82 150Q62 60 150 46Q238 60 218 150Q232 214 206 226Q212 150 200 120L100 120Q88 150 94 226Q68 214 82 150Z" fill="${j.hr}"/>`}
+<ellipse cx="86" cy="138" rx="10" ry="18" fill="${f}"/><ellipse cx="214" cy="138" rx="10" ry="18" fill="${f}"/><path d="M90 118Q90 62 150 62Q210 62 210 118Q212 168 190 190Q170 212 150 212Q130 212 110 190Q88 168 90 118Z" fill="${f}"/>
+${man ? `<path d="M88 112Q86 54 150 52Q214 54 212 112Q204 80 150 78Q96 80 88 112Z" fill="${j.hr}"/>` : `<path d="M88 124Q86 54 152 56Q214 56 212 124Q200 84 158 82Q118 88 88 124Z" fill="${j.hr}"/>`}
+<ellipse cx="124" cy="134" rx="12" ry="8" fill="#fff"/><ellipse cx="176" cy="134" rx="12" ry="8" fill="#fff"/><circle cx="124" cy="134" r="5.5" fill="#2b1c12"/><circle cx="176" cy="134" r="5.5" fill="#2b1c12"/><g class="li" fill="${f}" opacity="0"><rect x="110" y="124" width="28" height="19" rx="8"/><rect x="162" y="124" width="28" height="19" rx="8"/></g>
+<path d="M108 119q16-9 31-2M161 117q16-7 31 2" fill="none" stroke="${j.hr}" stroke-width="5" stroke-linecap="round"/>${gl ? `<g fill="none" stroke="#1d1d1d" stroke-width="3"><rect x="105" y="122" width="38" height="26" rx="8"/><rect x="157" y="122" width="38" height="26" rx="8"/><path d="M143 132h14"/></g>` : ""}<path d="M150 138q-9 22-8 25q8 5 17 0" fill="none" stroke="#00000040" stroke-width="3" stroke-linecap="round"/><g class="mo">${MO[0]}</g></svg>`;
+}
+setInterval(() => { const a = document.querySelectorAll(".li"), l = a[Math.floor(Math.random() * a.length)]; if (l) { l.setAttribute("opacity", "1"); setTimeout(() => l.setAttribute("opacity", "0"), 130); } }, 1500);
+
+async function speak(t, w = run.cur) {
+  const me = gen;
+  run.cur = w; document.querySelectorAll(".seat").forEach((e, i) => e.classList.toggle("on", i === w));
+  $("say").textContent = t; $("mic").classList.remove("hot"); $("mt").textContent = "Listen.";
+  const mt = setInterval(() => mouth(w, Math.random() < .18 ? 0 : 1 + Math.floor(Math.random() * 3)), 105);
+  await new Promise((ok) => {
+    if (!("speechSynthesis" in window) || !speechSynthesis.getVoices().length) return setTimeout(ok, 500 + words(t) * 260);
+    const max = setTimeout(ok, 2500 + words(t) * 620), u = new SpeechSynthesisUtterance(t), { v, pitch } = voiceFor(w);
+    if (v) u.voice = v; u.lang = "en-US"; u.rate = .97; u.pitch = pitch; speak.u = u;
+    u.onend = u.onerror = () => { clearTimeout(max); setTimeout(ok, 150); };
+    speechSynthesis.speak(u);
+  });
+  clearInterval(mt); mouth(w, 0); hush();
+  if (me !== gen) throw "gone";
+}
+async function listen() {
+  const me = gen; let fin = false;
+  $("done").hidden = false; $("done").onclick = () => (fin = true);
+  const typing = async () => {
+    $("type").hidden = false; $("mic").classList.remove("hot"); $("mt").textContent = "Your turn. Type what you'd say."; $("ans").value = ""; $("ans").focus();
+    const t0 = now();
+    while (me === gen) { await wait(80); if (fin) { if (words($("ans").value)) break; fin = false; } }
+    if (me !== gen) throw "gone";
+    const t = $("ans").value.trim(); $("type").hidden = true; $("done").hidden = true;
+    return { t, s: (now() - t0) / 1000, typed: true };
+  };
+  if (!live()) return typing();
+  $("mic").classList.add("hot"); $("mt").textContent = "Your turn. Talk.";
+  MIC.rec = [];
+  const bar = Math.max(MIC.floor * 3, MIC.talk * .28, .006);
+  let t0 = now(), last = t0, talk = 0, quiet = 0, nudged = false;
+  while (!fin && me === gen) {
+    await wait(60);
+    if (MIC.st !== "ready") { MIC.rec = null; return typing(); }
+    const n = now(), dt = n - last; last = n;
+    if (MIC.lv > bar) { talk += dt; quiet = 0; } else quiet += dt;
+    if (talk > 500 && quiet > 3500) break;
+    if (n - t0 > 120000) break;
+    if (talk < 400) {
+      if (MIC.rec.length > 90) MIC.rec = MIC.rec.slice(-40);
+      if (!nudged && n - t0 > 15000) { nudged = true; MIC.rec = null; await speak("Take your time. Tell me what you do know."); MIC.rec = []; t0 = last = now(); talk = quiet = 0; $("mic").classList.add("hot"); $("mt").textContent = "Your turn. Talk."; }
+      else if (nudged && n - t0 > 20000) break;
+    }
+  }
+  const a = MIC.rec || []; MIC.rec = null; $("done").hidden = true;
+  if (me !== gen) throw "gone";
+  $("mic").classList.remove("hot"); $("mt").textContent = run.who[run.cur].who + " is thinking.";
+  const t = talk < 300 && !fin ? "" : await hear(a);
+  if (me !== gen) throw "gone";
+  $("heard").textContent = t ? "Heard: " + t : "Nothing was heard.";
+  return { t, s: talk / 1000 };
+}
+async function grade(x, a) {
+  const k = x.k.map((p) => !!a && hit(a, p[1]));
+  if (!a) return { k: k.map(() => false), f: "", ok: true };
+  return { k, f: "", ok: true };
+}
+const ums = (t) => (t.match(/\b(um+|uh+|you know|basically|kinda|i mean)\b/gi) || []).length + (t.match(/,\s*like,|\blike,/gi) || []).length;
+const points = (x) => {
+  const t = x.a + " " + x.b, n = words(t); if (!n) return 0;
+  const clear = Math.max(0, (n < 12 ? .3 : n < 25 ? .7 : 1) - Math.min(.4, Math.max(0, ums(t) - 2) * .08));
+  return Math.round(100 * Math.max(0, .82 * x.k.filter(Boolean).length / x.k.length + .18 * clear - (x.ok ? 0 : .2)));
+};
+
+function paint() {
+  const t = { off: "Not on yet", load: "Loading", ready: "Ready", fail: "Didn't work" };
+  [["mic", MIC], ["ear", EAR]].forEach(([i, o]) => {
+    const s = $("s_" + i), b = $("b_" + i);
+    if (s) s.textContent = t[o.st] + (o.msg ? ": " + o.msg : "");
+    if (b) { b.disabled = o.st === "load" || o.st === "ready"; b.textContent = o.st === "fail" ? "Try again" : o.st === "ready" ? "On" : "Turn on"; }
+  });
+  if ($("b_chk") && !$("b_chk").dataset.busy) $("b_chk").disabled = !live();
+  const busy = EAR.st === "load" || MIC.st === "load";
+  if ($("go")) $("go").disabled = busy || !$("go").dataset.j;
+  if ($("how")) {
+    $("how").textContent = busy ? "Getting ready. " + (MIC.st === "load" ? MIC.msg : EAR.msg) : live() || (EAR.st === "ready" && MIC.st === "off") ? "You'll talk out loud." : MIC.st === "fail" ? MIC.msg + " You can still type your answers." : EAR.st === "fail" ? EAR.msg + ". Or you can type your answers." : "Turn on talking to answer out loud, or just type.";
+    $("tk").hidden = busy || live() || (EAR.st === "ready" && MIC.st === "off");
+    $("tk").textContent = MIC.st === "fail" || EAR.st === "fail" ? "Try again" : "Turn on talking";
+  }
+}
+function home() {
+  let job = null;
+  app.innerHTML = `<h1>Practice a job interview out loud</h1><p>Pick a job. Three people ask you real questions for it, listen to your answers, and push back when they're thin. Then you find out how you did.</p>
+<h2>What job are you going for?</h2><div class="jobs">${Object.entries(JOBS).map(([k, j]) => `<button class="job" data-j="${k}" aria-pressed="false"><b>${j.n}</b><span>${j.d}</span></button>`).join("")}</div>
+<div class="fields"><div id="ow" hidden><label for="ot">What's the job?</label><input id="ot" maxlength="50" placeholder="Welder"></div><div><label for="nm">Your first name</label><input id="nm" maxlength="24" autocomplete="off"></div><div><label for="mn">How long?</label><select id="mn">${[5, 10, 15].map((n) => `<option value="${n}"${n === D.mins ? " selected" : ""}>Up to ${n} minutes</option>`).join("")}</select></div></div>
+<div class="row" style="margin-top:18px"><span id="how" role="status"></span><button class="btn ghost" id="tk" hidden>Turn on talking</button></div><p class="soft">Your voice isn't saved. The words you say are, and they stay on this phone.</p>
+<div class="row"><button class="btn" id="go" disabled>Start the interview</button><span id="hm" role="status"></span></div>`;
+  app.querySelectorAll(".job").forEach((b) => (b.onclick = () => { job = b.dataset.j; D.pick.job = job; save(); app.querySelectorAll(".job").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("ow").hidden = job !== "other"; $("go").dataset.j = job; paint();  }));
+  $("tk").onclick = talkOn;
+  $("go").onclick = () => {
+    const title = job === "other" ? $("ot").value.trim() : JOBS[job].n, name = $("nm").value.trim();
+    if (!title) { $("hm").textContent = "Type in the job first."; return $("ot").focus(); }
+    if (!name) { $("hm").textContent = "Type in your first name."; return $("nm").focus(); }
+    D.mins = +$("mn").value; D.pick = { job, name, title }; save(); stayOn(); interview(job, title, name);
+  };
+  $("nm").value = D.pick.name || "";
+  $("nm").oninput = (e) => { D.pick.name = e.target.value; save(); };
+  $("ot").oninput = (e) => { D.pick.title = e.target.value; save(); };
+  $("mn").onchange = (e) => { D.mins = +e.target.value; save(); };
+  if (D.pick.job === "other") $("ot").value = D.pick.title || "";
+  const b = D.pick.job && app.querySelector(`[data-j="${D.pick.job}"]`);
+  if (b) { job = D.pick.job; b.setAttribute("aria-pressed", true); $("ow").hidden = job !== "other"; $("go").dataset.j = job; }
+  paint();
+}
+async function interview(job, title, name) {
+  const me = ++gen, j = JOBS[job], mins = D.mins, log = [], who = panel(job);
+  run = { job, who, cur: 0, title, name, mins, log, rude: 0 };
+  app.className = "full";
+  app.innerHTML = `<div class="stage"><div class="bench">${who.map((x, i) => `<div class="seat" id="p${i}"><b>${x.who}</b><span>${x.r}</span>${face(x)}</div>`).join("")}</div><div class="desk"><div><p id="say" aria-live="polite"></p><div class="mic" id="mic"><i></i><span id="mt"></span><div class="lv"><i id="lvl"></i></div><span id="left"></span></div><div id="type" hidden style="margin-top:12px"><label for="ans">Your answer</label><textarea id="ans"></textarea></div><div class="row"><button class="btn" id="done" hidden>That's my answer</button><button class="btn ghost" id="quit">End early</button></div><p id="heard" class="soft"></p></div></div></div>`;
+  scrollTo(0, 0);
+  const end = Date.now() + mins * 60000, left = () => (end - Date.now()) / 1000;
+  const t = setInterval(() => { if (me !== gen) return clearInterval(t); $("left").textContent = mmss(left()) + " left"; }, 300);
+  $("quit").onclick = (e) => { if (!e.target.dataset.s) { e.target.dataset.s = 1; e.target.textContent = "Tap again to end"; return; } gen++; finish(); };
+  const again = /\b(repeat|say (that|it) again|what was the question|didn'?t (hear|catch|understand)|come again|rephrase)\b/i;
+  const turn = async (txt, w) => {
+    await speak(txt, w);
+    let a = await listen();
+    for (let n = 0; n < 2 && a.t && words(a.t) < 20 && again.test(a.t); n++) { await speak("Sure. " + txt); a = await listen(); }
+    if (RUDE.test(a.t)) { run.rude++; await speak(run.rude === 1 ? "Let's keep it professional. That one's a warning." : "That's not how we talk in an interview. It'll cost you."); }
+    return a;
+  };
+  const one = async (x) => {
+    const a = await turn(x.q, x.w), g = await grade(x, a.t), r = { q: x.q, m: x.m, p: x.k.map((v) => v[0]), a: a.t, b: "", f: "", k: g.k, ok: g.ok, s: a.s, typed: !!a.typed };
+    log.push(r);
+    if (x.last) return speak(r.k[0] ? "Good question. In a real interview, this is where I'd answer it." : "Always bring a question or two. It shows you care about the job.");
+    if (!a.t) return speak("That's okay. Let's move on.");
+    if (left() > 75 && (g.k.some((v) => !v) || log.length % 3 === 0)) {
+      r.f = g.f && words(g.f) > 3 ? g.f : x.f;
+      const b = await turn(r.f); r.b = b.t; r.s += b.s;
+      if (b.t) { const h = await grade(x, a.t + " " + b.t); r.k = r.k.map((v, i) => v || h.k[i]); r.ok = r.ok && h.ok; }
+    }
+    return speak(["Thank you.", "All right.", "Okay, thanks."][log.length % 3]);
+  };
+  const jq = mix(j.qs), pq = mix(PEOPLE), list = [{ ...START[0], w: 0 }, { ...START[1], w: 1 }];
+  while (jq.length || pq.length) { jq.splice(0, 2).forEach((x, i) => list.push({ ...x, w: i ? 2 : 0 })); if (pq.length) list.push({ ...pq.shift(), w: 1 }); }
+  try {
+    await speak(`Hi, ${name}. Have a seat. I'm ${j.who}.`, 0);
+    await speak(`And I'm ${who[1].who}.`, 1);
+    await speak(`I'm ${who[2].who}. Good to meet you.`, 2);
+    for (const x of list) { if (left() < 60) break; await one(x); }
+    await one({ ...LAST, w: 0, last: 1 });
+    await speak(`Thanks for coming in, ${name}. We'll be in touch.`, 0);
+    gen++; finish();
+  } catch (e) { if (e !== "gone") throw e; } finally { clearInterval(t); }
+}
+function finish() {
+  hush(); MIC.rec = null; if (awake) { awake.release(); awake = null; }
+  const r = run; run = null;
+  const s = r.log.map((x) => ({ ...x, n: points(x) })), cost = Math.max(0, r.rude - 1) * 5;
+  const rec = { name: r.name, title: r.title, when: Date.now(), rude: r.rude, log: s, score: s.length ? Math.max(0, Math.round(s.reduce((a, x) => a + x.n, 0) / s.length) - cost) : 0 };
+  if (s.length) { D.past.unshift(rec); D.past = D.past.slice(0, 200); while (!save() && D.past.length > 1) D.past.pop(); }
+  result(rec);
+}
+function result(r, from) {
+  app.className = "";
+  const txt = r.log.map((x) => x.a + " " + x.b).join(" "), spoken = r.log.filter((x) => !x.typed), sec = spoken.reduce((a, x) => a + x.s, 0), wpm = sec > 20 ? Math.round(words(spoken.map((x) => x.a + " " + x.b).join(" ")) / sec * 60) : 0, um = ums(txt), low = r.log.slice().sort((a, b) => a.n - b.n)[0];
+  app.innerHTML = r.log.length ? `<h1>${esc(r.name)}, ${esc(r.title)}</h1><p class="score">${r.score}%</p><p style="font-size:21px">${r.score >= 85 ? "You'd be at the top of the pile." : r.score >= 70 ? "You'd probably get a second interview." : "Not yet. Work on the answers below and go again."}</p>
+<h2>Fix this first</h2><p><b>${esc(low.q)}</b></p><p class="model">A strong answer sounds like this: ${esc(low.m)}</p>
+<h2>How you came across</h2><ul><li>${um > 5 ? `You said "um," "you know" or "like" about ${um} times. Pause quietly and then talk.` : "You kept the filler words down."}</li>${wpm ? `<li>You talked at about ${wpm} words a minute. ${wpm > 185 ? "Slow down a little." : wpm < 95 ? "Try to keep it moving." : "That's a good speed."}</li>` : ""}${r.rude ? `<li class="miss">You got ${r.rude === 1 ? "a warning" : r.rude + " warnings"} for language. ${r.rude > 1 ? `It cost you ${(r.rude - 1) * 5} points.` : "The first one's free."}</li>` : ""}</ul>
+<h2>Every question</h2>${r.log.map((x) => `<div class="qa"><h3>${esc(x.q)} <span class="soft">${x.n}%</span></h3><p><b>You said:</b> ${esc(x.a) || "Nothing"}</p>${x.f ? `<p><b>Then:</b> ${esc(x.f)}</p><p><b>You said:</b> ${esc(x.b) || "Nothing"}</p>` : ""}<ul>${x.p.map((p, i) => `<li class="${x.k[i] ? "got" : "miss"}">${x.k[i] ? "Said it" : "Left out"}: ${esc(p)}</li>`).join("")}</ul>${x.ok ? "" : `<p class="miss">Part of this may be wrong. Look it up.</p>`}<p class="model soft">${esc(x.m)}</p></div>`).join("")}
+<p class="soft">This is practice, and the computer can mishear you or miss a good answer.</p><div class="row np"><button class="btn" id="ag">${from ? "Back to transcripts" : "Next person"}</button><button class="btn ghost" id="pr">Print this</button></div>` : `<h1>No answers yet</h1><p>The interview ended before the first answer.</p><button class="btn" id="ag">Start over</button>`;
+  $("ag").onclick = from ? past : home; if ($("pr")) $("pr").onclick = () => print();
+  scrollTo(0, 0);
+}
+function setup() {
+  app.innerHTML = `<h1>Microphone setup</h1><p>Stay on Wi-Fi the first time. It downloads about 40 megabytes. There's nothing to install.</p>
+<div class="row"><button class="btn" id="tk2">Turn on talking</button><span class="soft">This does steps 1 and 2 for you.</span></div>
+<div class="step"><h3>1. Turn on the microphone</h3><p class="soft">When the browser asks, press Allow.</p><div class="row"><button class="btn" id="b_mic">Turn on</button><div class="lv"><i id="lvl"></i></div><span id="s_mic" role="status"></span></div></div>
+<div class="step"><h3>2. Turn on listening</h3><p class="soft">This turns talking into words on this phone.</p><div class="row"><button class="btn" id="b_ear">Turn on</button><span id="s_ear" role="status"></span></div></div>
+<div class="step"><h3>3. Try it</h3><div class="row"><button class="btn" id="b_chk" disabled>Test the microphone</button></div><p id="ck" role="status" style="font-size:20px"></p></div>
+<a class="btn" href="#home" style="margin-top:14px">Done</a>`;
+  $("tk2").onclick = talkOn; $("b_mic").onclick = openMic; $("b_ear").onclick = wakeEar;
+  $("b_chk").onclick = async () => {
+    const me = gen, o = $("ck"), b = $("b_chk"), m = async (ms, f) => { const a = [], t = now(); while (now() - t < ms && me === gen) { a.push(MIC.lv); await wait(50); } a.sort((x, y) => x - y); return a[Math.floor(a.length * f)] || 0; };
+    b.disabled = true; b.dataset.busy = 1;
+    o.textContent = "Stay quiet for 3 seconds."; await wait(600);
+    const floor = Math.max(.0015, await m(2500, .8)); if (me !== gen) return;
+    o.textContent = "Now say: I'm here for the interview, and I'm ready to start."; MIC.rec = [];
+    const talk = await m(6000, .75), a = MIC.rec || []; MIC.rec = null; if (me !== gen) return;
+    o.textContent = "Checking."; const t = await hear(a); if (me !== gen) return;
+    delete b.dataset.busy; paint();
+    if (talk < floor * 2.5) { o.textContent = "That was hard to hear. Move the microphone closer and test it again."; return; }
+    Object.assign(MIC, { floor, talk }); D.mic = { floor, talk }; save();
+    o.textContent = t ? `It heard: "${t}" If that's close, you're ready.` : "It heard sound but no words. Test it again.";
+  };
+  paint();
+}
+function past() {
+  app.className = "";
+  if (!teacher) {
+    app.innerHTML = `<h1>Transcripts</h1><p>These are for the teacher.</p><label for="pw">Passcode</label><input type="password" id="pw" autocomplete="off" style="max-width:320px"><div class="row"><button class="btn" id="un">Open</button><span id="pm" role="status"></span></div>`;
+    const go = async () => { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode($("pw").value.trim())); if ([...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("") === HASH) { teacher = true; past(); } else $("pm").textContent = "That's not it."; };
+    $("un").onclick = go; $("pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
+    return;
+  }
+  app.innerHTML = `<h1>Transcripts</h1>${D.past.length ? `<p>Everything said on this phone, newest first.</p><div class="tw"><table><thead><tr><th>Name</th><th>Job</th><th>When</th><th>Score</th><th>Language</th><th></th></tr></thead><tbody>${D.past.map((r, i) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.title)}</td><td>${new Date(r.when).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td><td>${r.score}%</td><td class="${r.rude ? "miss" : ""}">${r.rude ? r.rude + (r.rude === 1 ? " warning" : " warnings") : "Fine"}</td><td><button class="btn ghost" data-i="${i}">Read it</button></td></tr>`).join("")}</tbody></table></div><div class="row"><button class="btn ghost" id="cl">Erase them all</button><button class="btn ghost" id="lk">Lock</button></div>` : `<p>Nobody has done an interview on this phone yet.</p><button class="btn ghost" id="lk">Lock</button>`}`;
+  app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => result(D.past[+b.dataset.i], true)));
+  $("lk").onclick = () => { teacher = false; location.hash = "#home"; };
+  if ($("cl")) $("cl").onclick = (e) => { if (!e.target.dataset.s) { e.target.dataset.s = 1; e.target.textContent = "Tap again to erase them"; return; } D.past = []; save(); past(); };
+}
+function route() { gen++; run = null; MIC.rec = null; hush(); app.className = ""; const h = location.hash.slice(1); if (h !== "past") teacher = false; ({ home, setup, past }[h] || home)(); scrollTo(0, 0); }
+addEventListener("hashchange", route);
+document.querySelectorAll('header a[href^="#"]').forEach((l) => (l.onclick = () => { if (!run && (location.hash || "#home") === l.getAttribute("href")) route(); }));
+addEventListener("pagehide", hush);
+addEventListener("beforeunload", (e) => { if (run) e.preventDefault(); });
+route();
+boot();
+</script>
+</body>
+</html>
