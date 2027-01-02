@@ -305,11 +305,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const hasVoice="speechSynthesis"in window;
 function hush(){if(hasVoice)speechSynthesis.cancel();document.querySelectorAll(".say .on").forEach(x=>x.classList.remove("on"))}
 let turn=0;
-function speak(el,btn){hush();const me=++turn;const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+function speak(el,btn){hush();const me=++turn;const v=speechSynthesis.getVoices().filter(x=>x.localService&&/^en/i.test(x.lang));
 const voice=v.find(x=>/natural/i.test(x.name)&&/US/.test(x.lang))||v.find(x=>/Google US/i.test(x.name))||v.find(x=>/US/.test(x.lang))||v[0];
-const q=[...el.querySelectorAll("span")];btn.textContent="Stop reading";
+const q=[...el.querySelectorAll("span")];if(!voice){btn.textContent="No voice on this computer";return}btn.textContent="Stop reading";
 const end=()=>{if(me===turn){hush();if(btn.isConnected)btn.textContent="Read it out loud"}};
-const go=i=>{if(me!==turn)return;if(i>=q.length)return end();q.forEach((x,j)=>x.classList.toggle("on",i===j));const u=new SpeechSynthesisUtterance(q[i].textContent);if(voice)u.voice=voice;u.lang="en-US";u.rate=D.rate;u.onend=()=>go(i+1);u.onerror=end;speechSynthesis.speak(u)};go(0)}
+const go=i=>{if(me!==turn)return;if(i>=q.length)return end();q.forEach((x,j)=>x.classList.toggle("on",i===j));const u=new SpeechSynthesisUtterance(q[i].textContent);u.voice=voice;u.lang="en-US";u.rate=D.rate;u.onend=()=>go(i+1);u.onerror=end;speechSynthesis.speak(u)};go(0)}
 const spans=t=>(t.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g)||[t]).map(x=>`<span>${esc(x)}</span>`).join("");
 const story=id=>S.find(s=>s.id===id)||D.mine.find(s=>s.id===id);
 const ROOMS=[["office",10,10,120,70,"Offices"],["mdf",130,10,90,70,"Server room"],["lab",220,10,90,70,"Lab"],["tanks",10,80,120,110,"Tanks"],["line",130,80,180,110,"The line"],["wh",310,10,110,180,"Warehouse"],["dock",310,190,110,40,"Dock"],["gate",130,236,120,30,"Front gate"]];
