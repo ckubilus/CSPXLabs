@@ -169,7 +169,7 @@ const words = (t) => (t.match(/[a-z0-9'’]+/gi) || []).length;
 const hit = (t, r) => new RegExp("(^|[^a-z0-9])(" + r + ")", "i").test(t.replace(/[’‘]/g, "'"));
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let D = { mins: 15, past: [], mic: null }, teacher = false, run = null, gen = 0;
+let D = { mins: 15, past: [], mic: null, on: {} }, teacher = false, run = null, gen = 0;
 try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { return false; } };
 
@@ -188,7 +188,7 @@ async function wakeAI() {
   try {
     const f = await gpu(), w = await import(WL);
     AI.eng = await w.CreateMLCEngine(LM[f ? 0 : 1], { initProgressCallback: (p) => { AI.msg = Math.round((p.progress || 0) * 100) + "%"; paint(); } });
-    AI.st = "ready"; AI.msg = "";
+    AI.st = "ready"; AI.msg = ""; keep("ai");
   } catch (e) { AI.st = "fail"; AI.msg = (e.message || "It didn't start") + (/graphics|browser/.test(e.message || "") ? "" : ". A network filter may be blocking the download."); }
   paint();
 }
@@ -201,12 +201,13 @@ async function wakeEar() {
     const mk = (o) => t.pipeline("automatic-speech-recognition", "onnx-community/whisper-base.en", { progress_callback: pc, ...o });
     try { EAR.pipe = await mk(g ? { device: "webgpu", dtype: { encoder_model: "fp32", decoder_model_merged: "q4" } } : { device: "wasm", dtype: "q8" }); }
     catch (e) { if (!g) throw e; EAR.pipe = await mk({ device: "wasm", dtype: "q8" }); }
-    EAR.st = "ready"; EAR.msg = "";
+    EAR.st = "ready"; EAR.msg = ""; keep("ear");
   } catch (e) { EAR.st = "fail"; EAR.msg = (e.message || "It didn't start") + ". A network filter may be blocking huggingface.co."; }
   paint();
 }
 async function openMic() {
-  if (MIC.st === "ready") return;
+  if (MIC.st === "ready" || MIC.st === "load") return;
+  MIC.st = "load"; MIC.msg = "Press Allow if the browser asks"; paint();
   try {
     const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
     const c = new AudioContext({ sampleRate: 16000 }); await c.resume();
@@ -220,7 +221,7 @@ async function openMic() {
       const m = $("lvl"); if (m) m.style.width = Math.min(100, MIC.lv * 420) + "%";
     };
     s.getAudioTracks()[0].onended = () => { MIC.st = "fail"; MIC.msg = "The microphone got unplugged. Plug it in and press Try again."; paint(); };
-    MIC.ctx = c; MIC.node = p; MIC.stream = s; MIC.st = "ready"; MIC.msg = s.getAudioTracks()[0].label;
+    MIC.ctx = c; MIC.node = p; MIC.stream = s; MIC.st = "ready"; MIC.msg = s.getAudioTracks()[0].label; keep("mic");
   } catch (e) { MIC.st = "fail"; MIC.msg = "There's no microphone, or the browser wasn't allowed to use it."; }
   paint();
 }
@@ -237,6 +238,13 @@ async function ask(sys, user, schema) {
     if (!r) { AI.eng.interruptGenerate(); return null; }
     return JSON.parse(r.choices[0].message.content);
   } catch (e) { return null; }
+}
+const keep = (k) => { if (!D.on[k]) { D.on[k] = true; save(); } };
+const talkOn = () => { openMic(); wakeEar(); };
+function boot() {
+  if (!D.on.mic || !D.on.ear) return;
+  wakeEar(); if (D.on.ai) wakeAI();
+  addEventListener("click", openMic, { once: true, capture: true });
 }
 const live = () => MIC.st === "ready" && EAR.st === "ready";
 
@@ -337,16 +345,23 @@ function paint() {
     if (b) { b.disabled = o.st === "load" || o.st === "ready"; b.textContent = o.st === "fail" ? "Try again" : o.st === "ready" ? "On" : "Turn on"; }
   });
   if ($("b_chk") && !$("b_chk").dataset.busy) $("b_chk").disabled = !live();
-  if ($("how")) $("how").innerHTML = live() ? "The microphone's on. You'll talk out loud." : EAR.st === "load" || MIC.st === "load" ? "Getting the microphone ready. " + esc(EAR.msg) : 'The microphone isn\'t on, so you\'d type your answers. <a href="#setup">Turn it on</a> to talk.';
+  const busy = EAR.st === "load" || MIC.st === "load" || (AI.st === "load" && D.on.ai);
+  if ($("go")) $("go").disabled = busy || !$("go").dataset.j;
+  if ($("how")) {
+    $("how").textContent = busy ? "Getting ready. " + (MIC.st === "load" ? MIC.msg : EAR.st === "load" ? EAR.msg : AI.msg) : live() || (EAR.st === "ready" && MIC.st === "off") ? "You'll talk out loud." : MIC.st === "fail" ? MIC.msg + " You can still type your answers." : EAR.st === "fail" ? "Listening didn't start: " + EAR.msg + " You can still type your answers." : "You can type your answers, or talk if this computer has a microphone.";
+    $("tk").hidden = busy || live() || (EAR.st === "ready" && MIC.st === "off");
+    $("tk").textContent = MIC.st === "fail" || EAR.st === "fail" ? "Try again" : "Turn on talking";
+  }
 }
 function home() {
   let job = null;
   app.innerHTML = `<h1>Practice a job interview out loud</h1><p>Pick a job. Three people ask you real questions for it, listen to your answers, and push back when they're thin. Then you find out how you did.</p>
 <h2>What job are you going for?</h2><div class="jobs">${Object.entries(JOBS).map(([k, j]) => `<button class="job" data-j="${k}" aria-pressed="false"><b>${j.n}</b><span>${j.d}</span></button>`).join("")}</div>
 <div class="fields"><div id="ow" hidden><label for="ot">What's the job?</label><input id="ot" maxlength="50" placeholder="Welder"></div><div><label for="nm">Your first name</label><input id="nm" maxlength="24" autocomplete="off"></div><div><label for="mn">How long?</label><select id="mn">${[5, 10, 15].map((n) => `<option value="${n}"${n === D.mins ? " selected" : ""}>Up to ${n} minutes</option>`).join("")}</select></div></div>
-<p id="how" style="margin-top:18px" role="status"></p><p class="soft">Your teacher can read everything you say here. Your voice isn't saved. The words stay on this computer.</p>
+<div class="row" style="margin-top:18px"><span id="how" role="status"></span><button class="btn ghost" id="tk" hidden>Turn on talking</button></div><p class="soft">Your teacher can read everything you say here. Your voice isn't saved. The words stay on this computer.</p>
 <div class="row"><button class="btn" id="go" disabled>Start the interview</button><span id="hm" role="status"></span></div>`;
-  app.querySelectorAll(".job").forEach((b) => (b.onclick = () => { job = b.dataset.j; app.querySelectorAll(".job").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("ow").hidden = job !== "other"; $("go").disabled = false; if (job === "other") $("ot").focus(); }));
+  app.querySelectorAll(".job").forEach((b) => (b.onclick = () => { job = b.dataset.j; app.querySelectorAll(".job").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("ow").hidden = job !== "other"; $("go").dataset.j = job; paint(); if (job === "other") $("ot").focus(); }));
+  $("tk").onclick = talkOn;
   $("go").onclick = () => {
     const title = job === "other" ? $("ot").value.trim() : JOBS[job].n, name = $("nm").value.trim();
     if (!title) { $("hm").textContent = "Type in the job first."; return $("ot").focus(); }
@@ -416,12 +431,13 @@ function result(r, from) {
   scrollTo(0, 0);
 }
 function setup() {
-  app.innerHTML = `<h1>Microphone setup</h1><p>Do this when you open the page, and leave it open for everybody. If the page is closed or reloaded, turn these on again.</p>
+  app.innerHTML = `<h1>Microphone setup</h1><p>Do this once on each computer with a microphone. After that, the page turns everything on by itself. There's nothing to install.</p>
+<div class="row"><button class="btn" id="tk2">Turn on talking</button><span class="soft">This does steps 1 and 2 for you.</span></div>
 <div class="step"><h3>1. Turn on the microphone</h3><p class="soft">Plug in the wireless mic first. When the browser asks, pick it and press Allow.</p><div class="row"><button class="btn" id="b_mic">Turn on</button><div class="lv"><i id="lvl"></i></div><span id="s_mic" role="status"></span></div></div>
 <div class="step"><h3>2. Turn on listening</h3><p class="soft">This turns talking into words on this computer. The first time, it downloads a few hundred megabytes. If The Panel is already set up in this browser, that download is done.</p><div class="row"><button class="btn" id="b_ear">Turn on</button><span id="s_ear" role="status"></span></div></div>
 <div class="step"><h3>3. Try it</h3><div class="row"><button class="btn" id="b_chk" disabled>Test the microphone</button></div><p id="ck" role="status" style="font-size:20px"></p></div>
 <div class="step"><h3>Extra: smarter interviewers</h3><p class="soft">With this on, they understand answers and make up their own follow-up questions. It needs a strong graphics card, like the GeForce 5050, and about 4.5 GB the first time. Without it, they listen for key words.</p><div class="row"><button class="btn ghost" id="b_ai">Turn on</button><span id="s_ai" role="status"></span></div></div><a class="btn" href="#home" style="margin-top:14px">Done</a>`;
-  $("b_mic").onclick = openMic; $("b_ear").onclick = wakeEar; $("b_ai").onclick = wakeAI;
+  $("tk2").onclick = talkOn; $("b_mic").onclick = openMic; $("b_ear").onclick = wakeEar; $("b_ai").onclick = wakeAI;
   $("b_chk").onclick = async () => {
     const me = gen, o = $("ck"), b = $("b_chk"), m = async (ms, f) => { const a = [], t = now(); while (now() - t < ms && me === gen) { a.push(MIC.lv); await wait(50); } a.sort((x, y) => x - y); return a[Math.floor(a.length * f)] || 0; };
     b.disabled = true; b.dataset.busy = 1;
@@ -456,6 +472,7 @@ document.querySelectorAll('header a[href^="#"]').forEach((l) => (l.onclick = () 
 addEventListener("pagehide", hush);
 addEventListener("beforeunload", (e) => { if (run) e.preventDefault(); });
 route();
+boot();
 </script>
 </body>
 </html>
