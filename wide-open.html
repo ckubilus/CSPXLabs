@@ -293,4 +293,5 @@ app.innerHTML=`<div class="in"><h1>Teacher guide</h1><section><h2>Three ways to 
 const P={home,jobs,companies,detective,dictionary,mine,guide};
 function route(){hush();hide();const h=location.hash.slice(1),w=W.find(x=>x.id===h);w?world(w):(P[h]||home)();scrollTo(0,0)}
 addEventListener("hashchange",route);addEventListener("pagehide",hush);if(hasVoice)speechSynthesis.getVoices();route();
-</script></body></html>
+</script><script src="curious.js"></script>
+</body></html>
